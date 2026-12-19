@@ -1,0 +1,188 @@
+"use client";
+
+import Script from "next/script";
+import { useEffect, useRef, useState } from "react";
+import {
+  Footprints,
+  Navigation,
+  ChevronDown,
+  Settings2,
+  Eye,
+  Sun,
+  Moon,
+  LoaderCircle,
+} from "lucide-react";
+import { ist } from "../climate";
+import { patch, useAtlas, switchMode } from "../store";
+import { start } from "../engine/scene";
+import { Instruments } from "./instruments";
+import { Panel } from "./panel";
+import { useShortcuts } from "./shortcuts";
+
+declare global {
+  interface Window {
+    Cesium: typeof import("cesium");
+  }
+}
+
+export function Explorer() {
+  const root = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  useShortcuts();
+  const {
+    walk,
+    thirdPerson,
+    switching,
+    status,
+    failed,
+    now,
+    time,
+    sun,
+    panel,
+    nav,
+    hidden,
+    preferences,
+  } = useAtlas();
+  useEffect(() => {
+    if (!ready || !root.current) return;
+    try {
+      return start(root.current, window.Cesium);
+    } catch {
+      patch({
+        failed: true,
+        status: "Atlas needs WebGL 2. Enable hardware acceleration and reload.",
+      });
+    }
+  }, [ready]);
+  const DayIcon = sun > 0 ? Sun : Moon;
+  return (
+    <main className="relative h-dvh w-full overflow-hidden">
+      <Script
+        src="/cesium/Cesium.js"
+        onReady={() => setReady(true)}
+        onError={() =>
+          patch({ failed: true, status: "Unable to load Cesium." })
+        }
+      />
+      <div
+        ref={root}
+        aria-label="HSR Layout 3D view"
+        className="absolute inset-0"
+      />
+
+      {walk && !thirdPerson && preferences.crosshair && !hidden && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-1/2 size-1.5 -translate-1/2 rounded-full border border-black/60 bg-white/85"
+        />
+      )}
+      {hidden ? (
+        <button
+          className="absolute top-3 right-3 tool surface opacity-45 hover:opacity-100"
+          title="Show controls (H)"
+          aria-label="Show controls"
+          onClick={() => patch({ hidden: false })}
+        >
+          <Eye size={16} />
+        </button>
+      ) : (
+        <>
+          <header className="pointer-events-none absolute inset-hud flex items-start justify-between gap-1 text-xs">
+            <div className="pointer-events-auto flex items-center surface p-1">
+              <h1 className="flex items-center gap-1.5 px-2 text-base font-semibold tracking-tight">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="4 5 32 28"
+                  aria-hidden
+                  fill="currentColor"
+                  className="text-sun"
+                >
+                  <path d="M4 33 20 5l16 28h-7L20 17l-4 7h5l3 5H13l-2 4Z" />
+                </svg>
+                <span className="sr-only sm:not-sr-only">Atlas</span>
+              </h1>
+              <div className="h-4 border-r border-white/15" />
+              <button
+                className="tool px-2"
+                title="Map & places (M)"
+                onClick={() => patch({ panel: "Places" })}
+              >
+                HSR Layout
+                <ChevronDown size={14} className="text-mist" />
+              </button>
+            </div>
+            <div className="pointer-events-auto absolute top-15 left-1/2 flex -translate-x-1/2 gap-1 surface p-1 sm:top-0">
+              {([false, true] as const).map((onFoot) => {
+                const Icon = onFoot ? Footprints : Navigation;
+                return (
+                  <button
+                    key={String(onFoot)}
+                    className="tool px-3"
+                    disabled={!nav || switching}
+                    aria-pressed={walk === onFoot}
+                    title="Switch mode (V)"
+                    onClick={() => {
+                      root.current?.querySelector("canvas")?.focus();
+                      void switchMode(onFoot);
+                    }}
+                  >
+                    {switching && walk !== onFoot ? (
+                      <LoaderCircle className="animate-spin" size={15} />
+                    ) : (
+                      <Icon size={15} />
+                    )}
+                    {onFoot ? "Walk" : "Fly"}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="pointer-events-auto flex items-center surface p-1">
+              <button
+                className="tool px-2"
+                aria-label="Environment"
+                title="Environment (T)"
+                onClick={() => patch({ panel: "Environment" })}
+              >
+                <DayIcon className="text-sun" size={16} />
+                <span className="tabular-nums">
+                  {now ? ist(time ?? now).slice(11) : "–"}
+                </span>
+                <span className="hidden text-mist sm:block">IST</span>
+              </button>
+              <div className="mx-0.5 h-4 border-r border-white/15" />
+              <button
+                className="tool"
+                aria-label="Settings"
+                title="Settings (P)"
+                onClick={() => patch({ panel: "Settings" })}
+              >
+                <Settings2 size={17} />
+              </button>
+            </div>
+          </header>
+          <Instruments />
+        </>
+      )}
+      {status && (
+        <div
+          className="absolute inset-0 grid place-content-center bg-ink/70 p-4 text-center"
+          role="status"
+        >
+          <div className="flex flex-col items-center gap-4 surface p-7">
+            {!failed && (
+              <LoaderCircle size={30} className="animate-spin text-sun" />
+            )}
+            {status}
+            {failed && (
+              <button className="tool px-6" onClick={() => location.reload()}>
+                Retry
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      {panel && <Panel title={panel} />}
+    </main>
+  );
+}

@@ -1,0 +1,107 @@
+import * as C from "cesium";
+import { afterEach, it, expect, vi } from "vitest";
+import { fleet } from "./fleet";
+import type { Actor } from "./types";
+const mock = (kind: string, id: number): Actor => ({
+  group: 0,
+  kind,
+  id,
+  seed: id,
+  x: 0,
+  y: 0,
+  z: 0.08,
+  pitch: 0,
+  yaw: 0,
+  turn: 0,
+  travel: 0,
+  braking: false,
+  speed: 0,
+});
+function garage() {
+  const cancel = new AbortController();
+  const scene = {
+    primitives: new C.PrimitiveCollection(),
+    isDestroyed: () => false,
+  };
+  const draw = fleet(
+    C,
+    scene as C.Scene,
+    C.Matrix4.IDENTITY,
+    cancel.signal,
+    () => 0.08,
+  );
+  return { cancel, scene, draw };
+}
+afterEach(() => vi.restoreAllMocks());
+it("never evicts pending cars on rapid changes of location", async () => {
+  const deferred = Promise.withResolvers<C.Model>();
+  const load = vi
+    .spyOn(C.Model, "fromGltfAsync")
+    .mockReturnValue(deferred.promise);
+  const { draw, cancel, scene } = garage();
+  for (let i = 0; i < 15; i++) {
+    draw(
+      Array.from({ length: 20 }, (_, j) =>
+        mock(i % 2 ? "taxi" : "suv", i * 20 + j),
+      ),
+      i,
+      1,
+      false,
+    );
+  }
+  cancel.abort();
+  const destroy = vi.fn();
+  deferred.resolve({ destroy } as unknown as C.Model);
+  await Promise.resolve();
+  expect(scene.primitives.length).toBe(0);
+  expect(load).toHaveBeenCalledTimes(30);
+  expect(destroy).toHaveBeenCalledTimes(30);
+});
+it("continues driving an available taxi when the second copy fails", async () => {
+  const model = {
+    show: false,
+    ready: true,
+    modelMatrix: new C.Matrix4(),
+    destroy: vi.fn(),
+    errorEvent: new C.Event(),
+  };
+  vi.spyOn(C.Model, "fromGltfAsync")
+    .mockResolvedValueOnce(model as unknown as C.Model)
+    .mockRejectedValue(Error("unavailable"));
+  const { draw, cancel } = garage();
+  const cars = [mock("taxi", 1), mock("taxi", 2)];
+  draw(cars, 0, 1, false);
+  await Promise.resolve();
+  expect([...draw(cars, 0.1, 1, false)]).toEqual([1]);
+  expect(model.show).toBe(true);
+  cancel.abort();
+  expect(model.destroy).toHaveBeenCalledOnce();
+});
+it("moves side-window rain with accumulated travel, keeping droplets continuous under braking", async () => {
+  const load = vi.spyOn(C.Model, "fromGltfAsync").mockResolvedValue({
+    show: false,
+    ready: true,
+    modelMatrix: new C.Matrix4(),
+    destroy: vi.fn(),
+    errorEvent: new C.Event(),
+  } as unknown as C.Model);
+  const { draw, cancel } = garage();
+  const car = { ...mock("taxi", 2), travel: 215, speed: 4 };
+  draw([car], 100, 1, true);
+  await Promise.resolve();
+  const shader = load.mock.calls[0][0].customShader;
+  function position(time: number) {
+    draw([car], time, 1, true);
+    const drive = shader?.uniforms.u_drive.value;
+    if (!(drive instanceof C.Cartesian4)) throw Error("Missing drive uniform");
+    return drive.w;
+  }
+  const start = position(100.05);
+  car.braking = true;
+  car.speed = 3.825;
+  car.travel += 0.1956;
+  expect(position(100.1) - start).toBeCloseTo(0.1956);
+  car.speed = 0;
+  expect(position(101)).toBeCloseTo(start + 0.1956);
+  cancel.abort();
+});

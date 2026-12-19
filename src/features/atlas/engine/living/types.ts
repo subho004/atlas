@@ -1,0 +1,43 @@
+export type Actor = {
+  group: number;
+  id: number;
+  seed: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  pitch: number;
+  speed: number;
+  travel: number;
+  kind: string;
+  braking: boolean;
+  turn: number;
+};
+export type Point = { x: number; y: number };
+export type Profile = "Calendar" | "Weekday" | "Weekend" | "Holiday";
+export type Frame = Point & {
+  height: number;
+  heading: number;
+  walk: boolean;
+  camera?: Point;
+  footBlocked?: (x: number, y: number, radius: number) => boolean;
+  ms: number;
+  manual: boolean;
+  profile: Profile;
+  rain: boolean;
+  density: number;
+  compact: boolean;
+  eco: boolean;
+  replay: number;
+};
+export type Counts = {
+  people: number;
+  motors: number;
+  near: number;
+  crossings: number;
+  pool: number;
+  phase: string;
+  district: string;
+  tickMs: number;
+  loaded: boolean;
+};

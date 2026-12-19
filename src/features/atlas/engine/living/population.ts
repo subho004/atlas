@@ -1,0 +1,305 @@
+import {
+  animalSpeed,
+  footprint,
+  isAnimal,
+  localAnimal,
+  type Species,
+} from "./animals";
+import { minLane } from "./junctions";
+import { fleetStyle } from "./fleet-style";
+import { at, distance, type Edge, type Network } from "./network";
+import { collection, choose, type Rider } from "./routing";
+import {
+  demand,
+  destination,
+  hash,
+  person,
+  random,
+  vehicle,
+  type Plan,
+} from "./schedule";
+import type { Frame, Point } from "./types";
+import { clearance, overlaps, space } from "./spacing";
+export type Candidate = {
+  edge: Edge;
+  s: number;
+  d: number;
+  lane: number;
+  seed: number;
+  group: number;
+  member: number;
+  publicService?: boolean;
+};
+export function candidates(
+  network: Network,
+  center: Point,
+  radius: number,
+  plan: Plan,
+  generation: number,
+  flight: boolean,
+) {
+  const result: Candidate[] = [];
+  for (const id of network.nearby(center, radius)) {
+    const edge = network.edges[id];
+    if (edge.kind >= 2 || edge.length < 2) continue;
+    const motor = edge.kind === 0;
+    if (motor && (!edge.next.length || edge.length < 5)) continue;
+    const salt = hash(plan.salt + generation * 1693 + id * 7919);
+    let density = demand(plan, edge.zone, motor);
+    const corridor = motor && edge.width >= 7 && network.remaining(7, id) > 235;
+    if (corridor) density *= plan.rush ? 1.6 : 1.32;
+    if (flight) density *= motor ? 0.58 : 0.17;
+    const count = Math.min(
+      Math.ceil(edge.length / (motor ? 9 : 4)),
+      Math.floor((edge.length * density) / (motor ? 43 : 22) + random(salt)),
+    );
+    // Reserve one slot on sustained arterial runs at peak times. The
+    // separation, clearance, road direction and continuation tests still apply.
+    const bus =
+      corridor &&
+      edge.airport &&
+      edge.width >= 8 &&
+      edge.length >= 108 &&
+      plan.hour >= 5.5 &&
+      plan.hour < 23 &&
+      (plan.rush || random(salt + 307) < 0.48)
+        ? Math.floor(count * (0.22 + random(salt + 302) * 0.49))
+        : -1;
+    for (let i = 0; i < count; i++) {
+      const lane = hash(salt + i * 7919);
+      const s = ((i + 0.17 + 0.66 * random(lane)) * edge.length) / count;
+      const d = distance(center, at(edge, s));
+      if (d >= radius) continue;
+      const family =
+        !motor &&
+        edge.length > 8 &&
+        random(lane + 81) < (plan.free ? 0.32 : 0.19);
+      const members = family ? (random(lane - 2) < 0.32 ? 3 : 2) : 1;
+      for (let member = 0; member < members; member++) {
+        if (s - member * 1.12 < 0.02) break;
+        result.push({
+          edge,
+          publicService: i === bus,
+          s: s - member * 1.12,
+          d,
+          lane,
+          seed: hash(lane + member),
+          group: family ? lane : 0,
+          member,
+        });
+      }
+    }
+  }
+  result.sort((a, b) => a.d - b.d);
+  return result;
+}
+function kindFor(c: Candidate, p: Plan, counts?: Record<Species, number>) {
+  const { edge: e, seed } = c;
+  if (e.kind !== 0) {
+    if (c.member === 2 || (c.member === 1 && p.free && random(seed) < 0.27))
+      return "child";
+    const animal =
+      counts && !c.group ? localAnimal(e, seed, p, counts) : undefined;
+    if (animal) return animal;
+    const kind = person(p, e.zone, seed);
+    return c.group && kind === "runner" ? "casual" : kind;
+  }
+  if (c.publicService) return random(seed + 851) < 0.22 ? "airport" : "bus";
+  const k = vehicle(p, e.width, e.airport, e.zone, seed);
+  const style = fleetStyle(k, seed);
+  if (style.width > 1.8 && e.width < 7)
+    return random(seed + 55) < 0.58 ? "auto" : "scooter";
+  if (
+    (style.length > 5 && e.length < 26) ||
+    (style.width > 2.08 && e.width < 8)
+  )
+    return "hatch";
+  return k;
+}
+function cruise(kind: string, c: Candidate, p: Plan) {
+  const r = random(c.lane + 7);
+  if (c.edge.kind === 0)
+    return (p.rush ? 5.1 : 7.2) * (p.rain ? 0.82 : 1) * (0.81 + 0.44 * r);
+  if (isAnimal(kind)) return animalSpeed(kind, c.seed, r);
+  if (c.group) return 0.94 + 0.32 * r;
+  return (
+    (kind === "runner"
+      ? 2.55
+      : kind === "senior"
+        ? 0.92
+        : kind === "office"
+          ? 1.52
+          : 1.29) *
+    (0.79 + 0.41 * r) *
+    (p.rain ? 1.1 : 1)
+  );
+}
+export function spawn(
+  c: Candidate,
+  p: Plan,
+  id: number,
+  network: Network,
+  reuse?: Rider,
+  kind = kindFor(c, p),
+) {
+  const { edge, seed, group, lane, s } = c;
+  const motor = edge.kind === 0;
+
+  const { x, y, yaw } = at(edge, s);
+  const { width, length } = motor
+    ? fleetStyle(kind, seed)
+    : isAnimal(kind)
+      ? footprint(kind, seed)
+      : { width: 0.47, length: 0.46 };
+  const speed = cruise(kind, c, p);
+  const a: Rider = Object.assign(reuse ?? {}, {
+    edge,
+    s,
+    id,
+    seed,
+    x,
+    y,
+    yaw,
+    z: 0,
+    oldX: x,
+    oldY: y,
+    oldYaw: yaw,
+    group,
+    lane,
+    kind,
+    motor,
+    width,
+    length,
+    goal: isAnimal(kind) ? edge.zone : destination(p, kind, edge.zone, lane),
+    cruise: speed,
+    desired: speed,
+    pickup: Infinity,
+    pullout: 0,
+    speed,
+    travel: 0,
+    previousTravel: 0,
+    pitch: 0,
+    braking: false,
+    turn: 0,
+    waiting: 0,
+    committed: false,
+    pass: undefined,
+    escapeUntil: 0,
+    escapeSide: 0,
+    envelope: width * 0.5,
+    lateral: 0,
+    exit: false,
+    life: 0,
+    pause: 0,
+    last: -1,
+    stops: 0,
+  });
+  choose(a, network, p);
+  collection(a);
+  return a;
+}
+export function replenish(
+  actors: Rider[],
+  pool: Rider[],
+  net: Network,
+  center: Point,
+  p: Plan,
+  frame: Frame,
+  radius: number,
+  initial: boolean,
+  generation: number,
+  serial: () => number,
+) {
+  const flight = frame.height > 95;
+  const scale =
+    (frame.eco ? 0.48 : frame.compact ? 0.7 : 1) *
+    Math.min(1.3, Math.sqrt(p.density));
+  const factor =
+    p.phase === 0 ? 0.14 : p.phase === 1 ? 0.55 : p.phase === 6 ? 0.48 : 1;
+  const maxMotor = Math.round((flight ? 255 : 95) * scale * factor),
+    maxPeople = Math.round(
+      (flight ? 120 : 152) * scale * factor * (p.rain ? 0.62 : 1),
+    );
+  const index = space();
+  let animals = 0;
+  const counts = { cat: 0, dog: 0, cow: 0, goat: 0 };
+  const animalCap = frame.eco ? 1 : frame.compact ? 2 : 4;
+  let motors = 0,
+    people = 0;
+  function insert(a: Rider) {
+    if (isAnimal(a.kind)) {
+      counts[a.kind]++;
+      animals++;
+    }
+    if (a.motor) motors++;
+    else people++;
+    index.insert(a);
+  }
+  for (const a of actors) insert(a);
+  const next = candidates(net, center, radius, p, generation, flight);
+  const neighbors: Rider[] = [];
+  for (const c of next) {
+    if (c.edge.kind === 0 ? motors >= maxMotor : people >= maxPeople) continue;
+    if (!initial && c.d < Math.min(65, radius * 0.47)) {
+      const pos = at(c.edge, c.s);
+      const theta = (frame.heading * Math.PI) / 180;
+      if (
+        distance(frame, pos) < 12 ||
+        (pos.x - frame.x) * Math.sin(theta) +
+          (pos.y - frame.y) * Math.cos(theta) >
+          -1
+      )
+        continue;
+    }
+    if (
+      !initial &&
+      generation > 0 &&
+      random(c.lane) < (c.edge.kind === 0 ? 0.81 : 0.7)
+    )
+      continue;
+    let a = spawn(
+      c,
+      p,
+      serial(),
+      net,
+      pool.pop(),
+      kindFor(c, p, animals < animalCap ? counts : undefined),
+    );
+    if (
+      a.motor &&
+      (!a.target || net.remaining(minLane(a.width), c.edge.id) - c.s < 165) &&
+      c.edge.width > 4
+    ) {
+      const smallAuto =
+        c.edge.width >= 5.6 &&
+        a.width > 1.8 &&
+        net.remaining(5.6, c.edge.id) - c.s > 165 &&
+        random(c.seed + 893) < 0.6;
+      a = spawn(
+        c,
+        p,
+        a.id,
+        net,
+        a,
+        smallAuto ? "auto" : vehicle(p, 4, 0, c.edge.zone, c.seed),
+      );
+    }
+    const padding = a.motor ? 5 : c.group ? 0.23 : 1;
+    if (
+      (a.motor &&
+        (!a.target || net.remaining(minLane(a.width), c.edge.id) - c.s < 38)) ||
+      (frame.walk && clearance(frame, a) < 2.8) ||
+      index
+        .around(a, neighbors)
+        .some(
+          (b) => overlaps(a, b) || clearance(b, a) < padding + b.length * 0.45,
+        )
+    ) {
+      pool.push(a);
+      continue;
+    }
+    actors.push(a);
+    insert(a);
+    if (motors >= maxMotor && people >= maxPeople) break;
+  }
+}

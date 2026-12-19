@@ -1,0 +1,135 @@
+import { useShallow } from "zustand/react/shallow";
+import type { Telemetry } from "./engine/telemetry";
+import { defaults, savePreferences, type Preferences } from "./preferences";
+import { create } from "zustand";
+import type { District } from "./data";
+import type { Season, Weather } from "./climate";
+import type { createNavigation } from "./engine/navigation";
+
+export type Conditions = {
+  time: number | null;
+  now: number;
+  season: Season;
+  weather: Weather;
+  wind: number;
+  water: boolean;
+  shadows: boolean;
+  quality: "Auto" | "High" | "Eco";
+};
+type Atlas = Conditions & {
+  activity?: import("./engine/living/types").Counts;
+  replay: number;
+  preferences: Preferences;
+  hidden: boolean;
+  panel: "Settings" | "Places" | "Environment" | "Controls" | "Sources" | null;
+  lastPlace?: string;
+  data?: District;
+  nav?: ReturnType<typeof createNavigation>;
+  status: string;
+  failed: boolean;
+  thirdPerson: boolean;
+  falling: boolean;
+  walk: boolean;
+  immersion: number;
+  switching: boolean;
+  x: number;
+  y: number;
+  altitude: number;
+  heading: number;
+  blocked: boolean;
+  telemetry?: Telemetry;
+  fps: number;
+  scale: number;
+  memory: number;
+  sun: number;
+  selection: string;
+};
+export const useAtlas = create<Atlas>(() => ({
+  preferences: defaults,
+  replay: 0,
+  hidden: false,
+  panel: null,
+  status: "Loading HSR Layout",
+  failed: false,
+  thirdPerson: false,
+  falling: false,
+  walk: false,
+  immersion: 0,
+  switching: false,
+  now: 0,
+  time: null,
+  season: "Winter",
+  weather: "Clear",
+  wind: 3,
+  water: true,
+  shadows: true,
+  quality: "Auto",
+  x: 0,
+  y: 0,
+  altitude: 0,
+  heading: 0,
+  blocked: false,
+  fps: 0,
+  scale: 1,
+  memory: 0,
+  sun: 0,
+  selection: "",
+}));
+export const patch = useAtlas.setState;
+export async function switchMode(walk: boolean) {
+  const { nav, switching } = useAtlas.getState();
+  if (!nav || switching) return;
+  patch({ switching: true, panel: null, selection: "" });
+  try {
+    await nav.mode(walk);
+    patch({ walk });
+  } catch {
+    patch({
+      selection: "Walking unavailable. Retry after checking your connection.",
+    });
+  } finally {
+    patch({ switching: false });
+  }
+}
+
+export const swimPlace = "Agara Lake · swim";
+export async function enterLake() {
+  const { nav, switching, wind } = useAtlas.getState();
+  if (!nav || switching) return;
+  patch({ switching: true, panel: null, selection: "", water: true });
+  try {
+    nav.weather(true, wind);
+    await nav.swim(-40.46, 389.16, 135);
+    patch({ walk: true, thirdPerson: true, lastPlace: swimPlace });
+  } catch {
+    patch({ selection: "Could not enter the lake. Try again." });
+  } finally {
+    patch({ switching: false });
+  }
+}
+
+export function updatePreferences(values: Partial<Preferences>) {
+  const preferences = { ...useAtlas.getState().preferences, ...values };
+  savePreferences(preferences);
+  patch({ preferences });
+}
+
+export function useConditions() {
+  return useAtlas(
+    useShallow((s) => ({
+      time: s.time,
+      now: s.now,
+      sun: Math.round(s.sun),
+      season: s.season,
+      weather: s.weather,
+      wind: s.wind,
+      shadows: s.shadows,
+      water: s.water,
+      quality: s.quality,
+      fps: s.fps,
+      memory: s.memory,
+      scale: s.scale,
+      telemetry: s.telemetry,
+    })),
+  );
+}

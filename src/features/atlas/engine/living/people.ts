@@ -1,0 +1,156 @@
+import type { Illuminate } from "./street-light";
+import type { Matrix4, Scene, Model, CustomShader } from "cesium";
+import type { Library } from "../environment";
+import { poses, type Motion } from "./poses";
+import { wardrobe } from "./wardrobe";
+import { appearance } from "./people-style";
+import type { Actor } from "./types";
+
+type Look = ReturnType<typeof appearance>;
+type Slot = Motion & {
+  profile: string;
+  shader: CustomShader;
+  model?: Model;
+  owner?: number;
+  used: number;
+  look: Look;
+};
+
+export function people(
+  C: Library,
+  scene: Scene,
+  frame: Matrix4,
+  signal: AbortSignal,
+  floor: (x: number, y: number) => number,
+  illuminate: Illuminate,
+) {
+  const { Cartesian3: V } = C;
+  const pool: Slot[] = [];
+  const lightColour = new V();
+  const animate = poses(C, frame, floor);
+  const failed = new Set<string>();
+  let tick = 0;
+  const displayed = new Set<number>();
+  function dispose(slot: Slot) {
+    if (slot.model && !scene.isDestroyed()) scene.primitives.remove(slot.model);
+    if (!slot.shader.isDestroyed()) slot.shader.destroy();
+  }
+  signal.addEventListener(
+    "abort",
+    () => {
+      pool.forEach(dispose);
+      pool.length = 0;
+    },
+    { once: true },
+  );
+  async function load(slot: Slot) {
+    try {
+      const body = await C.Model.fromGltfAsync({
+        url: "/atlas/people-" + slot.profile + ".glb",
+        customShader: slot.shader,
+        upAxis: C.Axis.Z,
+        forwardAxis: C.Axis.X,
+        allowPicking: false,
+        shadows: C.ShadowMode.ENABLED,
+      });
+      if (signal.aborted || scene.isDestroyed()) {
+        body.destroy();
+        return;
+      }
+      body.show = false;
+      slot.model = scene.primitives.add(body);
+    } catch {
+      if (signal.aborted) return;
+      failed.add(slot.profile);
+      pool.splice(pool.indexOf(slot), 1);
+      dispose(slot);
+    }
+  }
+  function assign(a: Actor) {
+    const look = appearance(a.seed, a.kind);
+    if (failed.has(look.profile)) return;
+    let slot = pool.find((p) => p.used !== tick && p.profile === look.profile);
+    if (!slot) {
+      if (pool.length >= 26) {
+        const oldest = pool
+          .filter((p) => p.model && p.used !== tick)
+          .sort((x, y) => x.used - y.used)[0];
+        if (!oldest) return;
+        dispose(oldest);
+        pool.splice(pool.indexOf(oldest), 1);
+      }
+      slot = {
+        profile: look.profile,
+        look,
+        shader: wardrobe(C),
+        used: tick,
+      };
+      pool.push(slot);
+      void load(slot);
+    }
+    slot.look = look;
+    slot.owner = a.id;
+    const patterned = look.profile === "kurta" || look.profile === "shopper";
+    const stubble = ["office", "casual", "delivery"].includes(look.profile);
+    slot.shader.setUniform(
+      "u_style",
+      new V(
+        patterned
+          ? 3
+          : ["delivery", "runner"].includes(look.profile)
+            ? 0
+            : (a.seed >>> 5) % 3,
+        ((a.seed >>> 4) & 31) / 31,
+        stubble ? ((a.seed >>> 12) & 7) / 7 : 0,
+      ),
+    );
+    slot.shader.setUniform("u_shape", new V(...look.shape));
+    const dye = (hex: string) =>
+      new V(
+        ...[1, 3, 5].map(
+          (i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2,
+        ),
+      );
+    for (const key of ["top", "skin", "bottom", "accent", "hair"] as const)
+      slot.shader.setUniform("u_" + key, dye(look[key]));
+    return slot;
+  }
+  return (
+    actors: readonly Actor[],
+    seconds: number,
+    daylight: number,
+    rain: boolean,
+  ): ReadonlySet<number> => {
+    displayed.clear();
+    if (signal.aborted) return displayed;
+    tick++;
+    // Reserve returning actors first so a distance-sort change won't reload them.
+    for (const slot of pool) {
+      if (slot.model) slot.model.show = false;
+      if (actors.some((a) => a.id === slot.owner)) slot.used = tick;
+    }
+    let loads = 0;
+    for (const a of actors) {
+      let slot = pool.find((p) => p.owner === a.id);
+      if (!slot && loads < 3) {
+        slot = assign(a);
+        if (slot && !slot.model) loads++;
+      }
+      if (!slot) continue;
+      slot.used = tick;
+      const body = slot.model;
+      if (!body?.ready) continue;
+      const light = 0.55 + daylight * 2;
+      body.lightColor = V.fromElements(light, light, light, lightColour);
+      slot.shader.setUniform("u_fill", 0.025 + 0.185 * daylight);
+      const partner = a.group
+        ? actors.find((b) => b.group === a.group && b.id !== a.id)
+        : undefined;
+      illuminate(a, slot.shader);
+      animate(body, slot, a, seconds, rain, partner);
+      body.show = true;
+      displayed.add(a.id);
+    }
+    return displayed;
+  };
+}

@@ -1,0 +1,64 @@
+import type { Matrix4, Scene } from "cesium";
+import type { District } from "../data";
+import { patch, useAtlas } from "../store";
+import type { Library } from "./environment";
+
+export function buildingAt(data: District, x: number, y: number) {
+  return data.buildings.find(({ ring }) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [a, b] = ring[i],
+        [c, d] = ring[j];
+      if (b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b))
+        inside = !inside;
+    }
+    return inside;
+  });
+}
+export function picking(
+  C: Library,
+  scene: Scene,
+  frame: Matrix4,
+  data: District,
+  signal: AbortSignal,
+) {
+  const inverse = C.Matrix4.inverseTransformation(frame, new C.Matrix4());
+  let startX = 0,
+    startY = 0;
+  const canvas = scene.canvas;
+  canvas.addEventListener(
+    "pointerdown",
+    (event) => {
+      startX = event.clientX;
+      startY = event.clientY;
+    },
+    { signal },
+  );
+  canvas.addEventListener(
+    "click",
+    (event) => {
+      if (
+        useAtlas.getState().walk ||
+        !scene.pickPositionSupported ||
+        Math.hypot(event.clientX - startX, event.clientY - startY) > 4
+      )
+        return;
+      const pos = scene.pickPosition(
+        new C.Cartesian2(event.offsetX, event.offsetY),
+      );
+      if (!pos) return;
+      const local = C.Matrix4.multiplyByPoint(inverse, pos, new C.Cartesian3());
+      const building = buildingAt(data, local.x, local.y);
+      const label =
+        building?.flag === "source"
+          ? "source height"
+          : building?.flag === "levels"
+            ? "from floor count"
+            : "estimated height";
+      patch({
+        selection: building ? `Building · ${building.height} m · ${label}` : "",
+      });
+    },
+    { signal },
+  );
+}

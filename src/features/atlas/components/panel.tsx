@@ -1,0 +1,114 @@
+import { Settings } from "./settings";
+import { Controls } from "./controls";
+import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
+import { patch } from "../store";
+import { ConditionsPanel } from "./conditions";
+import { Places } from "./places";
+export function Panel({ title }: { title: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      className="fixed inset-auto top-4 right-4 max-h-[calc(100dvh-2rem)] w-96 max-w-[calc(100vw-2rem)] overscroll-contain surface px-5 pb-5 text-snow backdrop:bg-black/15"
+      aria-label={title}
+      onClose={(event) => {
+        event.currentTarget
+          .closest("main")
+          ?.querySelector("canvas")
+          ?.focus({ preventScroll: true });
+        patch({ panel: null });
+      }}
+      onClick={(e) => {
+        if (
+          e.target === e.currentTarget &&
+          (e.clientX < e.currentTarget.getBoundingClientRect().left ||
+            e.clientX > e.currentTarget.getBoundingClientRect().right ||
+            e.clientY > e.currentTarget.getBoundingClientRect().bottom ||
+            e.clientY < e.currentTarget.getBoundingClientRect().top)
+        )
+          dialog.current?.close();
+      }}
+    >
+      <div className="sticky top-0 z-10 mb-2 flex items-center justify-between bg-ink py-2">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <button
+          aria-label="Close"
+          className="tool"
+          onClick={() => dialog.current?.close()}
+        >
+          <X size={19} />
+        </button>
+      </div>
+      {title === "Environment" && <ConditionsPanel />}
+      {title === "Places" && <Places />}
+      {title === "Settings" && <Settings />}
+      {title === "Controls" && <Controls />}
+      {title === "Sources" && (
+        <div className="grid gap-4 leading-relaxed">
+          <p>HSR Layout · Bengaluru, India</p>
+          <p>
+            Rendered with{" "}
+            <a className="text-sun underline" href="/cesium/LICENSE.md">
+              CesiumJS
+            </a>
+            . Surface textures by Charlotte Baglioni, Rob Tuytel and Amal Kumar
+            via{" "}
+            <a
+              className="text-sun underline"
+              href="https://polyhaven.com/license"
+            >
+              Poly Haven (CC0)
+            </a>
+            .
+          </p>
+          <p>
+            Head geometry from the{" "}
+            <a
+              className="text-sun underline"
+              href="https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj"
+            >
+              MakeHuman CC0 base mesh
+            </a>
+            .
+          </p>
+          <p>
+            © OpenStreetMap contributors and Overture Maps Foundation. Includes
+            Google Open Buildings and Microsoft Global ML Building Footprints.{" "}
+            <a
+              className="text-sun underline"
+              href="https://opendatacommons.org/licenses/odbl/1-0/"
+            >
+              ODbL 1.0
+            </a>
+          </p>
+          <p>
+            Building outlines and roads come from mapped data. Most heights,
+            façades, rooftop details, street widths, trees, railings, parked
+            vehicles and other fixtures are inferred. Street activity, transit
+            schedules and shop hours are simulated.
+          </p>
+          <a className="text-sun underline" href="/atlas/data.json" download>
+            Download district database
+          </a>
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-sun underline">
+            <a href="/atlas/life.json" download>
+              Street network
+            </a>
+            <a href="/atlas/metro.json" download>
+              Rail alignment
+            </a>
+          </div>
+          <p className="text-xs text-mist">
+            Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014
+            and © Airbus Defence and Space GmbH 2014–2018, provided under
+            COPERNICUS by the European Union and ESA. All rights reserved.
+          </p>
+        </div>
+      )}
+    </dialog>
+  );
+}

@@ -1,0 +1,233 @@
+import { expect, it } from "vitest";
+import { junctionLimit } from "./junctions";
+import { network } from "./network";
+import { spawn } from "./population";
+import { schedule } from "./schedule";
+import { overlaps, safeSpeed } from "./spacing";
+import { move } from "./routing";
+
+const net = network([
+  [
+    0,
+    0,
+    8,
+    [
+      [0, -30],
+      [0, 30],
+    ],
+    [],
+  ],
+  [
+    2,
+    0,
+    2,
+    [
+      [-5, 0],
+      [5, 0],
+    ],
+    [2],
+  ],
+  [
+    1,
+    0,
+    1.2,
+    [
+      [5, 0],
+      [8, 0],
+    ],
+    [],
+  ],
+  [
+    1,
+    0,
+    1.2,
+    [
+      [-8, 0],
+      [-5, 0],
+    ],
+    [1],
+  ],
+]);
+const plan = schedule({
+  ms: Date.parse("2026-12-18T11:59:00+05:30"),
+  profile: "Weekday",
+  rain: false,
+  density: 100,
+});
+
+function pair() {
+  const base = { seed: 3, lane: 2, group: 0, member: 0, d: 0 };
+  const driver = spawn(
+    { ...base, edge: net.edges[0], s: 24 },
+    plan,
+    1,
+    net,
+    undefined,
+    "taxi",
+  );
+  const walker = spawn(
+    { ...base, edge: net.edges[1], s: 1.5 },
+    plan,
+    2,
+    net,
+    undefined,
+    "office",
+  );
+  return { driver, walker };
+}
+
+it("queues on the footway when the opposite kerb is blocked", () => {
+  const { walker } = pair();
+  const waiting = spawn(
+    { edge: net.edges[3], s: 2.4, seed: 5, lane: 2, group: 0, member: 0, d: 0 },
+    plan,
+    3,
+    net,
+    undefined,
+    "office",
+  );
+  walker.x = 4.8;
+  walker.s = 9.8;
+  walker.speed = 0;
+  expect(safeSpeed(waiting, [walker], undefined, 1.4, false, 0.05)).toBe(0);
+  walker.speed = 1.4;
+  expect(safeSpeed(waiting, [walker], undefined, 1.4, false, 0.05)).toBe(1.4);
+});
+
+it("brakes before a pedestrian reaches the traffic lane at a zebra", () => {
+  const { driver, walker } = pair();
+  driver.speed = 3;
+  walker.speed = 1.4;
+  expect(safeSpeed(driver, [walker], undefined, 6, false, 0.05)).toBeLessThan(
+    3,
+  );
+});
+
+it("lets a vehicle already astride the zebra clear, then lets the walker cross", () => {
+  const { driver, walker } = pair();
+  driver.y = -0.5 * driver.length;
+  driver.s = 30 + driver.y;
+  walker.x = -0.5 * driver.width - 0.3;
+  walker.s = 5 + walker.x;
+  driver.speed = walker.speed = 0;
+  for (let i = 0; i < 140; i++) {
+    for (const a of [driver, walker]) {
+      const other = a === driver ? walker : driver;
+      const speed = safeSpeed(
+        a,
+        [other],
+        undefined,
+        a.motor ? 3 : 1.4,
+        false,
+        0.05,
+      );
+      a.speed = Math.min(speed, a.speed + 0.1);
+      if (
+        !move(
+          a,
+          a.speed * 0.05,
+          net,
+          plan,
+          (p, yaw) => !overlaps({ ...a, ...p, yaw }, other),
+        )
+      )
+        a.speed = 0;
+    }
+    expect(overlaps(driver, walker)).toBe(false);
+  }
+  expect(walker.x).toBeGreaterThan(4);
+  expect(driver.y).toBeGreaterThan(5);
+});
+
+const merge = network([
+  [
+    0,
+    0,
+    8,
+    [
+      [-4, -20],
+      [-4, 0],
+    ],
+    [2],
+  ],
+  [
+    0,
+    0,
+    8,
+    [
+      [4, -20],
+      [4, 0],
+    ],
+    [2],
+  ],
+  [
+    0,
+    0,
+    8,
+    [
+      [0, 5],
+      [0, 32],
+    ],
+    [],
+  ],
+]);
+
+function approach(edge: number, s: number, kind = "taxi") {
+  const candidate = {
+    seed: 2,
+    lane: 2,
+    group: 0,
+    member: 0,
+    d: 0,
+    edge: merge.edges[edge],
+    s,
+  };
+  const vehicle = spawn(candidate, plan, edge + 1, merge, undefined, kind);
+  vehicle.speed = 0;
+  return vehicle;
+}
+
+it("keeps the junction clear when the lead car has left too little room for the follower", () => {
+  const waiting = approach(0, 16);
+  const lead = approach(2, 5.5);
+  expect(junctionLimit(waiting, [lead], 4)).toBe(0);
+  expect(waiting.committed).toBe(false);
+  expect(junctionLimit(waiting, [], 4)).toBe(4);
+});
+
+it("lets the older queue through once and holds the conflicting turn until it clears", () => {
+  const newer = approach(0, 16);
+  const older = approach(1, 16);
+  newer.waiting = 1;
+  older.waiting = 6;
+  expect(junctionLimit(newer, [older], 4)).toBe(0);
+  expect(junctionLimit(older, [newer], 4)).toBe(4);
+  newer.waiting = 10;
+  expect(junctionLimit(newer, [older], 4)).toBe(0);
+  for (let i = 0; i < 100; i++) {
+    move(older, 0.2, merge, plan, () => true);
+  }
+  expect(older.edge).toBe(merge.edges[2]);
+  expect(older.committed).toBe(false);
+  expect(junctionLimit(newer, [older], 4)).toBe(4);
+});
+
+it("does not deadlock a merge when the earlier vehicle has just received its tick", () => {
+  const first = approach(0, 16);
+  const second = approach(1, 16);
+  first.waiting = second.waiting = 2.1;
+  expect(junctionLimit(second, [first], 4)).toBe(0);
+  second.waiting += 0.05;
+  expect(junctionLimit(first, [second], 4)).toBe(4);
+});
+
+it("reserves the next full opening for waiting freight when smaller vehicles fit first", () => {
+  const truck = approach(0, 14.5, "tipper");
+  const taxi = approach(1, 16);
+  const partial = approach(2, 8);
+  truck.waiting = 6;
+  expect(junctionLimit(truck, [taxi, partial], 4)).toBe(0);
+  expect(junctionLimit(taxi, [truck, partial], 4)).toBe(0);
+  expect(junctionLimit(truck, [taxi], 4)).toBe(4);
+  expect(junctionLimit(taxi, [truck], 4)).toBe(0);
+});

@@ -1,0 +1,289 @@
+import { animalPace, isAnimal } from "./animals";
+import { localAccess } from "./access";
+import { queued, tryPass } from "./passing";
+import { junctionLimit } from "./junctions";
+import { angle, distance, type Network } from "./network";
+import { replenish } from "./population";
+import { collect, move, nextBend, reconsider, type Rider } from "./routing";
+import { schedule, zones, type Plan } from "./schedule";
+import { clearance, overlaps, playerBox, safeSpeed, space } from "./spacing";
+import type { Frame, Point } from "./types";
+
+const dt = 1 / 20;
+function limit(a: Rider, plan: Plan) {
+  if (a.exit || a.pause > 0) return 0;
+  if (isAnimal(a.kind) && a.edge.kind === 1 && a.edge.id >= 0)
+    return a.cruise * animalPace(a.kind, a.life, a.seed);
+  if (a.pass) return Math.min(1.35, a.cruise);
+  if (!a.motor) return a.cruise * (a.edge.kind === 2 ? 1.12 : 1);
+  const left = a.edge.length - a.s;
+  const road = a.edge.width;
+  let target = Math.min(a.cruise, road < 5 ? 3.5 : road < 7 ? 4.9 : 8.4);
+  if (left < 13 || a.edge.id < 0) {
+    const turning = Math.abs(a.turn) > 0.3;
+    const corner = a.target ? (turning ? 2.25 : 4.5) : 0;
+    target = Math.min(
+      target,
+      Math.sqrt(corner * corner + (a.edge.id < 0 ? 0 : 4.8 * left)),
+    );
+  }
+  if (a.length > 5) target = Math.min(target, 6.3);
+  if (plan.rain) target *= 0.91;
+  return target;
+}
+
+export function simulation(graph: Network) {
+  const net = localAccess(graph);
+  const active: Rider[] = [],
+    pool: Rider[] = [],
+    neighbors: Rider[] = [];
+  const index = space();
+  let serial = 0,
+    ticks = 0,
+    carry = 0,
+    generation = 0;
+  let lastKey = "",
+    lastAnchor: Point | undefined;
+  let plan: Plan | undefined;
+  let radius = 0;
+  const next = () => ++serial;
+  function recycle(i: number) {
+    const a = active[i];
+    const b = active.pop();
+    if (b && b !== a) active[i] = b;
+    pool.push(a);
+  }
+  function populate(view: Frame, p: Plan, reset: boolean, refresh: boolean) {
+    const flight = view.height > 95;
+    const yaw = (view.heading * Math.PI) / 180;
+    const forward = flight ? Math.min(600, view.height * 1.42) : 0;
+    const center = {
+      x: view.x - Math.sin(-yaw) * forward,
+      y: view.y + Math.cos(yaw) * forward,
+    };
+    radius = flight
+      ? Math.min(790, view.height * 1.38 + 140)
+      : view.compact || view.eco
+        ? 128
+        : 186;
+    const relocated =
+      !lastAnchor || distance(center, lastAnchor) > radius * 0.68;
+    const changed =
+      !lastAnchor || distance(center, lastAnchor) > Math.min(35, radius * 0.19);
+    if (!reset && !refresh && !changed) return;
+    for (let i = active.length - 1; i >= 0; i--) {
+      const a = active[i],
+        d = distance(a, center);
+      const ahead =
+        (a.x - view.x) * Math.sin(yaw) + (a.y - view.y) * Math.cos(yaw);
+      const outside = d > 78 || (ahead < 0.47 * d && d > 12);
+      const spent = a.exit || a.life > 150 || a.waiting > 10;
+      if (reset || d > radius * 1.12 || (outside && spent)) recycle(i);
+    }
+    if (reset || changed) net.focus(center);
+    if (p.density > 0)
+      replenish(
+        active,
+        pool,
+        net,
+        center,
+        p,
+        view,
+        radius,
+        reset || relocated,
+        generation,
+        next,
+      );
+    lastAnchor = center;
+  }
+  function step(view: Frame, p: Plan) {
+    ticks++;
+    if (ticks % 120 === 0) generation++;
+    if (ticks % 10 === 0) populate(view, p, false, ticks % 120 === 0);
+    const player = view.walk ? playerBox(view) : undefined;
+    // One scratch footprint and collision callback per tick. move() is
+    // synchronous and the same neighbourhood buffer is reused each time.
+    const box = { x: 0, y: 0, yaw: 0, width: 0, length: 0 };
+    function allowed(position: Point, yaw: number, a: Rider) {
+      box.x = position.x;
+      box.y = position.y;
+      box.yaw = yaw;
+      box.width = a.width;
+      box.length = a.length;
+      if (
+        player &&
+        overlaps(box, player) &&
+        (!overlaps(a, player) || clearance(player, box) < clearance(player, a))
+      )
+        return false;
+      for (const b of neighbors) if (overlaps(box, b)) return false;
+      return true;
+    }
+    index.clear();
+    for (const a of active) index.insert(a);
+    for (const a of active) {
+      a.previousTravel = a.travel;
+      a.oldX = a.x;
+      a.oldY = a.y;
+      a.oldYaw = a.yaw;
+      a.life += dt;
+      a.pause = Math.max(0, a.pause - dt);
+      const left = a.edge.length - a.s;
+      if (a.exit) {
+        a.speed = 0;
+        continue;
+      }
+      if (a.motor && a.pause === 0) collect(a);
+      // Steering may run less frequently. Keep physical separation at 20 Hz,
+      // including for a bus entering the viewer's street from the far field.
+      const d2 = (a.x - view.x) ** 2 + (a.y - view.y) ** 2 + view.height ** 2;
+      const stride = d2 > 150 ** 2 ? 4 : d2 > 80 ** 2 ? 2 : 1;
+      const nearby = index.around(a, neighbors);
+      if (ticks === 1 || (ticks + a.seed) % stride === 0) {
+        if (player && a.pause === 0) tryPass(a, view, nearby);
+        a.turn = nextBend(a);
+        a.desired = safeSpeed(
+          a,
+          nearby,
+          player,
+          junctionLimit(a, nearby, limit(a, p)),
+          p.rain,
+          dt * stride,
+        );
+      }
+      const target =
+        a.pause > 0
+          ? 0
+          : Math.min(a.desired, Math.sqrt(4.9 * Math.max(0, a.pickup - a.s)));
+      const rate = a.motor
+        ? target < a.speed
+          ? p.rain
+            ? 3.5
+            : 5.2
+          : 1.75
+        : 2.95;
+      const speed =
+        a.speed + Math.max(-rate * dt, Math.min(rate * dt, target - a.speed));
+      a.braking = a.motor && (speed < a.speed - 0.04 || speed < 0.1);
+      a.speed = speed;
+      if (a.pause > 0) continue;
+      const moved = move(
+        a,
+        a.pass ? speed * dt : Math.min(left, speed * dt),
+        net,
+        p,
+        allowed,
+      );
+      if (!moved) {
+        a.speed = 0;
+        a.braking = a.motor;
+      }
+      const resting =
+        isAnimal(a.kind) && a.edge.kind === 1 && limit(a, p) === 0;
+      a.waiting = !resting && a.speed < 0.075 ? a.waiting + dt : 0;
+      if (
+        a.motor
+          ? a.waiting > 4 && Math.round(a.waiting / dt) % 80 === 0
+          : a.waiting >= 2.5 + (a.seed % 12) * 0.1
+      ) {
+        if (player && !a.motor && queued(a, player, nearby, dt)) continue;
+        reconsider(a, net, p);
+      }
+    }
+  }
+  function advance(view: Frame, elapsed: number) {
+    const key = [
+      view.manual ? view.ms : "live",
+      view.profile,
+      view.rain,
+      view.density,
+      view.replay,
+      view.height > 95,
+      view.compact,
+      view.eco,
+    ].join("/");
+    const reset = key !== lastKey;
+    const window = Math.floor((view.ms + 19800000) / 900000);
+    if (!plan || reset || plan.window !== window) plan = schedule(view);
+    if (reset) {
+      ticks = carry = generation = 0;
+      lastKey = key;
+      lastAnchor = undefined;
+      populate(view, plan, true, true);
+    } else if (
+      lastAnchor &&
+      distance(view, lastAnchor) > radius * 0.64 &&
+      view.height <= 95
+    ) {
+      populate(view, plan, false, true);
+    }
+    const firstTick = ticks;
+    carry += Math.max(0, Math.min(0.2, elapsed));
+    while (carry >= dt - 1e-9) {
+      step(view, plan);
+      carry -= dt;
+    }
+    return {
+      actors: active,
+      steps: ticks - firstTick,
+      alpha: Math.max(0, carry / dt),
+      seconds: ticks * dt + carry,
+      plan,
+      pool: active.length + pool.length,
+    };
+  }
+  function blocks(from: Point, to: Point) {
+    const proposed = playerBox(to);
+    for (const a of active) {
+      if (Math.abs(to.x - a.x) > 9 || Math.abs(to.y - a.y) > 9) continue;
+      // Use the same footprint in both directions. A player who spawned
+      // inside a body must still be able to move away from it.
+      if (
+        overlaps(a, proposed) &&
+        (!overlaps(a, playerBox(from)) || clearance(to, a) < clearance(from, a))
+      )
+        return true;
+    }
+    return false;
+  }
+  // Derive the label from local paths so a passing jogger cannot change it.
+  function district(view: Point) {
+    let best = 42,
+      name = "Local streets";
+    const preference = [0, 4, 3, 5, 4, 4, 10];
+    for (const id of net.nearby(view, 42)) {
+      const e = net.edges[id];
+      if (e.kind === 2) continue;
+      const line = e.line;
+      for (let i = 1; i < line.length; i++) {
+        const [x, y] = line[i - 1],
+          dx = line[i][0] - x,
+          dy = line[i][1] - y;
+        const fraction = Math.min(
+          1,
+          Math.max(
+            0,
+            ((view.x - x) * dx + (view.y - y) * dy) /
+              Math.max(0.001, dx * dx + dy * dy),
+          ),
+        );
+        const d =
+          Math.hypot(view.x - x - fraction * dx, view.y - y - fraction * dy) -
+          preference[e.zone];
+        if (d < best) {
+          name = zones[e.zone];
+          best = d;
+        }
+      }
+    }
+    return name;
+  }
+  return { advance, blocks, district };
+}
+export function interpolate(a: Rider, alpha: number) {
+  return {
+    x: a.oldX + (a.x - a.oldX) * alpha,
+    y: a.oldY + (a.y - a.oldY) * alpha,
+    yaw: a.oldYaw + angle(a.yaw - a.oldYaw) * alpha,
+  };
+}

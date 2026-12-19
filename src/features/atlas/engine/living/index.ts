@@ -1,0 +1,92 @@
+import type { Streetscape } from "./skyline";
+import { isAnimal } from "./animals";
+import type { Deck } from "../navigation/viaduct";
+import type { CustomShader, Matrix4, Scene } from "cesium";
+import type { Library } from "../environment";
+import { prepareNetwork } from "./network";
+import { renderer } from "./render";
+import { simulation } from "./simulation";
+import type { Frame, Point, Counts } from "./types";
+import { metro } from "./metro";
+
+export function cityLife(
+  C: Library,
+  scene: Scene,
+  frame: Matrix4,
+  data: Streetscape,
+  signal: AbortSignal,
+  deck: Deck,
+  shader: CustomShader,
+  extras: unknown,
+) {
+  const draw = renderer(C, scene, frame, signal, data, shader, extras);
+  const trains = metro(C, scene, frame, signal, deck);
+  let sim: ReturnType<typeof simulation> | undefined;
+  let summary: Counts = {
+    people: 0,
+    motors: 0,
+    near: 0,
+    crossings: 0,
+    pool: 0,
+    phase: "Preparing streets",
+    district: "",
+    tickMs: 0,
+    loaded: false,
+  };
+  async function init() {
+    const response = await fetch("/atlas/life.json", { signal });
+    if (!response.ok) throw Error("Street network unavailable");
+    const input: unknown = await response.json();
+    if (!signal.aborted) sim = simulation(await prepareNetwork(input, signal));
+  }
+  void init().catch((error: unknown) => {
+    if (signal.aborted) return;
+    summary = { ...summary, phase: "Street activity unavailable" };
+    console.warn("Atlas could not prepare local paths", error);
+  });
+  let last = 0.4,
+    tickCost = 0,
+    tickCount = 0;
+  function step(elapsed: number, view: Frame, day: number) {
+    const start = performance.now();
+    if (!sim) return;
+    const { actors, plan, alpha, seconds, pool, steps } = sim.advance(
+      view,
+      elapsed,
+    );
+    if (steps) {
+      tickCost += performance.now() - start;
+      tickCount += steps;
+    }
+    const near = draw(actors, alpha, view, seconds, day);
+    trains(view, seconds, view.ms, day, view.density > 0);
+    last += elapsed;
+    if (last > 0.35 || !summary.loaded) {
+      let animals = 0,
+        motors = 0,
+        crossings = 0;
+      for (const a of actors) {
+        if (isAnimal(a.kind)) animals++;
+        if (a.motor) motors++;
+        if (a.edge.kind === 2) crossings++;
+      }
+      summary = {
+        people: actors.length - motors - animals,
+        motors,
+        near,
+        crossings,
+        phase: plan.name,
+        district: sim.district(view),
+        pool,
+        tickMs: tickCount ? tickCost / tickCount : 0,
+        loaded: true,
+      };
+      last = tickCount = tickCost = 0;
+    }
+  }
+  return {
+    step,
+    blocks: (a: Point, b: Point) => sim?.blocks(a, b) ?? false,
+    stats: () => summary,
+  };
+}

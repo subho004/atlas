@@ -1,0 +1,303 @@
+import { cityLife } from "./living";
+import { viaduct } from "./navigation/viaduct";
+import { createTelemetry } from "./telemetry";
+import { pilot } from "./pilot";
+import { readPreferences } from "../preferences";
+import { picking } from "./pick";
+import { foliage } from "./foliage";
+import { climate } from "../climate";
+import { loadDistrict } from "../data";
+import { patch, useAtlas } from "../store";
+import { environment, type Library } from "./environment";
+import { createNavigation } from "./navigation";
+import { governor } from "./quality";
+import { ground } from "./terrain";
+
+export function start(element: HTMLElement, C: Library) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const now = Date.now();
+  patch({ ...climate(now), now, preferences: readPreferences() });
+  C.CreditDisplay.cesiumCredit = new C.Credit("");
+  const widget = new C.CesiumWidget(element, {
+    creditContainer: document.createElement("div"),
+    baseLayer: false,
+    globe: false,
+    skyAtmosphere: new C.SkyAtmosphere(),
+    scene3DOnly: true,
+    useDefaultRenderLoop: false,
+    showRenderLoopErrors: false,
+    shouldAnimate: false,
+    orderIndependentTranslucency: false,
+    msaaSamples: 1,
+  });
+  const { scene, canvas, camera } = widget;
+  scene.screenSpaceCameraController.enableInputs = false;
+  scene.highDynamicRange = false;
+  scene.postProcessStages.fxaa.enabled = true;
+  canvas.tabIndex = -1;
+  camera.frustum.near = 0.12;
+  const frame = C.Transforms.eastNorthUpToFixedFrame(
+    C.Cartesian3.fromDegrees(77.64, 12.915, 900),
+  );
+  const narrow = matchMedia("(max-width: 900px)");
+  const sample = governor(narrow.matches);
+  let animation = 0,
+    release = () => {};
+  function fail() {
+    if (!signal.aborted)
+      patch({
+        failed: true,
+        status: "The 3D view stopped. Check WebGL 2 and your connection.",
+      });
+  }
+  let watchdog = window.setTimeout(fail, 45000);
+  canvas.addEventListener("webglcontextlost", fail, { signal });
+  scene.renderError.addEventListener((_: unknown, error: unknown) => {
+    console.error("Atlas scene rendering failed", error);
+    fail();
+  });
+  async function mount() {
+    const [data, deck] = await Promise.all([
+      loadDistrict(signal),
+      viaduct(signal),
+    ]);
+    if (signal.aborted) return;
+    patch({ data, status: "Preparing city tiles" });
+    const env = environment(C, widget, frame, data);
+    release = () => env.shader.destroy();
+    const tiles = await C.Cesium3DTileset.fromUrl("/atlas/tiles/tileset.json", {
+      modelMatrix: frame,
+      shadows: C.ShadowMode.ENABLED,
+      dynamicScreenSpaceError: true,
+      dynamicScreenSpaceErrorDensity: 0.0016,
+      dynamicScreenSpaceErrorFactor: 16,
+      maximumScreenSpaceError: 12,
+      cacheBytes: 128 * 1048576,
+      maximumCacheOverflowBytes: 32 * 1048576,
+    });
+    if (signal.aborted) {
+      tiles.destroy();
+      return;
+    }
+    tiles.customShader = env.shader;
+    const skylight = new C.Cartesian2();
+    scene.primitives.add(tiles);
+    let tileError = false;
+    tiles.tileFailed.addEventListener(() => {
+      if (!initialized && !tileError) {
+        tileError = true;
+        clearTimeout(watchdog);
+        watchdog = window.setTimeout(fail, 5000);
+      }
+      if (initialized)
+        patch({
+          selection: "Some city tiles could not load. Reload to retry.",
+        });
+    });
+    const stats = createTelemetry();
+    let visible = false;
+    tiles.tileVisible.addEventListener(
+      (tile: import("cesium").Cesium3DTile) => {
+        stats.visible(tile);
+        visible = true;
+      },
+    );
+    const life = cityLife(
+      C,
+      scene,
+      frame,
+      data,
+      signal,
+      deck,
+      env.shader,
+      tiles.extras,
+    );
+    const nav = createNavigation(
+      canvas,
+      { ...data, deck },
+      {
+        x: -726,
+        y: -399,
+        altitude: 245,
+        heading: 79,
+        pitch: -27,
+      },
+      life.blocks,
+    );
+    const follow = pilot(C, scene, frame, signal, nav, true);
+    const chase = pilot(C, scene, frame, signal, nav);
+    picking(C, scene, frame, data, signal);
+    const leaves = foliage(C, scene, frame, data, nav.occupied);
+    patch({ nav });
+    release = () => {
+      nav.destroy();
+      env.shader.destroy();
+    };
+    let last = performance.now(),
+      start = last,
+      count = 0,
+      report = last,
+      quality = sample(40, "Auto"),
+      initialized = false;
+    function render(timestamp: number) {
+      try {
+        tick(timestamp);
+      } catch (error) {
+        console.error("Atlas scene update failed", error);
+        fail();
+      }
+    }
+    function tick(timestamp: number) {
+      if (signal.aborted || useAtlas.getState().failed) return;
+      const elapsed = timestamp - last;
+      if (elapsed < 1000 / quality.rate - 1) {
+        animation = requestAnimationFrame(render);
+        return;
+      }
+      last = timestamp;
+      const state = useAtlas.getState();
+      nav.configure(state.preferences);
+      nav.chase(state.thirdPerson);
+      nav.weather(state.water, state.wind);
+      if (camera.frustum instanceof C.PerspectiveFrustum) {
+        camera.frustum.fov = C.Math.toRadians(
+          state.walk ? state.preferences.fov : 60,
+        );
+      }
+      const motion = nav.update(elapsed / 1000);
+      const { x, y, z, blocked, falling } = motion;
+      const walkVisible =
+        state.thirdPerson && state.walk && !motion.transitioning;
+      const walkingView = follow(motion, walkVisible, timestamp);
+      const flyingView = chase(
+        motion,
+        state.thirdPerson && !state.walk && !motion.transitioning,
+        timestamp,
+      );
+      const view = state.walk ? walkingView : flyingView;
+      const destination = C.Matrix4.multiplyByPoint(
+        frame,
+        new C.Cartesian3(view.x, view.y, view.z),
+        new C.Cartesian3(),
+      );
+      camera.setView({
+        destination,
+        orientation: {
+          heading: C.Math.toRadians(view.heading),
+          pitch: C.Math.toRadians(view.pitch),
+          roll: 0,
+        },
+      });
+      const sun = env.sync(state, Math.min(0.1, elapsed / 1000), {
+        ...motion,
+        feetZ: walkVisible ? motion.feetZ : -999,
+      });
+      // The environment probe retains daylight through abrupt clock changes.
+      // Attenuate indirect light separately so wet streets reflect local lamps.
+      const daylight = Math.min(1, Math.max(0, (sun + 7) / 12));
+      tiles.imageBasedLighting.imageBasedLightingFactor =
+        C.Cartesian2.fromElements(
+          0.12 + 0.88 * daylight,
+          (0.025 + 0.975 * daylight) * (state.weather === "Rain" ? 0.58 : 1),
+          skylight,
+        );
+      const height = z - ground(data.ground, x, y);
+      life.step(
+        elapsed / 1000,
+        {
+          x,
+          y,
+          height,
+          heading: view.heading,
+          walk: state.walk && !motion.transitioning,
+          camera: walkVisible ? view : undefined,
+          footBlocked: nav.footBlocked,
+          ms: state.time ?? state.now,
+          manual: state.time !== null,
+          profile: state.preferences.profile,
+          rain: state.weather === "Rain",
+          density: state.preferences.density,
+          compact: narrow.matches,
+          eco: state.quality === "Eco",
+          replay: state.replay,
+        },
+        daylight,
+      );
+      const compactGrass =
+        state.quality === "Auto" && (narrow.matches || quality.scale < 1);
+      leaves(
+        x,
+        y,
+        height,
+        sun,
+        state.season,
+        state.wind,
+        compactGrass ? "Eco" : state.quality,
+        state.weather,
+      );
+      widget.resize();
+      stats.begin(elapsed);
+      widget.render();
+      if (visible && !initialized) {
+        clearTimeout(watchdog);
+        patch({
+          status: "",
+          selection: tileError
+            ? "Some city tiles could not load. Reload to retry."
+            : "",
+        });
+        initialized = true;
+      }
+      count++;
+      if (timestamp - report >= 160) {
+        report = timestamp;
+        patch({
+          x,
+          y,
+          heading: view.heading,
+          blocked,
+          falling,
+          sun,
+          immersion: motion.immersion,
+          activity: life.stats(),
+          altitude: height,
+        });
+      }
+      if (timestamp - start >= 1000) {
+        const fps = Math.round((count * 1000) / (timestamp - start));
+        const telemetry = stats.report();
+        quality = sample(fps, state.quality, telemetry.p95, narrow.matches);
+        widget.resolutionScale = Math.min(
+          quality.scale,
+          Math.sqrt(
+            3700000 / Math.max(1, canvas.clientWidth * canvas.clientHeight),
+          ),
+        );
+        tiles.maximumScreenSpaceError = quality.error;
+        tiles.cacheBytes = quality.bytes;
+        patch({
+          now: Date.now(),
+          fps,
+          telemetry,
+
+          scale: widget.resolutionScale,
+          memory: Math.round(tiles.totalMemoryUsageInBytes / 1048576),
+        });
+        start = timestamp;
+        count = 0;
+      }
+      animation = requestAnimationFrame(render);
+    }
+    animation = requestAnimationFrame(render);
+  }
+  mount().catch(fail);
+  return () => {
+    clearTimeout(watchdog);
+    controller.abort();
+    cancelAnimationFrame(animation);
+    widget.destroy();
+    release();
+    useAtlas.setState(useAtlas.getInitialState(), true);
+  };
+}

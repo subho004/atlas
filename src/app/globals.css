@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import "cesium/Build/Cesium/Widgets/CesiumWidget/CesiumWidget.css";
+@source not "../../public";
+@theme {
+  --color-ink: #101920;
+  --color-mist: #c3cdd3;
+  --color-sun: #ffc558;
+  --color-snow: #f6f8f9;
+  --color-lake: #41849a;
+  --color-road: #60707b;
+  --color-park: #306356;
+}
+@theme inline {
+  --font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+@layer base {
+  body {
+    @apply bg-ink font-sans text-sm text-snow;
+    color-scheme: dark;
+  }
+  button,
+  select,
+  input[type="range"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: wait;
+  }
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  a:focus-visible {
+    outline: 3px solid var(--color-sun);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--color-ink);
+  }
+  svg {
+    flex-shrink: 0;
+  }
+}
+@utility surface {
+  @apply rounded-xl border border-white/15 bg-ink/90 shadow-md backdrop-blur-xl;
+}
+@utility tool {
+  @apply flex min-h-8 min-w-8 items-center justify-center gap-1.5 rounded-lg font-medium transition-colors hover:text-sun aria-pressed:bg-sun aria-pressed:text-ink aria-pressed:hover:text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11;
+}
+@utility field {
+  @apply min-h-11 min-w-0 rounded-xl border border-white/15 bg-ink px-3 text-snow accent-sun;
+}
+@utility inset-hud {
+  inset: max(0.75rem, env(safe-area-inset-top))
+    max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom))
+    max(0.75rem, env(safe-area-inset-left));
+}

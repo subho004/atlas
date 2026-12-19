@@ -127,6 +127,8 @@ export function people(
       if (actors.some((a) => a.id === slot.owner)) slot.used = tick;
     }
     let loads = 0;
+    const shadows = scene.shadowMap;
+    const scatter = shadows.enabled ? daylight * (1 - shadows.darkness) : 0;
     for (const a of actors) {
       let slot = pool.find((p) => p.owner === a.id);
       if (!slot && loads < 3) {
@@ -140,6 +142,7 @@ export function people(
       const light = 0.55 + daylight * 2;
       body.lightColor = V.fromElements(light, light, light, lightColour);
       slot.shader.setUniform("u_fill", 0.025 + 0.185 * daylight);
+      slot.shader.setUniform("u_scatter", scatter);
       const partner = a.group
         ? actors.find((b) => b.group === a.group && b.id !== a.id)
         : undefined;

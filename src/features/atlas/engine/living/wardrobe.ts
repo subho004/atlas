@@ -16,6 +16,7 @@ export function wardrobe(C: Library) {
       u_skin: colour(),
       u_accent: colour(),
       u_hair: colour(),
+      u_tail: colour(),
       u_fabric: colour(),
       u_style: { type: C.UniformType.VEC4, value: new C.Cartesian4() },
       u_shape: colour(),
@@ -24,6 +25,7 @@ export function wardrobe(C: Library) {
       u_smile: { type: C.UniformType.FLOAT, value: 0 },
       u_blink: { type: C.UniformType.FLOAT, value: 0 },
       u_fill: { type: C.UniformType.FLOAT, value: 0 },
+      u_scatter: { type: C.UniformType.FLOAT, value: 0 },
     },
     vertexShaderText: `
 void vertexMain(VertexInput vsInput,inout czm_modelVertexOutput vsOutput){
@@ -31,7 +33,8 @@ void vertexMain(VertexInput vsInput,inout czm_modelVertexOutput vsOutput){
   if(panel>11.5){
     vec2 crown=(vsInput.attributes.texCoord_2*65535.-32768.)/32767.;
     vec3 cut=vec3(u_style.x*.014,u_shape.y*.006,.007+u_shape.x*.007);
-    vsOutput.positionMC+=u_faceBasis*(cut*crown.x-vec3(0.,0.,.009*u_style.x*crown.y));
+    vsOutput.positionMC+=u_faceBasis*(cut*max(0.,crown.x)-vec3(0.,0.,.009*u_style.x*crown.y));
+    vsOutput.positionMC+=u_tail*max(0.,-crown.x);
   }else if(abs(panel-10.)<.01){
     vec2 delta=(vsInput.attributes.texCoord_2*65535.-32768.)*.0000005;
     vec2 st=vsInput.attributes.texCoord_1;
@@ -173,8 +176,9 @@ float hairFibres(vec2 st){
  float width=fwidth(comb);
  float bands=fleck(vec2(floor(comb*79.),21.))-.5;
  float fine=fleck(vec2(floor(comb*315.),7.))-.5;
- return 1.+.42*bands*(1.-smoothstep(.005,.016,width))
-          +.65*fine*(1.-smoothstep(.001,.005,width));
+ float strength=.36+u_style.w;
+ return 1.+strength*(.28*bands*(1.-smoothstep(.005,.016,width))
+          +.66*fine*(1.-smoothstep(.001,.005,width)));
 }
 
 void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
@@ -185,7 +189,7 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
  float strand=1.;
  if(m>12.5){
    strand=.68+fract(st.x*2.)*.46;
-   float fade=st.x<.5?.16*smoothstep(.48,1.,st.y):.0;
+   float fade=st.x<.5?.025+.21*smoothstep(.12,.95,st.y):.0;
    tint=mix(u_hair*strand,u_skin,fade);
  }else if(m>11.5){
    float textureDetail=hairFibres(st);
@@ -216,10 +220,14 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
  vec3 ambient=mix(vec3(.69,.58,.51),vec3(1.71,1.92,2.13),sky);
  if(hair) ambient=mix(vec3(.71,.64,.59),vec3(1.81,1.83,1.87),sky);
  if(skin){
-   float incidence=dot(n,czm_sunDirectionEC);
+   float incidence=dot(n,czm_lightDirectionEC);
    float wrap=clamp((incidence+.42)/1.42,0.,1.);
    float scatter=smoothstep(0.,.26,wrap)*(1.-smoothstep(.26,.66,wrap));
    ambient+=vec3(.6,.34,.23)*scatter+vec3(.24,.23,.22);
+   // Return diffuse light into the shaded side of the terminator. Scale
+   // with the active shadow map so the fill vanishes in flat lighting.
+   float edge=smoothstep(-.56,-.045,incidence)*(1.-smoothstep(.012,.068,incidence));
+   ambient*=1.+u_scatter*edge*vec3(1.18,1.03,.93);
    material.diffuse*=.92;
    material.specular=vec3(.022);
  }

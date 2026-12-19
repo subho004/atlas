@@ -74,6 +74,19 @@ const skin = 0xff0000;
 const cotton = 0x00ea00;
 const pants = 0x0000ff;
 
+// Approximate the fitted cards' forward reach, top and radius in the same
+// hip-local frame as the skinned heads. Braid and ponytail hang separately.
+const crowns: Record<string, Point> = {
+  casual: [0.13, 0.807, 0.112],
+  office: [0.136, 0.795, 0.098],
+  kurta: [0.124, 0.788, 0.101],
+  student: [0.133, 0.784, 0.092],
+  shopper: [0.122, 0.787, 0.105],
+  runner: [0.114, 0.79, 0.09],
+  senior: [0.112, 0.78, 0.084],
+  delivery: [0.117, 0.799, 0.089],
+};
+
 function head(draw: Stroke, neck: Point, style: string) {
   const hair = 0;
   const face = shift(neck, 0, 0.038, 0.119);
@@ -93,11 +106,12 @@ function head(draw: Stroke, neck: Point, style: string) {
     0.012,
     skin,
   );
+  const [front, top, radius] = crowns[style];
   draw(
-    shift(face, 0, -0.05, 0.023),
-    shift(face, 0, -0.011, 0.067),
-    0.079,
-    0.092,
+    shift(neck, 0, -0.015, 0.15),
+    shift(neck, 0, front - radius, top - 0.507 - radius),
+    0.082,
+    radius,
     hair,
   );
   for (const s of [-1, 1]) {
@@ -116,15 +130,17 @@ function head(draw: Stroke, neck: Point, style: string) {
       skin,
     );
   }
-  if (style === "kurta" || style === "runner")
-    draw(
-      shift(face, 0, -0.09, 0.04),
-      shift(neck, 0, -0.125, -0.018),
-      0.042,
-      0.026,
-      hair,
-    );
-  if (style === "student" || style === "shopper")
+  if (style === "kurta") {
+    const tie = shift(neck, 0.018, -0.111, -0.012);
+    draw(shift(face, 0, -0.092, 0.028), tie, 0.054, 0.032, hair);
+    draw(tie, shift(neck, 0.034, -0.163, -0.263), 0.032, 0.016, hair);
+  }
+  if (style === "runner") {
+    const tie = shift(neck, 0, -0.119, 0.126);
+    draw(shift(face, 0, -0.089, 0.057), tie, 0.045, 0.04, hair);
+    draw(tie, shift(neck, 0, -0.171, -0.06), 0.04, 0.019, hair);
+  }
+  if (style === "shopper")
     draw(
       shift(face, 0, -0.035, 0.046),
       shift(neck, 0, -0.033, 0.049),

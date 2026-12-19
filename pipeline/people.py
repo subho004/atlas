@@ -126,11 +126,9 @@ def model(mesh,coords,style):
     v=np.array(points,dtype="<f4")
     # The expression channel is free on hair. Store the crown falloff and
     # lateral moment so a swept part can vary without displacing the roots.
-    hair = np.isin(np.asarray(uv)[:,0],[LOCKS,WISP])
-    height = np.clip((v[hair,2]-.66)/.105,0,1)
-    lift = height*height*(3-2*height)
-    slope = lift*np.clip(v[hair,0]/.085,-1,1)
-    expression[hair] = np.rint(32768+32767*np.column_stack((lift,slope)))
+    tags = np.asarray(uv)[:,0]
+    for tag, keys in ((LOCKS,coords["cards"]), (WISP,coords["roots"])):
+        expression[tags==tag] = np.rint(32768+32767*np.asarray(keys))
     f=np.array(faces,dtype="<u2")
     a,b,c=v[f].transpose(1,0,2)
     normals=np.cross(b-a,c-a)

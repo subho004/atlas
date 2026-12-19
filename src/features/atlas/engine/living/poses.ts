@@ -13,14 +13,28 @@ export type Motion = {
 
 type Options = {
   shader?: CustomShader;
+  tiedHair?: boolean;
   rain?: boolean;
   partner?: Actor;
   carry?: boolean;
   action?: Action;
 };
 
+// Follow the shoulder reversal with a short delay. The free end of the
+// plait trails on a turn and settles as the stride amplitude goes to zero.
+export function hairSway(
+  phase: number,
+  move: number,
+  run: number,
+  turn: number,
+) {
+  const trailing = Math.sin(phase - 0.65) * (0.011 + 0.006 * run);
+  return move * (trailing - 0.009 * turn);
+}
+
 export function humanPoses(C: Library, frame: Matrix4) {
   const skeleton = rig(C, frame);
+  const tail = new C.Cartesian3();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const states = new WeakMap<Model, ReturnType<typeof supports>>();
   return (body: Model, a: Human, seconds: number, options: Options) => {
@@ -105,13 +119,21 @@ export function humanPoses(C: Library, frame: Matrix4) {
         (chestRoll - roll) * spine,
         (chestYaw - yaw) * spine,
       );
-    skeleton.trunk(
+    const chest = skeleton.trunk(
       body,
       "chest",
       -lean * (1 - spine),
       (chestRoll - roll) * (1 - spine),
       (chestYaw - yaw) * (1 - spine),
     );
+    if (shader && options.tiedHair && !reduced) {
+      const swing = hairSway(phase, move, run, turn);
+      C.Cartesian3.fromElements(swing, -Math.abs(swing) * 0.28, 0, tail);
+      shader.setUniform(
+        "u_tail",
+        C.Matrix3.multiplyByVector(chest, tail, tail),
+      );
+    }
     if (shader)
       skeleton.trunk(
         body,
@@ -190,7 +212,13 @@ export function poses(
       body,
       { ...a, scale: look.height / 1.755, width: look.build, floor },
       seconds,
-      { shader, rain, partner, carry: look.profile === "shopper" },
+      {
+        shader,
+        rain,
+        partner,
+        carry: look.profile === "shopper",
+        tiedHair: look.profile === "kurta" || look.profile === "runner",
+      },
     );
   };
 }

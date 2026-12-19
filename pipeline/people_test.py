@@ -190,12 +190,19 @@ class PeopleTests(unittest.TestCase):
                 self.assertEqual(len(tags), len(v))
                 keys = read(attr["TEXCOORD_2"],"<u2",2)
                 hair = np.isin(tags, [12,13])
-                crown = (v[hair,2]-.66)/.105
+                cards = tags==12
+                crown = (v[cards,2]-.66)/.105
                 lift = np.clip(crown,0,1)
                 lift = lift**2 * (3-2*lift)
-                actual = (keys[hair].astype(float)-32768)/32767
-                np.testing.assert_allclose(actual[:,0],lift,atol=.00004)
-                np.testing.assert_allclose(actual[:,1],lift*np.clip(v[hair,0]/.085,-1,1),atol=.00004)
+                actual = (keys[cards].astype(float)-32768)/32767
+                np.testing.assert_allclose(actual[:,0].clip(0),lift,atol=.00004)
+                tail = actual[:,0]<0
+                self.assertEqual(tail.any(),style in ("runner","kurta"))
+                if tail.any():
+                    self.assertLess(v[cards,2][tail].max(),.6)
+                    self.assertLess(v[cards,1][tail].max(),-.087)
+                    self.assertLess(actual[:,0].min(),-.5)
+                np.testing.assert_allclose(actual[:,1],lift*np.clip(v[cards,0]/.085,-1,1),atol=.00004)
                 self.assertGreater(actual[:,0].max(),.8)
                 active = ~hair & np.any(keys!=32768,axis=1)
                 self.assertTrue((tags[active]==10).all())

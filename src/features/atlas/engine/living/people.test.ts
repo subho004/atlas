@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import { appearance } from "./people-style";
+import { hairSway } from "./poses";
 import { priority, roadUserHeight } from "./render";
 import { gait, blendSpeed, stepDistance } from "./stride";
 import type { Actor } from "./types";
@@ -76,6 +77,17 @@ it("varies cuts and fabric within each wardrobe while keeping uniforms plausible
       expect(contrast).toBeGreaterThan(0);
       expect(contrast).toBeLessThan(0.65);
     }
+  }
+});
+it("lets tied hair trail turns without swinging at rest or snapping at the cycle boundary", () => {
+  for (let i = 0; i < 64; i++) {
+    const phase = (i * Math.PI) / 32;
+    expect(Math.abs(hairSway(phase, 0, 0, 0.51))).toBe(0);
+    const left = hairSway(phase, 1, 1, -0.51);
+    const right = hairSway(phase, 1, 1, 0.51);
+    expect(left).toBeGreaterThan(right);
+    expect(Math.max(Math.abs(left), Math.abs(right))).toBeLessThan(0.022);
+    expect(hairSway(phase + 2 * Math.PI, 1, 1, -0.51)).toBeCloseTo(left, 10);
   }
 });
 it("keeps the planted foot stationary in world space across sizes", () => {

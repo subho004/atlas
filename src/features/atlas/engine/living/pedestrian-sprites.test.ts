@@ -32,6 +32,20 @@ function render(key: number) {
   return pixels;
 }
 
+it("keeps all eight haircut silhouettes distinct in the side-view atlas", () => {
+  const heads = new Set<string>();
+  const perStyle = pedestrianFrames / 8;
+  for (let i = 0; i < 8; i++) {
+    const rest = (i + 3 / 8) * perStyle - 1;
+    heads.add(
+      render(rest)
+        .slice(0, 12 * width * 4)
+        .join(),
+    );
+  }
+  expect(heads.size).toBe(8);
+});
+
 it("keeps a blue shirt out of the face, hair, forearms and legs", () => {
   const a = { ...walker, kind: "runner", speed: 0 };
   const look = distantLook(a);

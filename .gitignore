@@ -45,3 +45,6 @@ __pycache__/
 
 # Private research transcripts
 /docs/research/raw/*.jsonl
+
+# Rebuilt from the versioned place release
+/.atlas/

@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [Atlas](http://localhost:3000). For a production run use `pnpm build && pnpm start`. The site includes the HSR release. Dev and build stage the installed Cesium distribution under the ignored `public/cesium/` directory. No API keys, Python, database or running FastAPI service are needed to explore. Next fetches Geist during the build.
+Open [Atlas](http://localhost:3000). For a production run use `pnpm build && pnpm start`. The site includes the HSR release. Dev and build stage the installed Cesium distribution under the ignored `public/cesium/` directory. Dev, build and tests also stage a local SQLite index under `.atlas/` from the included [Bengaluru place release](data/README.md). Allow about 260 MiB for the index. No API keys, Python or separate database service are required to explore. Next fetches Geist during the build.
 
 ## Explore
 

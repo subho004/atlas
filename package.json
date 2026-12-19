@@ -3,15 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/stage-cesium.ts && next dev",
-    "build": "node scripts/stage-cesium.ts && next build",
+    "dev": "node scripts/stage-cesium.ts && node pipeline/place-index.mjs && next dev",
+    "build": "node scripts/stage-cesium.ts && node pipeline/place-index.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "node pipeline/place-index.mjs && vitest run",
+    "test:watch": "node pipeline/place-index.mjs && vitest",
     "test:e2e": "sh e2e/explore.sh"
   },
   "dependencies": {

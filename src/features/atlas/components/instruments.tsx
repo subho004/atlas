@@ -89,13 +89,14 @@ export function Instruments() {
             </>
           )}
           <button
+            hidden={ride?.riding}
             aria-label="Return to centre"
             title="Return to centre (R)"
             onClick={() => {
               nav?.go(0, 0);
               patch({ selectedPlace: undefined, selection: "" });
             }}
-            className="tool"
+            className="hidden:hidden tool"
           >
             <LocateFixed size={16} />
           </button>

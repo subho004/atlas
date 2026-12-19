@@ -226,3 +226,38 @@ it("keeps the bench in frame for the park tour", async () => {
   expect(go).toHaveBeenCalledWith(37.338, -443.43, 74, -14);
   expect(lookup).not.toHaveBeenCalled();
 });
+it("routes the boarded vehicle from quick destinations, map or search without relocating", async () => {
+  const routeTo = vi.fn(() => "No connecting road");
+  useAtlas.setState({
+    ride: {
+      available: false,
+      riding: true,
+      routeTo,
+      enter: vi.fn(),
+      exit: vi.fn(),
+      brake: vi.fn(),
+      release: vi.fn(),
+      suggested: { x: 60, y: 5, name: "Stop" },
+    },
+  });
+  const { user, go, input } = open();
+  await user.click(button("Short ride"));
+  expect(routeTo).toHaveBeenCalledWith(60, 5, "Stop");
+  expect(screen.getByRole("alert")).toHaveTextContent("No connecting road");
+  expect(useAtlas.getState().panel).toBe("Places");
+  await user.click(button("19th Main · cafés"));
+  expect(routeTo).toHaveBeenCalledWith(497.35, -688.37, "19th Main · cafés");
+  await user.click(button("Set destination on map"));
+  expect(routeTo).toHaveBeenCalledWith(130, 38, "Map pin");
+  await user.click(button("Show whole district"));
+  await user.click(button("Set destination on map"));
+  expect(routeTo).toHaveBeenCalledWith(0, 0, "Map pin");
+  lookup.mockResolvedValueOnce(page);
+  await user.type(input, "urban");
+  await settle();
+  routeTo.mockImplementationOnce(() => "");
+  await user.click(button(vault.name));
+  expect(routeTo).toHaveBeenCalledWith(vault.x, vault.y, vault.name);
+  expect(go).not.toHaveBeenCalled();
+  expect(useAtlas.getState().panel).toBeNull();
+});

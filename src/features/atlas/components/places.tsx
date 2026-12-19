@@ -1,3 +1,4 @@
+import { RidePicker } from "./ride-picker";
 import { type KeyboardEvent, memo, useMemo, useState } from "react";
 import { MapPin, Search, X } from "lucide-react";
 import type { SearchRequest } from "../search/contracts";
@@ -24,12 +25,12 @@ function navigate(event: KeyboardEvent<HTMLDivElement>) {
   const target = event.target;
   if (
     !(target instanceof HTMLElement) ||
-    !target.matches("input,button[data-hit],button[data-tour]")
+    !target.matches("input,button[data-hit]:enabled,button[data-tour]")
   )
     return;
   const targets = Array.from(
     event.currentTarget.querySelectorAll<HTMLElement>(
-      "input,button[data-hit],button[data-tour]",
+      "input,button[data-hit]:enabled,button[data-tour]",
     ),
   );
   if (event.key === "Enter" && target === targets[0]) {
@@ -81,96 +82,98 @@ export const Places = memo(function Places() {
   const showMap = !q && scope !== "nearby";
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3" onKeyDown={navigate}>
-      <label className="relative flex items-center">
-        <Search
-          size={16}
-          className="pointer-events-none absolute left-3 text-mist"
-          aria-hidden
-        />
-        <span className="sr-only" id="place-search-help">
-          Use the up and down arrows to browse results. Press Enter to open a
-          place.
-        </span>
-        <input
-          aria-describedby="place-search-help"
-          type="search"
-          className="field w-full pl-9 text-base sm:text-sm"
-          aria-label="Search HSR Layout"
-          placeholder="Places, streets or addresses"
-          maxLength={200}
-          enterKeyHint="search"
-          autoComplete="off"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setPicking(false);
-          }}
-        />
-      </label>
-      <div className="flex items-center justify-between gap-1 text-xs">
-        <label className="grid min-w-0">
-          <span className="sr-only">Search area</span>
-          <select
-            className="min-h-8 min-w-0 rounded-lg border border-white/15 bg-ink px-2 text-snow pointer-coarse:min-h-11"
-            value={scope}
-            onChange={(e) => changeArea(e.target.value as Scope)}
-          >
-            <option value="auto">Nearby first</option>
-            <option value="view" disabled={!origin.viewBounds}>
-              Visible map
-            </option>
-            <option value="nearby">
-              {point ? "Map point · 500 m" : "Near me · 500 m"}
-            </option>
-            <option value="district">HSR Layout</option>
-            <option value="city">Bengaluru</option>
-          </select>
+      <RidePicker>
+        <label className="relative flex items-center">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 text-mist"
+            aria-hidden
+          />
+          <span className="sr-only" id="place-search-help">
+            Use the up and down arrows to browse results. Press Enter to open a
+            place.
+          </span>
+          <input
+            aria-describedby="place-search-help"
+            type="search"
+            className="field w-full pl-9 text-base sm:text-sm"
+            aria-label="Search HSR Layout"
+            placeholder="Places, streets or addresses"
+            maxLength={200}
+            enterKeyHint="search"
+            autoComplete="off"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPicking(false);
+            }}
+          />
         </label>
-        {showMap && (
-          <button
-            aria-label="Find places on map"
-            aria-pressed={picking}
-            className="tool px-2"
-            onClick={() => setPicking(!picking)}
-          >
-            <MapPin size={15} aria-hidden />
-            Find on map
-          </button>
-        )}
-        {point && (
-          <button
-            className="tool px-1"
-            aria-label="Clear map point"
-            onClick={() => changeArea("auto")}
-          >
-            <X size={14} aria-hidden />
-            Clear point
-          </button>
-        )}
-      </div>
-      {showMap ? (
-        <>
-          {picking && (
-            <p className="text-xs text-mist" role="status">
-              Choose a point to see places within 500 m.
-            </p>
+        <div className="flex items-center justify-between gap-1 text-xs">
+          <label className="grid min-w-0">
+            <span className="sr-only">Search area</span>
+            <select
+              className="min-h-8 min-w-0 rounded-lg border border-white/15 bg-ink px-2 text-snow pointer-coarse:min-h-11"
+              value={scope}
+              onChange={(e) => changeArea(e.target.value as Scope)}
+            >
+              <option value="auto">Nearby first</option>
+              <option value="view" disabled={!origin.viewBounds}>
+                Visible map
+              </option>
+              <option value="nearby">
+                {point ? "Map point · 500 m" : "Near me · 500 m"}
+              </option>
+              <option value="district">HSR Layout</option>
+              <option value="city">Bengaluru</option>
+            </select>
+          </label>
+          {showMap && (
+            <button
+              aria-label="Find places on map"
+              aria-pressed={picking}
+              className="tool px-2"
+              onClick={() => setPicking(!picking)}
+            >
+              <MapPin size={15} aria-hidden />
+              Find on map
+            </button>
           )}
-          <DistrictMap large onExplore={picking ? explore : undefined} />
-        </>
-      ) : q.length === 1 ? (
-        <p role="status" className="text-xs text-mist">
-          Type at least two characters.
-        </p>
-      ) : (
-        <PlaceResults
-          key={JSON.stringify(input)}
-          input={input}
-          widen={() => changeArea("city")}
-        />
-      )}
-      {(showMap || (q.length >= 2 && scope === "auto")) && (
-        <PlaceShortcuts query={q} />
-      )}
+          {point && (
+            <button
+              className="tool px-1"
+              aria-label="Clear map point"
+              onClick={() => changeArea("auto")}
+            >
+              <X size={14} aria-hidden />
+              Clear point
+            </button>
+          )}
+        </div>
+        {showMap ? (
+          <>
+            {picking && (
+              <p className="text-xs text-mist" role="status">
+                Choose a point to see places within 500 m.
+              </p>
+            )}
+            <DistrictMap large onExplore={picking ? explore : undefined} />
+          </>
+        ) : q.length === 1 ? (
+          <p role="status" className="text-xs text-mist">
+            Type at least two characters.
+          </p>
+        ) : (
+          <PlaceResults
+            key={JSON.stringify(input)}
+            input={input}
+            widen={() => changeArea("city")}
+          />
+        )}
+        {(showMap || (q.length >= 2 && scope === "auto")) && (
+          <PlaceShortcuts query={q} />
+        )}
+      </RidePicker>
     </div>
   );
 });

@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { Destination } from "./destination";
+import { useContext, useMemo } from "react";
 import { Shuffle, MapPin, Waves } from "lucide-react";
 import { walkViews } from "../walk-views";
 import type { Place } from "../data";
@@ -48,8 +49,10 @@ export function PlaceShortcuts({ query }: PlaceShortcutsProps) {
   const results = query
     ? tours.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))
     : featured;
-  const swim = swimPlace.toLowerCase().includes(query.toLowerCase());
+  const choose = useContext(Destination);
+  const swim = !choose && swimPlace.toLowerCase().includes(query.toLowerCase());
   function visit(p: Place) {
+    if (choose) return choose(p);
     const { nav } = useAtlas.getState();
     const bearings: Record<string, number> = {
       "17th Cross Road": 88,
@@ -95,8 +98,10 @@ export function PlaceShortcuts({ query }: PlaceShortcutsProps) {
   if (!swim && !results.length) return null;
   return (
     <section aria-label="Quick tours" className="grid gap-1">
-      {query ? (
-        <h3 className="text-xs font-semibold text-mist">Quick tours</h3>
+      {query || choose ? (
+        <h3 className="text-xs font-semibold text-mist">
+          {choose ? "Quick destinations" : "Quick tours"}
+        </h3>
       ) : (
         <button
           className="tool bg-sun text-ink hover:bg-sun/90"

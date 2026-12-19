@@ -23,7 +23,7 @@ export function useShortcuts() {
       else if (!s.walk && /^[1-4]$/.test(key))
         s.nav?.level(levels[Number(key) - 1]);
       else if (key === "h") patch({ hidden: !s.hidden });
-      else if (key === "r") {
+      else if (key === "r" && !s.ride?.riding) {
         s.nav?.go(0, 0);
         patch({ selectedPlace: undefined, selection: "" });
       } else {

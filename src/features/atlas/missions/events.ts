@@ -40,6 +40,9 @@ export function emit(event: Signal, details: Details = {}) {
     amount === undefined
   )
     return;
+  if ((event === "destination" || event === "dropoff") && !value?.trim())
+    return;
+  if (event === "dropoff" && (!amount || amount < 7.99)) return;
   if (event === "journey" && (amount ?? 0) < 25) return;
   if (event === "visit" && (!Number.isFinite(x) || !Number.isFinite(y))) return;
   const evidence = Object.freeze({

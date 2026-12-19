@@ -1,5 +1,6 @@
+import { Destination } from "./destination";
 import { expectArrival } from "../missions/arrival";
-import { useId } from "react";
+import { useContext, useId } from "react";
 import { MapPin, Map } from "lucide-react";
 import type { SearchPlace } from "../search/contracts";
 import { useAtlas, patch } from "../store";
@@ -12,7 +13,12 @@ type PlaceResultProps = {
 };
 export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
   const description = useId();
+  const choose = useContext(Destination);
   function visit() {
+    if (choose) {
+      if (place.inScene) choose(place);
+      return;
+    }
     const { nav } = useAtlas.getState();
     let selection = "";
     if (place.inScene) {
@@ -39,6 +45,7 @@ export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
       : (place.distance / 1000).toFixed(1) + " km";
   return (
     <button
+      disabled={!!choose && !place.inScene}
       data-place-id={place.id}
       data-hit={nameOnly ? "alternative" : "place"}
       aria-label={place.name}

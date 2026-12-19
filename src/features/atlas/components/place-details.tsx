@@ -6,7 +6,8 @@ import { PlaceLabel } from "./place-label";
 
 export function PlaceDetails() {
   const place = useAtlas((s) => s.selectedPlace);
-  if (!place) return null;
+  const riding = useAtlas((s) => s.ride?.riding);
+  if (!place || riding) return null;
   const [lat, lon] = coordinates(place.x, place.y);
   const metadata = [
     ["Match", place.reason],

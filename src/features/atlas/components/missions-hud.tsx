@@ -39,7 +39,8 @@ export function MissionsHud() {
     <div
       data-busy={Boolean(selectedPlace)}
       data-swim={immersion > 0}
-      className="pointer-events-auto absolute top-32 left-1/2 w-max max-w-[calc(100%-7rem)] -translate-x-1/2 surface text-xs max-lg:group-has-[[data-radio-open]]/world:hidden max-lg:data-[busy=true]:hidden max-sm:group-has-[[data-active=true]]/world:top-60 sm:top-14 sm:max-w-64 sm:data-[swim=true]:top-26 sm:max-lg:group-has-[[data-active=true]]/world:top-30 lg:max-w-80 [@media(max-height:480px)]:hidden"
+      data-riding={ride?.riding}
+      className="pointer-events-auto absolute top-32 left-1/2 w-max max-w-[calc(100%-7rem)] -translate-x-1/2 surface text-xs max-lg:group-has-[[data-radio-open]]/world:hidden max-lg:data-[busy=true]:hidden max-sm:group-has-[[data-active=true]]/world:top-60 max-sm:data-[riding=true]:top-46 sm:top-14 sm:max-w-64 sm:data-[swim=true]:top-26 sm:max-lg:group-has-[[data-active=true]]/world:top-30 sm:max-lg:data-[riding=true]:top-30 lg:max-w-80 [@media(max-height:480px)]:hidden"
     >
       {notice ? (
         <div className="flex items-center p-1">

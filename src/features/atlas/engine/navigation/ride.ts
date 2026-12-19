@@ -1,3 +1,5 @@
+import { passengerRoute, type Destination } from "./destination";
+import type { Network } from "../living/network";
 import { emit } from "../../missions/events";
 import { passengerCars, isAuto } from "../living/fleet-style";
 import type { Rider } from "../living/routing";
@@ -12,12 +14,19 @@ export type Ride = {
   riding: boolean;
   source?: Source;
   enter: () => void;
+  enterAuto?: () => void;
+  vehicle?: "car" | "auto";
+  destination?: Destination;
+  routeTo?: (x: number, y: number, name: string) => string | undefined;
+  cancelRoute?: () => void;
+  options?: { x: number; y: number; name: string }[];
+  suggested?: { x: number; y: number; name: string };
   exit: () => void;
   brake: (held: boolean) => void;
   release: () => void;
 };
 type Streets = ReturnType<typeof indexObstacles>;
-type Traffic = { actors: Rider[]; alpha: number };
+type Traffic = { network?: Network; actors: Rider[]; alpha: number };
 const rad = Math.PI / 180;
 
 // Keep only the actor's serial between simulation updates. The same pooled
@@ -33,16 +42,31 @@ export function createRide(
   let origin: Pose | undefined;
   let heading = 0;
   let held = false;
+  let choosing = false;
+  const route = passengerRoute();
+  function passenger() {
+    if (!origin || !source) return;
+    return traffic?.actors.find((a) => a.id === source?.id && !a.exit);
+  }
+  function routeTo(x: number, y: number, name: string) {
+    const car = passenger();
+    if (!car || !traffic?.network) return "This ride has ended.";
+    return route.choose(traffic.network, car, x, y, name);
+  }
+  function cancelRoute() {
+    route.cancel(passenger());
+  }
   let vehicle: "auto" | "car" = "car";
   let odometer = 0,
     metres = 0;
 
-  function nearest(position: Point) {
+  function nearest(position: Point, autoOnly = false) {
     let best: Rider | undefined;
     let range = 24 ** 2;
     for (const a of traffic?.actors ?? []) {
       if (
         !a.motor ||
+        (autoOnly && !isAuto(a.kind)) ||
         a.exit ||
         !a.target ||
         (!passengerCars.has(a.kind) && !isAuto(a.kind))
@@ -59,6 +83,7 @@ export function createRide(
     const { x, y, yaw } = interpolate(car, traffic?.alpha ?? 1);
     source = { x, y, id: car.id };
     if (!origin) return;
+    route.update(car);
     const distance = Math.floor(car.travel - odometer);
     if (distance > metres) {
       metres = distance;
@@ -71,10 +96,10 @@ export function createRide(
     );
     move({ x, y, heading, pitch: 0, altitude: 1.7 });
   }
-  function enter() {
+  function enter(autoOnly = false) {
     const position = onFoot();
     if (origin || !position) return;
-    const car = nearest(position);
+    const car = nearest(position, autoOnly);
     if (!car) return;
     origin = { ...position };
     odometer = car.travel;
@@ -118,6 +143,7 @@ export function createRide(
       landing = origin;
       interrupted = true;
     }
+    cancelRoute();
     origin = undefined;
     held = false;
     move({ x: landing.x, y: landing.y, heading, pitch: 0, altitude: 1.7 });
@@ -136,6 +162,7 @@ export function createRide(
   }
   function cancel() {
     if (origin) emit("exit", { value: "interrupted" });
+    cancelRoute();
     traffic = undefined;
     origin = undefined;
     held = false;
@@ -150,19 +177,46 @@ export function createRide(
       release();
     } else track(car, dt);
   }
+  const enterAuto = () => enter(true),
+    enterNearest = () => enter();
   function snapshot(): Ride {
     const position = !origin && onFoot();
+    const nearby = position && nearest(position);
+    const car = passenger();
+    const options =
+      car && traffic?.network && choosing
+        ? route.stops(traffic.network, car)
+        : undefined;
     return {
-      available: !!position && !!nearest(position),
+      available: !!nearby,
+      vehicle: origin
+        ? vehicle
+        : nearby
+          ? isAuto(nearby.kind)
+            ? "auto"
+            : "car"
+          : undefined,
+      enterAuto:
+        position && nearby && !isAuto(nearby.kind) && nearest(position, true)
+          ? enterAuto
+          : undefined,
+      destination: route.current(),
+      routeTo,
+      cancelRoute,
+      options,
+      suggested: options?.[0],
       riding: !!origin,
       source,
-      enter,
+      enter: enterNearest,
       exit,
       brake,
       release,
     };
   }
   return {
+    selecting: (open: boolean) => {
+      choosing = open;
+    },
     cameraBlocked,
     brake,
     observe,
@@ -171,7 +225,7 @@ export function createRide(
     riding: () => !!origin,
     drive: (forward: number) =>
       origin && source
-        ? { id: source.id, pedal: held ? -1 : Math.min(1, forward) }
+        ? { id: source.id, pedal: held || choosing ? -1 : Math.min(1, forward) }
         : undefined,
   };
 }

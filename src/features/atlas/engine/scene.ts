@@ -190,6 +190,7 @@ export function start(element: HTMLElement, C: Library) {
           state.walk ? state.preferences.fov : 60,
         );
       }
+      nav.ride.selecting(state.panel === "Places");
       let motion = nav.update(elapsed / 1000);
       travel += motion.travel;
       const activity = {

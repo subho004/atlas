@@ -213,3 +213,32 @@ it("keeps a ride and its departing radio through resize and Eco changes", async 
     nav.destroy();
   }
 });
+it("keeps the same passenger on a real road to a chosen stop, then releases the vehicle", async () => {
+  const { nav, tick, snapshot } = await route(false);
+  try {
+    snapshot().enter();
+    const id = snapshot().source?.id;
+    nav.ride.selecting(true);
+    for (let i = 0; i < 30; i++) tick();
+    const stop = snapshot().suggested!;
+    expect(stop).toBeDefined();
+    expect(snapshot().routeTo?.(stop.x, stop.y, stop.name)).toBeUndefined();
+    expect(snapshot().routeTo?.(9999, 0, "Outside")).toBeTruthy();
+    expect(snapshot().destination?.name).toBe(stop.name);
+    nav.ride.selecting(false);
+    for (let i = 0; i < 650 && !snapshot().destination?.arrived; i++) tick();
+    expect(snapshot().destination).toMatchObject({
+      remaining: 0,
+      arrived: true,
+    });
+    const car = tick().actors.find((a) => a.id === id)!;
+    expect(car.speed).toBe(0);
+    expect(Math.hypot(car.x - stop.x, car.y - stop.y)).toBeLessThan(3);
+    expect(emit).toHaveBeenCalledWith("dropoff", expect.anything());
+    snapshot().exit();
+    expect(car.trip).toBeUndefined();
+    expect(snapshot().destination).toBeUndefined();
+  } finally {
+    nav.destroy();
+  }
+}, 15000);

@@ -106,11 +106,44 @@ const body = (courier: boolean) => `
 
 const auto = `
  vec3 source=material.diffuse;
+ vec3 local=fsInput.attributes.positionMC;
  bool lamp=source.g>.79&&source.r>.9&&source.b>.35;
  bool brake=source.r>.79&&source.g<.19&&source.b<.065;
  bool amber=source.r>.9&&source.g<.31&&source.b<.022;
- if(source.g>.16&&source.r<.035&&source.b<.12)
-   material.diffuse=u_paint*(.79+source.g);
+ bool enamel=source.g>.16&&source.r<.035&&source.b<.12;
+ bool glass=material.alpha<.5;
+ if(enamel||glass){
+   vec3 sight=normalize(fsInput.attributes.positionEC);
+   vec3 normal=normalize(material.normalEC);
+   vec3 ray=reflect(sight,normal);
+   float edge=pow(1.-min(1.,abs(dot(sight,normal))),4.);
+   float elevation=dot(ray,normalize(czm_viewRotation*czm_model[2].xyz));
+   vec3 sky=mix(vec3(.07,.056,.043),vec3(.47,.6,.74),smoothstep(-.05,.55,elevation));
+   vec3 shine=u_lights.x*reflectedSky(ray,sky);
+   if(glass){
+     material.diffuse*=.44;
+     material.emissive+=shine*(.32+.54*edge);
+     material.alpha=mix(material.alpha,.47,edge);
+   }else{
+     // Dust collects on the sill and around the lower wheel openings.
+     float soil=(1.-smoothstep(.2,.58,local.z))*(.16+.05*cos(9.*local.y+5.*local.x));
+     float rim=smoothstep(.72,.98,local.z);
+     material.diffuse=mix(u_paint*(.76+source.g),vec3(.104,.086,.064),soil);
+     material.diffuse*=.61+.39*smoothstep(.22,.96,local.z);
+     material.roughness=.32+soil;
+     material.emissive+=shine*(.028+.108*edge+.048*rim);
+   }
+ }else if(!lamp&&!brake&&!amber){
+   // The open cabin lies under the canopy between the outer pillars.
+   float inside=(1.-smoothstep(.38,.6,abs(local.x)))*(1.-smoothstep(.45,.76,local.y))
+     *smoothstep(-1.23,-.94,local.y)*smoothstep(.41,.72,local.z)*(1.-smoothstep(1.55,1.65,local.z));
+   material.diffuse*=1.-.38*inside;
+   if(source.r>.63&&source.g>.31&&source.b<.083){
+     float seam=smoothstep(1.6,1.73,local.z);
+     material.diffuse*=.72+.27*seam;
+     material.roughness=source.b>.022?.84:.44;
+   }
+ }
 `;
 
 export function lacquer(C: Library, autoBody: boolean, courier = false) {
@@ -128,6 +161,7 @@ export function lacquer(C: Library, autoBody: boolean, courier = false) {
       u_horizon: { type: type.MAT4, value: new C.Matrix4() },
       u_axles: vec4(),
       u_bodyPose: vec4(),
+      u_rider: vec4(),
       u_spinAngle: vec4(),
       u_wheelLock: vec4(),
       u_compression: vec4(),
@@ -139,7 +173,8 @@ export function lacquer(C: Library, autoBody: boolean, courier = false) {
     vertexShaderText: autoBody ? undefined : wheels,
     fragmentShaderText: `
    ${courier ? printShader + riderShader : ""}
-   ${autoBody ? "" : cabin + paintReflection + wiperShader + rainGlass}
+   ${paintReflection}
+   ${autoBody ? "" : cabin + wiperShader + rainGlass}
    void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
      ${autoBody ? auto : body(courier)}
      float side=sign(fsInput.attributes.positionMC.x);

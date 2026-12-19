@@ -1,4 +1,5 @@
-import { axles } from "./fleet-style";
+import { driverLimits, spring } from "./dynamics";
+import { axles, riderLayout } from "./fleet-style";
 import type { Actor } from "./types";
 
 export type ChassisPose = ReturnType<typeof axles> & {
@@ -6,6 +7,9 @@ export type ChassisPose = ReturnType<typeof axles> & {
   pitch: number;
   bank: number;
   heave: number;
+  cg: number;
+  rider: ReturnType<typeof riderLayout>;
+  headYaw: number;
   dive: number;
   sway: number;
   // FL, FR, RL, RR. A central wheel occupies both entries for its axle.
@@ -73,22 +77,6 @@ function ground(p: ChassisPose, a: Actor, floor: Floor) {
   }
 }
 
-// Exact critical damping for one interval with a constant equilibrium.
-// Each slot retains three degrees of freedom and no time history buffers.
-function spring() {
-  let offset = 0,
-    velocity = 0;
-  return (target: number, dt: number, omega: number, baseSpeed = 0) => {
-    const delta = offset - target;
-    const impulse = velocity - baseSpeed + omega * delta;
-    const decay = dt ? Math.exp(-omega * dt) : 0;
-    offset = target + (delta + dt * impulse) * decay;
-    velocity =
-      baseSpeed + (velocity - baseSpeed - omega * dt * impulse) * decay;
-    return offset;
-  };
-}
-
 // The inner lip of each wheel arch is a physical travel limit. Ease into
 // the final 4 mm, sharing the correction between body lift and the angle
 // about the far side. Supporting the body never moves the tyres.
@@ -109,6 +97,18 @@ function bumpStops(p: ChassisPose) {
   p.heave += excess - angular * correction;
 }
 
+// Support of a revolved tyre along the road normal. Banking transfers
+// the contact from tread centre to shoulder. Steering rotates that normal
+// into the wheel plane. Both corrections are in local strut space.
+function shoulder(p: ChassisPose, steer: number) {
+  if (!p.rider) return 0;
+  const slope = Math.abs(Math.tan(p.bank));
+  const span = slope * Math.cos(steer) * p.rider.width;
+  const r = p.radius * Math.hypot(1, slope * Math.sin(steer));
+  if (!p.rider.rounded) return r + 0.48 * span - p.radius;
+  return Math.max(r, 0.977 * r + 0.32 * span, 0.86 * r + 0.5 * span) - p.radius;
+}
+
 function suspension() {
   const vertical = spring(),
     pitch = spring(),
@@ -119,11 +119,11 @@ function suspension() {
     roadSpeed: number,
     forward: number,
     side: number,
+    a: Actor,
   ) => {
     const bike = p.track === 0;
-    const heavy = p.radius >= 0.4;
-    const omega = heavy ? 8 : bike ? 12 : 10;
-    const cg = heavy ? 1.08 : bike ? 0.69 : 0.57;
+    const { omega, cg, damping } = driverLimits(a.kind, false);
+    p.cg = cg;
     // Approximate load moments against the front and rear spring rates.
     const transfer = cg / (omega * omega);
     const dive = limit(
@@ -134,12 +134,33 @@ function suspension() {
       ? -Math.atan(side / 9.81)
       : (0.64 * side * transfer) / (p.track * p.track);
     const bank = p.bank + limit(lean, bike ? 0.48 : 0.043);
-    p.heave = limit(vertical(0, dt, omega, roadSpeed), 0.048);
-    p.dive = limit(pitch(p.pitch + dive, dt, omega) - p.pitch, 0.048 / p.front);
-    const sprung = roll(bank, dt, omega);
+    p.heave = limit(vertical(0, dt, omega, damping, roadSpeed), 0.048);
+    p.dive = limit(
+      pitch(p.pitch + dive, dt, omega * 1.1, damping) - p.pitch,
+      0.048 / p.front,
+    );
+    const sprung = roll(bank, dt, omega * (bike ? 1 : 1.18), damping);
     p.sway = bike ? 0 : limit(sprung - p.bank, 0.055);
-    if (bike) p.bank = sprung;
+    if (!bike) {
+      bumpStops(p);
+      return;
+    }
+    p.bank = sprung;
+    // At speed the fork first points against the intended lean. As the
+    // rider's balance catches up the angular error returns to zero.
+    const gain = Math.min(1, Math.max(0, (a.speed - 2.6) / 2.2));
+    const steer = p.steer[0] + gain * limit((bank - sprung) * 0.88, 0.095);
+    p.steer[1] = p.steer[0] = limit(steer, 0.82);
+    const front = shoulder(p, p.steer[0]),
+      rear = shoulder(p, 0);
+    p.lift[0] += front;
+    p.lift[1] += front;
+    p.lift[2] += rear;
+    p.lift[3] += rear;
+    p.heave += (front + rear) * 0.5;
     bumpStops(p);
+    const gaze = limit(a.turn * 0.25 - 0.4 * bank, 0.49);
+    p.headYaw += (gaze - p.headYaw) * -Math.expm1(-dt * 7);
   };
 }
 
@@ -177,6 +198,9 @@ export function chassis() {
     pitch: 0,
     bank: 0,
     heave: 0,
+    cg: 0,
+    headYaw: 0,
+    rider: undefined,
     dive: 0,
     sway: 0,
     steer: [0, 0, 0, 0],
@@ -205,12 +229,16 @@ export function chassis() {
       distance < 0 ||
       distance > dt * 30 + 0.25;
     if (!reset && !dt) return p;
-    if (kind !== a.kind) Object.assign(p, axles(a.kind));
+    if (kind !== a.kind) {
+      Object.assign(p, axles(a.kind));
+      p.rider = riderLayout(a.kind);
+    }
     const z = p.z;
     ground(p, a, floor);
     if (reset) {
       p.spin.fill(-a.travel / p.radius);
       p.steer.fill(0);
+      p.headYaw = 0;
       curve = acceleration = 0;
     } else {
       if (distance > 0.00001) {
@@ -227,6 +255,7 @@ export function chassis() {
       reset ? a.speed * Math.tan(p.pitch) : (p.z - z) / dt,
       limit(acceleration, 6),
       limit(curve * a.speed * a.speed, 6),
+      a,
     );
     owner = a.id;
     seed = a.seed;

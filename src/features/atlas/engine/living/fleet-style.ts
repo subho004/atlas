@@ -220,3 +220,24 @@ const coats = [
 export function riderColor(seed: number) {
   return coats[(seed >>> 7) % coats.length];
 }
+
+// Local neck pivots and tread sections from fleet.py and two_wheelers.py.
+// Six newer rigs have a rounded shoulder, the first four have a flat tread.
+function rig(neckY: number, neckZ: number, width = 0.114, rounded = true) {
+  return { neckY, neckZ, width, rounded };
+}
+const riders = new Map([
+  ["bike", rig(0.03, 1.353, 0.114, false)],
+  ["courier", rig(0.03, 1.353, 0.114, false)],
+  ["scooter", rig(-0.092, 1.301, 0.114, false)],
+  ["electric", rig(-0.092, 1.301, 0.114, false)],
+  ["commuter", rig(-0.074, 1.295, 0.094)],
+  ["roadster", rig(-0.111, 1.316, 0.117)],
+  ["sport", rig(0.09, 1.317, 0.147)],
+  ["retro", rig(-0.135, 1.281, 0.102)],
+  ["stepthrough", rig(-0.11, 1.293, 0.093)],
+  ["esport", rig(-0.041, 1.296, 0.115)],
+]);
+export function riderLayout(kind: string) {
+  return riders.get(kind);
+}

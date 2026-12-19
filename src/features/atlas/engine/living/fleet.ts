@@ -168,21 +168,19 @@ export function fleet(
       "u_lights",
       U.fromElements(day, Number(a.braking), turn, Number(rain), lights),
     );
+    slot.shader.setUniform(
+      "u_drive",
+      U.fromElements(
+        Math.cos(a.yaw),
+        Math.sin(a.yaw),
+        (seconds % 3600) + ((a.seed >>> 0) % 137),
+        a.travel,
+        lights,
+      ),
+    );
+    slot.shader.setUniform("u_horizon", slot.horizon(a, seconds));
     if (isAuto(slot.asset)) rig.rickshaw(body, pose);
-    else {
-      slot.shader.setUniform(
-        "u_drive",
-        U.fromElements(
-          Math.cos(a.yaw),
-          Math.sin(a.yaw),
-          (seconds % 3600) + ((a.seed >>> 0) % 137),
-          a.travel,
-          lights,
-        ),
-      );
-      slot.shader.setUniform("u_horizon", slot.horizon(a, seconds));
-      rig.apply(slot.shader, pose);
-    }
+    else rig.apply(slot.shader, pose);
     drawing.add(a.id);
   }
   return (

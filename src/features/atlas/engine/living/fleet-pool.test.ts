@@ -17,7 +17,7 @@ const mock = (kind: string, id: number): Actor => ({
   braking: false,
   speed: 0,
 });
-function garage() {
+function garage(sample?: Parameters<typeof fleet>[5]) {
   const cancel = new AbortController();
   const scene = {
     primitives: new C.PrimitiveCollection(),
@@ -29,6 +29,7 @@ function garage() {
     C.Matrix4.IDENTITY,
     cancel.signal,
     () => 0.08,
+    sample,
   );
   return { cancel, scene, draw };
 }
@@ -105,3 +106,78 @@ it("moves side-window rain with accumulated travel, keeping droplets continuous 
   expect(position(101)).toBeCloseTo(start + 0.1956);
   cancel.abort();
 });
+
+it("moves the same helmet rig through sunset, with separate brake lamps and body pose", async () => {
+  const model = {
+    show: false,
+    ready: true,
+    modelMatrix: new C.Matrix4(),
+    destroy: vi.fn(),
+    errorEvent: new C.Event(),
+  };
+  const load = vi
+    .spyOn(C.Model, "fromGltfAsync")
+    .mockResolvedValue(model as unknown as C.Model);
+  const { draw, cancel } = garage();
+  const bike = { ...mock("sport", 42), speed: 5, turn: 1 };
+  draw([bike], 0, 1, false);
+  await Promise.resolve();
+  const shader = load.mock.calls[0][0].customShader;
+  function uniform(name: string) {
+    const u = shader?.uniforms[name].value;
+    if (!(u instanceof C.Cartesian4)) throw Error("Missing uniform " + name);
+    return C.Cartesian4.clone(u);
+  }
+  let day = 1;
+  for (let i = 0; i <= 32; i++) {
+    bike.travel = i * 0.08;
+    bike.yaw = 0.14 * bike.travel;
+    bike.braking = i >= 30;
+    if (bike.braking) bike.speed -= 0.08;
+    if (i > 27) day = 0;
+    draw([bike], i / 60, day, false);
+    const neck = uniform("u_rider");
+    expect(neck.y).toBeCloseTo(1.317);
+    if (i > 25) {
+      expect(neck.z).toBeGreaterThan(0.1);
+      expect(neck.w).toBeGreaterThan(0.12);
+    }
+    const lights = uniform("u_lights");
+    expect(lights.x).toBe(day);
+    expect(lights.y).toBe(Number(bike.braking));
+    expect(uniform("u_bodyPose").w).toBeCloseTo(0.68);
+  }
+  cancel.abort();
+});
+
+it.each(["auto", "eauto"])(
+  "exposes the street horizon to %s glass and paint in vehicle coordinates",
+  async (kind) => {
+    const load = vi.spyOn(C.Model, "fromGltfAsync").mockResolvedValue({
+      show: false,
+      ready: true,
+      modelMatrix: new C.Matrix4(),
+      destroy: vi.fn(),
+      errorEvent: new C.Event(),
+      getNode: () => undefined,
+    } as unknown as C.Model);
+    const { draw, cancel } = garage((_, field) => {
+      field[0] = 0.71;
+      field[4] = -0.49;
+    });
+    const auto = { ...mock(kind, 4), yaw: Math.PI / 2 };
+    draw([auto], 0, 1, false);
+    await Promise.resolve();
+    draw([auto], 0.1, 1, false);
+    const shader = load.mock.calls[0][0].customShader;
+    const heading = shader?.uniforms.u_drive.value;
+    const map = shader?.uniforms.u_horizon.value;
+    if (!(map instanceof C.Matrix4) || !(heading instanceof C.Cartesian4))
+      throw Error("Missing horizon input");
+    expect(heading.x).toBeCloseTo(0);
+    expect(heading.y).toBeCloseTo(1);
+    expect(map[0]).toBeCloseTo(0.71);
+    expect(map[4]).toBeCloseTo(-0.49);
+    cancel.abort();
+  },
+);

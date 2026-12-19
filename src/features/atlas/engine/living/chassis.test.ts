@@ -274,3 +274,82 @@ it("keeps loaded wheel arches clear while the nose dips and the body rolls outwa
     expect(gap, kind).toBeGreaterThan(0.001);
   }
 });
+
+it("loads the fork in opposition before a fast lean and keeps a walking pace turn direct", () => {
+  function onset(speed: number, sign: number) {
+    const solve = chassis(),
+      a = { ...origin, kind: "sport", speed };
+    const p = solve(a, 0, level);
+    const locks = [];
+    for (let i = 1; i <= 36; i++) {
+      a.travel += speed / 60;
+      a.yaw = sign * 0.115 * a.travel;
+      solve(a, i / 60, level);
+      locks.push(p.steer[0] * sign);
+    }
+    return { locks, p };
+  }
+  for (const side of [-1, 1]) {
+    const { locks, p } = onset(5.4, side);
+    expect(locks[0]).toBeLessThan(0);
+    expect(locks[35]).toBeGreaterThan(0.14);
+    expect(p.bank * side).toBeLessThan(-0.28);
+    expect(p.headYaw * side).toBeGreaterThan(0.05);
+    expect(onset(1.7, side).locks[0]).toBeGreaterThan(0);
+  }
+});
+
+it("changes suspension frequency and settles after a kerb perturbation across frame rates", () => {
+  function response(kind: string, fps: number) {
+    const solve = chassis(),
+      a = { ...origin, kind, speed: 2 };
+    const p = solve(a, 0, level);
+    let peak = 0;
+    for (let i = 1; i <= fps * 3; i++) {
+      a.travel = (i * 2) / fps;
+      solve(a, i / fps, () => 0.08 + Math.min(0.01, (i / fps) * 0.1));
+      peak = Math.max(peak, p.heave);
+    }
+    expect(Math.abs(p.heave)).toBeLessThan(0.00001);
+    return peak;
+  }
+  const soft = response("tanker", 60);
+  expect(soft).toBeGreaterThan(0.001);
+  expect(soft).toBeGreaterThan(response("ebus", 60));
+  expect(response("tanker", 30)).toBeCloseTo(soft, 4);
+  expect(response("tanker", 120)).toBeCloseTo(soft, 4);
+});
+
+it("keeps the loaded tyre shoulder on the road at a sustained lean", () => {
+  for (const [kind, width, rounded] of [
+    ["sport", 0.147, true],
+    ["commuter", 0.094, true],
+    ["bike", 0.114, false],
+  ] as const) {
+    const p = drive(kind, 5, 0.16);
+    const c = Math.cos(p.bank),
+      s = Math.abs(Math.sin(p.bank));
+    for (const i of [0, 2]) {
+      const profile = rounded
+        ? [
+            [0, 1],
+            [0.32, 0.977],
+            [0.5, 0.86],
+          ]
+        : [[0.48, 1]];
+      let gap = Infinity;
+      for (const [x, r] of profile)
+        for (let j = 0; j < 720; j++) {
+          const t = (j * Math.PI) / 360;
+          gap = Math.min(
+            gap,
+            c * (p.lift[i] + p.radius * (1 + r * Math.sin(t))) -
+              s *
+                (x * width * Math.cos(p.steer[i]) +
+                  r * p.radius * Math.cos(t) * Math.sin(p.steer[i])),
+          );
+        }
+      expect(gap, kind).toBeCloseTo(0, 4);
+    }
+  }
+});

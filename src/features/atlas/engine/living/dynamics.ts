@@ -130,3 +130,34 @@ export function driveRate(a: Driver, target: number, rain: boolean) {
   const side = Math.min(0.91 * grip, curvature(a.edge) * a.speed * a.speed);
   return Math.min(requested, Math.sqrt(grip * grip - side * side));
 }
+
+// Closed-form underdamped response over a display interval. Each slot
+// stores one relative displacement and one absolute velocity per mode.
+// The support plane can move at constant speed throughout the interval.
+export function spring() {
+  let offset = 0,
+    velocity = 0;
+  return (
+    target: number,
+    dt: number,
+    omega: number,
+    damping: number,
+    baseSpeed = 0,
+  ) => {
+    if (!dt) {
+      velocity = baseSpeed;
+      offset = target;
+      return offset;
+    }
+    const drag = omega * damping;
+    const frequency = omega * Math.sqrt(1 - damping * damping);
+    const decay = Math.exp(-drag * dt);
+    const c = Math.cos(frequency * dt) * decay;
+    const s = (Math.sin(frequency * dt) * decay) / frequency;
+    const q = offset - target,
+      v = velocity - baseSpeed;
+    offset = target + q * c + (v + drag * q) * s;
+    velocity = baseSpeed + v * c - (drag * v + omega * omega * q) * s;
+    return offset;
+  };
+}

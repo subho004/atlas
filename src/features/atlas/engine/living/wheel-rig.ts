@@ -12,6 +12,35 @@ mat2 hinge(float angle){
  return mat2(c,s,-s,c);
 }
 ${wiperVertex}
+// Existing meshes are single draws. Weight the neck ring between the
+// jacket and helmet and apply identical rotations to visor normals.
+void ride(inout vec3 p,inout vec3 normal){
+ vec3 neck=vec3(0.,u_rider.xy);
+ if(p.z>neck.z-.06 && abs(p.x)<.25 && abs(p.y-neck.y)<.24){
+   float weight=smoothstep(-.06,.03,p.z-neck.z);
+   mat2 gaze=hinge(u_rider.z*weight);
+   mat2 balance=hinge(-u_rider.w*weight);
+   mat2 nod=hinge(.7*u_bodyPose.y*weight);
+   p-=neck;
+   p.xy=gaze*p.xy;
+   p.xz=balance*p.xz;
+   p.yz=nod*p.yz;
+   p+=neck;
+   normal.xy=gaze*normal.xy;
+   normal.xz=balance*normal.xz;
+   normal.yz=nod*normal.yz;
+ }else if(p.y>.2){
+   // Ramp from elbows to grips. Below the yoke, steer around the
+   // sloping fork through the front hub. Keep the fixed fairing close
+   // to the frame as the bars, mirrors and hands follow the rack.
+   float grip=smoothstep(.2,.37,p.y)*smoothstep(.89,1.,p.z);
+   float fork=smoothstep(.4,.6,p.y)*(1.-smoothstep(.65,.8,p.z));
+   float caster=mix(u_axles.z,.43,smoothstep(.28,1.,p.z));
+   mat2 turn=hinge(clamp(u_wheelLock.x,-.46,.46)*max(grip,fork));
+   p.xy=turn*(p.xy-vec2(0.,caster))+vec2(0.,caster);
+   normal.xy=turn*normal.xy;
+ }
+}
 void vertexMain(VertexInput vsInput,inout czm_modelVertexOutput vsOutput){
  vec2 pivot=vsInput.attributes.texCoord_0;
  v_spin=vsInput.attributes.normalMC;
@@ -33,6 +62,7 @@ void vertexMain(VertexInput vsInput,inout czm_modelVertexOutput vsOutput){
    p+=hub;
    p.z+=u_compression[wheel];
  }else{
+   if(u_rider.y>1.) ride(p,v_spin);
    if(pivot.y<-.5 && u_lights.w>.5) sweepBlade(p,v_spin,pivot);
    // A supported shell can rotate around its centre of mass without
    // taking its unsprung wheels through the surface.
@@ -72,8 +102,19 @@ export function wheelRig(C: Library) {
     );
     shader.setUniform(
       "u_bodyPose",
-      U.fromElements(p.heave, p.dive, p.sway, p.radius * 1.85, vector),
+      U.fromElements(p.heave, p.dive, p.sway, p.cg, vector),
     );
+    if (p.rider)
+      shader.setUniform(
+        "u_rider",
+        U.fromElements(
+          p.rider.neckY,
+          p.rider.neckZ,
+          p.headYaw,
+          -0.58 * p.bank,
+          vector,
+        ),
+      );
     shader.setUniform("u_wheelLock", U.fromArray(p.steer, 0, vector));
     shader.setUniform("u_spinAngle", U.fromArray(p.spin, 0, vector));
     shader.setUniform("u_compression", U.fromArray(p.lift, 0, vector));
@@ -84,7 +125,7 @@ export function wheelRig(C: Library) {
     const shell = model.getNode("body");
     if (!shell) return;
     R.multiply(R.fromRotationX(p.dive, one), R.fromRotationY(p.sway, two), one);
-    const h = p.radius * 2.6;
+    const h = p.cg;
     V.fromElements(-one[6] * h, -one[7] * h, p.heave + h * (1 - one[8]), lift);
     T.fromRotationTranslation(one, lift, body);
     shell.matrix = body;

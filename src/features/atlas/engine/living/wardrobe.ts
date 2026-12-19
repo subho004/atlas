@@ -1,15 +1,20 @@
+import { packColour, printShader, printUniforms } from "./courier-print";
 import { bounce } from "./street-light";
 import type { Library } from "../environment";
 
 // UV0 holds the panel ID and baked occlusion. UV1 stays in bind space for
 // cloth, or addresses the head atlas and the eye's own tangent plane.
-export function wardrobe(C: Library) {
+export function wardrobe(C: Library, pack = false) {
   const colour = () => ({
     type: C.UniformType.VEC3,
     value: new C.Cartesian3(),
   });
   return new C.CustomShader({
     uniforms: {
+      ...(pack ? printUniforms(C) : {}),
+      u_kit: { type: C.UniformType.VEC4, value: new C.Cartesian4() },
+      u_cord: colour(),
+      u_swing: { type: C.UniformType.FLOAT, value: 0 },
       u_bounce: colour(),
       u_top: colour(),
       u_bottom: colour(),
@@ -30,6 +35,27 @@ export function wardrobe(C: Library) {
     vertexShaderText: `
 void vertexMain(VertexInput vsInput,inout czm_modelVertexOutput vsOutput){
   float panel=vsInput.attributes.texCoord_0.x;
+  if(panel>13.5){
+    // Collapse the entire optional component, including its shadow triangles.
+    float visible=panel<15.5?u_kit.x:panel<16.5?u_kit.y:panel<17.5?u_kit.z:panel<18.5?u_kit.w:1.;
+    ${
+      pack
+        ? `if(panel>18.5){
+      bool dayPack=panel>22.5 && panel<25.5;
+      bool cooler=panel<19.5 || (panel>20.5 && panel<22.5);
+      if(dayPack) visible=1.-step(.5,u_company);
+      if(cooler) visible=step(.5,u_company);
+    }`
+        : ""
+    }
+    if(visible<.5) vsOutput.positionMC=vec3(0.);
+    else if(panel<15.5||abs(panel-18.)<.5){
+      float z=2.*(vsInput.attributes.texCoord_1.y-.5);
+      float drop=panel<15.5?1.-smoothstep(.25,.45,z):1.-smoothstep(.015,.41,z);
+      vsOutput.positionMC.xy+=drop*vec2(u_swing,.24*abs(u_swing));
+    }
+    return;
+  }
   if(panel>11.5){
     vec2 crown=(vsInput.attributes.texCoord_2*65535.-32768.)/32767.;
     vec3 cut=vec3(u_style.x*.014,u_shape.y*.006,.007+u_shape.x*.007);
@@ -52,6 +78,7 @@ void vertexMain(VertexInput vsInput,inout czm_modelVertexOutput vsOutput){
   }
 }`,
     fragmentShaderText: `
+${pack ? printShader : ""}
 float fleck(vec2 p) {
  vec3 q=fract(vec3(p.xyx)*.1031);
  q+=dot(q,q.yzx+33.33);
@@ -187,7 +214,11 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
  float m=tag.x;
  vec3 tint;
  float strand=1.;
- if(m>12.5){
+ ${pack ? packColour : ""}
+ if(m>13.5){
+   tint=m<14.5?u_cord:m<15.5?vec3(.78,.8,.77):m<16.5?vec3(.012,.009,.008):
+     m<17.5?vec3(.013,.022,.035)+.071*u_bottom:u_cord*(.73+.24*smoothstep(.71,.86,fract(54.*(st.y-st.x*.3))));
+ }else if(m>12.5){
    strand=.68+fract(st.x*2.)*.46;
    float fade=st.x<.5?.025+.21*smoothstep(.12,.95,st.y):.0;
    tint=mix(u_hair*strand,u_skin,fade);
@@ -211,7 +242,7 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
  float sky=clamp(.5+.5*dot(n,up),0.,1.);
  float rim=pow(max(0.,1.-abs(dot(n,eye))),3.);
  bool skin=abs(m-2.)<.5||abs(m-10.)<.5;
- bool hair=m>11.5;
+ bool hair=m>11.5&&m<13.5;
  float fibre=m<1.5?.08:hair?.3:.04;
  material.diffuse=tint*tag.y*(1.+rim*fibre);
  if(m<1.5) material.diffuse+=sqrt(tint)*(.085*rim*tag.y);
@@ -253,7 +284,7 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
    vec3 highlight=hair?mix(vec3(1.),normalize(u_hair)*1.55,.36):vec3(.94,.97,1.);
    material.emissive+=highlight*u_fill*reflectedSky*reflection*tag.y;
  }
- material.roughness=hair?.78:m>10.5?.27:m>9.5?.61:m>8.5?.22:.89;
+ material.roughness=m>13.5?(abs(m-16.)<.5?.23:.8):hair?.78:m>10.5?.27:m>9.5?.61:m>8.5?.22:.89;
 }`,
   });
 }

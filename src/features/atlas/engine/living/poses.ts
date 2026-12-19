@@ -17,6 +17,8 @@ type Options = {
   rain?: boolean;
   partner?: Actor;
   carry?: boolean;
+  load?: number;
+  neckwear?: boolean;
   action?: Action;
 };
 
@@ -30,6 +32,12 @@ export function hairSway(
 ) {
   const trailing = Math.sin(phase - 0.65) * (0.011 + 0.006 * run);
   return move * (trailing - 0.009 * turn);
+}
+
+// Lateral travel in metres. The strap trails the shoulder, reaching the
+// largest deflection as the upper body changes direction.
+export function badgeSway(phase: number, move: number, turn: number) {
+  return move * (0.012 * Math.sin(phase - 0.48) - 0.013 * turn);
 }
 
 export function humanPoses(C: Library, frame: Matrix4) {
@@ -58,8 +66,10 @@ export function humanPoses(C: Library, frame: Matrix4) {
     );
     const low = action?.low ?? 0,
       wet = action?.wet ?? 0;
+    const load = options.load ?? 0;
     const lean =
       0.035 +
+      load * (0.038 + 0.045 * move) +
       0.047 * move +
       0.128 * run +
       0.52 * low +
@@ -68,6 +78,8 @@ export function humanPoses(C: Library, frame: Matrix4) {
       (a.kind === "senior" ? 0.083 : 0) -
       0.012 * breath;
     const turn = Math.max(-0.51, Math.min(0.51, a.turn));
+    if (options.neckwear)
+      shader?.setUniform("u_swing", reduced ? 0 : badgeSway(phase, move, turn));
     const glance = reduced
       ? 0
       : partner
@@ -101,9 +113,11 @@ export function humanPoses(C: Library, frame: Matrix4) {
 
     // The pelvis leads the step. Split counter-rotation between the lumbar
     // and thoracic joints and keep the line of sight stable through impact.
-    const chestYaw = -0.094 * Math.cos(phase - 0.19) * move + 0.18 * turn;
+    const chestYaw =
+      -(0.094 - 0.024 * load) * Math.cos(phase - 0.19) * move + 0.18 * turn;
     const chestRoll =
-      0.024 * move * Math.sin(phase - 0.33) - turn * 0.076 * run;
+      (0.024 - 0.009 * load) * move * Math.sin(phase - 0.33) -
+      turn * 0.076 * run;
     const nod = partner ? 0.04 * smile * Math.sin(7.1 * time) : 0;
     const headPitch =
       lean * 0.77 - 0.045 + 0.009 * breath + nod + (action?.pitch ?? 0) * 0.45;
@@ -185,7 +199,7 @@ export function humanPoses(C: Library, frame: Matrix4) {
         body,
         name + "Arm",
         lean + arm.shoulder,
-        arm.spread,
+        arm.spread - s * 0.045 * load,
         -s * 0.052 * move,
       );
       skeleton.rotate(body, name + "Elbow", arm.elbow);
@@ -216,6 +230,8 @@ export function poses(
         shader,
         rain,
         partner,
+        neckwear: look.accessories?.badge || look.accessories?.tie,
+        load: look.load,
         carry: look.profile === "shopper",
         tiedHair: look.profile === "kurta" || look.profile === "runner",
       },

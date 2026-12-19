@@ -1,3 +1,52 @@
+import { courierKit } from "./courier";
+import { random as sample } from "./schedule";
+
+const cuts = [
+  "office",
+  "office",
+  "office",
+  "office",
+  "senior",
+  "casual",
+  "casual",
+  "kurta",
+  "shopper",
+  "student",
+];
+const workshirts = [
+  "#F5F2EC",
+  "#D4E7F2",
+  "#A7BBCE",
+  "#A0BDC4",
+  "#C3BCD6",
+  "#D5AAA9",
+  "#3F607F",
+  "#33475B",
+  "#577269",
+];
+const cords = [
+  "#203E7B",
+  "#026968",
+  "#9B2947",
+  "#38373D",
+  "#553E7E",
+  "#146EA0",
+];
+function accessories(seed: number, kind: string, profile: string) {
+  if (kind !== "office") return;
+  const tie = profile === "office" && sample(seed + 211) < 0.29;
+  const laptop =
+    ["office", "casual", "senior"].includes(profile) &&
+    sample(seed + 212) < 0.52;
+  return {
+    tie,
+    laptop,
+    badge: !tie && sample(seed + 213) < 0.79,
+    glasses: sample(seed + 214) < 0.37,
+    cord: cords[Math.floor(sample(seed + 215) * cords.length)],
+  };
+}
+
 // One stable wardrobe for both the animated models and the distant crowd.
 const everyday = [
   "#166E75",
@@ -78,35 +127,34 @@ export function appearance(seed: number, kind: string) {
   }
   const pick = (palette: string[]) =>
     palette[Math.floor(random() * palette.length)];
-  const profile =
-    kind === "casual"
-      ? pick(["casual", "casual", "kurta", "office", "shopper"])
-      : kind === "traditional"
-        ? "kurta"
-        : kind === "child"
-          ? "student"
-          : kind === "rain" || kind === "service"
-            ? "delivery"
-            : [
-                  "runner",
-                  "senior",
-                  "office",
-                  "student",
-                  "delivery",
-                  "shopper",
-                ].includes(kind)
-              ? kind
-              : "casual";
+  const kit = kind === "delivery" ? courierKit(seed) : undefined;
+  function cut() {
+    if (kind === "office")
+      return cuts[Math.floor(sample(seed + 245) * cuts.length)];
+    if (kind === "casual")
+      return pick(["casual", "casual", "kurta", "office", "shopper"]);
+    if (kind === "traditional") return "kurta";
+    if (kind === "child") return "student";
+    // Two adult builds share the insulated bag and short-sleeved polo.
+    if (kit) return sample(seed + 931) < 0.24 ? "student" : "delivery";
+    if (kind === "rain" || kind === "service") return "delivery";
+    return ["runner", "senior", "student", "shopper"].includes(kind)
+      ? kind
+      : "casual";
+  }
+  const profile = cut();
   const base = pick(
-    kind === "service"
-      ? ["#53747C", "#A28D63", "#A1A694"]
-      : profile === "delivery"
-        ? ["#ED6C31", "#DB3838", "#EAAE2A"]
-        : profile === "office" || profile === "senior"
-          ? cotton
-          : profile === "kurta" || profile === "shopper"
-            ? prints
-            : everyday,
+    kind === "office" && !["kurta", "shopper", "casual"].includes(profile)
+      ? workshirts
+      : kind === "service"
+        ? ["#53747C", "#A28D63", "#A1A694"]
+        : profile === "delivery"
+          ? ["#ED6C31", "#DB3838", "#EAAE2A"]
+          : profile === "office" || profile === "senior"
+            ? cotton
+            : profile === "kurta" || profile === "shopper"
+              ? prints
+              : everyday,
   );
   const bottom = pick(
     profile === "kurta" ? ["#EEDAB7", "#282539", "#FCEDDD"] : trousers,
@@ -123,7 +171,7 @@ export function appearance(seed: number, kind: string) {
   const build = 0.88 + random() * 0.27;
   // Piece dye and wash variations keep similar outfits distinct side by side.
   const wash = 0.68 + 0.42 * random();
-  const top =
+  const washed =
     "#" +
     [1, 3, 5]
       .map((i) =>
@@ -144,14 +192,25 @@ export function appearance(seed: number, kind: string) {
   const shape = [random() * 2 - 1, random() * 2 - 1, random() * 2 - 1] as const;
   const hair = pick(profile === "senior" ? greying : hairDyes);
   const sweep = 2 * random() - 1;
-  const fabric = textile(profile, random);
+  const fabric = textile(kit ? "delivery" : profile, random);
+  const gear = accessories(seed, kind, profile);
   return {
-    top,
+    load: kit
+      ? 0.65 + 0.35 * sample(seed + 935)
+      : gear?.laptop
+        ? 0.4
+        : profile === "student"
+          ? 0.25
+          : 0,
+    kit,
+    pack: profile === "student" || profile === "delivery",
+    accessories: gear,
+    top: kit?.color ?? washed,
     bottom,
     skin,
     hair,
     height,
-    accent,
+    accent: kit ? "#232B36" : accent,
     profile,
     build,
     shape,

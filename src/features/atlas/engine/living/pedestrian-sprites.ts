@@ -32,12 +32,17 @@ export const cardHeight = frameHeight / 1.755;
 
 export function distantLook(a: Actor) {
   const wear = appearance(a.seed, a.kind);
-  const style = Math.max(0, profiles.indexOf(wear.profile));
+  // Keep the broad bag in jersey dye for both courier cuts. Rain and
+  // service walkers use the smaller, trouser-coloured day pack.
+  const cut = wear.pack ? (wear.kit ? "delivery" : "student") : wear.profile;
+  const style = Math.max(0, profiles.indexOf(cut));
   const stride = (strideReach(a.kind, a.seed) * 4 * wear.height) / 1.755;
   const rgb = (hex: string) =>
     [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   return {
     style,
+    seed: a.seed,
+    kind: a.kind,
     stride,
     height: wear.height,
     build: wear.build,
@@ -213,11 +218,11 @@ function figure(
   fabric(hip, lean, long, running);
   if (style === "student" || style === "delivery")
     draw(
-      shift(hip, 0, -0.17, 0.124),
-      shift(chest, 0, -0.169, -0.022),
-      0.137,
-      0.126,
-      0x0e0085,
+      shift(hip, 0, style === "delivery" ? -0.24 : -0.17, 0.124),
+      shift(chest, 0, style === "delivery" ? -0.24 : -0.169, -0.022),
+      style === "delivery" ? 0.175 : 0.137,
+      style === "delivery" ? 0.165 : 0.126,
+      style === "delivery" ? 0x009600 : 0x0e0085,
       0.81,
     );
   if (style === "office") {

@@ -196,7 +196,7 @@ export function crowdBatch(
       used,
     ) as Attributes);
     let look = looks.get(a);
-    if (!look) {
+    if (!look || look.seed !== a.seed || look.kind !== a.kind) {
       look = distantLook(a);
       looks.set(a, look);
     }

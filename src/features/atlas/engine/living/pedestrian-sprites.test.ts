@@ -164,9 +164,13 @@ it("turns the face away and changes the outfit silhouette in back view", () => {
   expect(count("office", Math.PI, 6, 17)).toBeGreaterThan(
     count("office", 0, 6, 17),
   );
-  expect(count("office", 0, 22, 34)).toBeGreaterThan(
-    count("delivery", 0, 22, 34),
-  );
+  // The green mask carries the jersey dye through to the rear insulated
+  // panel. School bags use trouser dye and commuters lack the broad panel.
+  const pack = count("delivery", 0, 22, 34);
+  expect(pack).toBeGreaterThan(count("office", 0, 22, 34));
+  for (const kind of ["student", "service", "rain", "child"]) {
+    expect(pack).toBeGreaterThan(count(kind, 0, 22, 34));
+  }
 });
 
 it("keeps short steps in phase as a walker enters and leaves the detailed crowd", () => {

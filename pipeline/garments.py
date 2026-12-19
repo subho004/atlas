@@ -145,40 +145,10 @@ def placket(body, style, front):
         z = height[-1]-.024-gap*i
         y = np.interp(z, height, depth)
         rod(body, WHITE, (0, y+.003, z), (0, y+.006, z), .005, 8)
-    if style == "office":
-        for s in (-1, 1):
-            strap = [(.246,.008,.134),(.312,.035,.143),(.371,.057,.146),
-                     (.426,.076,.117),(.465,.085,.079),(.493,.078,.024)]
-            loft(body, BOTTOM, (0, 0, 0), [(z,.007,.002,s*x,y) for z,x,y in strap], 8, .35)
-        loft(body, BOTTOM, (0, .133, 0), [(.16, .031, .004), (.25, .031, .004)], 10, .26)
-        loft(body, WHITE, (0, .137, 0), [(.174, .027, .001), (.239, .027, .001)], 8, .23)
-        rod(body, BOTTOM, (0, .138, .221), (0, .14, .221), .01, 8)
     if style == "senior":
         loft(body, TOP, (.076, 0, 0), [(.28, .034, .011, 0, .114),
              (.31, .046, .015, 0, .12), (.366, .045, .016, 0, .126)], 12, .53)
         rod(body, SHOE, (.055, .144, .337), (.055, .144, .382), .003, 6)
-
-
-def pack(body, delivery):
-    # Curved school bag or deeper insulated delivery pack.
-    d = .115 if delivery else .078
-    loft(body, BOTTOM, (0, -.096-d, 0), [
-        (.046, .121, d*.87), (.069, .146, d), (.185, .149, d),
-        (.357, .145, d*.97), (.411, .127, d*.89), (.434, .09, d*.64)], 16, .54)
-    loft(body, TOP, (0, -.096-d*2, 0), [
-        (.083, .106, .017), (.105, .122, .032), (.227, .118, .03),
-        (.245, .092, .014)], 14, .54)
-    piping(body, TRIM, [(-.103, -.116-d*2, .222), (-.067, -.126-d*2, .222),
-           (.067, -.126-d*2, .222), (.103, -.116-d*2, .222)], .004)
-    for s in (-1, 1):
-        loft(body, BOTTOM, (s*.119, 0, 0), [
-            (.205, .02, .011, s*.025, .088), (.302, .025, .012, 0, .115),
-            (.394, .026, .013, 0, .11), (.462, .026, .015, 0, .084),
-            (.487, .023, .015, 0, .04), (.495, .018, .008, 0, 0)], 10)
-        piping(body, BOTTOM, [(s*.119, .025, .487), (s*.119, -.052, .478),
-              (s*.108, -.14, .381)], .019)
-        piping(body, BOTTOM, [(s*.144, .088, .211), (s*.171, -.014, .152),
-              (s*.139, -.136, .116)], .012)
 
 
 def satchel(body):
@@ -211,8 +181,6 @@ def outfit(body, style, female):
     collar(body, style)
     if style in (*TUCKED, "kurta", "student"):
         placket(body, style, front)
-    if style in ("student", "delivery"):
-        pack(body, style == "delivery")
     if style == "shopper":
         satchel(body)
 

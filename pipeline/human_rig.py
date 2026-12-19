@@ -1,5 +1,6 @@
 """Common pedestrian bind skeleton and skinning weights in hips-space metres."""
 from garments import BAG, BODY, TOP, TRIM
+from workwear import INSULATED, LAPTOP, EDGE, DAYPACK, ZIP, POCKET
 from portraits import FACE, LOCKS
 
 
@@ -53,7 +54,8 @@ def torso(style, mat, x, y, z):
     if style == "kurta" and z < 0 and mat in (TOP, TRIM):
         ease = min(1, abs(x)*9)*min(1, -z*8)
         return blend("hips", side+"Leg", ease*194/255)
-    if mat == BAG or (style in ("student", "delivery") and y < -.145):
+    rear = y < -.145 and (mat == LAPTOP or style in ("student", "delivery"))
+    if rear or mat in (BAG, INSULATED, EDGE, DAYPACK, ZIP, POCKET):
         return fixed("chest")
     if z < .132:
         return blend("hips", "spine", smooth(.008, .132, z))

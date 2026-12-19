@@ -10,6 +10,7 @@ import numpy as np
 from pilot import ROOT
 from face_targets import load_shapes
 from garments import TOP, BOTTOM, BODY, TRIM, pelvis, outfit, limbs
+from workwear import INSULATED, JERSEY, workwear
 from human_rig import BONES, INDEX, skin as skin_weights
 from portraits import LOOKS, FACE, LOCKS, WISP, HAIR_BIAS, assets, atlas, head_mesh, portrait
 
@@ -28,6 +29,7 @@ def assemble(node,mesh,style):
     for s, name in [(-1,"left"), (1,"right")]:
         limbs(parts[name+"Arm"],parts[name+"Elbow"],parts[name+"Leg"],
               parts[name+"Knee"],parts[name+"Foot"],s,style)
+    workwear(parts,style)
 
 
 def cloth_uv(name, xyz, origin):
@@ -106,16 +108,22 @@ def model(mesh,coords,style):
                 expression.extend([(0,0,0,0)]*len(xyz))
             if mat in coords:
                 detail.extend(coords[mat])
+            elif mat==INSULATED:
+                # One wrap around the four panels, with its seam against the spine.
+                x,y,z=xyz.T
+                arc=np.arctan2(x/.178,-(y+.241)/.145)/(2*np.pi)
+                detail.extend(np.column_stack((.5+arc,z)))
             elif mat in (TOP,BOTTOM):
                 detail.extend(cloth_uv(name,xyz,origins[bone]))
             else:
                 detail.extend((.5+x, .5+.5*z) for x,_,z in xyz)
+            shirt = name=="chest" and style in ("delivery","student") and mat==TOP
             for x,y,z in xyz:
                 joint, weight = skin_weights(name,style,mat,x,y,z)
                 joints.append(joint)
                 weights.append(weight)
                 shade = HAIR_BIAS[LOOKS[style][1]]/255 if mat==LOCKS else occlusion(mat,x,y,z)
-                uv.append((mat,shade))
+                uv.append((JERSEY if shirt else mat,shade))
     detail=np.rint(np.clip(detail,0,1)*65535)
     # Eyelid and mouth regions are disjoint. Reuse one vertex attribute for
     # both shape keys, encoded as vertical and forward displacement.

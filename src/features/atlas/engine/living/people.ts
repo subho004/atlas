@@ -12,6 +12,8 @@ type Slot = Motion & {
   shader: CustomShader;
   model?: Model;
   owner?: number;
+  seed?: number;
+  kind?: string;
   used: number;
   look: Look;
 };
@@ -82,7 +84,7 @@ export function people(
       slot = {
         profile: look.profile,
         look,
-        shader: wardrobe(C),
+        shader: wardrobe(C, look.pack),
         used: tick,
       };
       pool.push(slot);
@@ -90,6 +92,16 @@ export function people(
     }
     slot.look = look;
     slot.owner = a.id;
+    slot.seed = a.seed;
+    slot.kind = a.kind;
+    const kit = look.accessories;
+    slot.shader.setUniform(
+      "u_kit",
+      kit
+        ? new C.Cartesian4(+kit.badge, +kit.glasses, +kit.laptop, +kit.tie)
+        : new C.Cartesian4(),
+    );
+    if (look.pack) slot.shader.setUniform("u_company", look.kit?.channel ?? 0);
     slot.shader.setUniform("u_fabric", new V(...look.fabric));
     const stubble = ["office", "casual", "delivery"].includes(look.profile);
     slot.shader.setUniform(
@@ -108,10 +120,13 @@ export function people(
           (i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2,
         ),
       );
+    if (kit) slot.shader.setUniform("u_cord", dye(kit.cord));
     for (const key of ["top", "skin", "bottom", "accent", "hair"] as const)
       slot.shader.setUniform("u_" + key, dye(look[key]));
     return slot;
   }
+  const owns = (slot: Slot, a: Actor) =>
+    slot.owner === a.id && slot.seed === a.seed && slot.kind === a.kind;
   return (
     actors: readonly Actor[],
     seconds: number,
@@ -124,13 +139,13 @@ export function people(
     // Reserve returning actors first so a distance-sort change won't reload them.
     for (const slot of pool) {
       if (slot.model) slot.model.show = false;
-      if (actors.some((a) => a.id === slot.owner)) slot.used = tick;
+      if (actors.some((a) => owns(slot, a))) slot.used = tick;
     }
     let loads = 0;
     const shadows = scene.shadowMap;
     const scatter = shadows.enabled ? daylight * (1 - shadows.darkness) : 0;
     for (const a of actors) {
-      let slot = pool.find((p) => p.owner === a.id);
+      let slot = pool.find((p) => owns(p, a));
       if (!slot && loads < 3) {
         slot = assign(a);
         if (slot && !slot.model) loads++;

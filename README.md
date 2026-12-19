@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img alt="Atlas Noncommercial License 1.0" src="https://img.shields.io/badge/license-Noncommercial-8b5cf6?style=flat-square"></a>
   <a href="https://github.com/subho004/atlas/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/subho004/atlas?style=flat-square&amp;color=e3b341"></a>
   <a href="https://github.com/subho004/atlas/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/subho004/atlas?style=flat-square&amp;color=00897b"></a>
   <a href="https://github.com/subho004/atlas/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/subho004/atlas?style=flat-square&amp;color=3674b5"></a>
@@ -149,3 +150,9 @@ ATLAS_SOAK=1 pnpm exec vitest run src/features/atlas/engine/living/flow.test.ts 
 ## Data and credits
 
 Open **Sources** in Atlas for credits and the derived district database. See [map provenance](docs/data.md) and the [radio licensing matrix](docs/radio_licensing_matrix.md) for source-specific permissions and restrictions.
+
+## License
+
+Atlas is source-available under the [Atlas Noncommercial License 1.0](LICENSE). You can use, modify, host and share Atlas for noncommercial purposes. When distributing copies, keep the license and copyright notices and identify your changes.
+
+**Commercial use requires prior written permission** from the relevant copyright holders. This includes paid client work, ad-supported deployments and commercial products. Map data, dependencies and other separately licensed materials retain their own terms.

@@ -1,5 +1,5 @@
 ---
-verified_commit: 2b3aa26
+verified_commit: 91ef9c2
 verified_date: 2026-12-19
 ---
 
@@ -29,6 +29,7 @@ Atlas is a single-district 3D explorer. The implementation and measured limitati
 | Player and pedestrian steps                           | `src/features/atlas/engine/navigation/footwork.ts`, `src/features/atlas/engine/living/biped.ts`, `src/features/atlas/engine/living/poses.ts`                                                       |
 | Animal models                                         | `pipeline/canine.py`, `pipeline/feline.py`, `pipeline/bovid.py`, `pipeline/canine_mesh.py`                                                                                                         |
 | Species, steering, gait and model pool                | `src/features/atlas/engine/living/` → `animals.ts`, `animal-motion.ts`, `quadruped-gait.ts`, `quadrupeds.ts`, `animal-sprite.ts`                                                                   |
+| Seeded vehicles, parked cars and distant views        | `src/features/atlas/engine/living/vehicle-model.ts`, `pipeline/parked.py`, `pipeline/fleet-views.mjs`, `src/features/atlas/engine/living/vehicle-batch.ts`                                         |
 | Passenger bodies, glazing and seating                 | `pipeline/fleet.py`, `pipeline/fleet_parts.py`, `pipeline/car_panels.py`, `src/features/atlas/engine/living/cabin.ts`, `src/features/atlas/engine/living/fleet-shader.ts`                          |
 | Vehicle mechanics and nearby lighting                 | `src/features/atlas/engine/living/` → `chassis.ts`, `steering.ts`, `wheel-rig.ts`, `wipers.ts`, `skyline.ts`, `street-light.ts`, `contact.ts`                                                      |
 | Moving shopfronts and hours                           | `pipeline/frontages.py`, `pipeline/street_hardware.py`, `src/features/atlas/engine/` → `roller.ts`, `storefront.ts`, `shop-hours.ts`                                                               |

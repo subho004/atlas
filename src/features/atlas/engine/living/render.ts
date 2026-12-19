@@ -148,7 +148,7 @@ export function renderer(
         p.speed = a.speed;
       } else advanceStride(p, seconds, a.speed, distance);
       if (far) {
-        sprites.show(p, a.motor, yaw, view.height, day);
+        sprites.show(p, a.motor, day);
       } else (a.motor ? cars : crowd).push(p);
     }
     const cap = view.eco ? 6 : view.compact ? 10 : 20;
@@ -164,11 +164,9 @@ export function renderer(
       view.rain,
     );
     const moving = vehicles(cars.slice(0, cap), seconds, day, view.rain);
-    for (const a of cars)
-      if (!moving.has(a.id)) sprites.show(a, true, yaw, view.height, day);
+    for (const a of cars) if (!moving.has(a.id)) sprites.show(a, true, day);
     for (const a of crowd)
-      if (!near.has(a.id) && !wild.has(a.id))
-        sprites.show(a, false, yaw, view.height, day);
+      if (!near.has(a.id) && !wild.has(a.id)) sprites.show(a, false, day);
     sprites.end();
     shade(cars, crowd, view, animals.steps);
     return near.size + moving.size + wild.size;

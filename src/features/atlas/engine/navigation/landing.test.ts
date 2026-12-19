@@ -24,3 +24,20 @@ it("resolves every named destination and keeps the street cameras on their measu
     expect(Math.max(Math.abs(p.x), Math.abs(p.y))).toBeLessThan(2046);
   }
 });
+
+it("keeps a clear sightline along the auto-rickshaw approach", () => {
+  const poles = JSON.parse(
+    readFileSync("public/atlas/tiles/poles.json", "utf8"),
+  ) as number[][];
+  const view = walkViews.find((v) => v.name === "Auto-rickshaw route")!;
+  const yaw = (view.bearing * Math.PI) / 180;
+  for (const [x, y] of poles) {
+    const dx = x - view.x,
+      dy = y - view.y;
+    const ahead = dx * Math.sin(yaw) + dy * Math.cos(yaw);
+    if (ahead > 0 && ahead < 6)
+      expect(Math.abs(dx * Math.cos(yaw) - dy * Math.sin(yaw))).toBeGreaterThan(
+        ahead * 0.25,
+      );
+  }
+});

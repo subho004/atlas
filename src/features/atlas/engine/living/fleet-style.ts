@@ -208,3 +208,15 @@ export function axles(kind: string) {
     }
   }
 }
+
+const coats = [
+  "#414247",
+  "#81614c",
+  "#253456",
+  "#5a6968",
+  "#bfced6",
+  "#5c3e47",
+];
+export function riderColor(seed: number) {
+  return coats[(seed >>> 7) % coats.length];
+}

@@ -1,5 +1,7 @@
 """Small scenery meshes. Local X follows the path and positive Y points left."""
-from math import cos, pi, sin
+from math import cos, sin
+
+from parked import parked
 
 IRON = (53,61,60)
 STONE = (174,168,151)
@@ -133,26 +135,7 @@ def grille(f):
         f.panel((121,118,110),i*.12-.36,0,.144,.058,.305)
 
 
-def wheel(f,x,y,side):
-    # Two tyre rims and a recessed alloy disc around the axle.
-    points,indices=[],[]
-    for radius,offset in [(.303,0),(.303,.096),(.204,.104),(.183,.116)]:
-        for j in range(10):
-            t=j*pi/5
-            points.append(f.point(x+radius*cos(t),y+side*offset,.39+radius*sin(t)))
-    for i in range(30):
-        b=i+1 if i%10!=9 else i-9
-        indices.extend((i,b,b+10,i,b+10,i+10))
-    indices.extend(v for j in range(31,39) for v in (30,j,j+1))
-    if side==1:
-        indices.reverse()
-    f.mesh.add(points,DARK,indices)
-    disc=[f.point(x+.175*cos(i*pi/5),y+side*.121,.39+.175*sin(i*pi/5)) for i in range(10)]
-    f.mesh.add(disc,(165,165,157),[k for j in range(1,9) for k in ((0,j+1,j) if side>0 else (0,j,j+1))])
-
-
 def car(f,rng):
-    from parked import parked
     parked(f,rng)
 
 

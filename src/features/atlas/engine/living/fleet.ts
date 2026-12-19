@@ -7,7 +7,7 @@ import { cabinLayout } from "./cabin";
 import type { Matrix4, Model, Scene } from "cesium";
 import type { Library } from "../environment";
 import type { Actor } from "./types";
-import { fleetStyle, isAuto, fleetAsset } from "./fleet-style";
+import { fleetStyle, isAuto, fleetAsset, riderColor } from "./fleet-style";
 import { lacquer } from "./fleet-shader";
 
 type Slot = {
@@ -20,14 +20,6 @@ type Slot = {
   shader: ReturnType<typeof lacquer>;
   last: number;
 };
-const coats = [
-  "#414247",
-  "#81614c",
-  "#253456",
-  "#5a6968",
-  "#bfced6",
-  "#5c3e47",
-];
 export const fleetLimit = 20;
 const maxPool = 30;
 
@@ -144,10 +136,7 @@ export function fleet(
       );
       const kit = asset === "courier" ? courierKit(a.seed) : undefined;
       if (kit) slot.shader.setUniform("u_company", kit.channel);
-      slot.shader.setUniform(
-        "u_cloth",
-        dye(kit?.color ?? coats[(a.seed >>> 7) % coats.length]),
-      );
+      slot.shader.setUniform("u_cloth", dye(kit?.color ?? riderColor(a.seed)));
     }
     slot.last = tick;
     return slot;

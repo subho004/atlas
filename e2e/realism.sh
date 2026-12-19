@@ -57,7 +57,7 @@ run(){
  ab wait --fn 'document.querySelector("[aria-label=\"Rendering performance\"]").innerText.includes("1.3×")'
  button Replay
  button Close
- if [ "$suite" != workwear ]; then
+ if [ "$suite" != workwear ] && [ "$suite" != fleet ]; then
    ab record start "$out/$id.mp4" --fps 30
    ab wait 8000
    ab record stop
@@ -68,6 +68,9 @@ run(){
    ab eval "window.captureAtlasTick($tick)" >"$out/$id-$tick.json"
    ab screenshot "$out/$id-$tick.png"
  done
+ if [ "$suite" = fleet ]; then
+   ab eval '(()=>{const files=performance.getEntriesByType("resource").map(r=>r.name.split("/").pop()).filter(name=>/^(fleet-|rickshaw)/.test(name));if(!files.includes("fleet-views.png"))throw Error("Missing fleet sheet");return [...new Set(files)].sort()})()' >"$out/$id-assets.json"
+ fi
  ab errors >"$out/$id-errors.txt"
  ab console >"$out/$id-console.txt"
  test ! -s "$out/$id-errors.txt"
@@ -76,6 +79,17 @@ run(){
  ab close
  trap - EXIT
 }
+# Compare moving and parked profiles at fixed camera angles and replay times.
+if [ "$suite" = fleet ]; then
+ run bus 'Outer Ring Road · buses' 08:35 Clear 10 41 70 105
+ run taxi 'Service Road · crossing' 12:30 Clear 25 48 56 64
+ run sport 'Service Road · crossing' 17:35 Clear 16 26 32 39 46
+ run retro 'Service Road · crossing' 13:35 Clear 42 50 56 60 64 72
+ run auto 'Auto-rickshaw route' 07:35 Clear 10 16 24 36 47
+ run goods 'Outer Ring Road · buses' 15:05 Clear 12 16 24 32
+ run car '17th Cross Road' 07:50 Clear 14 22 28 36
+ exit 0
+fi
 # Workwear is a separate set of stills. Keep the four scored film
 # sequences and their report comparable to the original release.
 if [ "$suite" = workwear ]; then

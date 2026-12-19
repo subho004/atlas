@@ -1,5 +1,5 @@
 ---
-verified_commit: be1714c
+verified_commit: 279d7fe
 verified_date: 2026-12-19
 ---
 
@@ -10,6 +10,7 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 | Looking for                                           | Go to                                                                                                                                                                                              |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Static public route `/` and page shell                | `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`                                                                                                                                    |
+| Session missions, objectives and discovery profile    | `src/features/atlas/missions/`, `src/features/atlas/components/missions*.tsx`, `docs/mission_system_architecture.md`                                                                               |
 | Explorer UI, map, credits and weather controls        | `src/features/atlas/components/`                                                                                                                                                                   |
 | Reviewed audio, credits and score source              | `src/features/atlas/radio/catalogue.json`, `src/features/atlas/radio/catalogue.ts`, `public/radio/`, `pipeline/radio.py`                                                                           |
 | Route-assisted driving, boarding and brake controls   | `src/features/atlas/engine/navigation/ride.ts`, `src/features/atlas/components/ride-controls.tsx`, `src/features/atlas/engine/living/simulation.ts`                                                |
@@ -76,6 +77,7 @@ Build and verification run locally through `package.json`. This repository has n
 | `e2e/place-search.sh`      | Capture Fly, Walk, picking, number mismatch and phone layouts                         | `sh e2e/place-search.sh /tmp/atlas-places-run`                        |
 | `e2e/place-coverage.mjs`   | Verify all original labels through HTTP on port 3130                                  | `node e2e/place-coverage.mjs`                                         |
 | `scripts/stage-cesium.ts`  | Copy the installed engine, assets, workers and licence before development and builds  | `node scripts/stage-cesium.ts` via `package.json`                     |
+| `e2e/missions.sh`          | Check discovery, search and tab recovery with agent-browser                           | `sh e2e/missions.sh`                                                  |
 | `e2e/explore.sh`           | Drive an existing server with agent-browser                                           | `pnpm test:e2e`                                                       |
 | `pipeline/radio.py`        | Render the three original scores with the mesh environment and FFmpeg                 | `python pipeline/radio.py`                                            |
 | `e2e/radio.sh`             | Exercise radio, USB cancellation, geo guide, ride and spatial gain with optional soak | `ATLAS_SOAK=1 sh e2e/radio.sh /tmp/atlas-radio-run`                   |

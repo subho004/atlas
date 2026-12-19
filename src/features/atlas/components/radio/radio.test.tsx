@@ -95,3 +95,24 @@ it("explains unverified sources, blocks invalid URLs and forgets personal stream
   await user.click(button("Turn off radio"));
   expect(screen.queryByText(/Personal stream/)).toBeNull();
 });
+
+it("looks up the dial without opening hardware or playing a broadcaster", async () => {
+  const user = userEvent.setup();
+  render(<Radio />);
+  await user.click(button("Radio"));
+  await user.click(button("FM"));
+  expect(
+    screen.getByRole("link", { name: "Listen on Indigo" }),
+  ).toHaveAttribute("href", "https://www.indigomusic.com/listen");
+  await user.click(button("Next FM frequency"));
+  const dial = screen.getByRole("slider", { name: "FM frequency" });
+  expect(dial).toHaveValue("92700");
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "FM city" }),
+    "Chennai",
+  );
+  expect(button("93.5 Suryan FM")).toBeEnabled();
+  await user.click(button("Use map"));
+  expect(button("93.5 Red FM")).toBeEnabled();
+  expect(play).not.toHaveBeenCalled();
+});

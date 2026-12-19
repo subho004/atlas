@@ -30,8 +30,10 @@ export function NowPlaying({ state, radio }: NowPlayingProps) {
           </p>
           {own ? (
             <p className="text-mist">
-              {a.provider === "file" ? "Local file" : "Personal stream"} ·
-              Unverified
+              {a.provider === "fm"
+                ? "Local USB receiver"
+                : (a.provider === "file" ? "Local file" : "Personal stream") +
+                  " · Unverified"}
             </p>
           ) : (
             <div className="text-[11px] text-mist">

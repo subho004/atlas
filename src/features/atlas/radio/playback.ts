@@ -1,4 +1,5 @@
 import { createCityBed } from "./city-bed";
+import { createFmHardware } from "./fm-hardware";
 import { createDeck, type PlaybackSource } from "./media";
 import { createRadioBus, type AudioMix } from "./spatial";
 
@@ -18,6 +19,7 @@ export function createPlayback(
   let radio: ReturnType<typeof createRadioBus> | undefined;
   let city: ReturnType<typeof createCityBed> | undefined;
   let source: PlaybackSource | undefined;
+  let tuner: ReturnType<typeof createFmHardware> | undefined;
   let current: Deck | undefined, retiring: Deck | undefined;
   let reconnect: number | undefined,
     timeout: number | undefined,
@@ -45,6 +47,8 @@ export function createPlayback(
   }
 
   function detach(fade = false) {
+    tuner?.dispose();
+    tuner = undefined;
     window.clearTimeout(reconnect);
     window.clearTimeout(timeout);
     reconnect = timeout = undefined;
@@ -62,13 +66,14 @@ export function createPlayback(
     if (
       !city &&
       !current &&
+      !tuner &&
       reconnect === undefined &&
       context?.state === "running"
     )
       void context.suspend().catch(() => {});
   }
   function pause(message?: string) {
-    if (!current && reconnect === undefined) return;
+    if (!current && !tuner && reconnect === undefined) return;
     offset = current && !source?.live ? current.offset() : 0;
     detach();
     idle();
@@ -134,7 +139,7 @@ export function createPlayback(
     const prior = settings;
     settings = next;
     if (
-      (current || retiring) &&
+      (current || retiring || tuner) &&
       (prior.volume !== next.volume ||
         prior.muted !== next.muted ||
         prior.cabin !== next.cabin ||
@@ -229,6 +234,26 @@ export function createPlayback(
     offset = retry = 0;
     begin();
   }
+  function fm(khz: number) {
+    if (disposed) return;
+    if (tuner) return tuner.tune(khz);
+    detach();
+    source = undefined;
+    function error(message: string) {
+      detach();
+      idle();
+      onStatus("error", message);
+    }
+    try {
+      const engine = audio();
+      radio ??= createRadioBus(engine);
+      radio.mix(settings);
+      tuner = createFmHardware(engine, radio.input, onStatus, error);
+      tuner.tune(khz);
+    } catch {
+      error("This browser could not start FM audio.");
+    }
+  }
   function resume() {
     if (disposed || !source || current || reconnect !== undefined) return;
     retry = 0;
@@ -250,5 +275,14 @@ export function createPlayback(
       context = undefined;
     }
   }
-  return { play, resume, pause: () => pause(), stop, mix, ambience, dispose };
+  return {
+    play,
+    fm,
+    resume,
+    pause: () => pause(),
+    stop,
+    mix,
+    ambience,
+    dispose,
+  };
 }

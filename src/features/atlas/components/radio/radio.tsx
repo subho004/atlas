@@ -1,3 +1,4 @@
+import { FmTuner } from "./fm-tuner";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Radio as Tuner, Power, Minus } from "lucide-react";
 import { createReceiver } from "../../radio/receiver";
@@ -12,12 +13,14 @@ import { NowPlaying } from "./now-playing";
 export function Radio() {
   const [radio] = useState(createReceiver);
   const [open, setOpen] = useState(false);
-  const [custom, setCustom] = useState(false);
+  const [tab, setTab] = useState("Stations");
   const state = useSyncExternalStore(
     radio.subscribe,
     radio.snapshot,
     radio.server,
   );
+  const provider = state.current?.provider;
+  const riding = useAtlas((s) => s.ride?.riding);
   const blocked = useAtlas((s) => !!(s.panel || s.status || s.hidden));
   useEffect(() => radio.connect(), [radio]);
   useEffect(() => {
@@ -38,13 +41,17 @@ export function Radio() {
         if (!open && document.pointerLockElement) document.exitPointerLock();
         setOpen(!open);
       } else if (k === "k") radio.toggle();
-      else if (k === "[" || k === "]") radio.step(k === "[" ? -1 : 1);
-      else return;
+      else if (k === "[" || k === "]") {
+        const direction = k === "[" ? -1 : 1;
+        if (tab === "FM" && open && provider !== "custom")
+          radio.dial.step(direction);
+        else radio.step(direction);
+      } else return;
       e.preventDefault();
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [radio, blocked, open]);
+  }, [radio, blocked, open, tab, provider]);
   if (blocked) return null;
   const active = state.status !== "off";
   const item = state.current;
@@ -57,7 +64,8 @@ export function Radio() {
       {open ? (
         <section
           aria-label="Atlas Radio"
-          className="pointer-events-auto absolute top-28 left-0 max-h-[calc(100%-7rem)] w-80 max-w-full overflow-y-auto overscroll-contain surface bg-ink/95 px-4 pb-3 sm:top-14 sm:max-h-[calc(100%-3.5rem)]"
+          data-riding={riding}
+          className="pointer-events-auto absolute top-28 left-0 max-h-[calc(100%-7rem)] w-80 max-w-full overflow-y-auto overscroll-contain surface bg-ink/95 px-4 pb-3 max-sm:data-[riding=true]:top-44 max-sm:data-[riding=true]:max-h-[calc(100%-11rem)] sm:top-14 sm:max-h-[calc(100%-3.5rem)]"
         >
           <div className="sticky top-0 z-10 flex items-center gap-1 bg-ink py-2">
             <Tuner size={16} className="text-sun" />
@@ -80,24 +88,17 @@ export function Radio() {
             </button>
           </div>
           <div className="grid gap-2">
-            <NowPlaying radio={radio} state={state} />
-            <Transport radio={radio} state={state} />
-            <RadioMixer radio={radio} state={state} />
-            <div className="flex gap-4 border-t border-white/10 pt-1">
-              <button
-                className="min-h-9 border-b-2 border-transparent font-medium text-mist aria-pressed:border-sun aria-pressed:text-sun"
-                aria-pressed={!custom}
-                onClick={() => setCustom(false)}
-              >
-                Stations
-              </button>
-              <button
-                className="min-h-9 border-b-2 border-transparent font-medium text-mist aria-pressed:border-sun aria-pressed:text-sun"
-                aria-pressed={custom}
-                onClick={() => setCustom(true)}
-              >
-                Personal
-              </button>
+            <div className="flex gap-3 border-t border-white/10 pt-1">
+              {["Stations", "FM", "Personal"].map((t) => (
+                <button
+                  key={t}
+                  className="min-h-9 border-b-2 border-transparent font-medium text-mist aria-pressed:border-sun aria-pressed:text-sun"
+                  aria-pressed={tab === t}
+                  onClick={() => setTab(t)}
+                >
+                  {t}
+                </button>
+              ))}
               <a
                 className="ml-auto self-center text-mist hover:underline"
                 href="/radio/provenance.txt"
@@ -107,7 +108,38 @@ export function Radio() {
                 Credits ↗
               </a>
             </div>
-            {custom ? (
+            {tab !== "FM" && (
+              <>
+                <NowPlaying radio={radio} state={state} />
+                <Transport radio={radio} state={state} />
+              </>
+            )}
+            {tab === "FM" && active && (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate">
+                    <span
+                      className="text-sun capitalize"
+                      data-playback={state.status}
+                      aria-live="polite"
+                    >
+                      {state.status}
+                    </span>{" "}
+                    · {name}
+                  </span>
+                  <Transport mini radio={radio} state={state} />
+                </div>
+                {state.message && (
+                  <p role="alert" className="text-sun">
+                    {state.message}
+                  </p>
+                )}
+              </>
+            )}
+            <RadioMixer radio={radio} state={state} />
+            {tab === "FM" ? (
+              <FmTuner radio={radio} state={state} />
+            ) : tab === "Personal" ? (
               <PersonalSources radio={radio} />
             ) : (
               <StationDirectory radio={radio} state={state} />
@@ -116,8 +148,9 @@ export function Radio() {
         </section>
       ) : (
         <div
+          data-riding={riding}
           data-active={active}
-          className="pointer-events-auto absolute top-15 left-0 flex max-w-full items-center surface p-1 max-sm:data-[active=true]:top-28 sm:top-14"
+          className="pointer-events-auto absolute top-15 left-0 flex max-w-full items-center surface p-1 max-sm:data-[active=true]:top-28 max-sm:data-[active=true]:data-[riding=true]:top-44 sm:top-14"
         >
           <button
             aria-label="Radio"

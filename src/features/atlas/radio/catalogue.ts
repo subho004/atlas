@@ -57,14 +57,22 @@ const schema = z.object({
   technical: z.enum(["pending", "tested", "failed"]),
 });
 export type Approved = z.infer<typeof schema>;
-export type Personal = {
-  provider: "file" | "custom";
-  url: string;
-  title: string;
-};
+export type Personal =
+  | { provider: "fm"; khz: number; title: string }
+  | {
+      provider: "file" | "custom";
+      khz?: number;
+      market?: string;
+      url: string;
+      title: string;
+    };
 export type Selection = Approved | Personal;
 export function personal(item: Selection): item is Personal {
-  return item.provider === "file" || item.provider === "custom";
+  return (
+    item.provider === "file" ||
+    item.provider === "custom" ||
+    item.provider === "fm"
+  );
 }
 export function authorised(item: Approved, now: number) {
   return !item.expiresAt || Date.parse(item.expiresAt) > now;

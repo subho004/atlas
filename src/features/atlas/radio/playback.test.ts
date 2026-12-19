@@ -202,6 +202,18 @@ it("requires another gesture after play is denied", async () => {
   expect(contexts[0].elements).toHaveLength(2);
 });
 
+it("refuses FM without WebUSB and lets the listener switch back", () => {
+  vi.stubGlobal("navigator", {});
+  playback.fm(91900);
+  expect(status).toHaveBeenLastCalledWith(
+    "error",
+    expect.stringContaining("WebUSB"),
+  );
+  playback.play(first);
+  expect(contexts).toHaveLength(1);
+  expect(contexts[0].elements).toHaveLength(1);
+});
+
 it("does not announce stale playback while the audio output is unlocking", async () => {
   playback.play(first);
   playback.pause();

@@ -17,6 +17,7 @@ vi.mock("./playback", () => ({
       hooks.play(url);
       change("playing");
     },
+    fm: () => change("error"),
     resume: () => change("playing"),
     pause: () => change("paused"),
     stop: () => change("off"),
@@ -129,4 +130,14 @@ it("never persists personal URLs, audio filenames or blobs and releases files", 
     status: "off",
   });
   expect(hooks.play).not.toHaveBeenCalled();
+});
+it("returns to approved audio on Next after the USB chooser is cancelled", () => {
+  const radio = mount();
+  radio.dial.connect();
+  expect(radio.snapshot().status).toBe("error");
+  radio.step(1);
+  expect(radio.snapshot()).toMatchObject({
+    current: channels[0],
+    status: "playing",
+  });
 });

@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/radio/:track(canopy|terrace|afterglow|easy-lemon).mp3",
+        headers: [{ key: "Cache-Control", value: "private, max-age=3600" }],
+      },
+      {
         source: "/:path*",
         headers: [
           {
@@ -17,7 +21,7 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "geolocation=(self), microphone=(), camera=()",
+            value: "geolocation=(self), usb=(self), microphone=(), camera=()",
           },
         ],
       },

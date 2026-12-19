@@ -17,3 +17,9 @@ with its interactive scene and adjusts level and stereo position during playback
 No endorsement is implied. The licence includes a disclaimer of warranties.
 If sharing footage containing the track, retain the attribution, source,
 licence link and change notes in the description or accompanying credits.
+
+Optional FM receiver software by Jacobo Tarrío
+https://github.com/jtarrio/webrtlsdr
+https://github.com/jtarrio/signals
+Both distributed under Apache License 2.0. See /radio/apache-2.0.txt.
+The licence covers the software. Programme rights remain with their holders.

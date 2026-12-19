@@ -1,3 +1,4 @@
+import { createDial, initialDial, type Dial } from "./fm-dial";
 import { z } from "zod";
 import {
   authorised,
@@ -49,6 +50,7 @@ function read() {
 }
 
 type State = Preferences & {
+  dial: Dial;
   stations: Approved[];
   current?: Selection;
   status: PlaybackStatus;
@@ -58,6 +60,7 @@ type State = Preferences & {
 };
 const initial: State = {
   ...defaults,
+  dial: initialDial,
   stations: [],
   status: "off",
   cityOn: false,
@@ -89,6 +92,12 @@ export function createReceiver() {
   let focus: BroadcastChannel | undefined;
   let expiry: number | undefined;
   let attached: number | undefined;
+  const dial = createDial(
+    () => state.dial,
+    (dial) => patch({ dial }),
+    () => state.current?.provider === "fm" && active(state.status),
+    tune,
+  );
   function patch(change: Partial<State>) {
     state = { ...state, ...change };
     listeners.forEach((fn) => fn());
@@ -172,6 +181,7 @@ export function createReceiver() {
       engine?.dispose();
       engine = undefined;
       releaseFile();
+      dial.clear();
       state = initial;
     };
   }
@@ -225,7 +235,8 @@ export function createReceiver() {
     patch({ current: item });
     if (!personal(item)) save({ last: item.id });
     focus?.postMessage("play");
-    if (personal(item))
+    if (item.provider === "fm") engine?.fm(item.khz);
+    else if (personal(item))
       engine?.play({ url: item.url, live: item.provider === "custom" });
     else if (item.asset)
       engine?.play({ url: item.asset, live: item.kind === "live" });
@@ -234,6 +245,7 @@ export function createReceiver() {
     const item = state.current;
     if (!item) return;
     if (active(state.status)) engine?.pause();
+    else if (item.provider === "fm") dial.connect();
     else if (state.status === "paused") {
       if (!personal(item) && !authorised(item, Date.now())) return refresh();
       if (position(useAtlas.getState()).distance >= 42) portable();
@@ -242,6 +254,14 @@ export function createReceiver() {
     } else tune(item);
   }
   function step(direction: number) {
+    if (state.current?.provider === "fm" && active(state.status))
+      return dial.step(direction);
+    if (
+      state.current?.provider === "custom" &&
+      state.current.market === state.dial.market.city &&
+      state.dial.mapped.length
+    )
+      return dial.step(direction, true);
     const channels = state.stations.filter((a) => authorised(a, Date.now()));
     if (!channels.length) return refresh();
     const i = channels.findIndex((a) => a === state.current);
@@ -294,6 +314,7 @@ export function createReceiver() {
   }
   return {
     connect,
+    dial,
     stop,
     toggle,
     step,

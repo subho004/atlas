@@ -58,6 +58,15 @@ export function habitats(
 }
 
 type Eye = Pick<Frame, "x" | "y" | "height" | "density" | "compact" | "eco">;
+// The seat and the top rail belong to the same fixture. Check the
+// seated footprint before creating a roost, including in the rain.
+export function availablePerch(
+  site: Habitat,
+  actors: readonly (Point & { seated?: boolean })[],
+) {
+  return !actors.some((a) => a.seated && distance(a, site.roost) < 1.24);
+}
+
 export function shortlist(cells: Atlas, eye: Eye, day: number) {
   const radius = eye.eco ? 23 : eye.compact ? 32 : 45;
   if (eye.height > radius || !eye.density || day <= 0.07) return [];

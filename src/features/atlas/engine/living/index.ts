@@ -13,7 +13,7 @@ export function cityLife(
   C: Library,
   scene: Scene,
   frame: Matrix4,
-  data: Streetscape,
+  data: Streetscape & { fixtures: number[][] },
   signal: AbortSignal,
   deck: Deck,
   shader: CustomShader,
@@ -38,7 +38,8 @@ export function cityLife(
     const response = await fetch("/atlas/life.json", { signal });
     if (!response.ok) throw Error("Street network unavailable");
     const input: unknown = await response.json();
-    if (!signal.aborted) sim = simulation(await prepareNetwork(input, signal));
+    if (!signal.aborted)
+      sim = simulation(await prepareNetwork(input, signal), data.fixtures);
   }
   void init().catch((error: unknown) => {
     if (signal.aborted) return;

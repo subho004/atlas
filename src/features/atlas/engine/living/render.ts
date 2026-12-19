@@ -122,7 +122,12 @@ export function renderer(
       }
       p.priority = priority(d, dx * ux + dy * uy, cosine);
       const far = view.height > 78 || d > (a.motor ? 100 : 53);
+      if (a.seated && far) continue;
       const pose = interpolate(a, alpha);
+      if (a.seated) {
+        pose.x += 0.21 * Math.sin(a.yaw);
+        pose.y -= 0.21 * Math.cos(a.yaw);
+      }
       if (a.motor)
         pose.yaw = steeringYaw(a, alpha, pose.yaw, p.yaw, seconds - p.last);
       const z = roadUserHeight(
@@ -136,7 +141,8 @@ export function renderer(
       p.x = pose.x;
       p.y = pose.y;
       p.yaw = pose.yaw;
-      p.z = z;
+      p.z = a.seated ? ground(grid, a.edge.line[0][0], a.edge.line[0][1]) : z;
+      p.seated = a.seated;
 
       p.braking = a.braking;
       p.attention = a.attention;
@@ -180,7 +186,8 @@ export function renderer(
     const moving = vehicles(detailedCars, seconds, day, view.rain);
     for (const a of cars) if (!moving.has(a.id)) sprites.show(a, true, day);
     for (const a of crowd)
-      if (!near.has(a.id) && !wild.has(a.id)) sprites.show(a, false, day);
+      if (!a.seated && !near.has(a.id) && !wild.has(a.id))
+        sprites.show(a, false, day);
     sprites.end();
     shade(cars, crowd, view, animals.steps);
     return (

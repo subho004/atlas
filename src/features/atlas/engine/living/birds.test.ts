@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { habitats, shortlist } from "./birds-sites";
+import { availablePerch, habitats, shortlist } from "./birds-sites";
 import { bird, moveBird, sampleBird } from "./birds-flight";
 import { pose, stepLeg } from "./birds-pose";
 import { distance } from "./network";
@@ -177,3 +177,9 @@ it.each([true, false])(
     expect(highest).toBeGreaterThan(0.16);
   },
 );
+
+it("keeps a bench roost empty when a person is sitting there", () => {
+  const bench = { x: site.roost.x, y: site.roost.y - 0.3, seated: true };
+  expect(availablePerch(site, [bench])).toBe(false);
+  expect(availablePerch(site, [{ ...bench, seated: false }])).toBe(true);
+});

@@ -47,6 +47,16 @@ export function contacts(C: Library, shader: CustomShader) {
     for (const a of people) {
       if (n >= feet.length) break;
       const weight = fade(a, 17);
+      if (a.seated) {
+        set(
+          feet[n++],
+          a.x - 0.45 * Math.sin(a.yaw),
+          a.y + 0.45 * Math.cos(a.yaw),
+          a.z,
+          weight,
+        );
+        continue;
+      }
       if (!isAnimal(a.kind)) {
         set(feet[n++], a.x, a.y, a.z, weight);
         continue;

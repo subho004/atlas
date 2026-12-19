@@ -209,6 +209,7 @@ function clearTurn(a: Rider, b: Rider) {
 
 // Keep the same shoulder when returning from a pass as in ordinary traffic.
 export function footOffset(a: Rider, edge: Edge) {
+  if (a.abreast && edge === a.edge && edge.width >= 1.72) return -0.39;
   const offset = edge.kind === 3 || edge.width < 1.18 ? 0.09 : 0.272;
   return Math.min(offset, Math.max(0, (edge.width - a.width) / 2 - 0.035));
 }

@@ -43,6 +43,8 @@ export type Rider = Actor & {
   oldX: number;
   oldY: number;
   oldYaw: number;
+  member: number;
+  abreast: boolean;
 };
 
 // Short collections are inferred on long, clear stretches. Only use the

@@ -143,3 +143,20 @@ it("lets a startled dog settle without turning a voluntary sit into a blockage",
   }
   expect(sat).toBe(true);
 });
+
+it("opens a pair on broad paths and folds back before a pass", () => {
+  const a = actor("office"),
+    b = actor("casual", 2);
+  a.group = b.group = 9;
+  a.edge = b.edge = { ...a.edge, width: 1.8, zone: 4 };
+  a.s = 10;
+  b.s = 9;
+  b.y = a.y - 1.12;
+  b.member = 1;
+  a.lateral = 0.31;
+  b.lateral = -0.38;
+  expect(respond(b, [a], undefined, plan, 0.05)).toBeGreaterThan(1);
+  expect(b.abreast).toBe(true);
+  respond(b, [a], { x: 0, y: b.y + 3 }, plan, 0.05);
+  expect(b.abreast).toBe(false);
+});

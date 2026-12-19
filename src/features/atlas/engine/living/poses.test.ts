@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { faceMotion, phoneGrip } from "./poses";
+import { faceMotion, phoneGrip, seatedArm } from "./poses";
 import { armSwing } from "./biped";
 
 it("keeps the jaw still when listening, varies syllables and looks toward the speaker", () => {
@@ -44,4 +44,20 @@ it("takes the handset from rest toward the eyes with continuous flexion", () => 
   expect(reach).toBeGreaterThan(0.3);
   expect(reach).toBeLessThan(0.45);
   expect(lifted.roll).toBeLessThan(-0.95);
+});
+
+it("places a resting wrist over the thigh for different knee heights", () => {
+  for (const hip of [1.28, 1.47, 1.57, 1.7])
+    for (const lean of [0.05, 0.15, 0.26]) {
+      const { upper, lower } = seatedArm(hip, lean);
+      const down = 0.29 * Math.cos(upper) + 0.238 * Math.cos(upper + lower);
+      const forward = 0.29 * Math.sin(upper) + 0.238 * Math.sin(upper + lower);
+      const thigh = -0.43 * Math.cos(hip) * 0.74;
+      const shoulder =
+        0.095 + 0.146 * Math.cos(lean * 0.43) + 0.18 * Math.cos(lean);
+      expect(shoulder - down - thigh).toBeCloseTo(0.124, 3);
+      expect(forward).toBeGreaterThan(0.18);
+      expect(forward).toBeLessThan(0.3);
+      expect(lower).toBeGreaterThan(0.9);
+    }
 });

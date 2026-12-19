@@ -6,7 +6,7 @@ import type { Frame } from "./types";
 import { rig } from "../rig";
 import { ground } from "../terrain";
 import { animalLight } from "./animal-light";
-import { habitats, shortlist } from "./birds-sites";
+import { availablePerch, habitats, shortlist } from "./birds-sites";
 import { bird, moveBird, sampleBird } from "./birds-flight";
 import { animate } from "./birds-pose";
 
@@ -130,9 +130,16 @@ export function birds(
     return 1;
   }
 
-  function focus(view: Frame, t: number, day: number) {
+  function focus(
+    view: Frame,
+    t: number,
+    day: number,
+    actors: readonly Rider[],
+  ) {
     if (!sites) return;
-    const nearest = shortlist(sites, view, day);
+    const nearest = shortlist(sites, view, day).filter((site) =>
+      availablePerch(site, actors),
+    );
     for (const id of active.keys())
       if (!nearest.some((q) => q.id === id)) active.delete(id);
     for (const site of nearest)
@@ -151,7 +158,7 @@ export function birds(
       selected = -1;
     }
     if (t - selected > 0.18 || view.height > 45 || day <= 0.07 || !view.density)
-      focus(view, t, day);
+      focus(view, t, day, actors);
     last = t;
     for (const slot of slots) slot.wanted = false;
     const intensity = 0.61 + day * 2.06;

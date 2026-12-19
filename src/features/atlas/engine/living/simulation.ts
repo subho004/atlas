@@ -1,4 +1,5 @@
 import { cornerSpeed, driveRate } from "./dynamics";
+import { benches, occupy, seatCapacity } from "./seating";
 import { respond } from "./encounters";
 import { animalPace, isAnimal } from "./animals";
 import { localAccess } from "./access";
@@ -28,7 +29,8 @@ function limit(a: Rider, plan: Plan) {
   return target;
 }
 
-export function simulation(graph: Network) {
+export function simulation(graph: Network, fixtures: readonly number[][] = []) {
+  const seats = benches(fixtures);
   const net = localAccess(graph);
   const active: Rider[] = [],
     pool: Rider[] = [],
@@ -42,7 +44,8 @@ export function simulation(graph: Network) {
     lastAnchor: Point | undefined;
   let plan: Plan | undefined;
   let radius = 0,
-    reduced = false;
+    seatLimit = 0,
+    quality = 0;
   const next = () => ++serial;
   function recycle(i: number) {
     const a = active[i];
@@ -68,6 +71,15 @@ export function simulation(graph: Network) {
     const changed =
       !lastAnchor || distance(center, lastAnchor) > Math.min(35, radius * 0.19);
     if (!reset && !refresh && !changed) return;
+    const seated = seats.length && !reset ? active.filter((a) => a.seated) : [];
+    const excess =
+      seated.length > seatLimit
+        ? new Set(
+            seated
+              .sort((a, b) => distance(a, view) - distance(b, view))
+              .slice(seatLimit),
+          )
+        : undefined;
     for (let i = active.length - 1; i >= 0; i--) {
       const a = active[i],
         d = distance(a, center);
@@ -75,7 +87,13 @@ export function simulation(graph: Network) {
         (a.x - view.x) * Math.sin(yaw) + (a.y - view.y) * Math.cos(yaw);
       const outside = d > 78 || (ahead < 0.47 * d && d > 12);
       const spent = a.exit || a.life > 150 || a.waiting > 10;
-      if (reset || d > radius * 1.12 || (outside && spent)) recycle(i);
+      if (
+        reset ||
+        d > radius * 1.12 ||
+        (a.seated && (d > 65 || excess?.has(a))) ||
+        (outside && spent)
+      )
+        recycle(i);
     }
     if (reset || changed) net.focus(center);
     if (p.density > 0)
@@ -91,6 +109,7 @@ export function simulation(graph: Network) {
         generation,
         next,
       );
+    if (seats.length) occupy(seats, view, p, active, pool, next, net);
     lastAnchor = center;
   }
   function step(view: Frame, p: Plan) {
@@ -137,12 +156,18 @@ export function simulation(graph: Network) {
       const d2 = (a.x - view.x) ** 2 + (a.y - view.y) ** 2 + view.height ** 2;
       const stride = d2 > 150 ** 2 ? 4 : d2 > 80 ** 2 ? 2 : 1;
       const nearby = index.around(a, neighbors);
+      if (a.seated) {
+        if (d2 < 60 ** 2 && (ticks + a.seed) % 3 === 0)
+          respond(a, nearby, player, p, dt * 3);
+        continue;
+      }
       const pedal = view.drive?.id === a.id ? view.drive.pedal : undefined;
       if (ticks === 1 || (ticks + a.seed) % stride === 0) {
         if (player && a.pause === 0) tryPass(a, view, nearby);
         a.turn = nextBend(a);
         if (!a.motor && d2 >= 85 ** 2) {
           a.alert = a.attention = a.talk = a.checking = a.rest = 0;
+          a.abreast = false;
         }
         const pace =
           !a.motor && d2 < 85 ** 2
@@ -208,11 +233,14 @@ export function simulation(graph: Network) {
     ].join("/");
     const rainChanged = plan?.rain !== view.rain;
     const reset = key !== lastKey || (rainChanged && !view.drive);
-    const resized = reduced !== (view.compact || view.eco);
-    reduced = view.compact || view.eco;
+    const tier = view.eco ? 2 : view.compact ? 1 : 0;
     const window = Math.floor((view.ms + 19800000) / 900000);
     if (!plan || reset || rainChanged || plan.window !== window)
       plan = schedule(view);
+    const limit = seats.length ? seatCapacity(view, plan) : 0;
+    const resized = quality !== tier || seatLimit !== limit;
+    seatLimit = limit;
+    quality = tier;
     if (reset) {
       ticks = carry = generation = 0;
       lastKey = key;

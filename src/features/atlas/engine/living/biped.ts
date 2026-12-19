@@ -16,6 +16,7 @@ export type Human = Base &
     | "checking"
     | "talk"
     | "rest"
+    | "seated"
   >;
 export type Action = {
   low: number;
@@ -78,7 +79,7 @@ function target(
     a,
     state,
     hipX + (right * reach) / a.width,
-    reach * forward,
+    a.seated ? 0.455 + side * 0.022 : reach * forward,
     t.swing,
     grounded * pose.move * (1 - low),
     action?.reverse,
@@ -151,8 +152,9 @@ export function biped(
   const pelvis = { shift, yaw, roll };
   const left = target(a, stride, feet[0], -1, pelvis, breath, action);
   const right = target(a, stride, feet[1], 1, pelvis, breath, action);
-  const natural =
-    0.936 + (stride.hip - 0.936) * grounded - 0.44 * low - 0.084 * jump;
+  const natural = a.seated
+    ? 0.466 / a.scale + 0.084
+    : 0.936 + (stride.hip - 0.936) * grounded - 0.44 * low - 0.084 * jump;
   const hip = Math.min(natural, left.limit, right.limit);
   return {
     hip,

@@ -219,3 +219,10 @@ it("keeps matching details when no safe walking arrival point is available", asy
   expect(useAtlas.getState().selection).toMatch(/safe landing/);
   expect(useAtlas.getState().selectedPlace).toEqual(vault);
 });
+
+it("keeps the bench in frame for the park tour", async () => {
+  const { user, go } = open();
+  await user.click(button("Park · benches"));
+  expect(go).toHaveBeenCalledWith(37.338, -443.43, 74, -14);
+  expect(lookup).not.toHaveBeenCalled();
+});

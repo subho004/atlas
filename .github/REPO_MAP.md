@@ -1,5 +1,5 @@
 ---
-verified_commit: 0649993
+verified_commit: f9f55b5
 verified_date: 2026-12-19
 ---
 
@@ -27,7 +27,7 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 | Walk rigs, portrait atlases and camera presets        | `pipeline/people.py`, `pipeline/portraits.py`, `pipeline/garments.py`, `pipeline/face_targets.py`, `pipeline/facial_surface.py`, `src/features/atlas/walk-views.ts`                                |
 | Bone hierarchies and contact                          | `src/features/atlas/engine/gait.ts`, `src/features/atlas/engine/rig.ts`, `src/features/atlas/engine/living/support.ts`, `pipeline/human_rig.py`                                                    |
 | Player and pedestrian steps                           | `src/features/atlas/engine/navigation/footwork.ts`, `src/features/atlas/engine/living/biped.ts`, `src/features/atlas/engine/living/poses.ts`                                                       |
-| Social cues, avoidance and crossing clearance         | `src/features/atlas/engine/living/` → `encounters.ts`, `simulation.ts`, `routing.ts`, `spacing.ts`                                                                                                 |
+| Social cues, avoidance and crossing clearance         | `src/features/atlas/engine/living/` → `encounters.ts`, `seating.ts`, `simulation.ts`, `routing.ts`, `spacing.ts`                                                                                   |
 | Bird skeletons, perches and bounded flight            | `pipeline/birds.py`, `pipeline/birds_sites.py`, `src/features/atlas/engine/living/` → `birds.ts`, `birds-flight.ts`, `birds-sites.ts`, `birds-pose.ts`                                             |
 | Animal models                                         | `pipeline/canine.py`, `pipeline/feline.py`, `pipeline/bovid.py`, `pipeline/canine_mesh.py`                                                                                                         |
 | Species, steering, gait and model pool                | `src/features/atlas/engine/living/` → `animals.ts`, `animal-motion.ts`, `quadruped-gait.ts`, `quadrupeds.ts`, `animal-sprite.ts`                                                                   |
@@ -35,6 +35,7 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 | Passenger bodies, glazing and seating                 | `pipeline/fleet.py`, `pipeline/fleet_parts.py`, `pipeline/car_panels.py`, `src/features/atlas/engine/living/cabin.ts`, `src/features/atlas/engine/living/fleet-shader.ts`                          |
 | Vehicle mechanics and nearby lighting                 | `src/features/atlas/engine/living/` → `dynamics.ts`, `chassis.ts`, `steering.ts`, `wheel-rig.ts`, `wipers.ts`, `skyline.ts`, `street-light.ts`, `contact.ts`                                       |
 | Moving shopfronts and hours                           | `pipeline/frontages.py`, `pipeline/street_hardware.py`, `src/features/atlas/engine/` → `roller.ts`, `storefront.ts`, `shop-hours.ts`                                                               |
+| Living world anatomy and motion                       | `docs/living_world_anatomy.md`, `docs/character_animation_architecture.md`, `docs/entity_interaction_system.md`, `docs/vehicle_physics_architecture.md`, `docs/living_world_asset_catalogue.md`    |
 | Matched car and pedestrian captures                   | `docs/realism_benchmark.md`, `docs/visuals/realism/index.html`, `e2e/replay-clock.js`                                                                                                              |
 | Offline data and tile preparation                     | `pipeline/`, `docs/data.md`, `docs/mesh.md`                                                                                                                                                        |
 | Bengaluru business and district identity resolution   | `pipeline/discovery_source.py`, `pipeline/discovery.py`, `data/`, `docs/place_search_audit.md`, `public/atlas/places/`                                                                             |

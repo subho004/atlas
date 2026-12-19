@@ -97,7 +97,7 @@ function target(
   const x = (kind === "cat" ? 0.018 : pivot.x) * side;
   // Aim for the midpoint of the next support arc. Fore and hind paws
   // sweep opposite ways on a bend, even when the body has the same yaw.
-  const y = link.groundY + (front ? 0 : 0.245 * species[kind].height * sit);
+  const y = link.groundY + (front ? 0 : 0.315 * species[kind].height * sit);
   const curve = Math.max(
     -1.25,
     Math.min(1.25, (foot.turnRate * a.scale) / Math.max(0.55, a.speed)),
@@ -126,7 +126,7 @@ function target(
   const hoof = kind === "cow" || kind === "goat";
   const hockAngle =
     hockBind +
-    0.77 * sit +
+    1.04 * sit +
     (hoof ? 0.74 : 1) *
       ((0.997 * t.forward) / species[kind].stride - 0.44 * t.arc * move);
   const forward =
@@ -212,7 +212,7 @@ export function quadrupedPose(
   const inhale = reduced
     ? 0
     : 0.011 * Math.sin(time * (kind === "cow" ? 1.86 : 2.74));
-  const rise = sit * (kind === "cat" ? 0.44 : 0.52);
+  const rise = sit * (kind === "cat" ? 0.565 : 0.66);
   const chest =
     weight * 0.036 * Math.sin(2 * t - 0.18) * move + rise + inhale * (1 - move);
   // Rotate the spine about the hindquarters, not the centre of the ribs.
@@ -242,7 +242,7 @@ export function quadrupedPose(
     lr = get(2),
     rr = get(3);
   const natural =
-    height * (1 - 0.51 * sit) -
+    height * (1 - 0.661 * sit) -
     gain *
       move *
       (0.017 + weight * (0.009 + 0.013 * trot) * Math.cos(2 * t - 0.51));

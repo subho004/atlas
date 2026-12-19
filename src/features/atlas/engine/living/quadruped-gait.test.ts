@@ -261,7 +261,7 @@ it.each(["dog", "cat"] as const)(
       };
       const pose = quadrupedPose(bind, actor, get(1, time, actor), time, false);
       if (step === 30)
-        expect(pose.hip).toBeLessThan(species[kind].height * 0.62);
+        expect(pose.hip).toBeLessThan(species[kind].height * 0.38);
       for (let i = 0; i < 4; i++) {
         const p = paw(read, kind, pose, i);
         expect(Math.abs(p.z)).toBeLessThan(0.002);

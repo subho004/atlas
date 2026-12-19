@@ -1,5 +1,6 @@
 import type { CustomShader, Matrix4, Model } from "cesium";
 import type { Library } from "../environment";
+import { solveChain } from "../gait";
 import { rig } from "../rig";
 import { armSwing, biped, type Action, type Human } from "./biped";
 import type { appearance } from "./people-style";
@@ -92,6 +93,16 @@ export function phoneGrip(arm: ReturnType<typeof armSwing>, check: number) {
   };
 }
 
+// Sagittal projection of the published shoulder and thigh chains.
+// Let the elbow follow the current thigh instead of fixing its angle.
+export function seatedArm(hip: number, lean: number) {
+  const shoulder =
+    0.095 + 0.146 * Math.cos(lean * 0.43) + 0.18 * Math.cos(lean);
+  const thigh = -0.43 * Math.cos(hip) * 0.74;
+  const reach = 0.279 - 0.246 * Math.sin(lean);
+  return solveChain(reach, shoulder - thigh - 0.124, 0.29, 0.238, -1);
+}
+
 export function humanPoses(C: Library, frame: Matrix4) {
   const skeleton = rig(C, frame);
   const tail = new C.Cartesian3();
@@ -132,6 +143,7 @@ export function humanPoses(C: Library, frame: Matrix4) {
       0.128 * run +
       0.52 * low +
       rest * 0.86 +
+      (a.seated ? 0.12 + 0.064 * Math.sin(a.seed * 0.53) + 0.043 * breath : 0) +
       0.12 * wet +
       (options.rain ? 0.041 : 0) +
       (a.kind === "senior" ? 0.083 : 0) -
@@ -246,6 +258,17 @@ export function humanPoses(C: Library, frame: Matrix4) {
       );
       const check = s === 1 ? checking : 0;
       const grip = phoneGrip(arm, check);
+      // Turn the palms down onto the thighs. Release the gesturing
+      // hand during a conversation and keep the handset unconstrained.
+      const lap = a.seated ? (1 - check) * (s === 1 ? 1 - talk * 0.8 : 1) : 0;
+      if (a.seated) {
+        const reach = seatedArm(leg.hip, lean);
+        const gesture = 1 - check - lap;
+        grip.shoulder += (reach.upper - grip.shoulder) * lap + 0.28 * gesture;
+        grip.elbow += (reach.lower - grip.elbow) * lap + 1.02 * gesture;
+        grip.roll += 1.25 * lap;
+        grip.curl *= 1 - 0.7 * lap;
+      }
       if (rest > 0) {
         // Keep one hand low beyond the knee and counterbalance with the other.
         const reaching = s > 0;
@@ -267,12 +290,12 @@ export function humanPoses(C: Library, frame: Matrix4) {
         skeleton.rotate(
           body,
           name + "Wrist",
-          arm.wrist,
-          s * 0.063,
+          arm.wrist * (1 - lap),
+          s * (0.063 + 0.09 * lap),
           s * grip.roll,
         );
         skeleton.rotate(body, name + "Fingers", 0, grip.curl);
-        const flex = arm.curl * (1 - check);
+        const flex = arm.curl * (1 - check) * (1 - lap * 0.66);
         skeleton.rotate(body, name + "Index", 0, flex * 0.34 - 0.14 * check);
         skeleton.rotate(body, name + "Middle", 0, flex * 0.51 - 0.09 * check);
         skeleton.rotate(body, name + "Ring", 0, flex * 0.62 - 0.09 * check);
@@ -290,7 +313,7 @@ export function humanPoses(C: Library, frame: Matrix4) {
         name + "Arm",
         lean + grip.shoulder,
         (arm.spread - s * 0.045 * load) * (1 - check),
-        -s * 0.052 * move + 0.32 * check,
+        -s * 0.052 * move + 0.32 * check + s * 0.38 * lap,
       );
       skeleton.rotate(body, name + "Elbow", grip.elbow);
     }

@@ -16,6 +16,7 @@ export type Actor = {
   checking?: number;
   rest?: number;
   alert?: number;
+  seated?: boolean;
   turn: number;
 };
 export type Point = { x: number; y: number };

@@ -78,6 +78,7 @@ export function respond(
     speech = 0,
     checking = 0,
     rest = 0;
+  a.abreast = false;
   if (companion && !crossing) {
     // A companion already across the road can wait on the far pavement.
     if (
@@ -93,6 +94,34 @@ export function respond(
               companion.kind === "child" ? 0.25 : 0.52,
               1 - 0.24 * (gap - 1.5),
             );
+    }
+    // The second walker closes the gap only after moving to the clear
+    // shoulder. Give up the borrowed half before meeting a queue or turn.
+    if (
+      a.member === 1 &&
+      companion.member === 0 &&
+      !a.seated &&
+      a.edge === companion.edge &&
+      a.edge.kind === 1 &&
+      a.edge.width >= 1.72 &&
+      a.edge.id >= 0 &&
+      gap < 2.8 &&
+      !a.pass &&
+      !companion.pass &&
+      a.s > 0.9 &&
+      a.edge.length - a.s > 5 &&
+      a.escapeUntil < a.s &&
+      (!player || (player.x - a.x) ** 2 + (player.y - a.y) ** 2 > 6 ** 2) &&
+      !others.some(
+        (b) =>
+          b.group !== a.group && (b.x - a.x) ** 2 + (b.y - a.y) ** 2 < 5.5 ** 2,
+      )
+    ) {
+      a.abreast = true;
+      if (a.lateral < -0.29)
+        pace = clamp(1 + (along - 0.18) * 0.51, 0.77, 1.24);
+    } else if (a.member === 1 && a.lateral < 0 && along < 0.75 && !a.pass) {
+      pace = 0.57;
     }
     if (gap < 2.65 && interest < 0.48) {
       const time = a.life + random(a.group) * 17;
@@ -113,19 +142,21 @@ export function respond(
     !crossing &&
     !animal &&
     !a.group &&
-    a.pause > 0.48 &&
+    (a.seated || a.pause > 0.48) &&
     a.speed < 0.24 &&
     interest < 0.42 &&
     a.kind !== "child"
   ) {
-    const choice = random(a.seed + 97 * a.stops);
+    const choice = a.seated
+      ? random(a.seed + Math.floor(a.life / 6.1))
+      : random(a.seed + 97 * a.stops);
     if (
       !plan.rain &&
       (a.kind === "delivery" || (a.kind !== "runner" && choice < 0.44))
     )
       checking = 1;
     else if (
-      a.kind === "runner" ||
+      (!a.seated && a.kind === "runner") ||
       a.kind === "service" ||
       (a.edge.kind === 3 && choice > 0.86)
     )

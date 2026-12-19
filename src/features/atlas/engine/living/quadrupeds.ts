@@ -167,7 +167,13 @@ export function quadrupeds(
     const swish = cow
       ? wag * (0.36 + 1.7 * Math.max(0, Math.sin(time * 1.24)) ** 4)
       : wag;
-    skeleton.rotate(body, "tail", tail, cow ? swish : 0, cow ? 0 : swish);
+    skeleton.rotate(
+      body,
+      "tail",
+      tail + 0.66 * pose.sit,
+      cow ? swish : 0,
+      cow ? 0 : swish,
+    );
     skeleton.rotate(
       body,
       "tailMid",

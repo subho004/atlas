@@ -11,7 +11,7 @@ import {
   type Edge,
   type Network,
 } from "./network";
-import { hash, random, type Plan } from "./schedule";
+import { destination, hash, random, type Plan } from "./schedule";
 
 export type Rider = Actor & {
   edge: Edge;
@@ -69,7 +69,7 @@ export function collection(a: Rider) {
       0.09,
   );
 }
-export function collect(a: Rider) {
+export function collect(a: Rider, plan: Plan) {
   if (!Number.isFinite(a.pickup)) {
     a.lateral *= 0.96;
     return;
@@ -84,6 +84,8 @@ export function collect(a: Rider) {
     a.waiting = 0;
     a.pause = 2.2 + random(a.seed + a.stops) * 4;
     a.pickup = Infinity;
+    if (a.kind === "courier")
+      a.goal = destination(plan, a.kind, a.edge.zone, a.seed + a.stops);
   }
 }
 export function choose(a: Rider, network: Network, plan: Plan) {
@@ -110,11 +112,7 @@ export function choose(a: Rider, network: Network, plan: Plan) {
     )
       continue;
     const shop =
-      b.kind === 3 &&
-      (a.kind === "shopper" ||
-        a.kind === "delivery" ||
-        a.goal === 1 ||
-        a.goal === 6);
+      b.kind === 3 && (a.kind === "shopper" || a.goal === 1 || a.goal === 6);
     const score =
       random(a.lane + id * 31 + a.stops * 713) +
       (a.motor
@@ -182,6 +180,8 @@ function advanceEdge(a: Rider, network: Network, plan: Plan) {
   a.edge = target;
   a.committed = a.committed && throughExit(target, a.length) !== undefined;
   a.stops++;
+  if (a.kind === "delivery" && edge.kind === 3 && target.kind === 3)
+    a.goal = destination(plan, a.kind, edge.zone, a.seed + a.stops);
   choose(a, network, plan);
   if (a.motor) collection(a);
   if (a.motor || a.edge.kind === 2 || a.pass) return;

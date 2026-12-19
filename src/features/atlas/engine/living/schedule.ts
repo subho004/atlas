@@ -113,8 +113,32 @@ export function demand(s: Plan, zone: number, motor: boolean) {
     value * (rain ? (motor ? 0.95 : zone === 4 ? 0.23 : 0.61) : 1) * s.density
   );
 }
-export function person(s: Plan, zone: number, seed: number) {
+function mealtime(s: Plan) {
+  return (
+    s.shops && (s.hour < 10 || (s.hour >= 12 && s.hour < 15) || s.hour >= 18)
+  );
+}
+export function person(s: Plan, zone: number, seed: number, dining = false) {
   const r = random(seed + 33);
+  // An independent draw keeps restaurant pickups possible in rain and rush hour.
+  if (s.shops && zone !== 3 && zone !== 4) {
+    const meal = mealtime(s);
+    const chance =
+      dining || zone === 6
+        ? meal
+          ? 0.28
+          : 0.1
+        : zone === 1
+          ? meal
+            ? 0.17
+            : 0.08
+          : zone === 2 && !s.free && s.hour >= 12 && s.hour < 15
+            ? 0.12
+            : meal && zone === 0
+              ? 0.045
+              : 0;
+    if (random(seed + 613) < chance) return "delivery";
+  }
   if (s.rain && r < 0.24) return "rain";
   if (s.school && zone === 3 && r < 0.68) return r < 0.21 ? "child" : "student";
   if (s.phase === 0)
@@ -123,8 +147,7 @@ export function person(s: Plan, zone: number, seed: number) {
     return r < 0.33 ? "runner" : "senior";
   if (s.phase === 1 && r < 0.34) return "delivery";
   if ((zone === 2 || s.rush) && !s.free && r < 0.5) return "office";
-  if ((zone === 1 || zone === 6) && s.shops && r < 0.43)
-    return r < 0.12 ? "delivery" : "shopper";
+  if ((zone === 1 || zone === 6) && s.shops && r < 0.43) return "shopper";
   return r < 0.1
     ? "senior"
     : r < 0.2
@@ -166,6 +189,8 @@ export function vehicle(
   if ((s.phase === 3 || s.phase === 1) && r < 0.18)
     return q < 0.45 ? "courier" : q < 0.69 ? "cargo" : "van";
   if (zone === 6 && r < 0.21) return "courier";
+  if (mealtime(s) && r < (zone === 1 || zone === 2 ? 0.105 : 0.047))
+    return "courier";
 
   if (r < 0.18) return "bike";
   if (r < 0.38) return q < 0.39 ? "electric" : "scooter";
@@ -182,8 +207,14 @@ export function destination(s: Plan, kind: string, zone: number, seed: number) {
     return s.school && s.hour < 10 ? 3 : 0;
   if (kind === "runner" || (kind === "senior" && s.phase < 3)) return 4;
   if (kind === "office" && !s.free) return s.hour < 15 ? 2 : 0;
-  if (kind === "shopper" || kind === "courier" || kind === "delivery")
-    return s.phase === 1 ? 0 : s.phase >= 4 ? 6 : 1;
+  if (kind === "courier" || kind === "delivery") {
+    if (zone === 6 || zone === 1 || !s.shops)
+      return !s.free && s.hour >= 12 && s.hour < 15 && random(seed + 522) < 0.68
+        ? 2
+        : 0;
+    return mealtime(s) && random(seed + 523) < 0.8 ? 6 : 1;
+  }
+  if (kind === "shopper") return s.phase === 1 ? 0 : s.phase >= 4 ? 6 : 1;
   if (kind === "bus" || kind === "airport") return 5;
   return random(seed + 34) < 0.44
     ? zone

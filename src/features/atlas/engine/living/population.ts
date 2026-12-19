@@ -93,7 +93,12 @@ export function candidates(
   result.sort((a, b) => a.d - b.d);
   return result;
 }
-function kindFor(c: Candidate, p: Plan, counts?: Record<Species, number>) {
+function kindFor(
+  c: Candidate,
+  p: Plan,
+  network: Network,
+  counts?: Record<Species, number>,
+) {
   const { edge: e, seed } = c;
   if (e.kind !== 0) {
     if (c.member === 2 || (c.member === 1 && p.free && random(seed) < 0.27))
@@ -101,8 +106,18 @@ function kindFor(c: Candidate, p: Plan, counts?: Record<Species, number>) {
     const animal =
       counts && !c.group ? localAnimal(e, seed, p, counts) : undefined;
     if (animal) return animal;
-    const kind = person(p, e.zone, seed);
-    return c.group && kind === "runner" ? "casual" : kind;
+    // Many café approaches are tagged residential up to the entrance spur.
+    const dining =
+      !c.group &&
+      p.shops &&
+      e.next.some((id) => {
+        const next = network.edges[id];
+        return next.kind === 3 && next.zone === 6;
+      });
+    const kind = person(p, e.zone, seed, dining);
+    return c.group && (kind === "runner" || kind === "delivery")
+      ? "casual"
+      : kind;
   }
   if (c.publicService) return random(seed + 851) < 0.22 ? "airport" : "bus";
   const k = vehicle(p, e.width, e.airport, e.zone, seed);
@@ -140,7 +155,7 @@ export function spawn(
   id: number,
   network: Network,
   reuse?: Rider,
-  kind = kindFor(c, p),
+  kind = kindFor(c, p, network),
 ) {
   const { edge, seed, group, lane, s } = c;
   const motor = edge.kind === 0;
@@ -263,7 +278,7 @@ export function replenish(
       serial(),
       net,
       pool.pop(),
-      kindFor(c, p, animals < animalCap ? counts : undefined),
+      kindFor(c, p, net, animals < animalCap ? counts : undefined),
     );
     if (
       a.motor &&

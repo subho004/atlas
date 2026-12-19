@@ -135,7 +135,7 @@ export function simulation(graph: Network) {
         a.speed = 0;
         continue;
       }
-      if (a.motor && a.pause === 0) collect(a);
+      if (a.motor && a.pause === 0) collect(a, p);
       // Steering may run less frequently. Keep physical separation at 20 Hz,
       // including for a bus entering the viewer's street from the far field.
       const d2 = (a.x - view.x) ** 2 + (a.y - view.y) ** 2 + view.height ** 2;

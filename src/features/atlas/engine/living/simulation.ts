@@ -1,3 +1,4 @@
+import { cornerSpeed, driveRate } from "./dynamics";
 import { animalPace, isAnimal } from "./animals";
 import { localAccess } from "./access";
 import { queued, tryPass } from "./passing";
@@ -16,17 +17,9 @@ function limit(a: Rider, plan: Plan) {
     return a.cruise * animalPace(a.kind, a.life, a.seed);
   if (a.pass) return Math.min(1.35, a.cruise);
   if (!a.motor) return a.cruise * (a.edge.kind === 2 ? 1.12 : 1);
-  const left = a.edge.length - a.s;
   const road = a.edge.width;
   let target = Math.min(a.cruise, road < 5 ? 3.5 : road < 7 ? 4.9 : 8.4);
-  if (left < 13 || a.edge.id < 0) {
-    const turning = Math.abs(a.turn) > 0.3;
-    const corner = a.target ? (turning ? 2.25 : 4.5) : 0;
-    target = Math.min(
-      target,
-      Math.sqrt(corner * corner + (a.edge.id < 0 ? 0 : 4.8 * left)),
-    );
-  }
+  target = Math.min(target, cornerSpeed(a, plan.rain));
   if (a.length > 5) target = Math.min(target, 6.3);
   if (plan.rain) target *= 0.91;
   return target;
@@ -160,13 +153,7 @@ export function simulation(graph: Network) {
         a.pause > 0
           ? 0
           : Math.min(a.desired, Math.sqrt(4.9 * Math.max(0, a.pickup - a.s)));
-      const rate = a.motor
-        ? target < a.speed
-          ? p.rain
-            ? 3.5
-            : 5.2
-          : 1.75
-        : 2.95;
+      const rate = a.motor ? driveRate(a, target, p.rain) : 2.95;
       const speed =
         a.speed + Math.max(-rate * dt, Math.min(rate * dt, target - a.speed));
       a.braking = a.motor && (speed < a.speed - 0.04 || speed < 0.1);

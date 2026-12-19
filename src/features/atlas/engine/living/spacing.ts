@@ -1,3 +1,4 @@
+import { driverLimits } from "./dynamics";
 import { isAnimal } from "./animals";
 import type { Point } from "./types";
 import type { Rider } from "./routing";
@@ -84,8 +85,20 @@ function zebraSpeed(
   driving: boolean,
   rain: boolean,
 ) {
-  const edge = walker.edge;
-  if (edge.kind !== 2) return;
+  const onStripe = walker.edge.kind === 2;
+  const edge = onStripe ? walker.edge : walker.target;
+  if (edge?.kind !== 2) return;
+  // Only commit to an arrival that is already moving to the kerb. A
+  // stopped queue on the footway must not reserve a lane indefinitely.
+  if (
+    !onStripe &&
+    (walker.pause ||
+      walker.pass ||
+      walker.exit ||
+      walker.speed < 0.32 ||
+      walker.edge.length - walker.s > Math.min(1.2, walker.speed * 0.65))
+  )
+    return;
   const first = edge.line[0],
     last = edge.line[edge.line.length - 1];
   const u = Math.cos(car.yaw),
@@ -102,9 +115,9 @@ function zebraSpeed(
   if (front > 16 || forward < -0.5 * car.length - 1) return;
   const across =
     ((walker.x - car.x) * u + (walker.y - car.y) * v) * Math.sign(side);
-  const lane = car.width * 0.5 + 0.28;
+  const lane = (car.width + walker.length) * 0.5 + 0.05;
   if (across > lane + 0.12) return Infinity;
-  const brake = rain ? 3.5 : 5.2;
+  const brake = driverLimits(car.kind, rain).decel;
   const committed = front < 0.75 + car.speed ** 2 / (2 * brake);
   if (committed && across < -lane) {
     return driving ? Infinity : Math.max(0, (-lane - across - 0.32) / 0.55);
@@ -299,7 +312,7 @@ export function safeSpeed(
         : 0.115;
     const stop = Math.max(0, gap - buffer);
     if (playerAhead && stop < 0.09) limit = 0;
-    const brake = a.motor ? (rain ? 2.7 : 4.1) : 3;
+    const brake = a.motor ? driverLimits(a.kind, rain).decel * 0.78 : 3;
     const follow = front + stop / (a.motor ? 1.25 : 0.65);
     limit = Math.min(
       limit,

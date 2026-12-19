@@ -231,3 +231,35 @@ it("reserves the next full opening for waiting freight when smaller vehicles fit
   expect(junctionLimit(truck, [taxi], 4)).toBe(4);
   expect(junctionLimit(taxi, [truck], 4)).toBe(0);
 });
+
+it("protects the tail of a cow in the lane and releases after clearance", () => {
+  const { driver, walker } = pair();
+  Object.assign(walker, {
+    kind: "cow",
+    length: 2.42,
+    width: 0.78,
+    x: driver.width / 2 + 0.7,
+  });
+  driver.speed = 2;
+  const yieldSpeed = () =>
+    safeSpeed(driver, [walker], undefined, 6, false, 0.05);
+  expect(yieldSpeed()).toBeLessThan(3);
+  walker.x += 1;
+  expect(yieldSpeed()).toBe(6);
+});
+it("anticipates a moving kerb arrival but never reserves for a paused walker", () => {
+  const { driver, walker } = pair();
+  Object.assign(walker, {
+    edge: net.edges[3],
+    target: net.edges[1],
+    s: 2.75,
+    x: -5.25,
+    speed: 1.2,
+  });
+  driver.speed = 2;
+  const yieldSpeed = () =>
+    safeSpeed(driver, [walker], undefined, 6, false, 0.05);
+  expect(yieldSpeed()).toBeLessThan(3);
+  walker.pause = 2;
+  expect(yieldSpeed()).toBe(6);
+});

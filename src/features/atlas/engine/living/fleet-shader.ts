@@ -1,3 +1,4 @@
+import { riderShader, printShader, printUniforms } from "./courier-print";
 import { bounce } from "./street-light";
 import { paintReflection } from "./skyline";
 import { wheels, wiperShader } from "./wheel-rig";
@@ -18,7 +19,7 @@ float beads(vec2 p){
   return body*(.074-.34*d.y)*smoothstep(.26,.85,seed.z);
 }
 `;
-const body = `
+const body = (courier: boolean) => `
  vec3 source=fsInput.attributes.color_0.rgb;
  material.normalEC=normalize(czm_normal*v_spin);
  vec3 local=v_rest;
@@ -50,6 +51,7 @@ const body = `
    }
  }else if(source.g>.8&&source.r<.016&&source.b<.016){
    material.diffuse=u_cloth;
+   ${courier ? "material.diffuse=riderUniform(local);" : ""}
    material.roughness=.81;
    material.specular=vec3(.012);
  }else if(max(max(source.x,source.y),source.z)<.05){
@@ -111,12 +113,13 @@ const auto = `
    material.diffuse=u_paint*(.79+source.g);
 `;
 
-export function lacquer(C: Library, autoBody: boolean) {
+export function lacquer(C: Library, autoBody: boolean, courier = false) {
   const type = C.UniformType;
   const vec3 = () => ({ type: type.VEC3, value: new C.Cartesian3() });
   const vec4 = () => ({ type: type.VEC4, value: new C.Cartesian4() });
   return new C.CustomShader({
     uniforms: {
+      ...(courier ? printUniforms(C) : {}),
       u_bounce: vec3(),
       u_paint: vec3(),
       u_cloth: vec3(),
@@ -135,9 +138,10 @@ export function lacquer(C: Library, autoBody: boolean) {
       : { v_spin: C.VaryingType.VEC3, v_rest: C.VaryingType.VEC3 },
     vertexShaderText: autoBody ? undefined : wheels,
     fragmentShaderText: `
+   ${courier ? printShader + riderShader : ""}
    ${autoBody ? "" : cabin + paintReflection + wiperShader + rainGlass}
    void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
-     ${autoBody ? auto : body}
+     ${autoBody ? auto : body(courier)}
      float side=sign(fsInput.attributes.positionMC.x);
      float night=1.-u_lights.x;
      if(lamp) material.emissive=vec3(1.,.888,.646)*(.16+night*4.+u_lights.w*.86);

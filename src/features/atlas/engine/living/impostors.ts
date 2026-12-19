@@ -1,3 +1,4 @@
+import { courierKit, services } from "./courier";
 import { animalKey, drawAnimal, frameScale } from "./animal-sprite";
 import { animalScale, coat, isAnimal } from "./animals";
 import { frameHeight } from "./sprite-painter";
@@ -55,14 +56,21 @@ function motor(
     side = Math.abs(Math.sin(angle));
   const auto = kind === "auto",
     bus = kind === "bus",
-    bike = kind === "bike";
-  const body = paint[color];
+    courier = kind === "courier",
+    bike = kind === "bike" || courier;
+  const body = courier ? services[color].color : paint[color];
   const light = front ? (dark ? "#fff1c6" : "#c5c7bf") : "#e92f22";
   const box = (x: number, y: number, w: number, h: number, c: string) => {
     ctx.fillStyle = c;
     ctx.fillRect(x, y, w, h);
   };
-  if (high) {
+  if (high && courier) {
+    box(2, 18, 68, 12, "#23262a");
+    box(7, 9, 17, 30, body);
+    box(11, 9, 2, 30, "#e2dfd5");
+    box(28, 5, 16, 38, body);
+    box(33, 13, 11, 22, "#151920");
+  } else if (high) {
     box(3, 3, 66, 42, body);
     box(11, 6, 48, 36, "#263237");
     box(19, 5, bus ? 47 : 31, 38, auto ? "#eeb831" : body);
@@ -75,8 +83,15 @@ function motor(
     if (Math.sin(angle) <= 0) ctx.scale(-1, 1);
     for (const x of [10, 56]) box(x - 4, 34, 11, 13, "#1a2124");
     if (bike) {
-      box(6, 24, 57, 14, body);
-      box(19, 9, 32, 17, "#394858");
+      box(6, 24, 57, 14, courier ? "#343843" : body);
+      box(19, 9, 32, 17, courier ? body : "#394858");
+      if (courier && (!front || side > 0.42)) {
+        const x = front ? 4 : 13 - 9 * side,
+          w = 17 + 29 * (1 - side);
+        box(x, 12, w, 15, body);
+        box(x, 13, w, 1, "#202328");
+        box(x, 23, w, 1, "#e2dfd5");
+      }
       box(25, 1, 22, 11, "#151920");
       box(52, 23, 13, 7, light);
     } else {
@@ -122,7 +137,14 @@ export function impostors(
   const eye = new C.Cartesian3();
   const fleet = new WeakMap<
     Actor,
-    { color: number; width: number; length: number; height: number }
+    {
+      seed: number;
+      kind: string;
+      color: number;
+      width: number;
+      length: number;
+      height: number;
+    }
   >();
   let used = 0,
     started = false;
@@ -163,15 +185,25 @@ export function impostors(
     light.red = light.green = light.blue = brightness;
     if (drive) {
       let style = fleet.get(a);
-      if (!style) {
+      if (!style || style.seed !== a.seed || style.kind !== a.kind) {
         const paint = fleetStyle(a.kind, a.seed);
-        style = { ...paint, color: tint(paint.color) };
+        style = {
+          ...paint,
+          seed: a.seed,
+          kind: a.kind,
+          color:
+            a.kind === "courier"
+              ? courierKit(a.seed).channel - 1
+              : tint(paint.color),
+        };
         fleet.set(a, style);
       }
       const color = style.color;
       const kind =
         style.width < 1
-          ? "bike"
+          ? a.kind === "courier"
+            ? "courier"
+            : "bike"
           : style.length > 5
             ? "bus"
             : a.kind.includes("auto")

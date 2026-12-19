@@ -49,6 +49,22 @@ class FleetTests(unittest.TestCase):
                 self.assertGreater(np.linalg.norm(normals,axis=1).min(),0)
                 self.assertAlmostEqual(v[:,2].min(),0)
 
+    def test_courier_rack_and_jersey_share_dye_without_a_second_backpack(self):
+        _, xyz, _, _, rgba = decode("courier")
+        # fleet_parts exports its authoring colours as linear bytes.
+        fabric = xyz[(rgba[:,:3] == (0,222,0)).all(axis=1)]
+        shirt = fabric[fabric[:,1] > -.4]
+        box = fabric[fabric[:,1] < -.43]
+        self.assertGreater(np.ptp(box[:,0]),.51)
+        self.assertGreater(np.ptp(box[:,2]),.48)
+        self.assertGreater(np.ptp(shirt[:,0]),.58)
+        dark = xyz[(rgba[:,:3] == (3,3,3)).all(axis=1)]
+        straps = dark[(dark[:,2] > 1.12) & (dark[:,2] < 1.30) &
+                      (dark[:,1] > -.18) & (dark[:,1] < .2)]
+        self.assertEqual(len(straps),0)
+        rim = dark[(dark[:,1] < -.43) & (dark[:,2] > 1.27)]
+        self.assertGreater(np.ptp(rim[:,0]), np.ptp(box[:,0]))
+
     def test_passenger_car_details(self):
         patterns = set()
         for name in CARS:

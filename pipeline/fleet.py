@@ -25,7 +25,7 @@ def rider(p,kind,seat):
     rod(p,skin,(0,a+lean,seat+.502),(0,a+lean,seat+.61),.071)
     # Full helmet shell, visor, chin strap and rear reflector.
     q=a+lean+.041
-    loft(p,PLASTIC if kind!='courier' else RED,(0,q,seat),[(.544,.101,.132),(.578,.129,.156),
+    loft(p,PLASTIC,(0,q,seat),[(.544,.101,.132),(.578,.129,.156),
          (.74,.124,.14),(.802,.083,.096),(.818,.036,.051)],20,.73)
     cushion(p,RUBBER,(0,q+.085,seat+.676),.121,.082,.118)
     cushion(p,GLASS,(0,q+.092,seat+.676),.118,.079,.103)
@@ -34,9 +34,10 @@ def rider(p,kind,seat):
         rod(p,PLASTIC,(sign*.132,q+.04,seat+.67),(sign*.136,q+.04,seat+.67),.012,8)
         rod(p,WHEEL,(sign*.049,q+.065,seat+.803),(sign*.03,q+.142,seat+.748),.012,7)
         rod(p,RUBBER,(sign*.046,q+.068,seat+.806),(sign*.03,q+.134,seat+.756),.009,6)
-        rod(p,RUBBER,(sign*.14,a+lean+.112,seat+.423),(sign*.104,a+.104,seat+.207),.022,6)
-        rod(p,PLASTIC,(sign*.137,a+lean+.122,seat+.414),(sign*.1,a+.113,seat+.221),.016,6)
-        rod(p,RUBBER,(sign*.133,a+lean+.11,seat+.425),(sign*.146,a+lean-.056,seat+.5),.026,6)
+        if kind!='courier':
+            rod(p,RUBBER,(sign*.14,a+lean+.112,seat+.423),(sign*.104,a+.104,seat+.207),.022,6)
+            rod(p,PLASTIC,(sign*.137,a+lean+.122,seat+.414),(sign*.1,a+.113,seat+.221),.016,6)
+            rod(p,RUBBER,(sign*.133,a+lean+.11,seat+.425),(sign*.146,a+lean-.056,seat+.5),.026,6)
         rod(p,PLASTIC,(sign*.26,.36,seat+.293),(sign*.28,.392,seat+.282),.049,6)
     for i in range(-1,2):
         box(p,RUBBER,(i*.022,q+.154,seat+.599),(.013,.008,.018))
@@ -50,15 +51,42 @@ def rider(p,kind,seat):
         foot=.245 if low else .023
         rod(p,jeans,(.166*s,.203,seat-.084),(.172*s,foot,.354),.079,10,.054)
         cushion(p,PLASTIC,(.171*s,foot+.044,.321),.073,.139,.077)
-        rod(p,RUBBER,(.13*s,a-.029,seat+.242),(.146*s,a+lean+.027,seat+.49),.038,7)
-    cushion(p,PLASTIC,(0,a-.136,seat+.25),.151,.094,.414)
-    box(p,RUBBER,(0,a-.222,seat+.179),(.217,.04,.171))
-    if kind=='courier':
-        box(p,RED,(0,-.681,seat+.221),(.518,.475,.491))
-        box(p,IVORY,(0,-.681,seat+.374),(.52,.48,.038))
-        box(p,RUBBER,(0,-.681,seat+.482),(.529,.478,.021))
+        if kind!='courier':
+            rod(p,RUBBER,(.13*s,a-.029,seat+.242),(.146*s,a+lean+.027,seat+.49),.038,7)
+    if kind!='courier':
+        cushion(p,PLASTIC,(0,a-.136,seat+.25),.151,.094,.414)
+        box(p,RUBBER,(0,a-.222,seat+.179),(.217,.04,.171))
+    else:
+        # A pillion rack supports the insulated load. Keep the rider free
+        # of a second pack and bind the reflective bands to the sleeves.
+        box(p,PLASTIC,(0,-.676,seat-.044),(.48,.485,.03))
+        rod(p,RUBBER,(0,.029,seat+.502),(0,.029,seat+.532),.09,16,.081)
         for s in (-1,1):
-            box(p,PLATE,(s*.178,-.922,seat+.22),(.077,.012,.1))
+            # Helmet vent, lip and upper arm reinforcement.
+            rod(p,IVORY,(s*.126,q-.011,seat+.69),(s*.107,q-.103,seat+.708),.008,7)
+            rod(p,RUBBER,(s*.119,q-.011,seat+.718),(s*.105,q-.09,seat+.729),.009,7)
+            rod(p,RUBBER,(s*.272,.356,1.06),(s*.28,.39,1.052),.048,10)
+            loft(p,FABRIC,(s*.221,.144,seat+.298),
+                 [(-.057,.018,.019),(-.039,.045,.046),(.004,.056,.056),(.034,.048,.046)],10)
+        center=(0,-.681,seat)
+        loft(p,FABRIC,center,[(-.024,.245,.22),(.003,.259,.237),
+             (.399,.259,.237),(.449,.25,.23)],24,.21)
+        for mat,z,h,w,d in (
+            (RUBBER,-.009,.036,.522,.478),(IVORY,.088,.026,.524,.48),
+            (RUBBER,.387,.023,.527,.485),(FABRIC,.435,.073,.529,.487),
+            (RUBBER,.476,.014,.534,.492)):
+            box(p,mat,(0,-.681,seat+z),(w,d,h))
+        for s in (-1,1):
+            rod(p,RUBBER,(s*.245,-.905,seat),(s*.245,-.905,seat+.397),.009,6)
+            rod(p,RUBBER,(s*.18,-.49,seat-.04),(s*.16,-.26,seat-.092),.02,6)
+            rod(p,IVORY,(s*.229,.175,seat+.287),(s*.234,.2,seat+.281),.059,9)
+            box(p,IVORY,(s*.205,-.924,seat+.335),(.043,.014,.055))
+            for y in (-.867,-.49):
+                box(p,RUBBER,(s*.26,y,seat+.192),(.012,.022,.393))
+                box(p,WHEEL,(s*.267,y,seat+.317),(.008,.035,.037))
+            rod(p,RUBBER,(s*.083,-.687,seat+.479),(s*.068,-.687,seat+.51),.012,7)
+        rod(p,RUBBER,(-.068,-.687,seat+.51),(.068,-.687,seat+.51),.012,7)
+        box(p,RUBBER,(.127,-.928,seat+.36),(.018,.013,.054))
 
 
 def bike(kind):

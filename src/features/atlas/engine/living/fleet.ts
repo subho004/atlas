@@ -1,3 +1,4 @@
+import { courierKit } from "./courier";
 import type { Illuminate } from "./street-light";
 import { probe, type cityHorizon } from "./skyline";
 import { chassis } from "./chassis";
@@ -119,7 +120,7 @@ export function fleet(
         asset,
         suspension: chassis(),
         horizon: probe(C, sample),
-        shader: lacquer(C, asset === auto),
+        shader: lacquer(C, asset === auto, asset === "courier"),
         last: tick,
         owner: a.id,
         seed: NaN,
@@ -140,9 +141,11 @@ export function fleet(
           ? new V(cabin.seat, cabin.head, cabin.sill)
           : new V(length / 2 - 0.79, head, 0),
       );
+      const kit = asset === "courier" ? courierKit(a.seed) : undefined;
+      if (kit) slot.shader.setUniform("u_company", kit.channel);
       slot.shader.setUniform(
         "u_cloth",
-        dye(coats[(a.seed >>> 7) % coats.length]),
+        dye(kit?.color ?? coats[(a.seed >>> 7) % coats.length]),
       );
     }
     slot.last = tick;

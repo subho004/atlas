@@ -1,0 +1,19 @@
+Atlas radio • Sound credits
+
+Canopy, Afterglow and Terrace are instrumental compositions made for this project.
+The reproducible synthesizer and scores live in pipeline/radio.py. The city
+ambience uses a procedural Web Audio sound generator. These sources use no
+imported songs, recorded performances, spoken clips or sample libraries.
+The Atlas original designation describes production history and intended
+in-application use. It does not grant a standalone licence to third parties
+or make a claim of exclusive copyright.
+
+"Easy Lemon" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1200076
+ISRC USUAN1200076. Original MP3 unchanged. Atlas synchronizes the music
+with its interactive scene and adjusts level and stereo position during playback.
+No endorsement is implied. The licence includes a disclaimer of warranties.
+If sharing footage containing the track, retain the attribution, source,
+licence link and change notes in the description or accompanying credits.

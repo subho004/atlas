@@ -1,5 +1,5 @@
 ---
-verified_commit: 2260151
+verified_commit: 91769f2
 verified_date: 2026-12-19
 ---
 
@@ -11,6 +11,7 @@ Atlas is a single-district 3D explorer. The implementation and measured limitati
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Static public route `/` and page shell                | `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`                                                                                                           |
 | Explorer UI, map, credits and weather controls        | `src/features/atlas/components/`                                                                                                                                          |
+| Reviewed audio, credits and score source              | `src/features/atlas/radio/catalogue.json`, `src/features/atlas/radio/catalogue.ts`, `public/radio/`, `pipeline/radio.py`                                                  |
 | Shared scene state, preferences and Indian time       | `src/features/atlas/store.ts`, `src/features/atlas/preferences.ts`, `src/features/atlas/climate.ts`                                                                       |
 | Local district validation and coordinates             | `src/features/atlas/data.ts`                                                                                                                                              |
 | Cesium streaming, camera updates and adaptive quality | `src/features/atlas/engine/scene.ts`, `src/features/atlas/engine/quality.ts`                                                                                              |
@@ -48,6 +49,7 @@ Build and verification run locally through `package.json`. This repository has n
 | ------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
 | `scripts/stage-cesium.ts` | Copy the installed engine, assets, workers and licence before development and builds | `node scripts/stage-cesium.ts` via `package.json`               |
 | `e2e/explore.sh`          | Drive an existing server with agent-browser                                          | `pnpm test:e2e`                                                 |
+| `pipeline/radio.py`       | Render the three original scores with the mesh environment and FFmpeg                | `python pipeline/radio.py`                                      |
 | `e2e/visual.sh`           | Capture repeatable views and sample WebGL calls                                      | `sh e2e/visual.sh /tmp/atlas-capture`                           |
 | `e2e/living.sh`           | Record street population and performance at six locations and four times             | `sh e2e/living.sh /tmp/atlas-life`                              |
 | `e2e/people.sh`           | Capture contact, expressions, traffic and JS heap on Walk replays                    | `ATLAS_RECORD=1 sh e2e/people.sh /tmp/atlas-people`             |

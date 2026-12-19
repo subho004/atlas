@@ -4,7 +4,19 @@ import { support, type Anchor, type Base } from "./support";
 import type { Actor } from "./types";
 
 export type Human = Base &
-  Pick<Actor, "kind" | "speed" | "travel" | "seed" | "turn" | "id">;
+  Pick<
+    Actor,
+    | "kind"
+    | "speed"
+    | "travel"
+    | "seed"
+    | "turn"
+    | "id"
+    | "attention"
+    | "checking"
+    | "talk"
+    | "rest"
+  >;
 export type Action = {
   low: number;
   wet: number;
@@ -54,7 +66,7 @@ function target(
 ) {
   const t = side === 1 ? pose.right : pose.left;
   const hipX = side * (action ? 0.093 : 0.091);
-  const low = action?.low ?? 0,
+  const low = action?.low ?? a.rest ?? 0,
     wet = action?.wet ?? 0,
     jump = action?.jump ?? 0;
   const grounded = (1 - wet) * (1 - jump);
@@ -112,7 +124,7 @@ export function biped(
   action?: Action,
 ) {
   const stride = gait(a, a.scale * humanLeg.stature);
-  const low = action?.low ?? 0,
+  const low = action?.low ?? a.rest ?? 0,
     jump = action?.jump ?? 0,
     wet = action?.wet ?? 0;
   const grounded = (1 - wet) * (1 - jump);
@@ -121,10 +133,21 @@ export function biped(
   const phase = stride.cycle * 2 * Math.PI;
   const time = seconds + (a.seed % 271);
   const breath = reduced ? 0 : Math.sin(time * (1.48 + 0.043 * (a.seed & 15)));
-  const shift = grounded * stride.sway * 0.028 + 0.011 * breath * (1 - move);
+  const settle = reduced
+    ? 0
+    : (1 - move) *
+      (1 - low) *
+      grounded *
+      Math.sin(time * 0.58 + Math.sin(time * 0.36));
+  const shift =
+    grounded * stride.sway * 0.028 +
+    0.011 * breath * (1 - move) +
+    0.021 * settle;
   const yaw = (0.085 + 0.027 * run) * Math.cos(phase - 0.09) * move;
   const roll =
-    -0.043 * move * Math.sin(phase - 0.31) + breath * 0.014 * (1 - move);
+    -0.043 * move * Math.sin(phase - 0.31) +
+    breath * 0.014 * (1 - move) -
+    0.026 * settle;
   const pelvis = { shift, yaw, roll };
   const left = target(a, stride, feet[0], -1, pelvis, breath, action);
   const right = target(a, stride, feet[1], 1, pelvis, breath, action);

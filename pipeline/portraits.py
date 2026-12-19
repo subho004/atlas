@@ -9,6 +9,7 @@ import numpy as np
 
 from walker import SOURCE_SHA
 from face_targets import sculpt
+from facial_surface import landmarks
 from neckline import fit_neck
 from hair_strands import LOCKS, WISP, diffuse, hair_filter, wisps
 
@@ -103,7 +104,8 @@ def coordinates(base, style):
     load = np.clip((y+.03)/.066,0,1)
     load = load*load*(3-2*load)
     throat = np.exp(-((y-.003)/.031)**2)
-    return np.column_stack((x*(1-.085*throat),(z-.008)*neck-.011*load,y-.015*load))
+    points = np.column_stack((x*(1-.085*throat),(z-.008)*neck-.011*load,y-.015*load))
+    return landmarks(points, style)
 
 
 def fit_hair(vertices, base, style):
@@ -150,6 +152,10 @@ def append(part, coords, src, style, motion=None):
     hair = motion is None
     if not hair:
         faces = fit_neck(part,vertices,faces,style)
+        centres = {}
+        for group in ("helper-l-eye", "helper-r-eye"):
+            ids = sorted({i for g,f in faces if g==group for i,_ in f})
+            centres[group] = vertices[ids].mean(axis=0)
     else:
         fit_hair(vertices,base,style)
         if style=="student":
@@ -171,8 +177,8 @@ def append(part, coords, src, style, motion=None):
                     if not (.001<st[0]<.499 and .001<st[1]<.999):
                         st = (.465,.25)
                 elif tag==EYE:
-                    width = LOOKS[style][2]
-                    st = (.5+(x/width-np.copysign(.032,x))/.04, .5+(z-.13)/.04)
+                    cx,_,cz = centres[group]
+                    st = (.5+(x-cx)/.04, .5+(z-cz)/.04)
                 else:
                     st = (.5+.5*u, 1-v)
                 lookup[key] = len(points)

@@ -26,6 +26,7 @@ export function wardrobe(C: Library, pack = false) {
       u_style: { type: C.UniformType.VEC4, value: new C.Cartesian4() },
       u_shape: colour(),
       u_faceBasis: { type: C.UniformType.MAT3, value: new C.Matrix3() },
+      u_checking: { type: C.UniformType.FLOAT, value: 0 },
       u_gaze: { type: C.UniformType.FLOAT, value: 0 },
       u_smile: { type: C.UniformType.FLOAT, value: 0 },
       u_blink: { type: C.UniformType.FLOAT, value: 0 },
@@ -35,6 +36,10 @@ export function wardrobe(C: Library, pack = false) {
     vertexShaderText: `
 void vertexMain(VertexInput vsInput,inout czm_modelVertexOutput vsOutput){
   float panel=vsInput.attributes.texCoord_0.x;
+  if(panel>26.5){
+    if(u_checking<.09) vsOutput.positionMC=vec3(0.);
+    return;
+  }
   if(panel>13.5){
     // Collapse the entire optional component, including its shadow triangles.
     float visible=panel<15.5?u_kit.x:panel<16.5?u_kit.y:panel<17.5?u_kit.z:panel<18.5?u_kit.w:1.;
@@ -90,7 +95,8 @@ vec3 faceColour(vec2 st,vec3 albedo){
  float x=abs(uv.y-.483);
  float cheek=smoothstep(.006,.04,x)*(1.-smoothstep(.05,.089,x));
  float t=clamp((x-.013)/.043,0.,1.);
- float centre=.824-.006*sin(t*3.4)+.001*t+u_style.y*.002;
+ float tilt=(uv.y-.483)*u_shape.x;
+ float centre=.824-.006*sin(t*3.4)+.001*t+u_style.y*.002+.032*tilt;
  float width=(.0018+.0017*u_style.y)*(1.-.65*t);
  float aa=max(.00055,fwidth(uv.x));
  float brow=(1.-smoothstep(width-aa,width+aa,abs(uv.x-centre)))*
@@ -116,31 +122,37 @@ vec3 faceColour(vec2 st,vec3 albedo){
  float bristle=.54+.32*grainMask*(grain-.5);
  colour=mix(colour,u_hair,u_style.z*max(beard,.78*moustache)*bristle);
  colour*=vec3(1.,.97,.96)+vec3(.035,-.015,-.01)*cheek;
- float edge=.782+.019*smoothstep(.041,.087,x)+.003*(grain-.5)+.002*sin(uv.y*182.);
+ float edge=.782+.021*smoothstep(.041,.087,x)+.002*sin(uv.y*182.);
+ edge+=.0035*u_shape.z+.003*grainMask*(grain-.5)-.003*sin(uv.y*97.+u_shape.y);
  colour*=1.-.16*(1.-smoothstep(.0,.02,uv.x-edge));
  colour=mix(colour,u_hair,smoothstep(.0,.024,edge-uv.x));
- colour=mix(colour,u_hair*.75,brow*(.8+.3*grainMask*(grain-.5)));
+ float browFibre=sin(uv.y*1940.+uv.x*837.+grain*2.);
+ colour=mix(colour,u_hair*.75,brow*(.79+.15*grainMask*browFibre));
  // The neck and ear islands end outside the facial crop.
  return mix(u_skin,colour,smoothstep(.001,.014,length(st-vec2(.465,.25))));
 }
 
 vec3 eyes(vec2 st){
- vec2 p=st-.5;
- p-=vec2(u_gaze,.022);
+ // Match the 40 mm tangent patch authored in portraits.py. Only the
+ // iris follows the gaze. Upper-lid occlusion stays on the socket.
+ vec2 p=st-.5-vec2(u_gaze,.014-.071*u_checking);
  float d=length(p);
- float aa=clamp(fwidth(d),.008,.09);
- float iris=1.-smoothstep(.15-aa,.163+aa,d);
- vec3 brown=mix(vec3(.007,.004,.003),vec3(.084,.037,.013),smoothstep(.058,.11,d));
- float limbus=smoothstep(.095,.145,d);
- brown*=1.-.68*limbus;
- float edge=smoothstep(.13,.32,abs(st.x-.5));
- vec3 white=mix(vec3(.36,.325,.286),vec3(.245,.159,.132),edge);
+ float aa=clamp(fwidth(d),.007,.09);
+ float iris=1.-smoothstep(.134-aa,.15+aa,d);
+ float pupil=smoothstep(.052-aa,.065+aa,d);
+ float spoke=sin(atan(p.y,p.x+.0001)*37.+d*23.);
+ float fibre=1.+.16*spoke*(1.-smoothstep(.008,.034,aa));
+ float ring=1.-.72*smoothstep(.105,.146,d);
+ vec3 brown=vec3(.082,.035,.014)*(.86+.23*u_shape.z)*ring*fibre;
+ brown=mix(vec3(.005,.002,.001),brown,pupil);
+ float corner=smoothstep(.145,.32,abs(st.x-.5));
+ vec3 white=mix(vec3(.34,.3,.26),vec3(.22,.125,.108),corner);
  vec3 eye=mix(white,brown,iris);
- float glint=1.-smoothstep(.006,.031+aa*.38,length(p-vec2(.041,.051)));
- eye+=vec3(1.04,1.11,1.18)*glint*(1.-smoothstep(.06,.09,aa));
- eye*=.82-.32*smoothstep(-.04,.119,p.y);
- float lid=smoothstep(.124-u_blink*.25,.156-u_blink*.25,p.y+.20*p.x*p.x);
- return mix(eye,u_skin*.75,lid);
+ float height=st.y-.5+.28*(st.x-.5)*(st.x-.5)+u_blink*.222;
+ eye*=.86-.44*smoothstep(-.06,.104,height);
+ float glint=1.-smoothstep(.002,.022+aa*.2,length(p-vec2(.035,.047)));
+ eye+=vec3(.57,.56,.52)*glint*(1.-smoothstep(.026,.071,aa));
+ return mix(eye,u_skin*.66,smoothstep(.10,.142,height));
 }
 
 float pattern(vec2 p, float pixel) {
@@ -214,7 +226,8 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
  float m=tag.x;
  vec3 tint;
  float strand=1.;
- ${pack ? packColour : ""}
+ if(m>26.5) tint=m>27.5?vec3(.05,.091,.13):vec3(.017,.02,.023);
+ else ${pack ? packColour : ""}
  if(m>13.5){
    tint=m<14.5?u_cord:m<15.5?vec3(.78,.8,.77):m<16.5?vec3(.012,.009,.008):
      m<17.5?vec3(.013,.022,.035)+.071*u_bottom:u_cord*(.73+.24*smoothstep(.71,.86,fract(54.*(st.y-st.x*.3))));
@@ -255,19 +268,24 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
    float wrap=clamp((incidence+.42)/1.42,0.,1.);
    float scatter=smoothstep(0.,.26,wrap)*(1.-smoothstep(.26,.66,wrap));
    ambient+=vec3(.6,.34,.23)*scatter+vec3(.24,.23,.22);
-   // Return diffuse light into the shaded side of the terminator. Scale
-   // with the active shadow map so the fill vanishes in flat lighting.
-   float edge=smoothstep(-.56,-.045,incidence)*(1.-smoothstep(.012,.068,incidence));
-   ambient*=1.+u_scatter*edge*vec3(1.18,1.03,.93);
+   // Cesium also attenuates ambient fill by the primitive's 0.05-wide
+   // normal shading ramp. Broaden that lobe on skin without sampling or
+   // overriding the scene's depth visibility or changing direct light.
+   float ramp=max(1.-u_scatter,clamp(incidence/.05,0.,1.));
+   float soft=1.-u_scatter*(1.-smoothstep(-.49,.25,incidence));
+   ambient*=mix(1.,soft/max(.35,ramp),.84);
    material.diffuse*=.92;
    material.specular=vec3(.022);
  }
  material.emissive=material.diffuse*u_fill*ambient;
+ if(m>27.5) material.emissive+=vec3(.041,.063,.081)*u_checking;
  ${bounce}
  if(hair||abs(m-11.)<.5){
    float reflectedSky=smoothstep(-.08,.77,dot(reflect(eye,n),up));
-   float reflection=.042+.107*rim;
+   float reflection=.011+.034*rim;
+   material.specular=vec3(.012);
    if(hair){
+     material.specular=vec3(.003);
      // Shift the sheen along the locally combed direction. The half-vector
      // lobe travels over the locks when either the head or the camera turns.
      vec3 comb=normalize(czm_normal*(u_faceBasis*vec3(.1,-.78,.63)));
@@ -284,7 +302,7 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
    vec3 highlight=hair?mix(vec3(1.),normalize(u_hair)*1.55,.36):vec3(.94,.97,1.);
    material.emissive+=highlight*u_fill*reflectedSky*reflection*tag.y;
  }
- material.roughness=m>13.5?(abs(m-16.)<.5?.23:.8):hair?.78:m>10.5?.27:m>9.5?.61:m>8.5?.22:.89;
+ material.roughness=m>13.5?(abs(m-16.)<.5?.23:.8):hair?.78:m>10.5?.42:m>9.5?.61:m>8.5?.22:.89;
 }`,
   });
 }

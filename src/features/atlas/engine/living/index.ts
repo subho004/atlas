@@ -31,6 +31,7 @@ export function cityLife(
     phase: "Preparing streets",
     district: "",
     tickMs: 0,
+    drawMs: 0,
     loaded: false,
   };
   async function init() {
@@ -46,6 +47,8 @@ export function cityLife(
   });
   let last = 0.4,
     tickCost = 0,
+    drawCost = 0,
+    drawCount = 0,
     tickCount = 0;
   function advance(elapsed: number, view: Frame) {
     const start = performance.now();
@@ -66,7 +69,10 @@ export function cityLife(
     trains(view, day);
     if (!traffic || !sim) return;
     const { actors, plan, alpha, seconds, pool } = traffic;
+    const start = performance.now();
     const near = draw(actors, alpha, view, seconds, day);
+    drawCost += performance.now() - start;
+    drawCount++;
     if (last > 0.35 || !summary.loaded) {
       let animals = 0,
         motors = 0,
@@ -84,9 +90,11 @@ export function cityLife(
         phase: plan.name,
         district: sim.district(view),
         pool,
+        drawMs: drawCost / drawCount,
         tickMs: tickCount ? tickCost / tickCount : 0,
         loaded: true,
       };
+      drawCost = drawCount = 0;
       last = tickCount = tickCost = 0;
     }
   }

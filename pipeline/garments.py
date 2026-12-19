@@ -7,6 +7,7 @@ from pilot import loft
 from rickshaw import rod
 
 TOP, BOTTOM, BODY, TRIM, HAIR, SHOE, WHITE, BAG, DARK, GLASS = range(10)
+DIGITS = {"Little": .056, "Ring": .072, "Middle": .079, "Index": .073}
 TUCKED = ("office", "senior", "delivery")
 COLLARED = (*TUCKED, "student")
 # Neck half width and centre-front height. A negative power cuts a V,
@@ -215,19 +216,25 @@ def sleeve(arm, s, style):
          (-.449, .03, .037), (-.381, .042, .048)] + upper, 14, 1)
 
 
-def hand(fore, s, style):
+def hand(fore, s, style, parts, side):
     if s < 0 and style not in ("student", "kurta"):
         loft(fore, DARK, (0, 0, 0), [(-.224, .028, .034), (-.204, .03, .036)], 12)
         rod(fore, GLASS, (-.025, 0, -.214), (-.034, 0, -.214), .018, 12)
-    # Fingers curl progressively toward the palm, with a separate opposed thumb.
-    for j, length in enumerate((.056, .072, .079, .073)):
-        y = (j-1.5)*.018
-        loft(fore, BODY, (0, y, -.318), [
-            (-length, .005, .005, -s*.029, .003),
-            (-length+.011, .008, .007, -s*.02, .002),
-            (-.52*length, .009, .009, -s*.009, .001), (.004, .01, .009)], 7, 1)
-    piping(fore, BODY, [(-s*.007, .026, -.264), (-s*.021, .044, -.301),
-           (-s*.027, .042, -.331)], .011)
+    # Each finger is authored around its own proximal interphalangeal joint.
+    # The wider knuckle and tapered pulp give a rounded end in silhouette.
+    for digit, length in DIGITS.items():
+        loft(parts[side+digit], BODY, (s*.009, -.001, .52*length), [
+            (-length, .003, .003, -s*.029, .003),
+            (-length+.003, .006, .006, -s*.027, .003),
+            (-length+.012, .0075, .007, -s*.021, .002),
+            (-.67*length, .008, .0075, -s*.012, .001),
+            (-.52*length, .009, .0085, -s*.009, .001),
+            (-.37*length, .008, .008, -s*.006, .0005),
+            (-.012, .009, .0085, -s*.003, 0), (.004, .01, .009)], 8, 1)
+    loft(parts[side+"Thumb"], BODY, (0, 0, 0), [
+        (-.070, .005, .005, -s*.022, .016), (-.065, .009, .009, -s*.021, .017),
+        (-.048, .010, .010, -s*.017, .019), (-.037, .011, .011, -s*.014, .018),
+        (-.022, .014, .014, -s*.009, .012), (0, .014, .013)], 9, 1)
 
 
 def trousers(leg, knee, s, style):
@@ -277,8 +284,8 @@ def footwear(foot, s, style):
         rod(foot, WHITE if sport else SHOE, (-.026, y, z-.007), (.026, y, z-.007), .004, 6)
 
 
-def limbs(arm, fore, leg, knee, foot, s, style):
+def limbs(arm, fore, leg, knee, foot, s, style, parts, side):
     sleeve(arm, s, style)
-    hand(fore, s, style)
+    hand(fore, s, style, parts, side)
     trousers(leg, knee, s, style)
     footwear(foot, s, style)

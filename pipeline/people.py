@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from pilot import ROOT
 from face_targets import load_shapes
+from facial_surface import cavity
 from garments import TOP, BOTTOM, BODY, TRIM, pelvis, outfit, limbs
 from workwear import INSULATED, JERSEY, workwear
 from human_rig import BONES, INDEX, skin as skin_weights
@@ -28,7 +29,7 @@ def assemble(node,mesh,style):
     parts["head"].update(mesh)
     for s, name in [(-1,"left"), (1,"right")]:
         limbs(parts[name+"Arm"],parts[name+"Elbow"],parts[name+"Leg"],
-              parts[name+"Knee"],parts[name+"Foot"],s,style)
+              parts[name+"Knee"],parts[name+"Foot"],s,style,parts,name)
     workwear(parts,style)
 
 
@@ -89,7 +90,9 @@ def model(mesh,coords,style):
         name = nodes[bone]["name"]
         for mat,(v,f) in part.items():
             base=len(points)
-            xyz=np.array(v)+origins[bone]
+            # The shirt, neckline and packs are authored relative to the hips.
+            # Their thoracic pivot can move without translating the rest mesh.
+            xyz=np.array(v)+(0 if name=="chest" else origins[bone])
             if style=="kurta" and name=="chest" and mat in (TOP,TRIM):
                 # Keep eased folds over the leading knee even at full extension.
                 x,y,z=xyz.T
@@ -149,6 +152,8 @@ def model(mesh,coords,style):
     smooth[lengths==0]=(0,1,0)
     smooth/=np.linalg.norm(smooth,axis=1)[:,None]
     assert np.isfinite(v).all() and np.isfinite(smooth).all()
+    uv=np.array(uv)
+    uv[:,1]*=cavity(v,smooth,f,tags,FACE)
     binary=bytearray()
     views,attrs=[],[]
     def attr(value,kind,component=5126,**kw):

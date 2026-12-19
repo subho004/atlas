@@ -78,7 +78,8 @@ export function Activity() {
           {stats.loaded && density > 0 && (
             <p>
               {stats.crossings} crossing · {stats.pool} pool slots ·{" "}
-              {stats.tickMs.toFixed(1)} ms/tick
+              {stats.tickMs.toFixed(1)} ms/tick · {stats.drawMs.toFixed(2)}{" "}
+              ms/pose
             </p>
           )}
         </section>

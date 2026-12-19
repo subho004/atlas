@@ -73,7 +73,7 @@ def wisps(part,coords,style,pack,hair,seed):
                 j=start+2*i
                 triangles.extend([(j-2,j-1,j),(j,j-1,j+1)])
 
-    samples=np.linspace(-.09,.09,112)+rng.uniform(-.00055,.00055,112)
+    samples=np.linspace(-.09,.09,155)+rng.uniform(-.00048,.00048,155)
     for x,path in roots(part,coords,pack,hair,samples):
         cut=.095-.04*(x/.07)**2
         front=path[(path[:,1]>cut)&(path[:,2]>.149)]
@@ -84,7 +84,11 @@ def wisps(part,coords,style,pack,hair,seed):
             length=min(p[2]-.146,rng.uniform(.003,.008)+.0007*abs(x/.07))
             sweep=.54*np.sin(x*60+.6)+rng.uniform(-.38,.38)
             drift=np.array([sweep,.26,-1.])*length
-            ribbon(p,drift,np.array([.0006,.0018,.0]),rng.uniform(.00032,.00065))
+            ribbon(p,drift,np.array([.0006,.0018,.0]),rng.uniform(.00024,.00052))
+            # A finer adjacent fibre diverges from the same rooted lock.
+            if rng.random()<.65:
+                offset=np.array([np.sign(x)*.0019,.0016,.0012])
+                ribbon(p,drift*.78+offset,np.array([-.0006,.0016,0]),.00022)
         if abs(x)>.067:
             side=path[(path[:,1]>.0)&(path[:,2]<.159)&(abs(path[:,0])>.065)]
             if len(side):

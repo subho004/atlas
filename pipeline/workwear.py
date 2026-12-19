@@ -151,7 +151,19 @@ def day_pack(body):
            (.067, -.126-d*2, .222), (.103, -.116-d*2, .222)], .004)
 
 
+def handset(wrist):
+    # Camera and face glass are on opposite sides. The palm faces -X.
+    for tag, x, half, width, height in [(27,-.023,.004,.035,.074),
+                                        (28,-.027,.0006,.032,.070),
+                                        (27,-.018,.0016,.011,.014)]:
+        offset = .054 if x > -.02 else 0
+        loft(wrist, tag, (x, 0, -.067-offset),
+             [(-height, half*.74, width*.90), (.005-height, half, width),
+              (height-.005, half, width), (height, half*.74, width*.9)], 8, .22)
+
+
 def workwear(parts, style):
+    handset(parts["rightWrist"])
     if style in ("delivery", "student"):
         body = parts["chest"]
         insulated(body)

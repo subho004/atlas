@@ -50,14 +50,14 @@ class PeopleTests(unittest.TestCase):
                 doc, _, read = released(style)
                 skin = doc["skins"][0]
                 bones = [doc["nodes"][i] for i in skin["joints"]]
-                self.assertEqual(len(bones), 23)
+                self.assertEqual(len(bones), 38)
                 baseline = baseline or bones
                 self.assertEqual(bones, baseline)
                 names = [n["name"] for n in bones]
                 self.assertEqual(len(set(names)), len(names))
                 parents = {doc["nodes"][c]["name"]: n["name"]
                            for n in bones for c in n.get("children", [])}
-                chains = [["hips", "spine", "chest", "neck", "head"]]
+                chains = [["hips", "spine", "chest", "neck", "head", "jaw"]]
                 bind = matrices(doc, {})
                 for sign, side in [(-1, "left"), (1, "right")]:
                     chains.append(["chest", *[side+k for k in
@@ -69,6 +69,11 @@ class PeopleTests(unittest.TestCase):
                                         ("Foot", [sign*.091, 0, -.845]),
                                         ("Toe", [sign*.091, .128, -.925])]:
                         np.testing.assert_allclose(bind[names.index(side+bone), :3, 3], pivot)
+                    for digit in ("Index", "Middle", "Ring", "Little"):
+                        chains.append([side+"Fingers", side+digit])
+                    chains.extend([[side+"Wrist", side+"Thumb"], [side+"Arm", side+"ElbowFold"],
+                                   [side+"Leg", side+"Patella"]])
+                self.assertTrue(.19 < bind[names.index("chest"), 2, 3] < .31)
                 for chain in chains:
                     self.assertEqual([parents[k] for k in chain[1:]], chain[:-1])
                 np.testing.assert_allclose(bind[names.index("head"), :3, 3], [0, -.003, .528])
@@ -169,7 +174,7 @@ class PeopleTests(unittest.TestCase):
                 joints = read(attr["JOINTS_0"], "u1", 4)
                 self.assertTrue((weights.sum(1)==255).all())
                 self.assertTrue((joints[weights==0]==0).all())
-                self.assertEqual(set(joints[weights>0]), set(range(23)))
+                self.assertEqual(set(joints[weights>0]), set(range(38)))
                 self.assertTrue((joints[weights[:,1]>0,0] != joints[weights[:,1]>0,1]).all())
                 tags = read(attr["TEXCOORD_0"],"<f4",2)[:,0]
                 uv = read(attr["TEXCOORD_1"],"<u2",2)/65535
@@ -206,8 +211,11 @@ class PeopleTests(unittest.TestCase):
                 self.assertGreater(actual[:,0].max(),.8)
                 active = ~hair & np.any(keys!=32768,axis=1)
                 self.assertTrue((tags[active]==10).all())
-                self.assertTrue((joints[active,0]==2).all())
-                self.assertTrue((weights[active,0]==255).all())
+                names = [doc["nodes"][i]["name"] for i in doc["skins"][0]["joints"]]
+                self.assertTrue(np.isin(joints[active,0], [2, names.index("jaw")]).all())
+                lids = active & (uv[:,0] < .28)
+                self.assertTrue((weights[lids,0]==255).all())
+                self.assertTrue(np.isin(joints[active,1], [0, names.index("jaw")]).all())
                 self.assertGreater((active & (uv[:,0]<.28)).sum(),100)
                 self.assertGreater((active & (uv[:,0]>.28)).sum(),100)
                 # A shared gaze offset must move both pupils in the same direction.

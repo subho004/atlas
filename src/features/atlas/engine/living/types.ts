@@ -11,6 +11,11 @@ export type Actor = {
   travel: number;
   kind: string;
   braking: boolean;
+  attention?: number;
+  talk?: number;
+  checking?: number;
+  rest?: number;
+  alert?: number;
   turn: number;
 };
 export type Point = { x: number; y: number };
@@ -39,5 +44,6 @@ export type Counts = {
   phase: string;
   district: string;
   tickMs: number;
+  drawMs: number;
   loaded: boolean;
 };

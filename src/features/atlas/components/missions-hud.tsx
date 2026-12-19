@@ -1,6 +1,6 @@
 import { ArrowUp, Check, Flag, Lightbulb, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { missions } from "../missions/catalogue";
+import { registry } from "../missions/session";
 import {
   clearNotice,
   dismissSuggestion,
@@ -15,7 +15,7 @@ export function MissionsHud() {
   const { x, y, heading, status, panel, ride, selectedPlace, immersion } =
     useAtlas();
   const [hint, setHint] = useState("");
-  const mission = missions.find((m) => m.id === (active ?? suggestion));
+  const mission = registry.get(active ?? suggestion ?? "");
   const objective = mission?.steps[step];
   const target = objective?.target;
   const distance = target && Math.hypot(target.x - x, target.y - y);

@@ -55,3 +55,19 @@ it("shows a completed mission's reward, profile and unlocked follow-ups", async 
   expect(screen.getByText("Street explorer")).toBeVisible();
   expect(screen.getByRole("progressbar")).toHaveValue(1);
 });
+
+it("filters the unlocked catalogue by activity, query, category and nearby location", async () => {
+  const user = userEvent.setup();
+  useAtlas.setState({ x: 497, y: -688 });
+  render(<Missions />);
+  const list = screen.getByLabelText("Mission collection");
+  await user.selectOptions(list, "Nearby");
+  await user.selectOptions(screen.getByLabelText("Mission category"), "City");
+  expect(screen.getByText("Coffee on the corner")).toBeVisible();
+  await user.type(screen.getByLabelText("Find a mission"), "missing");
+  await user.click(screen.getByRole("button", { name: /Clear filters/ }));
+  await user.selectOptions(list, "Today");
+  expect(screen.getAllByRole("article").length).toBe(5);
+  await user.selectOptions(list, "radio");
+  expect(screen.getByText("Two frequencies")).toBeVisible();
+});

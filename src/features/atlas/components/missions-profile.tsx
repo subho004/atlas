@@ -1,3 +1,4 @@
+import { registry } from "../missions/session";
 import { Check, Medal } from "lucide-react";
 import { missions } from "../missions/catalogue";
 import { useMissions } from "../missions/engine";
@@ -5,7 +6,11 @@ import { features } from "../missions/types";
 
 export function MissionsProfile() {
   const state = useMissions();
-  const done = missions.filter((m) => state.completed.includes(m.id));
+  const done = missions
+    .filter((m) => state.completed.includes(m.id))
+    .sort(
+      (a, b) => state.completed.indexOf(b.id) - state.completed.indexOf(a.id),
+    );
   const categories = Array.from(new Set(missions.map((m) => m.category)));
   return (
     <>
@@ -23,8 +28,28 @@ export function MissionsProfile() {
           </p>
         ))}
       </section>
+      {state.history.length > 0 && (
+        <details className="text-xs">
+          <summary className="cursor-pointer font-medium text-sun">
+            Recent mission history
+          </summary>
+          <ol className="mt-2 grid gap-2">
+            {state.history.map((entry, i) => (
+              <li
+                key={
+                  state.history.length - i + "-" + entry.id + "-" + entry.action
+                }
+                className="flex justify-between gap-2"
+              >
+                <span>{registry.get(entry.id)?.title}</span>
+                <span className="text-mist">{entry.action}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       <section>
-        <h3 className="mb-2 font-semibold">Badges earned</h3>
+        <h3 className="mb-2 font-semibold">Badges earned · newest first</h3>
         {done.length ? (
           <ul className="flex flex-wrap gap-1.5">
             {done.map((m) => (

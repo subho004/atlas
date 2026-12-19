@@ -1,10 +1,9 @@
 import { useMissions } from "../missions/engine";
-import { missions } from "../missions/catalogue";
+import { registry } from "../missions/session";
 
 export function MissionsInline() {
   const objective = useMissions(
-    (s) =>
-      s.notice ?? missions.find((m) => m.id === s.active)?.steps[s.step]?.text,
+    (s) => s.notice ?? registry.get(s.active ?? "")?.steps[s.step]?.text,
   );
   return objective ? (
     <p

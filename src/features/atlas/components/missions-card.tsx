@@ -1,3 +1,4 @@
+import { area, missionKind } from "../missions/discovery";
 import {
   ArrowRight,
   Check,
@@ -23,7 +24,9 @@ export function MissionsCard({
   const state = useMissions();
   const active = state.active === m.id;
   const done = state.completed.includes(m.id);
-  const unavailable = m.requires.some((f) => state.unavailable.includes(f));
+  const unavailable =
+    state.unavailable.includes(m.id) ||
+    m.requires.some((f) => state.unavailable.includes(f));
   const start = (event: React.MouseEvent<HTMLButtonElement>) => {
     const dialog = event.currentTarget.closest("dialog");
     startMission(m.id);
@@ -77,13 +80,16 @@ export function MissionsCard({
           <ChevronDown size={15} className="group-open:rotate-180" />
         </summary>
         <p className="mt-1 leading-relaxed text-mist">{m.description}</p>
+        <p className="mt-1 text-sun">
+          {missionKind(m)} · {area(m)?.name ?? "Anywhere in HSR"}
+        </p>
         <ol className="my-3 grid gap-3">
           {m.steps.map((step, i) => {
             const current = active && state.step === i;
             const complete = active ? state.step > i : done;
             return (
               <li
-                key={step.text}
+                key={i + "-" + step.text}
                 aria-current={current ? "step" : undefined}
                 className="flex items-start gap-2 aria-current:text-sun"
               >

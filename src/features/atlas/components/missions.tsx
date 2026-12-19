@@ -1,3 +1,4 @@
+import { MissionBrowser } from "./mission-browser";
 import { useState } from "react";
 import { Flag, LockKeyhole, Medal } from "lucide-react";
 import { missions } from "../missions/catalogue";
@@ -8,11 +9,13 @@ import { MissionsProfile } from "./missions-profile";
 
 export function Missions() {
   const [profile, setProfile] = useState(false);
-  const [category, setCategory] = useState("");
+  const [recent, setRecent] = useState(3);
   const state = useMissions();
   const { completed, unavailable, active, suggestion } = state;
   const available = missions.filter(
-    (m) => !m.requires.some((f) => unavailable.includes(f)),
+    (m) =>
+      !unavailable.includes(m.id) &&
+      !m.requires.some((f) => unavailable.includes(f)),
   );
   const pinned = available.find((m) => m.id === (active ?? suggestion));
   const remaining = available.filter(
@@ -20,14 +23,10 @@ export function Missions() {
   );
   const unlocked = remaining.filter((m) => isUnlocked(m, state));
   const hidden = remaining.length - unlocked.length;
-  const done = missions.filter((m) => completed.includes(m.id) && m !== pinned);
+  const done = missions
+    .filter((m) => completed.includes(m.id) && m !== pinned)
+    .sort((a, b) => completed.indexOf(b.id) - completed.indexOf(a.id));
   const total = Object.keys(features).length;
-  const categories = Array.from(new Set(unlocked.map((m) => m.category)));
-  const filter = unlocked.length > 5 && categories.length > 1;
-  const shown =
-    filter && categories.includes(category)
-      ? unlocked.filter((m) => m.category === category)
-      : unlocked;
   if (!state.ready) return <p>Preparing missions…</p>;
   return (
     <div className="grid gap-4">
@@ -38,6 +37,9 @@ export function Missions() {
           </span>
           <span className="text-sun">{points(state)} pts</span>
         </div>
+        <p className="mb-2 text-xs text-mist">
+          {completed.length} of {missions.length} missions completed
+        </p>
         <progress
           aria-label="Feature discovery"
           className="block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-white/10 accent-sun [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-sun"
@@ -68,51 +70,30 @@ export function Missions() {
       ) : (
         <>
           {pinned && <MissionsCard key={pinned.id} mission={pinned} pinned />}
-          {unlocked.length > 0 && (
-            <section>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-semibold">
-                  Available{" "}
-                  <span className="text-xs font-normal text-mist">
-                    · {shown.length}
-                  </span>
-                </h3>
-                {filter && (
-                  <select
-                    aria-label="Mission category"
-                    className="field text-xs"
-                    value={categories.includes(category) ? category : ""}
-                    onChange={(e) => setCategory(e.target.value)}
-                  >
-                    <option value="">All categories</option>
-                    {categories.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                )}
-              </div>
-              <div className="divide-y divide-white/10">
-                {shown.map((m) => (
-                  <MissionsCard key={m.id} mission={m} />
-                ))}
-              </div>
-            </section>
-          )}
+          {unlocked.length > 0 && <MissionBrowser pool={unlocked} />}
           {hidden > 0 && (
             <p className="flex items-start gap-2 text-xs leading-relaxed text-mist">
               <LockKeyhole className="mt-0.5" size={14} />
-              {hidden} more to unlock. Finish a mission or try a new feature as
-              you explore.
+              {hidden} more to unlock. Complete missions to open each stage.
+              Some expeditions also require First footsteps.
             </p>
           )}
           {done.length > 0 && (
             <section>
               <h3 className="font-semibold">Completed · {done.length}</h3>
               <div className="divide-y divide-white/10">
-                {done.map((m) => (
+                {done.slice(0, recent).map((m) => (
                   <MissionsCard key={m.id} mission={m} />
                 ))}
               </div>
+              {done.length > recent && (
+                <button
+                  className="tool px-2 text-xs"
+                  onClick={() => setRecent((n) => n + 8)}
+                >
+                  Show earlier completions
+                </button>
+              )}
             </section>
           )}
           {!available.length && (

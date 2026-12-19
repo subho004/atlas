@@ -1,5 +1,5 @@
 ---
-verified_commit: 7df4ad5
+verified_commit: 2b3aa26
 verified_date: 2026-12-19
 ---
 
@@ -16,6 +16,7 @@ Atlas is a single-district 3D explorer. The implementation and measured limitati
 | Gesture-driven audio and spatial mixing               | `src/features/atlas/radio/receiver.ts`, `src/features/atlas/radio/playback.ts`, `src/features/atlas/radio/media.ts`, `src/features/atlas/radio/spatial.ts`, `src/features/atlas/radio/city-bed.ts` |
 | In-world radio, personal playback and presets         | `src/features/atlas/components/radio/`, `docs/radio_research.md`, `docs/radio_licensing_matrix.md`                                                                                                 |
 | FM guide, personal frequency mappings, USB receiver   | `src/features/atlas/radio/fm-guide.ts`, `fm-dial.ts`, `fm-hardware.ts`, `src/features/atlas/components/radio/fm-tuner.tsx`, `public/radio/apache-2.0.txt`                                          |
+| Audio evidence and production browser checks          | `docs/radio_implementation.md`, `docs/radio_architecture.md`, `docs/visuals/radio/`, `e2e/radio-probe.js`                                                                                          |
 | Shared scene state, preferences and Indian time       | `src/features/atlas/store.ts`, `src/features/atlas/preferences.ts`, `src/features/atlas/climate.ts`                                                                                                |
 | Local district validation and coordinates             | `src/features/atlas/data.ts`                                                                                                                                                                       |
 | Cesium streaming, camera updates and adaptive quality | `src/features/atlas/engine/scene.ts`, `src/features/atlas/engine/quality.ts`                                                                                                                       |
@@ -53,20 +54,21 @@ Atlas is a single-district 3D explorer. The implementation and measured limitati
 
 Build and verification run locally through `package.json`. This repository has no GitHub Actions workflows.
 
-| Script                    | Purpose                                                                              | Invocation                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `scripts/stage-cesium.ts` | Copy the installed engine, assets, workers and licence before development and builds | `node scripts/stage-cesium.ts` via `package.json`               |
-| `e2e/explore.sh`          | Drive an existing server with agent-browser                                          | `pnpm test:e2e`                                                 |
-| `pipeline/radio.py`       | Render the three original scores with the mesh environment and FFmpeg                | `python pipeline/radio.py`                                      |
-| `e2e/visual.sh`           | Capture repeatable views and sample WebGL calls                                      | `sh e2e/visual.sh /tmp/atlas-capture`                           |
-| `e2e/living.sh`           | Record street population and performance at six locations and four times             | `sh e2e/living.sh /tmp/atlas-life`                              |
-| `e2e/people.sh`           | Capture contact, expressions, traffic and JS heap on Walk replays                    | `ATLAS_RECORD=1 sh e2e/people.sh /tmp/atlas-people`             |
-| `e2e/passing.sh`          | Replay opposing walkers at Swabhiman Park                                            | `ATLAS_RECORD=1 sh e2e/passing.sh /tmp/atlas-pass`              |
-| `e2e/vegetation.sh`       | Check park vegetation in different weather and lighting                              | `sh e2e/vegetation.sh /tmp/atlas-trees`                         |
-| `e2e/motion.sh`           | Record two park dogs and third-person movement                                       | `sh e2e/motion.sh /tmp/atlas-motion`                            |
-| `e2e/animals.sh`          | Record and measure the cat, goat and cow at two street views                         | `sh e2e/animals.sh /tmp/atlas-animals`                          |
-| `e2e/street.sh`           | Record shutter travel, display light and wet roads                                   | `sh e2e/street.sh /tmp/atlas-shops`                             |
-| `e2e/steering.sh`         | Capture three junction approaches                                                    | `sh e2e/steering.sh /tmp/atlas-steering`                        |
-| `e2e/realism.sh`          | Record four Walk views, native timings and fixed replay frames                       | `sh e2e/realism.sh /tmp/atlas-walk`                             |
-| `e2e/realism-report.mjs`  | Validate a capture and export it for comparison                                      | `node e2e/realism-report.mjs /tmp/atlas-walk /tmp/atlas-export` |
-| `e2e/tour.sh`             | Inspect memory across three circuits with optional `ATLAS_COLLECT=1`                 | `sh e2e/tour.sh`                                                |
+| Script                    | Purpose                                                                               | Invocation                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `scripts/stage-cesium.ts` | Copy the installed engine, assets, workers and licence before development and builds  | `node scripts/stage-cesium.ts` via `package.json`               |
+| `e2e/explore.sh`          | Drive an existing server with agent-browser                                           | `pnpm test:e2e`                                                 |
+| `pipeline/radio.py`       | Render the three original scores with the mesh environment and FFmpeg                 | `python pipeline/radio.py`                                      |
+| `e2e/radio.sh`            | Exercise radio, USB cancellation, geo guide, ride and spatial gain with optional soak | `ATLAS_SOAK=1 sh e2e/radio.sh /tmp/atlas-radio-run`             |
+| `e2e/visual.sh`           | Capture repeatable views and sample WebGL calls                                       | `sh e2e/visual.sh /tmp/atlas-capture`                           |
+| `e2e/living.sh`           | Record street population and performance at six locations and four times              | `sh e2e/living.sh /tmp/atlas-life`                              |
+| `e2e/people.sh`           | Capture contact, expressions, traffic and JS heap on Walk replays                     | `ATLAS_RECORD=1 sh e2e/people.sh /tmp/atlas-people`             |
+| `e2e/passing.sh`          | Replay opposing walkers at Swabhiman Park                                             | `ATLAS_RECORD=1 sh e2e/passing.sh /tmp/atlas-pass`              |
+| `e2e/vegetation.sh`       | Check park vegetation in different weather and lighting                               | `sh e2e/vegetation.sh /tmp/atlas-trees`                         |
+| `e2e/motion.sh`           | Record two park dogs and third-person movement                                        | `sh e2e/motion.sh /tmp/atlas-motion`                            |
+| `e2e/animals.sh`          | Record and measure the cat, goat and cow at two street views                          | `sh e2e/animals.sh /tmp/atlas-animals`                          |
+| `e2e/street.sh`           | Record shutter travel, display light and wet roads                                    | `sh e2e/street.sh /tmp/atlas-shops`                             |
+| `e2e/steering.sh`         | Capture three junction approaches                                                     | `sh e2e/steering.sh /tmp/atlas-steering`                        |
+| `e2e/realism.sh`          | Record four Walk views, native timings and fixed replay frames                        | `sh e2e/realism.sh /tmp/atlas-walk`                             |
+| `e2e/realism-report.mjs`  | Validate a capture and export it for comparison                                       | `node e2e/realism-report.mjs /tmp/atlas-walk /tmp/atlas-export` |
+| `e2e/tour.sh`             | Inspect memory across three circuits with optional `ATLAS_COLLECT=1`                  | `sh e2e/tour.sh`                                                |

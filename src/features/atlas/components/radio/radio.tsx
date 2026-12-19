@@ -65,7 +65,7 @@ export function Radio() {
         <section
           aria-label="Atlas Radio"
           data-riding={riding}
-          className="pointer-events-auto absolute top-28 left-0 max-h-[calc(100%-7rem)] w-80 max-w-full overflow-y-auto overscroll-contain surface bg-ink/95 px-4 pb-3 max-sm:data-[riding=true]:top-44 max-sm:data-[riding=true]:max-h-[calc(100%-11rem)] sm:top-14 sm:max-h-[calc(100%-3.5rem)]"
+          className="pointer-events-auto absolute top-32 left-0 max-h-[calc(100%-8rem)] w-80 max-w-full overflow-y-auto overscroll-contain surface bg-ink/95 px-4 pb-3 max-sm:data-[riding=true]:top-44 max-sm:data-[riding=true]:max-h-[calc(100%-11rem)] sm:top-14 sm:max-h-[calc(100%-3.5rem)]"
         >
           <div className="sticky top-0 z-10 flex items-center gap-1 bg-ink py-2">
             <Tuner size={16} className="text-sun" />
@@ -150,7 +150,7 @@ export function Radio() {
         <div
           data-riding={riding}
           data-active={active}
-          className="pointer-events-auto absolute top-15 left-0 flex max-w-full items-center surface p-1 max-sm:data-[active=true]:top-28 max-sm:data-[active=true]:data-[riding=true]:top-44 sm:top-14"
+          className="pointer-events-auto absolute top-15 left-0 flex max-w-full items-center surface p-1 max-sm:data-[active=true]:top-32 max-sm:data-[active=true]:data-[riding=true]:top-44 sm:top-14"
         >
           <button
             aria-label="Radio"

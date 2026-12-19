@@ -43,6 +43,6 @@ applyTo: "src/**/*.ts,src/**/*.tsx,next.config.ts"
 
 ## Supply chain
 
-- Install with `pnpm install --frozen-lockfile`; CI runs `pnpm audit --prod`. Fix or upgrade flagged packages; ignore one only with a dated reason in the PR.
+- Install with `pnpm install --frozen-lockfile` and run `pnpm audit --prod` locally. Fix or upgrade flagged packages; ignore one only with a dated reason in the PR.
 - Keep pnpm's build-script allowlist (`pnpm-workspace.yaml`) minimal; approve a package's install script only when needed.
 - Security-critical code (session handling, auth redirects, action authorization) must have tests for allowed, denied, and expired-session cases.

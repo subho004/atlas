@@ -30,7 +30,8 @@ applyTo: "next.config.ts,src/proxy.ts,src/instrumentation.ts,src/instrumentation
 - Exec-form `CMD ["node", "server.js"]` so Node is PID 1 and gets SIGTERM.
 - `NEXT_PUBLIC_*` values are baked in at build time; server secrets are passed only at runtime, never as build `ARG`s.
 
-## CI & hooks
+## Local verification
 
-- CI (`.github/workflows/ci.yml`) order: `pnpm install --frozen-lockfile` → `lint` → `format:check` → `typecheck` → `test` → `pnpm audit --prod` → `build` → e2e (once added). It also runs weekly so new advisories surface without a code change.
-- Pin actions by major version (or SHA); `permissions: contents: read` by default.
+- Run the following checks locally.
+
+  `pnpm install --frozen-lockfile` → `lint` → `format:check` → `typecheck` → `test` → `pnpm audit --prod` → `build` → `pnpm test:e2e` against the local production server.

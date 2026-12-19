@@ -3,7 +3,7 @@ import { ArrowUpFromLine, ChevronsDown, Rabbit } from "lucide-react";
 import { useAtlas } from "../store";
 
 export function Touch() {
-  const { nav, walk } = useAtlas();
+  const { nav, walk, ride } = useAtlas();
   // Pointer capture may end after a mode switch has removed the button.
   useEffect(
     () => () => {
@@ -11,7 +11,7 @@ export function Touch() {
       nav?.sprint(false);
       nav?.crouch(false);
     },
-    [nav, walk],
+    [nav, walk, ride?.riding],
   );
   return (
     <>
@@ -49,41 +49,43 @@ export function Touch() {
         <span className="size-9 rounded-full border border-white/50 bg-white/70" />
       </button>
 
-      <div className="pointer-events-auto absolute right-0 bottom-12 flex items-end gap-1 md:hidden pointer-coarse:flex">
-        <button
-          className="tool touch-none surface select-none active:text-sun"
-          aria-label="Hold to sprint"
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            nav?.sprint(true);
-          }}
-          onLostPointerCapture={() => nav?.sprint(false)}
-        >
-          <Rabbit size={18} />
-        </button>
-        {walk && (
-          <>
-            <button
-              className="tool touch-none surface select-none active:text-sun"
-              aria-label="Hold to crouch"
-              onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                nav?.crouch(true);
-              }}
-              onLostPointerCapture={() => nav?.crouch(false)}
-            >
-              <ChevronsDown size={18} />
-            </button>
-            <button
-              className="tool surface"
-              aria-label="Jump"
-              onClick={() => nav?.jump()}
-            >
-              <ArrowUpFromLine size={18} />
-            </button>
-          </>
-        )}
-      </div>
+      {!ride?.riding && (
+        <div className="pointer-events-auto absolute right-0 bottom-12 flex items-end gap-1 md:hidden pointer-coarse:flex">
+          <button
+            className="tool touch-none surface select-none active:text-sun"
+            aria-label="Hold to sprint"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              nav?.sprint(true);
+            }}
+            onLostPointerCapture={() => nav?.sprint(false)}
+          >
+            <Rabbit size={18} />
+          </button>
+          {walk && (
+            <>
+              <button
+                className="tool touch-none surface select-none active:text-sun"
+                aria-label="Hold to crouch"
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  nav?.crouch(true);
+                }}
+                onLostPointerCapture={() => nav?.crouch(false)}
+              >
+                <ChevronsDown size={18} />
+              </button>
+              <button
+                className="tool surface"
+                aria-label="Jump"
+                onClick={() => nav?.jump()}
+              >
+                <ArrowUpFromLine size={18} />
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </>
   );
 }

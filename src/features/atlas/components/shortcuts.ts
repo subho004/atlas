@@ -15,7 +15,10 @@ export function useShortcuts() {
         return;
       const key = e.key.toLowerCase();
       if (key === "v") void switchMode(!s.walk);
-      else if (key === "b") patch({ thirdPerson: !s.thirdPerson });
+      else if (key === "j" && s.walk && s.ride) {
+        if (s.ride.riding) s.ride.exit();
+        else s.ride.enter();
+      } else if (key === "b") patch({ thirdPerson: !s.thirdPerson });
       else if (!s.walk && key === "g") s.nav?.drop();
       else if (!s.walk && /^[1-4]$/.test(key))
         s.nav?.level(levels[Number(key) - 1]);

@@ -10,6 +10,7 @@ import { loadDistrict } from "../data";
 import { patch, useAtlas } from "../store";
 import { environment, type Library } from "./environment";
 import { createNavigation } from "./navigation";
+import { vehicleCamera } from "./navigation/ride";
 import { governor } from "./quality";
 import { ground } from "./terrain";
 
@@ -113,6 +114,7 @@ export function start(element: HTMLElement, C: Library) {
       env.shader,
       tiles.extras,
     );
+    let previousView = false;
     const nav = createNavigation(
       canvas,
       { ...data, deck },
@@ -124,12 +126,27 @@ export function start(element: HTMLElement, C: Library) {
         pitch: -27,
       },
       life.blocks,
+      (ride, { x, y, heading }) => {
+        const current = useAtlas.getState();
+        if (ride.riding) previousView = current.thirdPerson;
+        patch({
+          ride,
+          x,
+          y,
+          heading,
+          thirdPerson: ride.riding
+            ? true
+            : current.ride?.riding
+              ? previousView
+              : current.thirdPerson,
+        });
+      },
     );
     const follow = pilot(C, scene, frame, signal, nav, true);
     const chase = pilot(C, scene, frame, signal, nav);
     picking(C, scene, frame, data, signal);
     const leaves = foliage(C, scene, frame, data, nav.occupied);
-    patch({ nav });
+    patch({ nav, ride: nav.ride.snapshot() });
     release = () => {
       nav.destroy();
       env.shader.destroy();
@@ -165,17 +182,46 @@ export function start(element: HTMLElement, C: Library) {
           state.walk ? state.preferences.fov : 60,
         );
       }
-      const motion = nav.update(elapsed / 1000);
+      let motion = nav.update(elapsed / 1000);
+      const activity = {
+        x: motion.x,
+        y: motion.y,
+        height: motion.z - ground(data.ground, motion.x, motion.y),
+        heading: motion.heading + (state.thirdPerson ? motion.orbit : 0),
+        walk: state.walk && !motion.transitioning,
+        drive: motion.drive,
+        footBlocked: nav.footBlocked,
+        ms: state.time ?? state.now,
+        manual: state.time !== null,
+        profile: state.preferences.profile,
+        rain: state.weather === "Rain",
+        density: state.preferences.density,
+        compact: narrow.matches,
+        eco: state.quality === "Eco",
+        replay: state.replay,
+      };
+      // Resolve the car and camera against the same interpolated frame,
+      // including at low frame rates and after traffic is regenerated.
+      const traffic = life.advance(elapsed / 1000, activity);
+      if (traffic) nav.ride.observe(traffic, elapsed / 1000);
+      if (motion.drive) motion = nav.update(0);
       const { x, y, z, blocked, falling } = motion;
       const walkVisible =
-        state.thirdPerson && state.walk && !motion.transitioning;
+        state.thirdPerson &&
+        state.walk &&
+        !motion.transitioning &&
+        !motion.drive;
       const walkingView = follow(motion, walkVisible, timestamp);
       const flyingView = chase(
         motion,
         state.thirdPerson && !state.walk && !motion.transitioning,
         timestamp,
       );
-      const view = state.walk ? walkingView : flyingView;
+      const view = motion.drive
+        ? vehicleCamera(motion, state.thirdPerson, nav.ride.cameraBlocked)
+        : state.walk
+          ? walkingView
+          : flyingView;
       const destination = C.Matrix4.multiplyByPoint(
         frame,
         new C.Cartesian3(view.x, view.y, view.z),
@@ -203,24 +249,15 @@ export function start(element: HTMLElement, C: Library) {
           skylight,
         );
       const height = z - ground(data.ground, x, y);
-      life.step(
-        elapsed / 1000,
+      life.render(
+        traffic,
         {
+          ...activity,
           x,
           y,
           height,
           heading: view.heading,
-          walk: state.walk && !motion.transitioning,
-          camera: walkVisible ? view : undefined,
-          footBlocked: nav.footBlocked,
-          ms: state.time ?? state.now,
-          manual: state.time !== null,
-          profile: state.preferences.profile,
-          rain: state.weather === "Rain",
-          density: state.preferences.density,
-          compact: narrow.matches,
-          eco: state.quality === "Eco",
-          replay: state.replay,
+          camera: walkVisible || motion.drive ? view : undefined,
         },
         daylight,
       );
@@ -261,6 +298,7 @@ export function start(element: HTMLElement, C: Library) {
           sun,
           immersion: motion.immersion,
           activity: life.stats(),
+          ride: nav.ride.snapshot(),
           altitude: height,
         });
       }

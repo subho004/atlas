@@ -47,20 +47,26 @@ export function cityLife(
   let last = 0.4,
     tickCost = 0,
     tickCount = 0;
-  function step(elapsed: number, view: Frame, day: number) {
+  function advance(elapsed: number, view: Frame) {
     const start = performance.now();
     if (!sim) return;
-    const { actors, plan, alpha, seconds, pool, steps } = sim.advance(
-      view,
-      elapsed,
-    );
-    if (steps) {
+    const traffic = sim.advance(view, elapsed);
+    if (traffic.steps) {
       tickCost += performance.now() - start;
-      tickCount += steps;
+      tickCount += traffic.steps;
     }
+    last += elapsed;
+    return traffic;
+  }
+  function render(
+    traffic: ReturnType<typeof advance>,
+    view: Frame,
+    day: number,
+  ) {
+    if (!traffic || !sim) return;
+    const { actors, plan, alpha, seconds, pool } = traffic;
     const near = draw(actors, alpha, view, seconds, day);
     trains(view, seconds, view.ms, day, view.density > 0);
-    last += elapsed;
     if (last > 0.35 || !summary.loaded) {
       let animals = 0,
         motors = 0,
@@ -85,7 +91,8 @@ export function cityLife(
     }
   }
   return {
-    step,
+    advance,
+    render,
     blocks: (a: Point, b: Point) => sim?.blocks(a, b) ?? false,
     stats: () => summary,
   };

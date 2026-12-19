@@ -1,5 +1,5 @@
 ---
-verified_commit: 91769f2
+verified_commit: b03d782
 verified_date: 2026-12-19
 ---
 
@@ -12,6 +12,7 @@ Atlas is a single-district 3D explorer. The implementation and measured limitati
 | Static public route `/` and page shell                | `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`                                                                                                           |
 | Explorer UI, map, credits and weather controls        | `src/features/atlas/components/`                                                                                                                                          |
 | Reviewed audio, credits and score source              | `src/features/atlas/radio/catalogue.json`, `src/features/atlas/radio/catalogue.ts`, `public/radio/`, `pipeline/radio.py`                                                  |
+| Route-assisted driving, boarding and brake controls   | `src/features/atlas/engine/navigation/ride.ts`, `src/features/atlas/components/ride-controls.tsx`, `src/features/atlas/engine/living/simulation.ts`                       |
 | Shared scene state, preferences and Indian time       | `src/features/atlas/store.ts`, `src/features/atlas/preferences.ts`, `src/features/atlas/climate.ts`                                                                       |
 | Local district validation and coordinates             | `src/features/atlas/data.ts`                                                                                                                                              |
 | Cesium streaming, camera updates and adaptive quality | `src/features/atlas/engine/scene.ts`, `src/features/atlas/engine/quality.ts`                                                                                              |

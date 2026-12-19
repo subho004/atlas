@@ -209,8 +209,13 @@ export function indexObstacles(data: District) {
         return true;
     return false;
   }
-  function spawn(x: number, y: number) {
-    return landing(x, y, data.roads, (px, py) => obstructed(px, py, 0.6));
+  function spawn(x: number, y: number, occupied?: (p: Point) => boolean) {
+    return landing(
+      x,
+      y,
+      data.roads,
+      (px, py) => obstructed(px, py, 0.6) || !!occupied?.({ x: px, y: py }),
+    );
   }
   // Keep carriageways out of the solid colliders. They only rule out
   // a sidewalk detour, never a normal crossing, landing or flight.
@@ -245,5 +250,5 @@ export function indexObstacles(data: District) {
     }
     return false;
   }
-  return { nearby, clearance, spawn, surface, footBlocked };
+  return { nearby, clearance, spawn, surface, footBlocked, obstructed };
 }

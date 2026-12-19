@@ -1,3 +1,4 @@
+import { RideControls } from "./ride-controls";
 import {
   Camera,
   Waves,
@@ -19,6 +20,7 @@ import { Touch } from "./touch";
 
 export function Instruments() {
   const {
+    ride,
     heading,
     altitude,
     x,
@@ -53,7 +55,9 @@ export function Instruments() {
           {walk && (
             <button
               className="tool"
-              aria-label="Third-person walking"
+              aria-label={
+                ride?.riding ? "Vehicle chase camera" : "Third-person walking"
+              }
               aria-pressed={thirdPerson}
               title="Switch camera (B)"
               onClick={() => patch({ thirdPerson: !thirdPerson })}
@@ -123,6 +127,7 @@ export function Instruments() {
           {immersion > 0.95 ? "Floating" : "Wading"}
         </div>
       )}
+      {walk && <RideControls />}
       <Touch />
       {!walk && <FlightControls />}
       {preferences.showFps && (

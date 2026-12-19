@@ -45,7 +45,8 @@ export function simulation(graph: Network) {
   let lastKey = "",
     lastAnchor: Point | undefined;
   let plan: Plan | undefined;
-  let radius = 0;
+  let radius = 0,
+    reduced = false;
   const next = () => ++serial;
   function recycle(i: number) {
     const a = active[i];
@@ -100,7 +101,8 @@ export function simulation(graph: Network) {
     ticks++;
     if (ticks % 120 === 0) generation++;
     if (ticks % 10 === 0) populate(view, p, false, ticks % 120 === 0);
-    const player = view.walk ? playerBox(view) : undefined;
+    // The occupied car is already present in the same collision index.
+    const player = view.walk && !view.drive ? playerBox(view) : undefined;
     // One scratch footprint and collision callback per tick. move() is
     // synchronous and the same neighbourhood buffer is reused each time.
     const box = { x: 0, y: 0, yaw: 0, width: 0, length: 0 };
@@ -139,14 +141,17 @@ export function simulation(graph: Network) {
       const d2 = (a.x - view.x) ** 2 + (a.y - view.y) ** 2 + view.height ** 2;
       const stride = d2 > 150 ** 2 ? 4 : d2 > 80 ** 2 ? 2 : 1;
       const nearby = index.around(a, neighbors);
+      const pedal = view.drive?.id === a.id ? view.drive.pedal : undefined;
       if (ticks === 1 || (ticks + a.seed) % stride === 0) {
         if (player && a.pause === 0) tryPass(a, view, nearby);
         a.turn = nextBend(a);
+        const pace =
+          pedal === undefined ? 1 : pedal < 0 ? 0 : 0.72 + 0.28 * pedal;
         a.desired = safeSpeed(
           a,
           nearby,
           player,
-          junctionLimit(a, nearby, limit(a, p)),
+          junctionLimit(a, nearby, limit(a, p) * pace),
           p.rain,
           dt * stride,
         );
@@ -180,7 +185,8 @@ export function simulation(graph: Network) {
       }
       const resting =
         isAnimal(a.kind) && a.edge.kind === 1 && limit(a, p) === 0;
-      a.waiting = !resting && a.speed < 0.075 ? a.waiting + dt : 0;
+      const held = pedal !== undefined && pedal < 0;
+      a.waiting = !resting && !held && a.speed < 0.075 ? a.waiting + dt : 0;
       if (
         a.motor
           ? a.waiting > 4 && Math.round(a.waiting / dt) % 80 === 0
@@ -199,10 +205,10 @@ export function simulation(graph: Network) {
       view.density,
       view.replay,
       view.height > 95,
-      view.compact,
-      view.eco,
     ].join("/");
     const reset = key !== lastKey;
+    const resized = reduced !== (view.compact || view.eco);
+    reduced = view.compact || view.eco;
     const window = Math.floor((view.ms + 19800000) / 900000);
     if (!plan || reset || plan.window !== window) plan = schedule(view);
     if (reset) {
@@ -210,6 +216,9 @@ export function simulation(graph: Network) {
       lastKey = key;
       lastAnchor = undefined;
       populate(view, plan, true, true);
+    } else if (resized) {
+      // Refresh the outer population without recycling an occupied vehicle.
+      populate(view, plan, false, true);
     } else if (
       lastAnchor &&
       distance(view, lastAnchor) > radius * 0.64 &&

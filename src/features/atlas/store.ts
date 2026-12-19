@@ -5,6 +5,7 @@ import { create } from "zustand";
 import type { District } from "./data";
 import type { Season, Weather } from "./climate";
 import type { createNavigation } from "./engine/navigation";
+import type { Ride } from "./engine/navigation/ride";
 
 export type Conditions = {
   time: number | null;
@@ -25,6 +26,7 @@ type Atlas = Conditions & {
   lastPlace?: string;
   data?: District;
   nav?: ReturnType<typeof createNavigation>;
+  ride?: Ride;
   status: string;
   failed: boolean;
   thirdPerson: boolean;

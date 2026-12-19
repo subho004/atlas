@@ -2,6 +2,7 @@ import { createResponse, createLook } from "./response";
 import { interpolate, wrap, type Pose, type Transition } from "./pose";
 import { createWalker } from "./walker";
 import { createLift } from "./lift";
+import { createRide, type Ride } from "./ride";
 import { ground } from "../terrain";
 import { createCollision } from "./collision";
 import { attachInput } from "./input";
@@ -35,6 +36,7 @@ export function createNavigation(
   data: District,
   initial?: Pose,
   movingObstacle?: (from: Point, to: Point) => boolean,
+  onRide?: (ride: Ride, pose: Pose) => void,
 ) {
   const reduced = window.matchMedia?.(
     "(prefers-reduced-motion: reduce)",
@@ -60,7 +62,7 @@ export function createNavigation(
     obstacles.surface,
   );
   function jump() {
-    if (walk && !flight) walker.jump();
+    if (walk && !flight && !ride.riding()) walker.jump();
   }
   let pose: Pose = initial ?? {
     x: 0,
@@ -75,6 +77,25 @@ export function createNavigation(
     destroyed = false,
     request = 0,
     blocked = false;
+  const ride = createRide(
+    obstacles,
+    () => {
+      if (!walk || flight || destroyed) return;
+      const state = walker.state(ground(data.ground, pose.x, pose.y));
+      if (!state.immersion && !state.airborne) return pose;
+    },
+    (target) => {
+      pose = target;
+    },
+    (snapshot) => {
+      if (snapshot.source) {
+        stop();
+        walker.reset();
+        orbit = 0;
+      }
+      onRide?.(snapshot, pose);
+    },
+  );
 
   function transition(target: Pose) {
     stop();
@@ -97,9 +118,10 @@ export function createNavigation(
   }
   function go(x: number, y: number, heading = 0, pitch = 0) {
     if (walk) {
+      const point = obstacles.spawn(x, y);
+      ride.cancel();
       stop();
       orbit = 0;
-      const point = obstacles.spawn(x, y);
       walker.reset();
       pose = { ...point, heading: wrap(heading), pitch, altitude: 1.7 };
       flight = undefined;
@@ -141,6 +163,7 @@ export function createNavigation(
       collision = physics;
       transition({ ...point, altitude: 1.7, heading: aim.heading, pitch: 0 });
     } else {
+      ride.cancel();
       input.release();
       collision?.destroy();
       collision = undefined;
@@ -189,6 +212,10 @@ export function createNavigation(
   }
   function look(dx: number, dy: number) {
     if (flight) return;
+    if (ride.riding()) {
+      orbit = wrap(orbit + dx * 0.22);
+      return;
+    }
     if (dx || dy) orbit = 0;
     pose.heading = wrap(pose.heading + dx * 0.22);
     pose.pitch = clamp(pose.pitch - dy * 0.2, -89, 85);
@@ -218,7 +245,10 @@ export function createNavigation(
         dy * movement.sensitivity * (movement.invertY ? -1 : 1),
       );
     },
-    stop,
+    stop() {
+      stop();
+      ride.brake(false);
+    },
     pan,
     zoom,
     jump,
@@ -272,6 +302,7 @@ export function createNavigation(
       throw new Error("Choose clear, deep water");
     if (!walk) await mode(true);
     if (!walk || destroyed) return;
+    ride.cancel();
     stop();
     flight = undefined;
     orbit = 0;
@@ -283,8 +314,15 @@ export function createNavigation(
     const startX = pose.x,
       startY = pose.y;
     blocked = false;
+    const controls = ride.riding() ? input.sample() : undefined;
+    const drive = controls && ride.drive(controls.forward);
     if (flight) animate(dt);
-    else if (dt) steer(dt);
+    else if (controls && dt) {
+      const { right, turn, forward } = controls;
+      const delta = rotation.sample(dt);
+      if (forward && !right && !turn && !delta.x) orbit = 0;
+      look(delta.x + (right + turn) * dt * 360, 0);
+    } else if (dt) steer(dt);
     const { x, y, heading, pitch } = pose;
     const clearance =
       walk && !flight
@@ -305,6 +343,7 @@ export function createNavigation(
       y,
       z,
       ...state,
+      drive,
       speed: walk
         ? state.speed
         : dt
@@ -329,6 +368,7 @@ export function createNavigation(
     input.destroy();
   }
   return {
+    ride,
     go,
     scenic(target: Pose) {
       if (!walk) transition(target);
@@ -340,7 +380,7 @@ export function createNavigation(
     zoom,
     chase(on: boolean) {
       chase = on;
-      if (!on) orbit = 0;
+      if (!on && !ride.riding()) orbit = 0;
     },
     level(height: number) {
       if (!walk && !flight) lift.level(height);

@@ -19,6 +19,7 @@ export type Frame = Point & {
   height: number;
   heading: number;
   walk: boolean;
+  drive?: { id: number; pedal: number };
   camera?: Point;
   footBlocked?: (x: number, y: number, radius: number) => boolean;
   ms: number;

@@ -9,6 +9,8 @@ const bindings = [
   ["Crouch / fly down", "C"],
   ["Lock or release mouse", "F"],
   ["Turn / tilt", "← → / PgUp PgDn"],
+  ["Enter / exit nearby car or auto", "J"],
+  ["Accelerate / brake on route", "W / S"],
   ["Switch fly / walk", "V"],
   ["Return to centre", "R"],
   ["Map & places", "M"],
@@ -23,7 +25,9 @@ export function Controls() {
       <p className="text-sm text-mist">
         Drag to look. Right-drag to pan in first person or orbit in third
         person. Scroll or pinch to change altitude. Walk lands on a nearby road.
-        Choose Agara Lake · swim in Places and hold W to reach shore.
+        When a car or auto comes within 24 m, choose Ride. It steers along its
+        route. Adjust speed with W and S or the joystick. Press B for a chase
+        view. Choose Agara Lake · swim in Places and hold W to reach shore.
       </p>
       <dl className="divide-y divide-white/10">
         {bindings.map(([label, key]) => (

@@ -1,3 +1,4 @@
+import { survey } from "../missions/geo-survey";
 import { emit } from "../missions/events";
 import type { Matrix4, Scene } from "cesium";
 import type { District } from "../data";
@@ -21,7 +22,7 @@ export function picking(
   C: Library,
   scene: Scene,
   frame: Matrix4,
-  data: District,
+  data: District & { trunks?: number[][] },
   signal: AbortSignal,
 ) {
   const inverse = C.Matrix4.inverseTransformation(frame, new C.Matrix4());
@@ -70,7 +71,13 @@ export function picking(
       if (!pos) return;
       const local = C.Matrix4.multiplyByPoint(inverse, pos, new C.Cartesian3());
       const building = buildingAt(data, local.x, local.y);
-      if (building) emit("inspect");
+      if (building)
+        emit("inspect", {
+          x: local.x,
+          y: local.y,
+          amount: building.height,
+          tags: survey(building, data.trunks ?? data.trees),
+        });
       const label =
         building?.flag === "source"
           ? "source height"

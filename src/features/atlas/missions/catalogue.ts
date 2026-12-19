@@ -1,3 +1,7 @@
+import { geography } from "./geography";
+import { street } from "./street";
+import { journeys } from "./journeys";
+import { fieldwork } from "./fieldwork";
 import type { Mission } from "./types";
 
 type Step = Mission["steps"][number];
@@ -56,7 +60,7 @@ export const missions: Mission[] = [
     description:
       "Leave the aerial view and feel the scale of the kerb on foot.",
     stage: 1,
-    category: "Explore",
+    category: "Movement",
     difficulty: "Easy",
     minutes: 1,
     requires: ["movement"],
@@ -70,7 +74,7 @@ export const missions: Mission[] = [
     description:
       "See how the camera follows your movement from a different angle.",
     stage: 1,
-    category: "Explore",
+    category: "Movement",
     difficulty: "Easy",
     minutes: 1,
     requires: ["camera"],
@@ -89,7 +93,7 @@ export const missions: Mission[] = [
     title: "Above the rooftops",
     description: "Trace the long roads of HSR from above the district.",
     stage: 1,
-    category: "Explore",
+    category: "Movement",
     difficulty: "Easy",
     minutes: 1,
     requires: ["flight"],
@@ -109,7 +113,7 @@ export const missions: Mission[] = [
     description:
       "Try a compact business name and follow the result to its street.",
     stage: 2,
-    category: "Places",
+    category: "Search",
     difficulty: "Easy",
     minutes: 1,
     requires: ["places"],
@@ -123,7 +127,7 @@ export const missions: Mission[] = [
     description:
       "Pick out a roof from above and see what Atlas knows about the site.",
     stage: 2,
-    category: "Places",
+    category: "Architecture",
     difficulty: "Easy",
     minutes: 1,
     requires: ["architecture"],
@@ -143,7 +147,7 @@ export const missions: Mission[] = [
     description:
       "Compare the tree cover in two HSR parks. Look for gaps in the shadows across the paths.",
     stage: 2,
-    category: "Places",
+    category: "City",
     difficulty: "Easy",
     minutes: 2,
     requires: ["parks"],
@@ -165,7 +169,7 @@ export const missions: Mission[] = [
     description:
       "Watch how walkers share a narrow pavement or pause at a park bench.",
     stage: 3,
-    category: "Street life",
+    category: "People",
     difficulty: "Easy",
     minutes: 1,
     requires: ["life"],
@@ -187,7 +191,7 @@ export const missions: Mission[] = [
     description:
       "Look along the verge for a dog or follow a bird to its perch.",
     stage: 3,
-    category: "Street life",
+    category: "Wildlife",
     difficulty: "Easy",
     minutes: 2,
     requires: ["animals"],
@@ -209,7 +213,7 @@ export const missions: Mission[] = [
     description:
       "Watch the flow of two-wheelers, autos and larger vehicles along a busy road.",
     stage: 3,
-    category: "Street life",
+    category: "Traffic",
     difficulty: "Easy",
     minutes: 1,
     requires: ["traffic"],
@@ -279,10 +283,10 @@ export const missions: Mission[] = [
     description:
       "Visit a zebra crossing and see who shares the road. Look for a scooter slowing for cattle.",
     stage: 4,
-    category: "Travel",
+    category: "Traffic",
     difficulty: "Standard",
     minutes: 2,
-    requires: ["traffic", "life"],
+    requires: ["traffic", "interaction", "parks"],
     steps: [
       crossing,
       {
@@ -374,7 +378,7 @@ export const missions: Mission[] = [
     title: "Saturday pace",
     description: "Compare street activity on a working day and a weekend.",
     stage: 5,
-    category: "Street life",
+    category: "Environment",
     difficulty: "Easy",
     minutes: 2,
     requires: ["activity"],
@@ -446,7 +450,7 @@ export const missions: Mission[] = [
     description:
       "Start under the canopy, take a lakeside detour and find a business after a shower.",
     stage: 6,
-    category: "Explore",
+    category: "Advanced",
     difficulty: "Advanced",
     minutes: 6,
     requires: ["parks", "places", "movement", "weather"],
@@ -469,4 +473,8 @@ export const missions: Mission[] = [
     points: 50,
     badge: "HSR discoverer",
   },
+  ...fieldwork,
+  ...geography,
+  ...street,
+  ...journeys,
 ];

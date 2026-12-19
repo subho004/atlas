@@ -1,3 +1,4 @@
+import { audible } from "../../missions/sound";
 import { passengerRoute, type Destination } from "./destination";
 import type { Network } from "../living/network";
 import { emit } from "../../missions/events";
@@ -42,6 +43,7 @@ export function createRide(
   let origin: Pose | undefined;
   let heading = 0;
   let held = false;
+  let braking = false;
   let choosing = false;
   const route = passengerRoute();
   function passenger() {
@@ -54,7 +56,7 @@ export function createRide(
     return route.choose(traffic.network, car, x, y, name);
   }
   function cancelRoute() {
-    route.cancel(passenger());
+    route.cancel(passenger(), true);
   }
   let vehicle: "auto" | "car" = "car";
   let odometer = 0,
@@ -87,6 +89,7 @@ export function createRide(
     const distance = Math.floor(car.travel - odometer);
     if (distance > metres) {
       metres = distance;
+      if (audible()) emit("driving", { value: "music" });
       emit("rideDistance", { value: vehicle, amount: metres });
     }
     const target = -yaw / rad;
@@ -143,9 +146,9 @@ export function createRide(
       landing = origin;
       interrupted = true;
     }
-    cancelRoute();
+    route.cancel(passenger());
     origin = undefined;
-    held = false;
+    held = braking = false;
     move({ x: landing.x, y: landing.y, heading, pitch: 0, altitude: 1.7 });
     if (!interrupted && metres >= 25)
       emit("journey", { value: vehicle, amount: metres });
@@ -162,10 +165,10 @@ export function createRide(
   }
   function cancel() {
     if (origin) emit("exit", { value: "interrupted" });
-    cancelRoute();
+    route.cancel(passenger());
     traffic = undefined;
     origin = undefined;
-    held = false;
+    held = braking = false;
     release();
   }
   function observe(frame: Traffic, dt: number) {
@@ -223,10 +226,18 @@ export function createRide(
     cancel,
     snapshot,
     riding: () => !!origin,
-    drive: (forward: number) =>
-      origin && source
-        ? { id: source.id, pedal: held || choosing ? -1 : Math.min(1, forward) }
-        : undefined,
+    drive(forward: number) {
+      if (!origin || !source) return;
+      const pressed = held || forward < 0;
+      if (braking !== pressed) {
+        braking = pressed;
+        emit("driving", { value: pressed ? "brake" : "release" });
+      }
+      return {
+        id: source.id,
+        pedal: held || choosing ? -1 : Math.min(1, forward),
+      };
+    },
   };
 }
 

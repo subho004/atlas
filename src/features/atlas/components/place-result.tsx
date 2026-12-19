@@ -24,7 +24,7 @@ export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
     if (place.inScene) {
       try {
         const end = nav?.go(place.x, place.y, 0, 0, true);
-        if (end && query?.trim() && !nameOnly) expectArrival(place, end);
+        if (end && query?.trim() && !nameOnly) expectArrival(place, end, query);
       } catch {
         selection = "No safe landing nearby. Switch to Fly to visit.";
       }

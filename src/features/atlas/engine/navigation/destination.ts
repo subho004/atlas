@@ -11,13 +11,18 @@ export type Destination = Stop & {
   line: number[][];
 };
 
+function tags(name: string) {
+  if (name === "Map pin") return ["map"];
+  if (name === "Short ride" || /^Stop [2-4]$/.test(name)) return ["shortcut"];
+  return [];
+}
 export function passengerRoute() {
   let destination: Destination | undefined;
   let suggested: Stop[] = [];
   let lastProbe = -Infinity;
-  function cancel(car?: Rider) {
+  function cancel(car?: Rider, explicit = false) {
     if (car) delete car.trip;
-    if (destination && !destination.arrived) emit("routeCancelled");
+    if (explicit && destination && !destination.arrived) emit("routeCancelled");
     destination = undefined;
     suggested = [];
     lastProbe = -Infinity;
@@ -38,6 +43,10 @@ export function passengerRoute() {
     const trip = planTrip(net, car, { x, y });
     if (!trip)
       return "No reachable stop nearby. Try a different road or Short ride.";
+    const changed =
+      destination &&
+      !destination.arrived &&
+      Math.hypot(destination.x - x, destination.y - y) > 10;
     destination = {
       x,
       y,
@@ -47,7 +56,8 @@ export function passengerRoute() {
       offset: trip.gap,
       line: trip.path.map((p) => [p.x, p.y]),
     };
-    emit("destination", { value: name });
+    emit("destination", { value: name, tags: tags(name) });
+    if (changed) emit("driving", { value: "reroute" });
     return undefined;
   }
   function update(car: Rider) {
@@ -66,7 +76,11 @@ export function passengerRoute() {
     const justArrived = !destination.arrived && trip.arrived;
     destination = { ...destination, remaining, arrived: trip.arrived };
     if (justArrived)
-      emit("dropoff", { value: destination.name, amount: trip.total });
+      emit("dropoff", {
+        value: destination.name,
+        amount: trip.total,
+        tags: tags(destination.name),
+      });
   }
   function stops(net: Network, car: Rider) {
     if (car.travel - lastProbe >= 12) {

@@ -18,6 +18,16 @@ export const features = {
 } as const;
 export type Feature = keyof typeof features;
 export const signals = {
+  streetPerson: "life",
+  streetMotor: "traffic",
+  streetAnimal: "animals",
+  mix: "radio",
+  driving: "ride",
+  pace: "time",
+  gravity: "flight",
+  wind: "weather",
+  season: "weather",
+  shadows: "time",
   walk: "movement",
   fly: "flight",
   camera: "camera",
@@ -49,6 +59,7 @@ export const signals = {
 export type Signal = keyof typeof signals;
 export type Rule = { event: Signal; value?: string; min?: number };
 export type Step = {
+  weather?: import("../climate").Weather;
   text: string;
   hint?: string;
   target?: { name: string; x: number; y: number; radius: number };
@@ -60,6 +71,7 @@ export type Mission = {
   title: string;
   description: string;
   category: string;
+  area?: { name: string; x: number; y: number };
   stage: number;
   difficulty: string;
   minutes: number;

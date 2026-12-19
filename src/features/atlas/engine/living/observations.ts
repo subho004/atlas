@@ -47,9 +47,19 @@ function vehicle(a: Rider) {
 export function observations(visible: ReturnType<typeof inView>) {
   const crossing = new Map<number, string>();
   const braking = new Set<number>();
+  const groups = new Set<number>();
   const seen = new Set<string>();
   function once(
-    type: "animal" | "pedestrian" | "traffic" | "bird" | "crossing" | "yield",
+    type:
+      | "streetAnimal"
+      | "streetPerson"
+      | "streetMotor"
+      | "animal"
+      | "pedestrian"
+      | "traffic"
+      | "bird"
+      | "crossing"
+      | "yield",
     value: string,
   ) {
     const key = type + ":" + value;
@@ -62,13 +72,67 @@ export function observations(visible: ReturnType<typeof inView>) {
     if (a.motor) {
       if (!visible(p, 1, 42)) return;
       once("traffic", vehicle(a));
+      const k = a.kind;
+      if (["electric", "esport", "eauto", "ev", "cityev", "ebus"].includes(k))
+        once("streetMotor", "electric");
+      if (["electric", "esport", "scooter", "retro", "stepthrough"].includes(k))
+        once("streetMotor", "scooter");
+      if (["bike", "commuter", "sport", "roadster"].includes(k))
+        once("streetMotor", "motorcycle");
+      if (
+        ["cargo", "carrier", "van", "truck", "minitruck", "pickup"].includes(k)
+      )
+        once("streetMotor", "freight");
+      if (k === "taxi" || k === "cab") once("streetMotor", "taxi");
+      if (["hatch", "suv", "sedan", "courier"].includes(k))
+        once("streetMotor", k);
+      if (a.speed < 0.15) once("streetMotor", "stopped");
+      if (a.braking && a.speed > 0.15) once("streetMotor", "braking");
+      if (a.speed > 1) {
+        once("streetMotor", "moving");
+        const d = a.yaw - a.oldYaw;
+        if (Math.abs(Math.sin(d)) > 0.02) {
+          once("streetMotor", "turning");
+          if (isAuto(k)) once("streetMotor", "auto-turn");
+        }
+      }
       if (a.braking && a.yieldingTo !== undefined) braking.add(a.yieldingTo);
       return;
     }
     const animal = isAnimal(a.kind);
     if (!visible(p, animal ? 0.4 : 1, animal ? 22 : 28)) return;
-    if (animal) once("animal", a.kind);
-    else once("pedestrian", "person");
+    if (animal) {
+      once("animal", a.kind);
+      if ((a.kind === "dog" || a.kind === "cat") && a.speed > 0.3)
+        once("streetAnimal", a.kind + "-moving");
+      if ((a.alert ?? 0) > 0.4) once("streetAnimal", "alert");
+      if ((a.rest ?? 0) > 0.6) once("streetAnimal", "resting");
+    } else {
+      once("pedestrian", "person");
+      if (a.kind === "traditional") once("streetPerson", "kurta");
+      if (
+        [
+          "casual",
+          "delivery",
+          "office",
+          "runner",
+          "senior",
+          "shopper",
+          "student",
+        ].includes(a.kind)
+      )
+        once("streetPerson", a.kind);
+      if (a.group) {
+        if (groups.has(a.group)) once("streetPerson", "group");
+        groups.add(a.group);
+      }
+      if (a.seated) once("streetPerson", "seated");
+      else if (a.speed < 0.15) once("streetPerson", "paused");
+      else if (a.speed > 1.6) once("streetPerson", "brisk");
+      else once("streetPerson", "walking");
+      if ((a.talk ?? 0) > 0.4) once("streetPerson", "talk");
+      if ((a.checking ?? 0) > 0.5) once("streetPerson", "checking");
+    }
     if (a.edge.kind === 2) {
       crossing.set(a.id, animal ? a.kind : "person");
       if (!animal && a.speed > 0.05) once("crossing", "person");
@@ -85,6 +149,7 @@ export function observations(visible: ReturnType<typeof inView>) {
     crossing.clear();
     braking.clear();
     seen.clear();
+    groups.clear();
   }
   return { actor, bird, end };
 }

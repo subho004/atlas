@@ -30,7 +30,18 @@ export function points(s: State) {
   return s.completed.reduce((n, id) => n + (registry.get(id)?.points ?? 0), 0);
 }
 export function isUnlocked(m: Mission, s: State) {
-  return eligible(m, s) && !m.requires.some((f) => s.unavailable.includes(f));
+  return (
+    eligible(m, s) &&
+    !s.unavailable.includes(m.id) &&
+    !m.requires.some((f) => s.unavailable.includes(f))
+  );
+}
+function record(
+  s: Progress,
+  id: string,
+  action: Progress["history"][number]["action"],
+) {
+  return [{ id, action }, ...s.history.slice(0, 39)];
 }
 export function startMission(id: string) {
   const s = get(),
@@ -38,6 +49,7 @@ export function startMission(id: string) {
   if (!s.ready || s.active || !m || !isUnlocked(m, s)) return;
   set({
     active: id,
+    history: record(s, id, "Started"),
     step: 0,
     metres: 0,
     rideMetres: 0,
@@ -47,7 +59,13 @@ export function startMission(id: string) {
 }
 const reset = { active: undefined, step: 0, metres: 0, rideMetres: 0 };
 export function abandonMission() {
-  set({ ...reset, notice: undefined });
+  const s = get();
+  if (s.active)
+    set({
+      ...reset,
+      notice: undefined,
+      history: record(s, s.active, "Abandoned"),
+    });
 }
 export function clearNotice() {
   set({ notice: undefined });
@@ -59,12 +77,18 @@ export function dismissSuggestion() {
 export function availability(unavailable: string[]) {
   const s = get();
   const blocked = (id?: string) =>
-    id && registry.get(id)?.requires.some((f) => unavailable.includes(f));
+    id &&
+    (unavailable.includes(id) ||
+      registry.get(id)?.requires.some((f) => unavailable.includes(f)));
   set({
     unavailable,
     ...(blocked(s.suggestion) ? { suggestion: undefined } : {}),
     ...(blocked(s.active)
-      ? { ...reset, notice: "Mission stopped · feature unavailable" }
+      ? {
+          ...reset,
+          history: record(s, s.active!, "Interrupted"),
+          notice: "Mission stopped · feature unavailable",
+        }
       : {}),
   });
 }
@@ -82,6 +106,7 @@ export function suggest(ids: string[]) {
   }
 }
 function matches(step: Step, e: Evidence, amount: number) {
+  if (e.event === "exit" && e.value === "interrupted") return false;
   if (step.target) {
     const { x, y, radius } = step.target;
     if (Math.hypot(x - (e.x ?? Infinity), y - (e.y ?? Infinity)) > radius)
@@ -90,12 +115,19 @@ function matches(step: Step, e: Evidence, amount: number) {
   return step.any.some(
     (r) =>
       r.event === e.event &&
-      (r.value === undefined || r.value === e.value) &&
+      (r.value === undefined ||
+        r.value === e.value ||
+        e.tags?.includes(r.value)) &&
       amount >= (r.min ?? 0),
   );
 }
 export function track(
-  context: () => { x: number; y: number; blocked: boolean } = () => ({
+  context: () => {
+    x: number;
+    y: number;
+    blocked: boolean;
+    weather?: string;
+  } = () => ({
     x: 0,
     y: 0,
     blocked: false,
@@ -109,9 +141,17 @@ export function track(
     const ctx = context();
     if (
       ctx.blocked &&
-      ["traffic", "animal", "bird", "pedestrian", "crossing", "yield"].includes(
-        signal.event,
-      )
+      [
+        "streetPerson",
+        "streetMotor",
+        "streetAnimal",
+        "traffic",
+        "animal",
+        "bird",
+        "pedestrian",
+        "crossing",
+        "yield",
+      ].includes(signal.event)
     )
       return;
     const e =
@@ -135,7 +175,16 @@ export function track(
         suggest(["dropoff"]);
       }
     }
-    if ((e.event === "destination" || e.event === "dropoff") && !ride) return;
+    if (
+      ["destination", "dropoff", "driving", "routeCancelled", "exit"].includes(
+        e.event,
+      ) &&
+      !ride
+    )
+      return;
+    if (e.event === "rideDistance" && (!ride || e.value !== ride)) return;
+    if (e.event === "exit" && e.value !== "interrupted" && e.value !== ride)
+      return;
     if (["board", "exit", "routeCancelled"].includes(e.event))
       selected = undefined;
     if (e.event === "destination") selected = e.value;
@@ -150,7 +199,9 @@ export function track(
     const feature = signals[e.event];
     if (
       !s.features.includes(feature) &&
-      !["exit", "rideDistance", "radioFallback"].includes(e.event)
+      !["routeCancelled", "exit", "rideDistance", "radioFallback"].includes(
+        e.event,
+      )
     )
       changes.features = [...s.features, feature];
     if (
@@ -171,13 +222,29 @@ export function track(
         changes.rideMetres = e.amount;
       if (
         e.event === "routeCancelled" &&
-        m.steps[i]?.any.some((r) => r.event === "dropoff")
+        m.steps[i]?.any.some(
+          (r) =>
+            r.event === "dropoff" ||
+            (r.event === "driving" && r.value === "reroute"),
+        )
       )
         Object.assign(changes, {
-          step: 0,
+          step: Math.max(
+            0,
+            m.steps
+              .slice(0, i)
+              .findLastIndex((step) =>
+                step.any.some((r) => r.event === "destination"),
+              ),
+          ),
           notice: "Route cancelled · choose a new destination",
         });
-      if (e.event === "exit" && boarding(m, i) !== i) {
+      if (
+        e.event === "exit" &&
+        boarding(m, i) !== i &&
+        (e.value === "interrupted" ||
+          !m.steps[i].any.some((r) => r.event === "exit"))
+      ) {
         Object.assign(changes, {
           step: boarding(m, i),
           rideMetres: 0,
@@ -188,7 +255,11 @@ export function track(
       const amount = (e.amount ?? 0) + (travel ? s.metres : 0);
       while (m.steps[i]?.optional && !matches(m.steps[i], e, amount)) i++;
       const step = m.steps[i];
-      if (step && matches(step, e, amount)) {
+      if (
+        step &&
+        (!step.weather || step.weather === ctx.weather) &&
+        matches(step, e, amount)
+      ) {
         if (i + 1 < m.steps.length)
           Object.assign(changes, { step: i + 1, metres: 0, notice: undefined });
         else {
@@ -197,11 +268,21 @@ export function track(
             notice: replay
               ? m.title + " · replay complete"
               : m.badge + " · +" + m.points + " pts",
+            history: record(s, m.id, replay ? "Replayed" : "Completed"),
             completed: replay ? s.completed : [...s.completed, m.id],
           });
         }
-      } else if (travel && m.steps[s.step].any.some((r) => r.event === e.event))
-        changes.metres = amount;
+      } else if (
+        travel &&
+        m.steps[s.step].any.some((r) => r.event === e.event)
+      ) {
+        const current = m.steps[s.step];
+        if (
+          (!current.weather || current.weather === ctx.weather) &&
+          matches(current, e, Infinity)
+        )
+          changes.metres = amount;
+      }
     }
     if (Object.keys(changes).length) set(changes);
   });

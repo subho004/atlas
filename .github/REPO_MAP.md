@@ -1,5 +1,5 @@
 ---
-verified_commit: 279d7fe
+verified_commit: 479673e
 verified_date: 2026-12-19
 ---
 
@@ -64,6 +64,8 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 8. `pipeline/place-index.mjs` materializes `.atlas/places.sqlite` for dev, build and tests. The public Next.js route calls the server-only retrieval layer. Only the browser tab caches successful pages for up to 60 seconds.
 
 9. `components/places.tsx` and `engine/pick.ts` use the typed search client. `store.ts` keeps selection independent of camera motion. Results inside HSR drive the existing navigation controller and highlight the target in the mini-map and 3D scene.
+
+10. The mission packs in `src/features/atlas/missions/catalogue.ts` use `define.ts` and `types.ts`. Scene producers feed `events.ts` → `engine.ts` → `session.ts` (tab history and active objective). `discovery.ts` ranks the collections in `components/mission-browser.tsx`. See [mission coverage](../docs/mission_category_coverage.md).
 
 ## Essential scripts
 

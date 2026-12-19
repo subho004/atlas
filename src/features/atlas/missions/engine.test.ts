@@ -10,7 +10,7 @@ import {
   clearNotice,
 } from "./engine";
 import { emit } from "./events";
-import { empty, readProgress, registry } from "./session";
+import { empty, readProgress, saveProgress, registry } from "./session";
 import { missions } from "./catalogue";
 import { useAtlas } from "../store";
 import { discover, missing } from "./world";
@@ -44,6 +44,12 @@ it("starts ready, ignores invalid distances and awards each badge once", () => {
   emit("walk", { amount: 5 });
   expect(state().completed).toEqual(["steps"]);
   expect(points(state())).toBe(10);
+  expect(readProgress().history.map((entry) => entry.action)).toEqual([
+    "Replayed",
+    "Started",
+    "Completed",
+    "Started",
+  ]);
 });
 it("rejects interrupted journeys, cross-vehicle credit and stale seats", () => {
   suggest(["ride"]);
@@ -184,4 +190,45 @@ it("only credits the destination after an uninterrupted ride reaches its stop", 
   expect(state().completed).toEqual([]);
   emit("dropoff", { value: "New stop", amount: 38 });
   expect(state().completed).toEqual(["dropoff"]);
+});
+
+it("keeps earned badges through a retired starter and changed objectives", () => {
+  sessionStorage.setItem(
+    "atlas.discovery",
+    JSON.stringify({
+      ...empty(),
+      completed: ["retired", "find"],
+      active: "footing",
+      step: 1,
+      objective: "obsolete",
+    }),
+  );
+  const updated = readProgress();
+  expect(updated.completed).toEqual(["find"]);
+  expect(updated.step).toBe(0);
+  saveProgress(updated);
+  expect(readProgress().completed).toEqual(["find"]);
+});
+
+it("counts only distance in the required area, then requires a street observation", () => {
+  startMission("city-street");
+  emit("walk", { amount: 40, x: 0, y: 0 });
+  expect(state().metres).toBe(0);
+  const site = { x: 498, y: -688 };
+  emit("walk", { amount: 8, ...site });
+  expect(state().step).toBe(1);
+  emit("pedestrian", { value: "person", x: 0, y: 0 });
+  expect(state().completed).toEqual([]);
+  emit("pedestrian", { value: "person", ...site });
+  expect(state().completed).toEqual(["city-street"]);
+});
+
+it("counts movement in the correct perspective and separates the two legs", () => {
+  startMission("footing");
+  emit("walk", { amount: 6, tags: ["first"] });
+  expect(state().metres).toBe(0);
+  emit("walk", { amount: 5, tags: ["third"] });
+  expect(state().step).toBe(1);
+  emit("walk", { amount: 5, tags: ["first"] });
+  expect(state().completed).toEqual(["footing"]);
 });

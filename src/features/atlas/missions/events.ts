@@ -1,12 +1,34 @@
 import { signals, type Signal } from "./types";
 
-type Details = { value?: string; amount?: number; x?: number; y?: number };
+type Details = {
+  tags?: readonly string[];
+  value?: string;
+  amount?: number;
+  x?: number;
+  y?: number;
+};
 export type Evidence = Readonly<
   Details & { event: Signal; at: number; sequence: number }
 >;
 const listeners = new Set<(signal: Evidence) => void>();
 let sequence = 0;
-const options: Partial<Record<Signal, string[]>> = {
+export const options: Partial<Record<Signal, string[]>> = {
+  streetPerson:
+    "casual delivery kurta office runner senior shopper student seated walking group talk checking paused brisk".split(
+      " ",
+    ),
+  streetAnimal: ["dog-moving", "cat-moving", "resting", "alert"],
+  streetMotor:
+    "scooter motorcycle electric courier taxi freight braking turning moving stopped auto-turn suv hatch sedan".split(
+      " ",
+    ),
+  driving: ["brake", "release", "music", "reroute"],
+  mix: ["switch", "favourite", "volume", "ambient", "mute", "unmute"],
+  gravity: ["fall", "hover"],
+  pace: ["fast", "pause"],
+  season: ["Summer", "Winter", "Monsoon", "Post-monsoon"],
+  wind: ["calm", "strong"],
+  shadows: ["on", "off"],
   traffic: ["bus", "car", "auto", "bike", "other"],
   pedestrian: ["person"],
   bird: ["crow", "pigeon"],
@@ -47,6 +69,7 @@ export function emit(event: Signal, details: Details = {}) {
   if (event === "visit" && (!Number.isFinite(x) || !Number.isFinite(y))) return;
   const evidence = Object.freeze({
     event,
+    tags: details.tags,
     value,
     amount,
     x,

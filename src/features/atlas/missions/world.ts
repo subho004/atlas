@@ -1,7 +1,15 @@
+import { recommend } from "./discovery";
 import { useAtlas } from "../store";
+import { tours } from "../quick-tours";
 import { ist } from "../climate";
 import { channels, authorised } from "../radio/catalogue";
-import { suggest, availability, track, useMissions } from "./engine";
+import {
+  isUnlocked,
+  suggest,
+  availability,
+  track,
+  useMissions,
+} from "./engine";
 import { registry } from "./session";
 import { emit } from "./events";
 import { arrive } from "./arrival";
@@ -18,20 +26,19 @@ export function missing(s: World, pick: boolean) {
     )
   )
     disabled.push("radio");
-  if (
-    !s.data ||
-    [...registry.values()].some(
-      (m) =>
-        m.requires.includes("parks") &&
+  if (!s.data) disabled.push("parks");
+  else {
+    const known = new Set([...s.data.places, ...tours].map((p) => p.name));
+    for (const m of registry.values()) {
+      if (
         m.steps.some(
           (step) =>
-            step.target &&
-            !step.optional &&
-            !s.data?.places.some((p) => p.name === step.target?.name),
-        ),
-    )
-  )
-    disabled.push("parks");
+            step.target && !step.optional && !known.has(step.target.name),
+        )
+      )
+        disabled.push(m.id);
+    }
+  }
   if (
     !s.preferences.density ||
     s.activity?.phase === "Street activity unavailable"
@@ -57,6 +64,17 @@ function environment(s: World, old: World) {
     !old.ride?.riding
   )
     emit("camera", { value: s.thirdPerson ? "third" : "first" });
+  if (s.falling !== old.falling && !s.walk && !s.switching)
+    emit("gravity", { value: s.falling ? "fall" : "hover" });
+  if (s.clock?.rate !== old.clock?.rate && s.clock) {
+    if (s.clock.rate >= 600) emit("pace", { value: "fast" });
+    if (s.clock.rate === 0 && old.clock?.rate) emit("pace", { value: "pause" });
+  }
+  if (s.shadows !== old.shadows)
+    emit("shadows", { value: s.shadows ? "on" : "off" });
+  if (s.wind !== old.wind && (s.wind <= 1 || s.wind >= 9))
+    emit("wind", { value: s.wind <= 1 ? "calm" : "strong" });
+  if (s.season !== old.season) emit("season", { value: s.season });
   if (s.weather !== old.weather) emit("weather", { value: s.weather });
   if (s.preferences.profile !== old.preferences.profile)
     emit("activity", { value: s.preferences.profile });
@@ -65,6 +83,7 @@ function environment(s: World, old: World) {
     if (ist(s.now).slice(11) !== ist(old.now).slice(11)) {
       const h = hour(s);
       emit("time", {
+        tags: [ist(s.now).slice(11, 16)],
         value: h >= 19 || h < 6 ? "night" : h < 7 || h >= 17 ? "golden" : "day",
       });
     }
@@ -78,6 +97,7 @@ export function discover(signal: AbortSignal, pick: boolean) {
     const s = useAtlas.getState();
     return {
       ...pos,
+      weather: s.weather,
       blocked: !!(
         s.status ||
         s.panel ||
@@ -148,9 +168,19 @@ export function discover(signal: AbortSignal, pick: boolean) {
     if (s.immersion > 0.25) emit("swim");
     if (distance < 110 && dz < 100) {
       if (s.walk && !s.ride?.riding && s.immersion < 0.1 && travel > 0.015)
-        emit("walk", { amount: travel });
+        emit("walk", {
+          amount: travel,
+          tags: [s.thirdPerson ? "third" : "first", s.weather],
+        });
       if (!s.walk && (dz > 0.2 || travel > 0.18))
-        emit("fly", { amount: altitude });
+        emit("fly", {
+          amount: altitude,
+          tags: [
+            s.thirdPerson ? "third" : "first",
+            altitude <= 70 ? "low" : "high",
+            s.weather,
+          ],
+        });
       const listeningDistance = s.ride?.riding ? distance : travel;
       if (audible() && listeningDistance > 0.015)
         emit("listen", { amount: listeningDistance });
@@ -198,6 +228,21 @@ export function discover(signal: AbortSignal, pick: boolean) {
     ids.push(s.walk ? "wildlife" : "facade", "lens");
     first = false;
     next = performance.now() + 12000;
-    suggest(ids);
+    const pool = [...registry.values()].filter(
+      (m) =>
+        !p.completed.includes(m.id) &&
+        !p.shown.includes(m.id) &&
+        isUnlocked(m, p),
+    );
+    const ranked = recommend(pool, {
+      x,
+      y,
+      walk: s.walk,
+      riding: !!s.ride?.riding,
+      features: p.features,
+      shown: p.shown,
+      previous: registry.get(p.completed.at(-1) ?? "")?.category,
+    });
+    suggest([...ids, ...ranked.map((m) => m.id)]);
   };
 }

@@ -117,6 +117,9 @@ it.each([false, true])(
       expect(car.speed).toBe(0);
       expect(car.braking).toBe(true);
       window.dispatchEvent(new KeyboardEvent("keyup", { code: "KeyS" }));
+      expect(emit).toHaveBeenCalledWith("driving", { value: "brake" });
+      tick();
+      expect(emit).toHaveBeenCalledWith("driving", { value: "release" });
       snapshot().brake(true);
       for (let i = 0; i < 55; i++) tick();
       expect(car.speed).toBe(0);
@@ -234,7 +237,14 @@ it("keeps the same passenger on a real road to a chosen stop, then releases the 
     const car = tick().actors.find((a) => a.id === id)!;
     expect(car.speed).toBe(0);
     expect(Math.hypot(car.x - stop.x, car.y - stop.y)).toBeLessThan(3);
-    expect(emit).toHaveBeenCalledWith("dropoff", expect.anything());
+    expect(emit).toHaveBeenCalledWith(
+      "destination",
+      expect.objectContaining({ tags: ["shortcut"] }),
+    );
+    expect(emit).toHaveBeenCalledWith(
+      "dropoff",
+      expect.objectContaining({ tags: ["shortcut"] }),
+    );
     snapshot().exit();
     expect(car.trip).toBeUndefined();
     expect(snapshot().destination).toBeUndefined();
@@ -242,3 +252,24 @@ it("keeps the same passenger on a real road to a chosen stop, then releases the 
     nav.destroy();
   }
 }, 15000);
+
+it("distinguishes explicit passenger cancellation from exit cleanup", async () => {
+  const { nav, tick, snapshot } = await route(false);
+  try {
+    snapshot().enter();
+    nav.ride.selecting(true);
+    for (let i = 0; i < 30; i++) tick();
+    const stop = snapshot().suggested!;
+    vi.mocked(emit).mockClear();
+    snapshot().routeTo?.(stop.x, stop.y, stop.name);
+    snapshot().cancelRoute?.();
+    snapshot().routeTo?.(stop.x, stop.y, stop.name);
+    expect(snapshot().destination).toBeDefined();
+    snapshot().exit();
+    expect(
+      vi.mocked(emit).mock.calls.filter(([type]) => type === "routeCancelled"),
+    ).toHaveLength(1);
+  } finally {
+    nav.destroy();
+  }
+});

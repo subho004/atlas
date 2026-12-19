@@ -1,6 +1,6 @@
 # Mission evidence
 
-The internal emit function accepts a registered event plus optional value, amount and local x/y. It stamps a monotonic sequence and performance timestamp. The subscriber rejects stale sequences. Producers coalesce repeated observations and enforce source-specific constraints. There is no DOM event or URL that completes a mission.
+The internal emit function accepts a registered event plus optional value, tags, amount and local x/y. It stamps a monotonic sequence and performance timestamp. The subscriber rejects stale sequences. Producers coalesce repeated observations and enforce source-specific constraints. There is no DOM event or URL that completes a mission.
 
 | Producer             | Signals                              | Evidence                                                                                                                                                                                                                               |
 | -------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,3 +15,7 @@ The internal emit function accepts a registered event plus optional value, amoun
 | Receiver             | radio, listen, radioFallback         | Unmuted playing state with positive volume on an authorized Atlas original, movement while playing, or a newly favourited original after playback error. Fallback does not record playback.                                            |
 
 Travel amounts must be finite and nonnegative. Unknown signals and invalid constrained values are ignored. Population-dependent missions are disabled at zero density or on street data failure. Missing targets, picking support, water or approved audio restrict the corresponding missions. Losing a required capability clears its active mission with a notice.
+
+## Expanded signals
+
+The receiver reports mix changes, favourites and switches between approved tracks. Driving reports manual brake and release, movement with music and successful rerouting. Only explicit cancellation emits routeCancelled. Search and inspection attach query and footprint traits to their existing events. Exact time tasks match the changed IST minute. Season, wind, shadows, pace and flight gravity come from live state changes. StreetPerson, streetMotor and streetAnimal observations report visible archetypes, gait, social cues and vehicle motion. See [release checks](mission_quality_report.md).

@@ -1,4 +1,6 @@
-# Atlas mission catalogue
+# Original Atlas mission catalogue
+
+This documents the original 20 missions and their earlier categories. See the [current 155-mission field guide](expanded_mission_catalogue.md).
 
 The [playable definitions](../src/features/atlas/missions/catalogue.ts) map to the [audited capabilities](atlas_feature_inventory.md). Each mission supplies its own story, objective text, hints, required capabilities and a named badge. A stage indicates the normal order of discovery. A visitor can still explore independently.
 

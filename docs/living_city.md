@@ -1,0 +1,103 @@
+# HSR Layout street life
+
+[Close-up benchmark](realism_benchmark.md) · [Matched car, face and gait recordings](visuals/realism/index.html)
+
+[Walk comparison](visuals/people/compare.jpg) · [Walk and traffic recording](visuals/people/walk.mp4) · [Measurements](implementation_progress.md#walk-and-traffic-validation)
+
+[Watch the 36-second browser recording](visuals/living/tour.mp4) or [start the local build](http://localhost:3130/). The recording joins six real-time captures from the running app. The train, pedestrians and traffic run locally. The fleet, people, shop operations, service patterns and counts are illustrative.
+
+![Morning traffic on Outer Ring Road](visuals/living/buses.jpg)
+
+## Reproduce a visit
+
+In **Environment**, select 18 December 2026, Winter, Clear, Weekday and 100% population. Choose a time in IST. Switch to Walk or Fly, open **HSR Layout**, and select a destination. Press **Replay** in Environment after the view settles. Replay restarts the simulation from the current camera position. A fixed date, quarter hour, weather, profile, density, mode and device tier reproduce the same initial choices. Loading time and input affect the displayed frame.
+
+| View                                                       | Time                                             | What to watch                                                                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| [Outer Ring Road · buses](visuals/living/buses.jpg)        | 08:35                                            | Mixed two-wheelers, cars and public transport on a divided road                                                        |
+| [Auto-rickshaw route](visuals/living/residential-1230.jpg) | 12:30                                            | Residential lane with doors on both sides and small vehicles                                                           |
+| [19th Main Road](visuals/living/rush.jpg)                  | 08:35                                            | Delivery riders, crosswalks and foot traffic from the verge                                                            |
+| [Service Road · crossing](visuals/living/crossing.jpg)     | 11:59                                            | Turning traffic with viaduct and pedestrian approaches                                                                 |
+| [Swabhiman Park](visuals/living/park.jpg)                  | 07:12                                            | Early walkers and runners                                                                                              |
+| [19th Main · cafés](visuals/living/night.jpg)              | 20:10                                            | Lit shops and evening activity                                                                                         |
+| [27th Main · shopfronts](visuals/living/shops-0835.jpg)    | 08:35 and [22:10](visuals/living/shops-2210.jpg) | Compare display light and shutter position at the same shop                                                            |
+| [Yellow Line · viaduct](visuals/living/rail.jpg)           | 11:59                                            | Follow the six coaches toward the station. [Walk view](visuals/living/walk-rail.jpg) looks up from beside the viaduct. |
+
+[Tablet in rain](visuals/living/tablet.jpg) · [Mobile in rain](visuals/living/mobile.jpg) · [Street life controls](visuals/living/settings.jpg). Counts describe all simulated actors nearby. The detailed count covers actors with loaded animated geometry selected for the current view. Slots include both active and reusable records. The small area label uses nearby path categories and can pick a park or shops beside the named road.
+
+## Stand in the path
+
+Select Walk, Swabhiman Park and third person. In Environment select 18 December 2026 at 17:10 IST, Weekday, Clear and 100% density. Press Replay, close the panel and stand still. [Watch the recording](visuals/realism/passing.mp4) or run `ATLAS_RECORD=1 sh e2e/passing.sh /tmp/atlas-walk-check` with a fresh output directory.
+
+A pedestrian who stops for the player waits 0.60–1.15 seconds before checking both sides. Further attempts are spaced 0.35 seconds apart. If a gap opens, the walker passes, clears anyone waiting opposite and rejoins the original path. Another walker in the gap can extend the wait up to eight seconds. With no usable route, the walker can turn back. Crossing, shop entrance, animal and vehicle routes retain their own movement rules.
+
+## From source to movement
+
+- [Map methodology and attribution](data.md). The map is a 4.096 km square. The offline generator reads the same Overture segments used by the renderer, including directional access restrictions. Grade-separated and restricted vehicle segments are omitted conservatively. Buildings, land use, names, parks and inferred storefront approaches contribute to seven local activity types. Shops are fictional. A corridor label or pedestrian costume does not identify any occupant or business.
+- [Street graph](../public/atlas/life.json) has 35,082 directed edges. Each row stores path type, activity type, usable width class in metres, local east/north coordinates, successor indices and an optional airport corridor hint. There are 7,076 vehicle directions, 23,258 footpath directions, 1,930 crossing directions and 2,818 shop directions. Vehicles use inferred left-side lanes. Paths are tested against buildings, water, trunks, poles, fixtures and the 75 rail piers. Six directed crossing rows lack a viable exit. Routing ignores them.
+- [Rail profile](../public/atlas/metro.json) follows the two mapped Yellow Line tracks. Platform locations use two large intersecting building footprints. The deck is about 17 m above smoothed terrain with level platform sections. A six-coach model samples the grade and tangent independently for each car. The illustrative service uses a 12-minute period, 24-second stops, 16-second speed ramps, 16 m/s cruise and a later Sunday start. A replay places a train in view during service hours. No live timetable is queried.
+- [Scheduler](../src/features/atlas/engine/living/schedule.ts) uses browser time displayed in Bengaluru, or a user-selected time. Seven daily periods, school windows, calendar overrides and rain affect demand, destinations, activities, speed and braking. A manual clock freezes the lighting and activity window while movement continues. New batches receive independent seeds every six simulated seconds. A live clock rolls into a new quarter hour without restarting all actors.
+- [Navigation](../src/features/atlas/engine/living/access.ts) propagates reachability back from the edge of the nearby area for four width classes. The [route chooser](../src/features/atlas/engine/living/routing.ts) combines continuity, turn radius, goal area, prior road, partner seed and available shop links. Pedestrians pause at commercial thresholds. Taxis, autos and couriers can brake for a short stop with a lateral offset limited by available clearance.
+- [Simulation](../src/features/atlas/engine/living/simulation.ts) checks local separation every 50 ms. Steering updates at 20, 10 or 5 Hz according to distance. A 16 m grid bounds neighbour queries. Traffic slows before turns and yields to people, the player and reserved crossing movements. Proposed steps are checked using oriented bounds or pedestrian circles. This cannot exclude every clothing, mirror or terrain intersection. Moving actors have no individual Rapier bodies.
+- [Renderer](../src/features/atlas/engine/living/render.ts) interpolates positions, heading and stride distance between ticks. Detailed models use eight shared body and clothing profiles, 19 fleet assets and a shared auto-rickshaw in two variants. The wardrobe covers age, body scale, hair and accessories. The player and the crowd share a two-legged motion controller. Dogs, cats, goats and cattle share a four-legged rig and use the same contact solver as pedestrians. Wheel travel, steering, bike lean, headlamps, indicators and brake lights respond to motion. The nearest five vehicles and eight walker contact points also contribute short-range road lighting or contact shade.
+- At normal density the active caps are 95 vehicles and 152 walkers including animals, or 255 and 120 at altitude. Compact mode scales the counts to 70% and Eco to 48%. At most 20 people and 20 vehicles get animated geometry on desktop, 10 on narrow screens, 6 in Eco. Up to four animals on desktop, two on compact and one in Eco share the walker budget. The renderer pools their models separately. Distant animals and vehicles share a billboard batch. Distant people use a [separate batch](../src/features/atlas/engine/living/crowd-batch.ts) so clothes, hair and skin keep independent colours. Geometry slots are separately bounded at 26 people and 30 vehicles. Outside the active region the city is reconstructed on demand. The street graph stays in memory.
+
+## Rebuilding the pedestrians
+
+The shipped app needs only the generated files. The optional offline compiler uses Python, NumPy and FFmpeg. Use the [pinned MakeHuman repository](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482) and the unmodified [CC0 system pack](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html). The base mesh, shape targets, skin textures and hair are [CC0 core assets](https://static.makehumancommunity.org/mpfb/faq/is_it_really_free.html). Credits in the source include Manuel Bastioni, Data Collection AB, Joel Palmius and Jonas Hauquier. These are illustrative characters. Their faces and wardrobes are inferred and have no connection to the identities of local residents.
+
+```sh
+MH=/path/to/makehuman/makehuman/data
+python pipeline/people.py "$MH/3dobjs/base.obj" /path/to/makehuman_system_assets_cc0.zip "$MH/targets"
+python -m unittest discover -s pipeline -p '*_test.py'
+```
+
+[Portrait assembly](../pipeline/portraits.py) verifies the ZIP and OBJ digests. [Shape fitting](../pipeline/face_targets.py) verifies twelve files together in declaration order. It sculpts the jaw, cheeks, nose and age, then fits hair to the changed scalp with the source barycentric weights. The compiler ships a cropped face texture and a packed hair mask and shading map in one 768 × 384 JPEG per profile. [Garments](../pipeline/garments.py) are fitted locally to the walking rig. Each of eight GLBs uses the [same 23 joints](../pipeline/human_rig.py) and one primitive. The knuckles move together. The existing hiking model follows the same leg and arm targets with fewer joints and rigid boots. Publish the matching `people-*.glb` and `portrait-*.jpg` together.
+
+[The shader](../src/features/atlas/engine/living/wardrobe.ts) uses UV0 for material and occlusion, UV1 for the atlas, eyes or bind-space cloth coordinates and normalized UV2 for expression displacement. Eyelids and mouth occupy disjoint vertex sets. The current head transform rotates these offsets after skinning. [The pose controller](../src/features/atlas/engine/living/poses.ts) shares temporary matrices and suppresses secondary gestures in reduced motion. [The distant crowd](../src/features/atlas/engine/living/pedestrian-sprites.ts) reuses eight orientations, six phases and a resting pose for each wardrobe. Both draw paths use the same eased speed and stride distance. Changing detail no longer resets the leading foot.
+
+Run `ATLAS_RECORD=1 sh e2e/people.sh /tmp/atlas-people` from the project root on a production server at port 3130. The script uses the minimum walking field of view and identical manual time settings. It records the park, a crossing and 17th Cross and saves unedited full-frame screenshots. Use `ATLAS_WALK_VIEWS=1 ATLAS_SOAK=1 pnpm exec vitest run src/features/atlas/engine/living/flow.test.ts --reporter verbose` to run the same verge coordinates used by the place menu.
+
+## Street mechanics
+
+[View the browser captures](visuals/street/index.html) · [Walk benchmark](realism_benchmark.md)
+
+Start in Walk, set 18 December 2026, Weekday, Winter, 100% population, then choose a saved location. Use High to inspect detail and Auto for timing.
+
+| Where                  | Conditions                     | What to check                                                                                                               |
+| ---------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 27th Main · shopfronts | Clear, 08:18 → 08:28 → 08:36   | Steel curtain, guide channels and rigid pull rail. Move sideways to separate shelving, counter and back wall.               |
+| 27th Main · shopfronts | Rain, 19:10 → 21:36            | Watch the light fall across nearby paving and people. After closing, the display goes dark and the shutter returns.         |
+| 19th Main Road         | Clear, 11:35 and 08:35, Replay | Look down toward the crossing for the hatchback and delivery bike. Compare the front and rear wheels as each vehicle turns. |
+| 17th Cross Road        | Rain, 08:35 and 19:10, Replay  | Watch the wipers on the approaching cars, then headlight and tail light reflections on the street after dark.               |
+
+The civil clock sets inferred business hours. Sales activity runs from 08:30 until 21:30 IST. The shutters start opening at 08:26 and finish closing at 21:34. Large clock jumps take about 3.4 seconds to animate. The current district uses one retail schedule. Door and window interiors are projected surfaces and the building collision boundaries remain closed.
+
+The routing graph retains its swept paths and reservations. For display, analytic tangents along each connector smooth out the straight chords. The maximum difference at a body corner is 20 cm. The axle solver samples the triangulated terrain plus the road layer offset. A sprung shell moves against separately steered, rolling wheels. Steering, suspension rates, tyre dimensions and weight transfer are estimates. These are ambient vehicles with kinematic contact. A raised drain cover or individual kerb does not yet move the wheel.
+
+Light comes from up to four oriented nearby shop displays and the nearest five vehicle pairs of lamps. Their direction affects people and vehicles as they pass. The street shader uses approximate beams and two volumes per wet reflection. Walls and intervening vehicles do not fully occlude that light. The vehicle skyline uses 16 angles per detailed vehicle in a shared 1 MiB field reconstructed from mapped outlines, procedural canopy sizes and terrain. It distinguishes trees from rooflines but cannot reflect a specific window or passing pedestrian.
+
+Reproduce from the project root against a production build on port 3130. Use fresh output paths.
+
+```sh
+sh e2e/street.sh /tmp/atlas-shop-check
+sh e2e/steering.sh /tmp/atlas-turn-check
+sh e2e/realism.sh /tmp/atlas-vehicle-check
+ATLAS_COLLECT=1 sh e2e/tour.sh
+```
+
+## Movement by body plan
+
+[Watch the recordings](visuals/motion/index.html) in a local browser, or run `sh e2e/motion.sh /tmp/atlas-motion` with a fresh destination and the production server on port 3130. The recordings use the normal simulation. The park visits use 18 December 2026, Weekday, Clear, 100% density, winter and the narrowest Walk field of view. At 13:45 the camera sidesteps to see the small dog. At 16:05 the larger dog moves away from the viewer. Movement during a timed keypress and model arrival can vary between runs.
+
+The [shared solver](../src/features/atlas/engine/gait.ts) handles stride phase and two-link joints. The [contact controller](../src/features/atlas/engine/living/support.ts) keeps the supporting foot in world space, easing its correction away during swing. It drops contacts after discontinuities and limits correction to 11.2 cm times body scale. [Player footwork](../src/features/atlas/engine/navigation/footwork.ts) uses actual displacement, signed stride, airborne height and immersion. The solver samples the district height grid with the path offset. Individual kerb edges, stair treads and loose clothing are outside this model.
+
+Dogs appear on park and residential paths. Cats also visit commercial streets. The [population rules](../src/features/atlas/engine/living/animals.ts) choose only solo candidates. During dry weather from 06:00 until 18:45 IST, a long residential verge can also host a goat or cow. They need at least 1.16 and 1.50 m of path width respectively and stay off crossings. All four avoid shop interiors. The paths are derived from the map. Individual animals, coats, size, counts and times are illustrative.
+
+Each skin uses [the same joint controller](../src/features/atlas/engine/living/quadrupeds.ts). Smaller animals cover less distance per stride. Cats have a narrow paw track, goats lift their hooves through a brisk trot, and cattle keep a four-beat walk. Head turns, ear flicks and tail motion continue through brief stops. The [distant renderer](../src/features/atlas/engine/living/animal-sprite.ts) uses eight angles with six walk phases and rest. Dogs, cats and goats also have six trot phases. The resulting 368 possible images are generated on demand.
+
+Run `sh e2e/animals.sh /tmp/atlas-animals` with the server on port 3130 and a new destination directory. It samples frame times before recording and checks requests and console output. It uses the same date and weather as the dog recordings. Review the [Walk clips](visuals/motion/index.html) for visible animals and contact with the path. Successful model downloads alone cannot verify framing.
+
+## Remaining limits
+
+Lane widths, access, crossings, destinations, family groupings, curb stops and hours are approximations. There is no verified traffic-signal phase data, dispatch feed, continuous door-to-interior navigation, dedicated parking manoeuvre model or individual long-distance itinerary. The service fleet does not implement emergency right of way. People can split from groups, and pedestrian paths can end at incomplete sidewalks. The simplified faces, garment shapes, distant cards, repeated plates, train lighting and sparse side streets remain visible limitations. See the [measurements](implementation_progress.md) and [priorities](implementation_roadmap.md).

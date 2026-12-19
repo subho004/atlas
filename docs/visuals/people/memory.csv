@@ -1,0 +1,13 @@
+Lap,View,Initial JS MiB,First revision JS MiB,Final JS MiB,Separate GC run before collection MiB,Separate GC run after collection MiB
+1,27th Main · shopfronts,295,224,264,269,226
+1,Swabhiman Park,317,246,315,182,161
+1,Agara Lake Trail,176,131,136,171,146
+1,Auto-rickshaw route,219,186,166,164,131
+2,27th Main · shopfronts,208,170,162,161,139
+2,Swabhiman Park,246,199,191,165,142
+2,Agara Lake Trail,256,222,234,147,137
+2,Auto-rickshaw route,274,250,234,146,130
+3,27th Main · shopfronts,194,157,153,153,141
+3,Swabhiman Park,238,195,202,160,143
+3,Agara Lake Trail,251,219,232,146,136
+3,Auto-rickshaw route,271,250,246,158,131

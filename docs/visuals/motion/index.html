@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atlas · Movement study</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --gold: #ffc363;
+        --ink: #101719;
+        --light: #b8c7ca;
+        --edge: #394549;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--ink);
+        color: #f4f6f4;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        max-width: 1200px;
+        margin: auto;
+        padding: clamp(12px, 2vw, 26px);
+      }
+      header,
+      nav,
+      footer,
+      section {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        margin-bottom: 14px;
+      }
+      h1 {
+        font-size: clamp(22px, 3vw, 32px);
+        letter-spacing: -0.04em;
+        margin: 0;
+        font-weight: 600;
+      }
+      small {
+        letter-spacing: 0.13em;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      p {
+        margin: 0;
+        color: var(--light);
+        max-width: 64ch;
+      }
+      button,
+      select {
+        appearance: auto;
+        font: inherit;
+        font-size: 14px;
+        color: inherit;
+        border: 1px solid var(--edge);
+        border-radius: 8px;
+        background: #1c282b;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: var(--gold);
+        color: var(--ink);
+        border-color: transparent;
+        font-weight: 600;
+      }
+      button:hover,
+      button:focus-visible,
+      select:focus-visible {
+        border-color: var(--gold);
+      }
+      figure {
+        margin: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #080d0e;
+        border: 1px solid var(--edge);
+      }
+      video {
+        display: block;
+        width: 100%;
+        height: min(62vw, calc(100svh - 274px));
+        min-height: 195px;
+        object-fit: contain;
+      }
+      .transport:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 12px;
+        background: #162023;
+      }
+      input[type="range"] {
+        flex: 1;
+        min-width: 0;
+        accent-color: var(--gold);
+        cursor: pointer;
+      }
+      #toggle {
+        min-width: 74px;
+      }
+      output {
+        color: var(--light);
+        font:
+          14px ui-monospace,
+          monospace;
+        min-width: 6ch;
+        text-align: right;
+      }
+      footer {
+        margin-top: 14px;
+      }
+      a {
+        color: var(--light);
+      }
+      @media (max-width: 830px) {
+        header,
+        footer {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        button,
+        select {
+          font-size: 13px;
+          padding: 9px 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>ATLAS &nbsp; / &nbsp; HSR LAYOUT</small>
+          <h1>Movement study</h1>
+        </div>
+        <nav aria-label="Choose recording">
+          <button data-file="crossing" aria-pressed="true">Crossing</button>
+          <button data-file="stride" aria-pressed="false">Arm swing</button>
+          <button data-file="walker" aria-pressed="false">Player</button>
+          <button data-file="small" aria-pressed="false">Small dog</button>
+          <button data-file="large" aria-pressed="false">Large dog</button>
+          <button data-file="cat" aria-pressed="false">Cat</button>
+          <button data-file="goat" aria-pressed="false">Goat</button>
+          <button data-file="cow" aria-pressed="false">Cow</button>
+        </nav>
+      </header>
+      <figure>
+        <video
+          aria-label="Atlas Walk recording"
+          aria-describedby="caption"
+          src="crossing.mp4"
+          muted
+          playsinline
+          loop
+          controls
+          preload="auto"
+        ></video>
+        <div class="transport" hidden>
+          <button id="toggle">Play</button>
+          <input
+            aria-label="Recording frame"
+            min="0"
+            max="1"
+            type="range"
+            step="1"
+            value="0"
+          />
+          <output>0.00 s</output>
+        </div>
+      </figure>
+      <footer>
+        <p id="caption" aria-live="polite">
+          Service Road · Original above, revised below. Follow the hands and the
+          heel as each shoe leaves the ground.
+        </p>
+        <section aria-label="Playback">
+          <button id="prev" aria-label="Previous frame">−1 frame</button>
+          <button id="next" aria-label="Next frame">+1 frame</button>
+          <select aria-label="Playback speed">
+            <option value="1">1× speed</option>
+            <option value=".5">½ speed</option>
+            <option value=".25">¼ speed</option>
+          </select>
+        </section>
+        <p>
+          Recorded in Atlas at 30 fps ·
+          <a href="../realism/index.html">Walk benchmark</a>
+        </p>
+      </footer>
+    </main>
+    <script>
+      const player = document.querySelector("video"),
+        speed = document.querySelector("select"),
+        caption = document.querySelector("#caption");
+      const scrub = document.querySelector("input"),
+        toggle = document.querySelector("#toggle"),
+        clock = document.querySelector("output");
+      player.controls = false;
+      document.querySelector(".transport").hidden = false;
+      const update = () => {
+        if (Number.isFinite(player.duration))
+          scrub.max = Math.round(player.duration * 30) - 1;
+        scrub.value = Math.round(30 * player.currentTime);
+        clock.value = player.currentTime.toFixed(2) + " s";
+        toggle.textContent = player.paused ? "Play" : "Pause";
+      };
+      player.onloadedmetadata =
+        player.ontimeupdate =
+        player.onseeked =
+        player.onpause =
+        player.onplay =
+          update;
+      scrub.oninput = () => {
+        player.pause();
+        player.currentTime = Number(scrub.value) / 30;
+      };
+      toggle.onclick = player.onclick = () =>
+        player.paused ? player.play() : player.pause();
+      update();
+      const descriptions = {
+        crossing: caption.textContent,
+        stride:
+          "27th Main · Watch the shoulder lead the elbow, wrist and hand as the pedestrian passes the fruit stand.",
+        walker:
+          "Service Road · Watch the weight shift through a crouch, landing, backstep, sidestep and forward turn.",
+        small:
+          "Swabhiman Park · 13:45 IST. Watch the paw sequence from the side as the dog comes down the path.",
+        cat: "17th Cross Road · 13:05 IST. Follow the tabby’s narrow paw track and curved tail.",
+        goat: "17th Cross Road · 07:20 IST. Watch the goat’s ears and hind legs as it approaches.",
+        cow: "Yellow Line · 11:35 IST. Watch the four hoof contacts and the shift of the shoulders under the viaduct.",
+        large:
+          "Swabhiman Park · 16:05 IST. Follow the rear legs and the movement of the tail as a runner approaches.",
+      };
+      const clips = document.querySelectorAll("[data-file]");
+      for (const clip of clips)
+        clip.onclick = () => {
+          for (const option of clips)
+            option.setAttribute("aria-pressed", String(option === clip));
+          caption.textContent = descriptions[clip.dataset.file];
+          player.src = clip.dataset.file + ".mp4";
+          player.playbackRate = Number(speed.value);
+          player.play().catch(() => {});
+        };
+      speed.onchange = () => {
+        player.playbackRate = Number(speed.value);
+      };
+      function step(delta) {
+        if (!Number.isFinite(player.duration)) return;
+        player.pause();
+        const frame = Math.round(30 * player.currentTime) + delta;
+        player.currentTime = Math.min(
+          player.duration - 1 / 60,
+          Math.max(0, frame / 30),
+        );
+      }
+      document.querySelector("#prev").onclick = () => step(-1);
+      document.querySelector("#next").onclick = () => step(1);
+    </script>
+  </body>
+</html>

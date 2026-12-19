@@ -1,0 +1,109 @@
+{
+  "version": "agent-browser 0.45.0",
+  "views": {
+    "taxi": {
+      "ticks": [48, 56, 64, 110],
+      "activity": "Midday · Main road\n\n107 pedestrians · 68 vehicles · 23 detailed\n\n0 crossing · 375 pool slots · 0.3 ms/tick",
+      "duration": 8.066667,
+      "sample": {
+        "calls": 189,
+        "failed": [],
+        "fps": 60,
+        "frames": 211,
+        "glbP95ms": 65.8,
+        "glbRequests": 67,
+        "heapMiB": 119,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "transferMiB": 14.1,
+        "triangles": 3529872
+      },
+      "heap": {
+        "afterMiB": 115,
+        "beforeMiB": 121,
+        "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "height": 604,
+        "width": 1007
+      },
+      "overBudget": []
+    },
+    "front": {
+      "ticks": [35, 84, 140],
+      "activity": "Morning rush · Main road\n\n94 pedestrians · 90 vehicles · 21 detailed\n\n0 crossing · 375 pool slots · 0.4 ms/tick",
+      "duration": 8.066667,
+      "sample": {
+        "calls": 107,
+        "failed": [],
+        "fps": 60,
+        "frames": 210,
+        "glbP95ms": 60.5,
+        "glbRequests": 61,
+        "heapMiB": 161,
+        "medianMs": 16.7,
+        "p95Ms": 16.7,
+        "transferMiB": 11.5,
+        "triangles": 2008179
+      },
+      "heap": {
+        "afterMiB": 135,
+        "beforeMiB": 155,
+        "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "height": 604,
+        "width": 1007
+      },
+      "overBudget": []
+    },
+    "face": {
+      "ticks": [38, 70, 93],
+      "activity": "Evening rush · Park\n\n148 pedestrians · 77 vehicles · 23 detailed\n\n0 crossing · 375 pool slots · 0.4 ms/tick",
+      "duration": 8.066667,
+      "sample": {
+        "calls": 357,
+        "failed": [],
+        "fps": 56,
+        "frames": 197,
+        "glbP95ms": 68.5,
+        "glbRequests": 71,
+        "heapMiB": 143,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "transferMiB": 13.9,
+        "triangles": 7168303
+      },
+      "heap": {
+        "afterMiB": 118,
+        "beforeMiB": 144,
+        "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "height": 604,
+        "width": 1007
+      },
+      "overBudget": ["calls", "triangles"]
+    },
+    "stride": {
+      "ticks": [30, 42, 54, 108],
+      "activity": "Morning rush · Shopping\n\n149 pedestrians · 73 vehicles · 21 detailed\n\n1 crossing · 375 pool slots · 0.4 ms/tick",
+      "duration": 8.066667,
+      "sample": {
+        "calls": 496,
+        "failed": [],
+        "fps": 59,
+        "frames": 205,
+        "glbP95ms": 84.1,
+        "glbRequests": 87,
+        "heapMiB": 158,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "transferMiB": 16.7,
+        "triangles": 9934199
+      },
+      "heap": {
+        "afterMiB": 127,
+        "beforeMiB": 137,
+        "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "height": 604,
+        "width": 1007
+      },
+      "overBudget": ["calls", "triangles"]
+    }
+  }
+}

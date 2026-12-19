@@ -1,0 +1,40 @@
+Set,View,IST,Weather,Seconds with vehicle motion out of 600,Max simultaneous waits over 80s,Longest sampled driver wait (s),Moving vehicle observations (%),Peak actors in pool
+Original,Service Road,11:59,Clear,600,0,54.1,71.8,247
+Original,Cafés,11:59,Clear,600,0,28.1,65.5,247
+Original,19th Main,11:59,Clear,599,0,46.9,66.8,221
+Original,Residential,11:59,Clear,600,0,13.7,87.2,230
+Original,Ring Road,11:59,Clear,600,0,13.6,87.9,247
+Original,Service Road,08:35,Clear,600,0,49.3,78.1,247
+Original,Cafés,08:35,Clear,600,0,23.9,74.2,247
+Original,19th Main,08:35,Clear,600,0,26.8,53.6,247
+Original,Residential,08:35,Clear,600,0,13.0,83.2,247
+Original,Ring Road,08:35,Clear,600,0,14.7,84.2,247
+Original,Service Road,18:15,Rain,600,0,56.7,84.9,189
+Original,Cafés,18:15,Rain,600,0,40.6,65.5,189
+Original,19th Main,18:15,Rain,600,0,32.7,46.2,189
+Original,Residential,18:15,Rain,600,0,14.3,80.9,189
+Original,Ring Road,18:15,Rain,600,0,13.0,90.3,189
+Menu,Service Road · crossing,08:35,Clear,600,0,14.4,94.3,247
+Menu,19th Main · cafés,08:35,Clear,600,0,29.2,69.7,247
+Menu,19th Main Road,08:35,Clear,600,0,54.5,55.9,247
+Menu,Auto-rickshaw route,08:35,Clear,600,0,12.5,78.9,247
+Menu,Outer Ring Road · buses,08:35,Clear,600,0,13.2,86.6,247
+Menu,17th Cross Road,08:35,Clear,600,0,40.0,50.1,247
+Menu,27th Main Road,08:35,Clear,600,0,13.8,90.6,247
+Menu,Yellow Line · viaduct,08:35,Clear,600,0,4.7,97.9,247
+Menu,Service Road · crossing,11:59,Clear,600,0,10.5,96.5,245
+Menu,19th Main · cafés,11:59,Clear,600,0,21.5,71.4,247
+Menu,19th Main Road,11:59,Clear,600,0,25.7,75.6,225
+Menu,Auto-rickshaw route,11:59,Clear,600,0,8.1,91.5,236
+Menu,Outer Ring Road · buses,11:59,Clear,600,0,13.4,90.7,247
+Menu,17th Cross Road,11:59,Clear,600,0,14.8,65.9,240
+Menu,27th Main Road,11:59,Clear,600,0,9.7,89.5,196
+Menu,Yellow Line · viaduct,11:59,Clear,571,0,4.2,98.9,217
+Menu,Service Road · crossing,18:15,Rain,600,0,8.7,96.9,189
+Menu,19th Main · cafés,18:15,Rain,600,0,28.8,67.1,189
+Menu,19th Main Road,18:15,Rain,600,0,26.0,49.3,189
+Menu,Auto-rickshaw route,18:15,Rain,600,0,15.8,80.1,189
+Menu,Outer Ring Road · buses,18:15,Rain,600,0,13.2,91.0,189
+Menu,17th Cross Road,18:15,Rain,600,0,23.8,62.7,189
+Menu,27th Main Road,18:15,Rain,600,0,13.4,90.7,189
+Menu,Yellow Line · viaduct,18:15,Rain,600,0,2.8,99.5,189

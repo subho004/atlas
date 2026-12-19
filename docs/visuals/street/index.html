@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Atlas · Street mechanics</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --gold: #ffbe57;
+        --line: #354044;
+        --muted: #a9b9bc;
+      }
+      body {
+        margin: 0;
+        background: #0f1517;
+        color: #f0f4f3;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+      }
+      main {
+        margin: auto;
+        max-width: 1200px;
+        padding: clamp(14px, 3vw, 32px);
+      }
+      header,
+      nav,
+      footer,
+      .tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      b {
+        color: var(--gold);
+        letter-spacing: 0.19em;
+        font-size: 13px;
+      }
+      h1 {
+        font-size: clamp(22px, 3vw, 32px);
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+        margin: 8px 0 0;
+      }
+      button,
+      select {
+        background: #192326;
+        border: 1px solid var(--line);
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        border-radius: 9px;
+        padding: 8px 13px;
+      }
+      :focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+      button[aria-pressed="true"] {
+        background: var(--gold);
+        color: #201c14;
+        border-color: transparent;
+        font-weight: 600;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--gold);
+      }
+      nav {
+        justify-content: flex-start;
+        margin: 16px 0;
+        gap: 6px;
+      }
+      nav button {
+        font-size: 14px;
+        padding: 6px 12px;
+      }
+      figure,
+      p {
+        margin: 0;
+      }
+      .stage {
+        border-radius: 12px;
+        position: relative;
+        overflow: hidden;
+        background: #080e10;
+        aspect-ratio: 5/3;
+        isolation: isolate;
+      }
+      img,
+      video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        position: absolute;
+        inset: 0;
+      }
+      #before {
+        clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+      }
+      #handle {
+        position: absolute;
+        left: var(--cut);
+        inset-block: 0;
+        pointer-events: none;
+        width: 2px;
+        background: white;
+        transform: translateX(-50%);
+        box-shadow: 0 0 6px #0008;
+      }
+      #handle:after {
+        content: "‹  ›";
+        white-space: pre;
+        display: grid;
+        place-items: center;
+        position: absolute;
+        left: 1px;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        color: #172024;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        font-size: 19px;
+        font-weight: 700;
+      }
+      input {
+        margin: 0;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: ew-resize;
+        touch-action: pan-y;
+      }
+      .stage:has(input:focus-visible) {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+      .tag {
+        position: absolute;
+        bottom: 12%;
+        font: 600 12px system-ui;
+        background: #091213dc;
+        padding: 5px 9px;
+        border-radius: 6px;
+        pointer-events: none;
+      }
+      #base {
+        left: 12px;
+      }
+      #revised {
+        right: 12px;
+      }
+      figcaption {
+        margin: 15px 0 20px;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.018em;
+        margin: 0 0 4px;
+      }
+      p,
+      footer {
+        color: var(--muted);
+      }
+      footer {
+        font-size: 13px;
+        align-items: baseline;
+        border-top: 1px solid var(--line);
+        padding-top: 15px;
+      }
+      a {
+        color: var(--gold);
+      }
+      .tools {
+        gap: 6px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 600px) {
+        nav button,
+        button,
+        select {
+          padding: 7px 10px;
+          font-size: 13px;
+        }
+        .tag {
+          font-size: 10px;
+          bottom: 16%;
+          padding: 3px 6px;
+        }
+        h2 {
+          font-size: 16px;
+        }
+        nav {
+          margin: 12px 0;
+        }
+        .stage {
+          border-radius: 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <b>ATLAS / HSR LAYOUT</b>
+          <h1>Street mechanics</h1>
+        </div>
+        <div class="tools">
+          <button id="still" aria-pressed="true">Compare</button
+          ><button id="motion" aria-pressed="false">Motion</button>
+        </div>
+      </header>
+      <nav aria-label="Street views"></nav>
+      <figure>
+        <div class="stage" style="--cut: 45%">
+          <div id="comparison">
+            <img
+              id="after"
+              src="after-shop-dusk.jpg"
+              alt="Revised shop at night"
+            />
+            <img
+              id="before"
+              src="before-shop-dusk.jpg"
+              alt="Earlier view at the same address"
+            />
+            <span class="tag" id="base">Before</span
+            ><span class="tag" id="revised">After</span>
+            <div id="handle"></div>
+            <input
+              aria-label="Before and after divider"
+              type="range"
+              value="45"
+              min="0"
+              max="100"
+            />
+          </div>
+          <video
+            hidden
+            playsinline
+            muted
+            controls
+            loop
+            preload="metadata"
+          ></video>
+        </div>
+        <figcaption aria-live="polite">
+          <h2></h2>
+          <p></p>
+        </figcaption>
+      </figure>
+      <footer>
+        <span id="hint"
+          >Drag the divider or use the arrow keys. Home shows the
+          revision.</span
+        >
+        <div id="rate" hidden class="tools">
+          <button id="back" aria-label="Previous frame">−1 frame</button
+          ><button id="forward" aria-label="Next frame">+1 frame</button
+          ><select aria-label="Playback speed">
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option value="1" selected>1×</option>
+          </select>
+        </div>
+        <span
+          >Walk · 18 Dec 2026 IST ·
+          <a href="measurements.json">Measurements</a></span
+        >
+      </footer>
+    </main>
+    <script>
+      const stills = [
+        [
+          "shop-dusk",
+          "Shop light",
+          "27th Main · 19:10 · Rain",
+          "Look at the pavement below the fruit stand. Warm light falls across the wet surface. The shelves and counter shift at different rates as you walk past. The tenant and layout are inferred.",
+        ],
+        [
+          "half",
+          "Shutter",
+          "27th Main · 08:28 · Clear",
+          "The clock is two minutes into the opening interval. The lower rail, pulls and folded steel move together inside the guides. The entrance remains a collision boundary.",
+        ],
+        [
+          "headlamps",
+          "Night road",
+          "17th Cross · 19:10 · Rain",
+          "Compare the asphalt between pools of light. The revised environment dims the sky reflection after sunset. The vehicles move in real time, so their positions can differ.",
+        ],
+        [
+          "front-84",
+          "Wet tyres",
+          "17th Cross · 08:35 · Rain · Tick 84",
+          "Check the shadow under the lead car, the two wipers, and the light behind the red car. The contact marks follow wheel positions. Wet reflections use simplified shapes.",
+        ],
+        [
+          "taxi-56",
+          "Taxi",
+          "Service Road · 12:30 · Clear · Tick 56",
+          "Look for a change in the lower body shadow and in the reflections on the side glass. The skyline samples nearby buildings and tree crowns. The cabin is still a projection.",
+        ],
+      ];
+      const films = [
+        [
+          "turn",
+          "Steering",
+          "19th Main · 11:35 · Clear",
+          "Follow the front wheel of the hatchback. Its steering angle changes as it crosses the junction. The turn is tighter than its physical turning radius, so some sideways slip remains.",
+        ],
+        [
+          "lean",
+          "Delivery bike",
+          "19th Main · 08:35 · Clear",
+          "Watch the rider and bike lean with the turn. The bike has one contact point per axle and a different suspension response from a car.",
+        ],
+        [
+          "front",
+          "Wipers",
+          "17th Cross · 08:35 · Rain",
+          "Watch the oncoming windscreens. The blades sweep the curved glass. At close range water begins collecting behind each pass.",
+        ],
+        [
+          "roll",
+          "Opening",
+          "27th Main · 08:18 to 08:36 · Clear",
+          "A manual clock jump compresses the opening interval. The slats retract into the enclosure above the display while the bottom rail stays rigid.",
+        ],
+        [
+          "lights",
+          "Headlamps",
+          "17th Cross · 19:10 · Rain",
+          "Watch the road brighten ahead of the approaching bike and the smaller red patch behind it. Headlight spill is local and does not trace intervening obstacles.",
+        ],
+      ];
+      const get = (selector) => document.querySelector(selector);
+      const video = get("video"),
+        range = get("input"),
+        nav = get("nav"),
+        rate = get("select");
+      function choose(row, film, button) {
+        const [file, , heading, caption] = row;
+        for (const item of nav.children)
+          item.setAttribute("aria-pressed", String(item === button));
+        get("h2").textContent = heading;
+        get("p").textContent = caption;
+        if (film) {
+          video.setAttribute("aria-label", heading);
+          video.src = file + ".mp4";
+          video.playbackRate = Number(rate.value);
+          video.play().catch(() => {});
+        } else {
+          get("#before").src = "before-" + file + ".jpg";
+          get("#after").src = "after-" + file + ".jpg";
+          get("#before").alt = "Before · " + heading;
+          get("#after").alt = "After · " + heading;
+        }
+      }
+      function mode(film) {
+        video.pause();
+        video.hidden = !film;
+        get("#rate").hidden = !film;
+        get("#comparison").hidden = film;
+        get("#hint").hidden = film;
+        get("#still").setAttribute("aria-pressed", String(!film));
+        get("#motion").setAttribute("aria-pressed", String(film));
+        nav.replaceChildren();
+        for (const row of film ? films : stills) {
+          const button = document.createElement("button");
+          button.textContent = row[1];
+          button.dataset.file = row[0];
+          button.onclick = () => choose(row, film, button);
+          nav.append(button);
+        }
+        nav.firstChild.click();
+      }
+      range.oninput = () => {
+        get(".stage").style.setProperty("--cut", range.value + "%");
+        get("#base").hidden = Number(range.value) < 22;
+        get("#revised").hidden = Number(range.value) > 78;
+      };
+      get("#still").onclick = () => mode(false);
+      get("#motion").onclick = () => mode(true);
+      rate.onchange = () => (video.playbackRate = Number(rate.value));
+      function step(amount) {
+        video.pause();
+        if (Number.isFinite(video.duration))
+          video.currentTime = Math.max(
+            0,
+            Math.min(video.duration - 0.001, video.currentTime + amount / 30),
+          );
+      }
+      get("#back").onclick = () => step(-1);
+      get("#forward").onclick = () => step(1);
+      mode(false);
+    </script>
+  </body>
+</html>

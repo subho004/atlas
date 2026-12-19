@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Atlas · Walk benchmark</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --gold: #ffbc50;
+        --edge: #364347;
+        --pale: #afbcbd;
+      }
+      body {
+        margin: 0;
+        background: #101719;
+        color: #f3f5f3;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: clamp(944px, calc(166.667svh - 535px + 6vw), 1280px);
+        margin: auto;
+        padding: 24px clamp(14px, 3vw, 42px);
+      }
+      header,
+      nav,
+      footer,
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-bottom: 20px;
+      }
+      b {
+        font-weight: 660;
+      }
+      p {
+        margin: 0;
+        color: var(--pale);
+      }
+      h1 {
+        font-size: clamp(24px, 3vw, 36px);
+        margin: 3px 0 0;
+        font-weight: 570;
+        letter-spacing: -0.03em;
+      }
+      small {
+        font-weight: 650;
+        color: var(--gold);
+        letter-spacing: 0.1em;
+      }
+      a {
+        color: var(--gold);
+        text-underline-offset: 4px;
+      }
+      button,
+      select {
+        font: inherit;
+        padding: 8px 12px;
+        border: 1px solid var(--edge);
+        border-radius: 9px;
+        background: #1c2729;
+        color: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        color: #191911;
+        background: var(--gold);
+        border-color: var(--gold);
+      }
+      nav {
+        gap: 6px;
+        justify-content: flex-start;
+        margin-bottom: 12px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--gold);
+      }
+      .frame {
+        position: relative;
+        background: black;
+        aspect-ratio: 5/3;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      img,
+      video {
+        width: 100%;
+        display: block;
+      }
+      img {
+        position: absolute;
+        inset: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #images {
+        position: absolute;
+        inset: 0;
+      }
+      #split {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: white;
+        box-shadow: 0 0 0 1px #0004;
+      }
+      #split:before {
+        content: "‹ ›";
+        font: bold 20px/40px system-ui;
+        white-space: pre;
+        position: absolute;
+        top: 8%;
+        margin: -20px;
+        width: 40px;
+        border-radius: 50%;
+        background: #fff;
+        color: #18252a;
+        text-align: center;
+      }
+      #slider {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: ew-resize;
+        margin: 0;
+      }
+      .frame:focus-within {
+        outline: 3px solid var(--gold);
+      }
+      .frame span {
+        position: absolute;
+        pointer-events: none;
+        top: 12%;
+        background: #0a0f10db;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 5px;
+      }
+      .old {
+        left: 2%;
+      }
+      .new {
+        right: 2%;
+      }
+      .controls {
+        margin: 12px 0;
+      }
+      .controls div {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      footer {
+        padding-top: 16px;
+        border-top: 1px solid var(--edge);
+        margin-top: 20px;
+        font-size: 14px;
+        color: var(--pale);
+      }
+      @media (max-width: 580px) {
+        body {
+          font-size: 13px;
+        }
+        button,
+        select {
+          padding: 7px;
+        }
+        header {
+          gap: 4px;
+        }
+        #split:before {
+          font: bold 13px/26px system-ui;
+          width: 26px;
+          margin: -13px;
+        }
+        .frame span {
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>ATLAS &nbsp; / &nbsp; HSR LAYOUT</small>
+          <h1>Walk benchmark</h1>
+        </div>
+        <div>
+          <b>Cars 7 → 10/20 &nbsp; · &nbsp; People 9 → 10/20</b>
+          <p>Target 3/4 per criterion · Both below target</p>
+        </div>
+      </header>
+      <nav aria-label="Street views" id="views"></nav>
+      <div class="frame">
+        <div id="images">
+          <img id="before" alt="Baseline capture" />
+          <img id="after" alt="Revised capture" />
+        </div>
+        <div id="split"></div>
+        <span class="old">Baseline</span><span class="new">Revision</span>
+        <input
+          type="range"
+          id="slider"
+          min="0"
+          max="100"
+          value="50"
+          aria-label="Baseline share of the image"
+        />
+        <video
+          controls
+          playsinline
+          id="clip"
+          hidden
+          aria-label="Street replay without audio"
+        ></video>
+      </div>
+      <div class="controls">
+        <div id="modes">
+          <button>Compare</button><button>Baseline</button
+          ><button>Revision</button><button>Play baseline</button
+          ><button>Play revision</button>
+        </div>
+        <div>
+          <button id="zoom" aria-pressed="false">Inspect detail</button>
+          <select aria-label="Capture time or default view" id="phase"></select>
+        </div>
+      </div>
+      <b id="scene"></b>
+      <p id="note"></p>
+      <footer>
+        <span id="context"></span
+        ><a href="../../realism_benchmark.md">Scoring guide and results</a>
+      </footer>
+    </main>
+    <script>
+      const scenes = [
+        [
+          "Taxi profile",
+          "taxi",
+          64,
+          "Service Road · 12:30 · Clear",
+          [48, 56, 64, 110],
+          "Look along the bonnet, roofline and arches. Check the view through the side glass and compare the wheel spokes.",
+        ],
+        [
+          "Approaching cars",
+          "front",
+          35,
+          "17th Cross Road · 08:35 · Rain",
+          [35, 84, 140],
+          "Compare the lamp housings, grille, cabin shadows and body contours of successive cars.",
+        ],
+        [
+          "Faces",
+          "face",
+          93,
+          "Swabhiman Park · 17:10 · Clear",
+          [38, 70, 93],
+          "Check the hairline, eye sockets and collar of the approaching walkers. The trees can move between captures.",
+        ],
+        [
+          "Crossing",
+          "taxi",
+          110,
+          "Service Road · 12:30 · Clear",
+          [48, 56, 64, 110],
+          "Watch the crossing from 4.5 to 7.5 seconds. Look for a gap under the planted shoe, foot sliding and synchronized gestures.",
+        ],
+        [
+          "Walking profile",
+          "stride",
+          42,
+          "27th Main · 08:35 · Clear",
+          [30, 42, 54, 108],
+          "Check the neck, hair, shirt and arm swing. Use the crossing for foot contact. The last frame also shows a scooter.",
+        ],
+      ];
+      const el = (id) => document.getElementById(id);
+      // Crops for the five reviewed frames, in source pixels at 1440 × 864.
+      const crops = [
+        [242, 300, 750],
+        [121, 352, 550],
+        [440, 495, 505],
+        [481, 314, 650],
+        [266, 330, 890],
+      ];
+      let current = 0,
+        mode = 0;
+      function reveal() {
+        const percent =
+          mode === 1 ? 100 : mode === 2 ? 0 : Number(el("slider").value);
+        const inspect = el("zoom").getAttribute("aria-pressed") === "true";
+        const [x, y, width] = inspect ? crops[current] : [0, 0, 1440];
+        el("images").style.transformOrigin = "top left";
+        el("images").style.transform =
+          `scale(${1440 / width}) translate(${(-100 * x) / 1440}%, ${(-100 * y) / 864}%)`;
+        const edge = (100 * x + percent * width) / 1440;
+        el("after").style.clipPath = "inset(0 0 0 " + edge + "%)";
+        el("split").style.left = percent + "%";
+      }
+      function show() {
+        const [name, id, , where, , note] = scenes[current];
+        const tick = el("phase").value;
+        const motion = mode > 2;
+        el("zoom").hidden = motion || tick !== String(scenes[current][2]);
+        if (el("zoom").hidden) el("zoom").setAttribute("aria-pressed", "false");
+        const file = id + "-" + tick + ".jpg";
+        const video = el("clip");
+        video.pause();
+        video.hidden = !motion;
+        if (motion) {
+          video.src = (mode === 3 ? "baseline/" : "revision/") + id + ".mp4";
+          video.play().catch(() => {});
+        }
+        el("phase").disabled = motion;
+        for (const e of document.querySelectorAll(".frame img"))
+          e.hidden = motion;
+        for (const e of document.querySelectorAll(
+          ".frame span, #slider, #split",
+        ))
+          e.hidden = mode !== 0;
+        el("before").src = "baseline/" + file;
+        el("after").src = "revision/" + file;
+        for (const img of document.images)
+          img.alt =
+            (img.id === "before" ? "Baseline" : "Revision") +
+            " · " +
+            name +
+            " · " +
+            where;
+        el("scene").textContent = where;
+        el("note").textContent = note;
+        el("context").textContent = motion
+          ? "Live capture · 45° · High · 30 fps video"
+          : tick === "default"
+            ? "Live sample · 72° · Auto · Timing varies"
+            : "Fixed replay · 45° · High · 1440 × 864";
+        Array.from(el("modes").children).forEach((button, i) =>
+          button.setAttribute("aria-pressed", String(mode === i)),
+        );
+        reveal();
+      }
+      function choose(i) {
+        current = i;
+        el("phase").replaceChildren();
+        const [, , start, , ticks] = scenes[i];
+        for (const tick of ticks)
+          el("phase").add(
+            new Option(
+              "Replay + " + (tick / 20).toFixed(2) + " s",
+              String(tick),
+            ),
+          );
+        el("phase").add(new Option("Default Walk view", "default"));
+        el("phase").value = String(start);
+        Array.from(el("views").children).forEach((button, j) =>
+          button.setAttribute("aria-pressed", String(j === i)),
+        );
+        mode = 0;
+        el("zoom").setAttribute("aria-pressed", "false");
+        el("slider").value = 50;
+        show();
+      }
+      scenes.forEach(([label], i) => {
+        const button = document.createElement("button");
+        button.textContent = label;
+        button.onclick = () => choose(i);
+        el("views").append(button);
+      });
+      Array.from(el("modes").children).forEach(
+        (button, i) =>
+          (button.onclick = () => {
+            mode = i;
+            show();
+          }),
+      );
+      el("phase").onchange = show;
+      el("zoom").onclick = () => {
+        const zoom = el("zoom");
+        zoom.setAttribute(
+          "aria-pressed",
+          String(zoom.getAttribute("aria-pressed") !== "true"),
+        );
+        reveal();
+      };
+      el("slider").oninput = reveal;
+      choose(0);
+    </script>
+  </body>
+</html>

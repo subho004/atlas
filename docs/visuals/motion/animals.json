@@ -1,0 +1,68 @@
+{
+  "version": "agent-browser 0.45.0",
+  "viewport": [1440, 864],
+  "quality": "High",
+  "date": "2026-12-18",
+  "profile": "Weekday",
+  "weather": "Clear",
+  "fpsRecording": 30,
+  "views": {
+    "cow": {
+      "place": "Yellow Line · viaduct",
+      "timeIST": "11:35",
+      "fromSeconds": 0.3,
+      "duration": 5.65,
+      "sample": {
+        "calls": 132,
+        "failed": [],
+        "fps": 57,
+        "frames": 200,
+        "glbP95ms": 163.1,
+        "glbRequests": 75,
+        "heapMiB": 156,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "transferMiB": 20.5,
+        "triangles": 4682800
+      }
+    },
+    "goat": {
+      "place": "17th Cross Road",
+      "timeIST": "07:20",
+      "fromSeconds": 3.05,
+      "duration": 4.65,
+      "sample": {
+        "calls": 95,
+        "failed": [],
+        "fps": 60,
+        "frames": 210,
+        "glbP95ms": 141.9,
+        "glbRequests": 89,
+        "heapMiB": 174,
+        "medianMs": 16.7,
+        "p95Ms": 16.7,
+        "transferMiB": 21.1,
+        "triangles": 2149523
+      }
+    },
+    "cat": {
+      "place": "17th Cross Road",
+      "timeIST": "13:05",
+      "fromSeconds": 3.5,
+      "duration": 2.55,
+      "sample": {
+        "calls": 111,
+        "failed": [],
+        "fps": 59,
+        "frames": 206,
+        "glbP95ms": 141.9,
+        "glbRequests": 93,
+        "heapMiB": 170,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "transferMiB": 21.2,
+        "triangles": 3264926
+      }
+    }
+  }
+}

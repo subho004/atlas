@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Atlas · HSR Layout comparison</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font: 16px/1.55 system-ui;
+        background: #11191e;
+        color: #f7f5ee;
+        accent-color: #ffc457;
+      }
+      body {
+        max-width: 1120px;
+        margin: 4vh auto;
+        padding: 0 4vw 3rem;
+      }
+      header,
+      footer,
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      header {
+        margin-bottom: 1.4rem;
+      }
+      h1 {
+        font-size: clamp(1.45rem, 3vw, 2.45rem);
+        font-weight: 550;
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+        margin: 0.4rem 0;
+      }
+      small {
+        color: #ffc457;
+        letter-spacing: 0.15em;
+        font-size: 0.74rem;
+        font-weight: 700;
+      }
+      select {
+        font: inherit;
+        background: #253238;
+        border: 1px solid #496068;
+        border-radius: 0.6rem;
+        padding: 0.65rem;
+      }
+      figure {
+        position: relative;
+        margin: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        --split: 50%;
+        background: #19242b;
+      }
+      img {
+        width: 100%;
+        display: block;
+      }
+      #old {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      figure:after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        left: var(--split);
+        width: 2px;
+        background: #ffc457;
+        pointer-events: none;
+      }
+      input {
+        flex: 1;
+        min-width: 90px;
+        cursor: ew-resize;
+      }
+      nav {
+        margin-top: 0.8rem;
+        color: #ffc457;
+        font-size: 0.85rem;
+      }
+      p {
+        color: #d2dce0;
+        max-width: 80ch;
+      }
+      footer {
+        font-size: 0.88rem;
+        color: #99aab2;
+        border-top: 1px solid #34454c;
+        padding-top: 1rem;
+      }
+      a {
+        color: #ffc457;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <small>ATLAS &nbsp; / &nbsp; BENGALURU</small>
+        <h1>HSR Layout in the browser</h1>
+      </div>
+      <select aria-label="Viewpoint" id="scene">
+        <option value="people">Swabhiman Park · Walk close-up</option>
+        <option value="living">27th Main · street life</option>
+        <option value="lake">Agara Lake · swim</option>
+        <option value="rain">19th Main · rain</option>
+        <option value="street">19th Main · afternoon</option>
+        <option value="night">19th Main · night</option>
+        <option value="golden">19th Main · dusk</option>
+        <option value="park">Swabhiman Park</option>
+        <option value="trail">Agara Lake Trail</option>
+        <option value="fly">Flight · 245 m</option>
+      </select>
+    </header>
+    <figure>
+      <img id="latest" alt="Latest Atlas build" /><img
+        id="old"
+        alt="Atlas before this pass"
+      />
+    </figure>
+    <nav>
+      Before<input
+        id="ratio"
+        type="range"
+        aria-label="Amount of baseline visible"
+        value="50"
+      />After
+    </nav>
+    <p id="notes" aria-live="polite"></p>
+    <footer>
+      18 Dec 2026 · Winter preset · Auto quality · Chromium
+      <a href="people/walk.mp4">Walk and traffic video</a>
+      <a href="living/tour.mp4">Street life video</a>
+      <a href="after-market.jpg">Shopfronts</a
+      ><a href="after-yield.jpg">Rickshaw</a><a href="after-mobile.jpg">Phone</a
+      ><a href="after-tablet.jpg">Tablet</a>
+    </footer>
+    <script>
+      const scene = document.querySelector("#scene"),
+        ratio = document.querySelector("#ratio");
+      const descriptions = {
+        people:
+          "17:10 IST · 1440 × 864 · Compare the eyes, jaw, hairline and fabric on the approaching walkers. The park, camera, date and density match. The timing of individual steps differs slightly.",
+        living:
+          "15:20 IST · Same shop, camera and weather. Compare the empty pavement with moving pedestrians and their shadows. The video shows traffic, crossings and the train.",
+        lake: "15:20 IST · Compare the reflected canopy and water colour along the bank. Wind drift and waves can shift the swimmer slightly between runs.",
+        rain: "15:20 IST · Look for puddles, streaks and darker asphalt between repairs. Runoff and shelter still need work.",
+        street:
+          "15:20 IST · Compare the crossing, kerbs, road repairs and surfaces in shade. Several adjacent buildings still share the same window proportions.",
+        night:
+          "19:30 IST · Compare the mix of warm and cool rooms and the dark spaces between streetlights.",
+        golden:
+          "17:35 IST · Look at the warm light on the upper floors and the shaded crossing.",
+        park: "15:20 IST · Compare the crowns and ground cover. Shadow outlines remain angular under mature trees.",
+        trail:
+          "15:20 IST · Look along the shore at the vegetation and water behind the railings.",
+        fly: "15:20 IST · Inspect the roof silhouettes, trees and distant colour. Equipment and most building heights are inferred.",
+      };
+      function update() {
+        const key = scene.value;
+        document.querySelector("#latest").src =
+          key === "living" ? "living/after.jpg" : "after-" + key + ".jpg";
+        document.querySelector("#old").src =
+          key === "living" ? "living/before.jpg" : "before-" + key + ".jpg";
+        document.querySelector("#notes").textContent = descriptions[key];
+      }
+      ratio.oninput = () =>
+        document
+          .querySelector("figure")
+          .style.setProperty("--split", ratio.value + "%");
+      scene.onchange = update;
+      update();
+    </script>
+  </body>
+</html>

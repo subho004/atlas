@@ -1,0 +1,248 @@
+{
+  "context": "Local Chromium via agent-browser. 18 December 2026 IST simulation. 1440 × 864 desktop viewport. Auto for Walk timings and High for close-ups and night. Samples are individual runs, not averages.",
+  "version": "agent-browser 0.45.0",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "before": {
+    "taxi": {
+      "calls": 189,
+      "failed": [],
+      "fps": 60,
+      "frames": 210,
+      "glbP95ms": 71,
+      "glbRequests": 68,
+      "heapMiB": 123,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "transferMiB": 12.6,
+      "triangles": 3506046,
+      "retainedMiB": 120,
+      "drawingBuffer": [1007, 604]
+    },
+    "front": {
+      "calls": 107,
+      "failed": [],
+      "fps": 59,
+      "frames": 206,
+      "glbP95ms": 69.9,
+      "glbRequests": 61,
+      "heapMiB": 119,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "transferMiB": 11.5,
+      "triangles": 2008179,
+      "retainedMiB": 113,
+      "drawingBuffer": [1007, 604]
+    },
+    "face": {
+      "calls": 358,
+      "failed": [],
+      "fps": 59,
+      "frames": 207,
+      "glbP95ms": 91.5,
+      "glbRequests": 72,
+      "heapMiB": 153,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "transferMiB": 13.1,
+      "triangles": 7176721,
+      "retainedMiB": 123,
+      "drawingBuffer": [1007, 604]
+    },
+    "stride": {
+      "calls": 496,
+      "failed": [],
+      "fps": 55,
+      "frames": 191,
+      "glbP95ms": 97.4,
+      "glbRequests": 87,
+      "heapMiB": 130,
+      "medianMs": 16.7,
+      "p95Ms": 33.3,
+      "transferMiB": 17.5,
+      "triangles": 9934199,
+      "retainedMiB": 124,
+      "drawingBuffer": [1007, 604]
+    }
+  },
+  "beforeShadowTuning": {
+    "taxi": {
+      "calls": 189,
+      "failed": [],
+      "fps": 60,
+      "frames": 211,
+      "glbP95ms": 84.6,
+      "glbRequests": 68,
+      "heapMiB": 220,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "transferMiB": 13.8,
+      "triangles": 3587770,
+      "retainedMiB": 164,
+      "drawingBuffer": [1007, 604]
+    },
+    "front": {
+      "calls": 107,
+      "failed": [],
+      "fps": 60,
+      "frames": 211,
+      "glbP95ms": 79.2,
+      "glbRequests": 61,
+      "heapMiB": 124,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "transferMiB": 11.7,
+      "triangles": 2032051,
+      "retainedMiB": 114,
+      "drawingBuffer": [1007, 604]
+    },
+    "face": {
+      "calls": 358,
+      "failed": [],
+      "fps": 60,
+      "frames": 210,
+      "glbP95ms": 93.2,
+      "glbRequests": 72,
+      "heapMiB": 155,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "transferMiB": 14.2,
+      "triangles": 7400161,
+      "retainedMiB": 136,
+      "drawingBuffer": [1007, 604]
+    },
+    "stride": {
+      "calls": 496,
+      "failed": [],
+      "fps": 54,
+      "frames": 188,
+      "glbP95ms": 99.4,
+      "glbRequests": 87,
+      "heapMiB": 133,
+      "medianMs": 16.7,
+      "p95Ms": 33.3,
+      "transferMiB": 19,
+      "triangles": 10114939,
+      "retainedMiB": 123,
+      "drawingBuffer": [1007, 604]
+    }
+  },
+  "after": {
+    "taxi": {
+      "calls": 173,
+      "failed": [],
+      "fps": 60,
+      "frames": 211,
+      "glbP95ms": 66.9,
+      "glbRequests": 68,
+      "heapMiB": 131,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "transferMiB": 15.1,
+      "triangles": 3431514,
+      "retainedMiB": 127,
+      "drawingBuffer": [1007, 604]
+    },
+    "front": {
+      "calls": 107,
+      "failed": [],
+      "fps": 60,
+      "frames": 210,
+      "glbP95ms": 68.8,
+      "glbRequests": 61,
+      "heapMiB": 128,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "transferMiB": 11.7,
+      "triangles": 2032051,
+      "retainedMiB": 118,
+      "drawingBuffer": [1007, 604]
+    },
+    "face": {
+      "calls": 355,
+      "failed": [],
+      "fps": 60,
+      "frames": 209,
+      "glbP95ms": 91,
+      "glbRequests": 72,
+      "heapMiB": 172,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "transferMiB": 14.2,
+      "triangles": 7362229,
+      "retainedMiB": 132,
+      "drawingBuffer": [1007, 604]
+    },
+    "stride": {
+      "calls": 490,
+      "failed": [],
+      "fps": 53,
+      "frames": 185,
+      "glbP95ms": 98.7,
+      "glbRequests": 87,
+      "heapMiB": 136,
+      "medianMs": 16.7,
+      "p95Ms": 33.3,
+      "transferMiB": 16.9,
+      "triangles": 9993245,
+      "retainedMiB": 123,
+      "drawingBuffer": [1007, 604]
+    }
+  },
+  "nightBefore": {
+    "calls": 81,
+    "failed": [],
+    "fps": 51,
+    "frames": 177,
+    "glbP95ms": 91.5,
+    "glbRequests": 89,
+    "heapMiB": 131,
+    "medianMs": 16.7,
+    "p95Ms": 33.3,
+    "transferMiB": 19.2,
+    "triangles": 1958045
+  },
+  "nightAfter": {
+    "calls": 81,
+    "failed": [],
+    "fps": 41,
+    "frames": 145,
+    "glbP95ms": 77.9,
+    "glbRequests": 90,
+    "heapMiB": 180,
+    "medianMs": 16.7,
+    "p95Ms": 33.4,
+    "transferMiB": 20.1,
+    "triangles": 2028809
+  },
+  "nightCollection": {
+    "afterMiB": 130,
+    "beforeMiB": 189
+  },
+  "steering": {
+    "trace": "19th Main Road, 11:35, weekday, 7 seconds at 60Hz, hatchback 1",
+    "rearScrubMetres": [2.17, 1.9],
+    "peakRadiansPerSecond": [3.2, 2.81],
+    "maxVisualCornerShiftMetres": 0.2
+  },
+  "traffic": {
+    "runs": 24,
+    "simulatedSecondsPerRun": 600,
+    "minimumMovingPercent": 46.4,
+    "maxSampledWaitSeconds": 32.7,
+    "observedPoolPeak": 247
+  },
+  "workload": "Frame budgets use median submitted draws and triangles including shadow passes. Heap is before collection unless retainedMiB is present. Transfer and timing include variable cache and shader warm-up. Measure hardware separately.",
+  "narrowTour": {
+    "views": [
+      "27th Main",
+      "Swabhiman Park",
+      "Agara Lake Trail",
+      "Auto-rickshaw route"
+    ],
+    "retainedMiBByLap": [
+      [236, 168, 155, 138],
+      [152, 153, 146, 146],
+      [153, 152, 147, 141]
+    ]
+  }
+}

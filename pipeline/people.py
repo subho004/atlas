@@ -1,0 +1,157 @@
+"""Build single-primitive pedestrian rigs from the pinned CC0 hm08 assets."""
+from collections import defaultdict
+import json
+import struct
+import sys
+from math import sin, cos, exp
+from pathlib import Path
+
+import numpy as np
+from pilot import ROOT
+from face_targets import load_shapes
+from garments import TOP, BOTTOM, BODY, TRIM, pelvis, outfit, limbs
+from human_rig import BONES, INDEX, skin as skin_weights
+from portraits import LOOKS, FACE, LOCKS, assets, atlas, head_mesh, portrait
+
+PROFILES = tuple(LOOKS)
+
+
+def assemble(node,mesh,style):
+    female = style in ("kurta","runner","shopper","student")
+    parts = {}
+    for name, (parent, origin) in BONES.items():
+        offset = np.subtract(origin, BONES[parent][1]).tolist() if parent else list(origin)
+        parts[name] = node(name, offset, INDEX.get(parent))
+    pelvis(parts["hips"],style,female)
+    outfit(parts["chest"],style,female)
+    parts["head"].update(mesh)
+    for s, name in [(-1,"left"), (1,"right")]:
+        limbs(parts[name+"Arm"],parts[name+"Elbow"],parts[name+"Leg"],
+              parts[name+"Knee"],parts[name+"Foot"],s,style)
+
+
+# A per-map median sRGB reference in the unused hair occlusion channel.
+# Dark source textures otherwise lose most strand contrast in linear light.
+HAIR_BIAS={"short01":28,"short02":61,"short04":36,"bob02":147,"ponytail01":56}
+
+
+def occlusion(mat,x,y,z):
+    if mat == FACE:
+        orbit = exp(-((abs(x)-.034)/.021)**2-((z-.658)/.012)**2)
+        throat = max(0,min(1,(.578-z)/.041))
+        jaw = exp(-((z-.538)/.019)**2-((y-.054)/.043)**2)
+        return .98 - .23*orbit - .29*throat - .22*jaw
+    if mat in (TOP,BOTTOM):
+        crease = sin(59*z+9*x+2*cos(x*39)) * cos(27*y+z*22)
+        arm = exp(-((abs(x)-.165)/.055)**2-((z-.327)/.086)**2)
+        return .87+.077*crease-.26*arm
+    if mat==BODY and z>.45:
+        return .7
+    return .98
+
+
+def model(mesh,coords,style):
+    """Bind the wardrobe to one draw per person, with a runtime palette in UV0."""
+    origins = np.array([pivot for _, pivot in BONES.values()])
+    nodes = [dict(name=name) for name in BONES]
+    parts = []
+    def node(name,offset,parent=None):
+        if parent is not None:
+            nodes[parent].setdefault("children",[]).append(INDEX[name])
+        nodes[INDEX[name]]["translation"] = offset
+        parts.append(defaultdict(lambda:([],[])))
+        return parts[-1]
+
+    assemble(node,mesh,style)
+    points,faces,joints,weights,uv=[],[],[],[],[]
+    detail=[]
+    expression=[]
+    for bone,part in enumerate(parts):
+        name = nodes[bone]["name"]
+        for mat,(v,f) in part.items():
+            base=len(points)
+            xyz=np.array(v)+origins[bone]
+            if style=="kurta" and name=="chest" and mat in (TOP,TRIM):
+                # Keep eased folds over the leading knee even at full extension.
+                x,y,z=xyz.T
+                ease=.029+.05*np.maximum(0,1-abs(x)/.086)
+                y+=np.sign(y)*np.clip(-z/.218,0,1)*ease
+            if style=="kurta" and name.endswith("Leg") and mat==BOTTOM:
+                u=np.clip((xyz[:,2]+.37)/.08,0,1)
+                center=origins[bone][0]
+                xyz[:,0]=center+(xyz[:,0]-center)*(1-.16*u)
+                xyz[:,1]*=1-.28*u
+            faces.extend(np.array(f)+base)
+            points.extend(xyz)
+            if mat==FACE:
+                expression.extend(coords["movement"])
+            else:
+                expression.extend([(0,0,0,0)]*len(xyz))
+            if mat in coords:
+                detail.extend(coords[mat])
+            else:
+                detail.extend((.5+x, .5+.5*z) for x,_,z in xyz)
+            for x,y,z in xyz:
+                joint, weight = skin_weights(name,style,mat,x,y,z)
+                joints.append(joint)
+                weights.append(weight)
+                shade = HAIR_BIAS[LOOKS[style][1]]/255 if mat==LOCKS else occlusion(mat,x,y,z)
+                uv.append((mat,shade))
+    detail=np.rint(np.clip(detail,0,1)*65535)
+    # Eyelid and mouth regions are disjoint. Reuse one vertex attribute for
+    # both shape keys, encoded as vertical and forward displacement.
+    keys=np.array(expression)
+    assert not np.any(keys[:,:2]*keys[:,2:])
+    expression=np.rint((keys[:,:2]+keys[:,2:])*210000)+32768
+    assert expression.min()>=0 and expression.max()<=65535
+    v=np.array(points,dtype="<f4")
+    f=np.array(faces,dtype="<u2")
+    a,b,c=v[f].transpose(1,0,2)
+    normals=np.cross(b-a,c-a)
+    assert len(v)<65536 and np.sum(normals*a)>0
+    smooth=np.zeros_like(v)
+    for column in f.T:
+        np.add.at(smooth,column,normals)
+    lengths=np.linalg.norm(smooth,axis=1)
+    smooth[lengths==0]=(0,1,0)
+    smooth/=np.linalg.norm(smooth,axis=1)[:,None]
+    assert np.isfinite(v).all() and np.isfinite(smooth).all()
+    binary=bytearray()
+    views,attrs=[],[]
+    def attr(value,kind,component=5126,**kw):
+        data=np.array(value,dtype={5121:"u1",5123:"<u2",5126:"<f4"}[component])
+        views.append(dict(buffer=0,byteOffset=len(binary),byteLength=data.nbytes))
+        binary.extend(data.tobytes())
+        binary.extend(bytes(-len(binary)%4))
+        attrs.append(dict(bufferView=len(views)-1,count=len(data),componentType=component,type=kind,**kw))
+        return len(attrs)-1
+    bind=np.tile(np.eye(4),(len(parts),1,1))
+    bind[:,3,:3]=-origins
+    skin=dict(inverseBindMatrices=attr(bind,"MAT4"),joints=list(range(len(parts))),skeleton=0)
+    attributes=dict(POSITION=attr(v,"VEC3",min=v.min(0).tolist(),max=v.max(0).tolist()),
+         NORMAL=attr(smooth,"VEC3"),JOINTS_0=attr(joints,"VEC4",5121),
+         WEIGHTS_0=attr(weights,"VEC4",5121,normalized=True),TEXCOORD_0=attr(uv,"VEC2"),
+         TEXCOORD_1=attr(detail,"VEC2",5123,normalized=True),
+         TEXCOORD_2=attr(expression,"VEC2",5123,normalized=True))
+    primitive=dict(attributes=attributes,indices=attr(f.flatten(),"SCALAR",5123),material=0)
+    nodes.append(dict(name="person",mesh=0,skin=0))
+    doc=dict(asset=dict(version="2.0"),scene=0,scenes=[dict(nodes=[0,len(parts)])],skins=[skin],
+         nodes=nodes,meshes=[dict(primitives=[primitive])],accessors=attrs,
+         images=[dict(uri=f"portrait-{style}.jpg")],textures=[dict(source=0)],
+         materials=[dict(pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.82,
+              baseColorTexture=dict(index=0,texCoord=1)))],
+         bufferViews=views,buffers=[dict(byteLength=len(binary))])
+    head=json.dumps(doc,separators=(",",":")).encode()
+    head+=b" "*(-len(head)%4)
+    return (struct.pack("<4sIII4s",b"glTF",2,28+len(head)+len(binary),len(head),b"JSON")
+            +head+struct.pack("<I4s",len(binary),b"BIN\0")+binary)
+
+
+if __name__=="__main__":
+    mesh=head_mesh(Path(sys.argv[1]).read_bytes())
+    shapes=load_shapes(Path(sys.argv[3]),mesh[0])
+    with assets(sys.argv[2]) as pack:
+        for style in PROFILES:
+            geometry=model(*portrait(mesh,style,pack,shapes),style)
+            atlas(pack,style,ROOT/f"portrait-{style}.jpg")
+            (ROOT/f"people-{style}.glb").write_bytes(geometry)

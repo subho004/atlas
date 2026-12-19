@@ -1,0 +1,50 @@
+# HSR Layout data
+
+The map covers a 4,096 m square near HSR Layout in Bengaluru. It includes portions of neighbouring districts. The boundary represents the render area, not a ward or survey boundary.
+
+## Rebuild
+
+Use Python 3.12, curl and the project's Node dependencies. Tested with numpy==2.5.5, pyarrow==26.0.1, shapely==2.2.0, scipy==1.18.1, rasterio==1.5.2, pillow==13.0.0 and mapbox-earcut==2.1.0. From the repository root run these commands in order.
+
+```sh
+python pipeline/sources.py
+python pipeline/prepare.py
+python pipeline/prepare_test.py
+python pipeline/mesh.py
+python pipeline/amenities.py
+node pipeline/mesh-compress.mjs
+python pipeline/mesh_test.py
+python pipeline/occlusion.py
+python pipeline/skyline.py
+python pipeline/rickshaw.py
+python pipeline/fleet.py
+python pipeline/people.py /path/to/base.obj /path/to/makehuman_system_assets_cc0.zip /path/to/makehuman/data/targets
+python pipeline/metro.py
+python pipeline/life.py
+python pipeline/materials.py
+python -m unittest discover -s pipeline -p '*_test.py'
+```
+
+Supply the [pinned MakeHuman CC0 mesh](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj) used for the hiker as `base.obj`. The crowd compiler also needs the [CC0 system pack](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html), FFmpeg and the [targets directory at that same revision](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets). See [crowd assets and reproduction](living_city.md#rebuilding-the-pedestrians). Keep the source cache from `sources.py` available. `life_sources.py` reads supplemental access and road flags from the same pinned Parquet files using HTTP byte ranges during generation. See the [street simulation](living_city.md) for assumptions and checks.
+
+See [mesh generation](mesh.md) for tile details. The first stage downloads selected Parquet byte ranges using the pinned [Overture STAC catalogue](https://stac.overturemaps.org/2026-12-16.0/catalog.json). The cache lives at `~/.cache/atlas/hsr-20261216`. Its sparse Parquet files contain only the columns and row groups needed for this crop. The small, complete local extracts have the extension `.subset`. The catalogue rotates, so a later rebuild may require updating the release and clearing the cache. Using the checked-in `public/atlas/data.json` needs no external requests.
+
+## Coordinates and uncertainty
+
+The horizontal frame approximates a local tangent plane in metres. With longitude and latitude in degrees, east = (longitude − 77.64) × 108540 and north = (latitude − 12.915) × 110640. Terrain is a south-to-north 129 × 129 array spaced 32 m apart from (−2048, −2048). Heights are metres relative to 900 m. This is local relief without a geoid-to-ellipsoid correction.
+
+The terrain source is the [N12 E077 Copernicus GLO-30 tile](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N12_00_E077_00_DEM/Copernicus_DSM_COG_10_N12_00_E077_00_DEM.tif). This surface includes structures and vegetation. A morphological opening and Gaussian smoothing reduce bumps and a narrow buffer around large water polygons holds their elevation constant. Elevations and shoreline profiles are approximate.
+
+The buildings, roads and surface layers use Overture 2026-12-16.0. Features are clipped, repaired, simplified within 20 cm and rounded to centimetres. Only exterior rings are retained, so courtyards and islands can be filled. Building outlines under 9 m² are dropped. Height flags distinguish a source height in metres (`source`, potentially estimated), floor count times three metres (`levels`) and deterministic height guesses keyed by building ID and footprint area (`prior`). Road widths are inferred by class. Grade separation is omitted. Names come from the mapped features. Labels for polygons use an interior point and roads use a representative point. Names can be missing or repeated in source data.
+
+## Crop audit
+
+The 16.78 km² area contains 27,154 retained exterior building rings from 27,153 source IDs. A clipped multipart feature can produce several rings. The source counts by ring are 20,274 OpenStreetMap, 5,096 Google Open Buildings and 1,784 Microsoft ML Buildings. Heights include 11 source heights, 219 floor-based estimates and 26,924 seeded estimates (99.15%). There are 6,370 road and path segments totalling 480.4 km of centreline, counting both sides of divided roads where mapped, 107 green-space polygons, 69 water polygons including pools, 133 mapped trees and 727 unique names. The filtered elevation grid spans 872.58–912.58 m.
+
+Three of the 64 grid cells contain no building centroids. These are near the north-eastern lake and eastern edge. No invented blocks fill empty areas. The 274,717 m² Agara Lake exterior surrounds the label point at approximately 12.92017° N, 77.64182° E. The HSR Layout BDA Complex label sits southwest of it at 12.91374° N, 77.63746° E. These are checks against the pinned input, with no independent imagery match or 200-building calibration. No independent roof, road or height survey was performed. These data are for visual exploration only.
+
+## Attribution
+
+Map data © OpenStreetMap contributors and Overture Maps Foundation, accessed 18 December 2026. The Overture-derived [district](../public/atlas/data.json), [street network](../public/atlas/life.json) and [rail alignment](../public/atlas/metro.json) are offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [OpenStreetMap copyright](https://www.openstreetmap.org/copyright) and [Overture attribution](https://docs.overturemaps.org/attribution/). Building sources include [Google Open Buildings](https://sites.research.google/gr/open-buildings/) ([Sirko et al., 2021](https://arxiv.org/abs/2107.12283)) and [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints).
+
+The separate ground array was produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA, all rights reserved. Review redistribution and Indian geospatial requirements before public release.

@@ -23,18 +23,22 @@ def fetch(url, span=None):
     return subprocess.check_output([*cmd, url])
 
 
-def intersects(bounds):
+HSR = (77.62, 12.895, 77.66, 12.935)
+
+
+def intersects(bounds, area=HSR):
     west, south, east, north = bounds
-    return west < 77.66 and east > 77.62 and north > 12.895 and south < 12.935
+    left, bottom, right, top = area
+    return west < right and east > left and north > bottom and south < top
 
 
-def download_footer(item):
+def download_footer(item, cache=CACHE):
     asset = json.loads(fetch(item["href"]))["assets"]["aws"]
     url = asset["href"]
     filename = url.split("/")[-1]
     if not re.fullmatch(r"part-[a-z0-9-]+\.zstd\.parquet", filename):
         raise ValueError("Unexpected Parquet filename")
-    path = CACHE / filename
+    path = cache / filename
     if not path.exists():
         data = fetch(url, "-262144")
         size = struct.unpack("<I", data[-8:-4])[0] + 8
@@ -48,6 +52,7 @@ def download_footer(item):
             f.write(data)
     path.with_suffix(".url").write_text(url)
     print(path.name, flush=True)
+    return path
 
 
 def catalogue(layer):
@@ -58,14 +63,14 @@ def catalogue(layer):
             download_footer(link)
 
 
-def spans(metadata, columns):
+def spans(metadata, columns, area=HSR):
     names = [metadata.schema.column(i).path for i in range(metadata.num_columns)]
     for i in range(metadata.num_row_groups):
         group = metadata.row_group(i)
         def extent(name):
             return group.column(names.index("bbox." + name)).statistics
         if not intersects([extent("xmin").min, extent("ymin").min,
-                           extent("xmax").max, extent("ymax").max]):
+                           extent("xmax").max, extent("ymax").max], area):
             continue
         for j, name in enumerate(names):
             if name.split(".")[0] not in columns:
@@ -75,19 +80,19 @@ def spans(metadata, columns):
             yield i, start, start + c.total_compressed_size
 
 
-def select(path):
+def select(path, *, area=HSR, fields=None, output=None):
     import pyarrow.parquet as pq
     import pyarrow.compute as pc
     url = path.with_suffix(".url").read_text()
     layer = url.split("type=")[1].split("/")[0]
-    out = CACHE / (layer + "-" + path.stem + ".subset")
+    out = output or CACHE / (layer + "-" + path.stem + ".subset")
     if out.exists():
         return
     source = pq.ParquetFile(path)
-    columns = ["geometry", "bbox", "names", "class", "subtype"]
+    columns = list(fields) if fields else ["geometry", "bbox", "names", "class", "subtype"]
     if layer == "building":
         columns += ["id", "height", "num_floors", "sources"]
-    chunks = list(spans(source.metadata, columns))
+    chunks = list(spans(source.metadata, columns, area))
     print(layer, len(chunks), sum(b-a for _, a,b in chunks), flush=True)
     if not chunks:
         return
@@ -110,10 +115,11 @@ def select(path):
             flag.touch()
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(download, parts))
-    table = source.read_row_groups(sorted(set(i for i,_,_ in chunks)), columns=columns)
+    table = pq.ParquetFile(path).read_row_groups(sorted(set(i for i,_,_ in chunks)), columns=columns)
     box = table["bbox"].combine_chunks()
-    subset = table.filter(pc.and_(pc.and_(pc.less(box.field("xmin"),77.66),pc.greater(box.field("xmax"),77.62)),
-                                  pc.and_(pc.less(box.field("ymin"),12.935),pc.greater(box.field("ymax"),12.895))))
+    left, bottom, right, top = area
+    subset = table.filter(pc.and_(pc.and_(pc.less(box.field("xmin"),right),pc.greater(box.field("xmax"),left)),
+                                  pc.and_(pc.less(box.field("ymin"),top),pc.greater(box.field("ymax"),bottom))))
     temp = out.with_suffix(".partial")
     pq.write_table(subset, temp)
     temp.replace(out)

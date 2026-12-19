@@ -88,11 +88,39 @@ export function Panel({ title }: { title: string }) {
             </a>
           </p>
           <p>
+            Place discovery uses Overture Places, including Meta, Microsoft,
+            DAC, Uberall, PinMeTo and OpenTravel ({" "}
+            <a
+              className="text-sun underline"
+              href="/atlas/places/CDLA-Permissive-2.0.txt"
+            >
+              CDLA Permissive 2.0
+            </a>
+            ), AllThePlaces (CC0) and{" "}
+            <a className="text-sun underline" href="/atlas/places/NOTICE.txt">
+              Foursquare OS Places
+            </a>{" "}
+            (
+            <a
+              className="text-sun underline"
+              href="/atlas/places/apache-2.0.txt"
+            >
+              Apache 2.0
+            </a>
+            ). Records are filtered, normalized and linked to the district.
+          </p>
+          <p>
             Building outlines and roads come from mapped data. Most heights,
             façades, rooftop details, street widths, trees, railings, parked
             vehicles and other fixtures are inferred. Street activity, transit
             schedules and shop hours are simulated.
           </p>
+          <a
+            className="text-sun underline"
+            href="https://github.com/subho004/atlas/tree/main/data"
+          >
+            Place release and source terms
+          </a>
           <a className="text-sun underline" href="/atlas/data.json" download>
             Download district database
           </a>

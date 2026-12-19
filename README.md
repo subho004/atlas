@@ -1,40 +1,134 @@
-# Atlas
+<h1 align="center">Atlas</h1>
 
-Explore a 4.096 km square centred on HSR Layout, Bengaluru, from the air or on foot. This is a local visual reconstruction for exploration. Building footprints, roads and lakes come from geographical data. Most heights and street-level details are estimates.
+<p align="center">
+  <strong>Explore HSR Layout, Bengaluru in 3D from your browser.</strong><br>
+  Fly over Agara Lake, walk down 19th Main or hail an auto and follow the traffic.
+</p>
 
-## Run locally
+<p align="center">
+  <a href="https://github.com/subho004/atlas/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/subho004/atlas?style=flat-square&amp;color=e3b341"></a>
+  <a href="https://github.com/subho004/atlas/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/subho004/atlas?style=flat-square&amp;color=00897b"></a>
+  <a href="https://github.com/subho004/atlas/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/subho004/atlas?style=flat-square&amp;color=3674b5"></a>
+</p>
 
-Use Node 24 and pnpm 11.20.0 with a WebGL 2 browser.
+<p align="center">
+  <a href="package.json"><img alt="Node.js 24" src="https://img.shields.io/badge/Node.js-24-43853d?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white"></a>
+  <a href="package.json"><img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-111111?style=flat-square&amp;logo=nextdotjs"></a>
+  <a href="tsconfig.json"><img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&amp;logo=typescript&amp;logoColor=white"></a>
+  <a href="docs/runtime.md"><img alt="CesiumJS and WebGL 2" src="https://img.shields.io/badge/CesiumJS-WebGL_2-156c80?style=flat-square&amp;logo=cesium&amp;logoColor=white"></a>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#first-trip">First trip</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="docs/expanded_mission_catalogue.md">Missions</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+![Aerial view of HSR Layout in Atlas](docs/visuals/after-fly.jpg)
+
+## What you can explore
+
+- **A 4.096 km × 4.096 km district.** Fly down to street level, inspect a rooftop, follow a lakeside path or swim to shore. Roads, footprints and lakes come from geographic data. Most building heights, street details and lake depths are estimates.
+- **Bengaluru place search.** Look up a shop, address or street. Fly to results inside the district. Places beyond the 3D boundary include coordinates and a map link.
+- **A changing neighbourhood.** Compare rush hour with a quiet night, watch the Yellow Line or replay the same street with a different population density.
+- **155 optional missions.** Open the [field guide](docs/expanded_mission_catalogue.md) for objectives, hints and badges. Progress lasts for the current tab session.
+
+## Quick start
+
+Use **Node.js 24**, **pnpm 11.20.0** and a browser with **WebGL 2**. The HSR district and Bengaluru place data are included. You can explore without API keys, Python or a separate database service.
 
 ```sh
+git clone https://github.com/subho004/atlas.git
+cd atlas
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [Atlas](http://localhost:3000). For a production run use `pnpm build && pnpm start`. The site includes the HSR release. Dev and build stage the installed Cesium distribution under the ignored `public/cesium/` directory. Dev, build and tests also stage a local SQLite index under `.atlas/` from the included [Bengaluru place release](data/README.md). Allow about 260 MiB for the index. No API keys, Python or separate database service are required to explore. Next fetches Geist during the build.
+Open **[localhost:3000](http://localhost:3000)**. If that port is busy, run `pnpm dev --port 3130` and open [localhost:3130](http://localhost:3130). Press `Ctrl+C` to stop.
 
-## Explore
+<details>
+<summary>Production build and local storage</summary>
+
+```sh
+pnpm build
+pnpm start --port 3130
+```
+
+Development and production builds copy Cesium into `public/cesium/`. Development, builds and tests also prepare a SQLite index from the [Bengaluru place release](data/README.md). Allow about 260 MiB under `.atlas/` for the index. Next.js fetches Geist during the build.
+
+</details>
+
+## First trip
+
+1. Press **M** and choose **19th Main Road**. Use **V** to switch to walking if you're in flight.
+2. Approach an auto-rickshaw and press **J** to board. Choose a destination from the map or search. The driver follows the road network through traffic.
+3. Press **I** and tune the FM dial. Frequencies without an approved live feed play labelled Atlas originals. No USB receiver is needed for the music.
+4. Press **J** to step out, then **N** and choose **Nearby** to find a mission within 750 m.
+
+## Controls
+
+| Action                                     | Keys                     |
+| ------------------------------------------ | ------------------------ |
+| Move, look, sprint                         | `W A S D`, drag, `Shift` |
+| Switch walk / fly, change camera           | `V`, `B`                 |
+| Descend / climb, select flight level       | `Q` / `E`, `1`–`4`       |
+| Jump, crouch, toggle mouse lock            | `Space`, `C`, `F`        |
+| Board / exit, accelerate / brake           | `J`, `W` / `S`           |
+| Map, missions, environment, settings       | `M`, `N`, `T`, `P`       |
+| Radio, play / pause, previous / next       | `I`, `K`, `[` / `]`      |
+| Centre view, hide interface, show controls | `R`, `H`, `?`            |
+
+<details>
+<summary>Map, flight, walking and swimming</summary>
 
 - **HSR Layout** (M) opens [place discovery](docs/place_search_implementation.md). Search Bengaluru businesses, addresses or streets, filter by map area or choose **Find on map** to browse within 500 m. Use the arrow keys and Enter to visit. Results outside the HSR scene include coordinates and a map link. **Surprise me** chooses a local tour.
 - **Fly** uses WASD, Shift for speed, Q/E for down/up, drag to look, right-drag to pan and wheel or pinch for altitude. Tap a roof to inspect its height source. Use the compass to face north.
 - **Flight camera** (B) switches between first person and the Kestrel pilot. Right-drag in third person to orbit. Move forward or drag normally to return behind the pilot. Select the height readout or press 1–4 to fly to 15, 60, 245 or 700 m above terrain. Release climb or descent to hover. G toggles a gravity drop. Apply thrust to recover. Roof and terrain clearance take priority over the selected level.
 - **Walk** lands on a nearby clear road or path. Drag to look, or double-click to lock the mouse and press Escape to release. Use the joystick on touchscreens. Press B or tap the camera to follow the hiker. Right-drag to orbit. Buildings, railings, lamp posts and tree trunks block movement. Use Shift to sprint, Space to jump, C to crouch and F to toggle mouse lock. Try Agara Lake Trail and ITI Layout Lake for shoreline railings and seating, or 19th Main Road for crossings and parked cars. Street furniture and vehicles are inferred.
-- **Radio** (I) opens the [player and FM guide](docs/radio_implementation.md). Use K to play or pause and [ or ] to change stations. The FM dial supports a compatible USB RTL-SDR receiver, personal stream mappings and an optional one-time location match. No hardware is needed for the bundled music.
+- **Agara Lake · swim** in the map starts you in waist-deep flotation with the walking camera behind you. Hold W to approach shore, wade and step out. Wind adds drift and the swimmer leaves ripples. Lake depths are estimated.
+
+</details>
+
+<details>
+<summary>Rides, radio and street life</summary>
+
 - **Ride** (J) boards a nearby car or auto in Walk. The vehicle follows traffic. Use W/S to adjust speed and brake, B to change view and J to exit. The radio follows the departing vehicle until you take it with you or it goes out of range.
+- **Radio** supports personal stream mappings, an optional one-time location match and over-the-air reception with a compatible USB RTL-SDR receiver. See the [player and FM guide](docs/radio_implementation.md).
 - **Street life** in Environment controls the population, from off through 180%. Choose a day profile. Set a date and time, stand still and select Replay to restart that local population. Calendar follows the date in Bengaluru. Holiday is a manual override. The counts include nearby streets outside the camera view.
 - **Outer Ring Road · buses** and **19th Main Road** show weekday commuter traffic at 08:35. Try **Auto-rickshaw route** for a quieter lane, **Service Road · crossing** for a junction, **Swabhiman Park** for walkers, and **19th Main · cafés** at dusk. Use **27th Main · shopfronts** to compare open and shuttered shops. **Yellow Line · viaduct** frames the train in either view during operating hours. See the [simulation guide and captures](docs/living_city.md).
-- **Agara Lake · swim** in the map starts you in waist-deep flotation with the walking camera behind you. Hold W to approach shore, wade and step out. Wind adds drift and the swimmer leaves ripples. Lake depths are estimated.
+
+</details>
+
+<details>
+<summary>Settings, sunlight and performance</summary>
+
 - **Settings** (P) saves walking speed, flight speed, sprint multiplier, look sensitivity, vertical inversion, walking field of view, crosshair, minimap and FPS preferences locally. Press ? for the control list, V to switch modes, M for the map, T for weather, R to centre or H to hide and restore the interface.
 - **Environment** starts at the browser's current instant displayed in Bengaluru time. Date and time edits freeze the clock. Season presets change wind and weather independently of the astronomical date. Try June 21 at 12:22 IST, then December 21. The sun changes sides at noon. The quality control reports FPS, frame time, visible tiles and triangles, estimated texture bytes, cache memory and resolution scale.
-- **Sources** lists credits and offers the derived district database. See [provenance](docs/data.md), [mesh generation](docs/mesh.md) and [runtime and verification](docs/runtime.md).
 
-## Check
+</details>
+
+## Contributing
+
+[Report a bug](https://github.com/subho004/atlas/issues/new) with the location, camera mode, simulated time, browser and steps to reproduce it. For rendering issues, include a screenshot and your graphics settings.
+
+For a code change, fork the repository, create a branch and open a focused pull request. Start with the [repository map](.github/REPO_MAP.md) and [engineering guide](.github/copilot-instructions.md). Include the checks you ran and matching before-and-after views for visual changes.
+
+### Local checks
 
 ```sh
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
 pnpm audit --prod
 pnpm build && pnpm start
-# In another terminal, with agent-browser installed
+```
+
+<details>
+<summary>Browser checks and simulation soak test</summary>
+
+With Atlas running on port 3000 and `agent-browser` installed, open a second terminal. Set `ATLAS_URL` to target another instance.
+
+```sh
 pnpm test:e2e
 ATLAS_URL=http://localhost:3000 sh e2e/radio.sh /tmp/atlas-radio-run
 ATLAS_URL=http://localhost:3000 sh e2e/visual.sh /tmp/atlas-capture
@@ -42,6 +136,16 @@ ATLAS_URL=http://localhost:3000 sh e2e/living.sh /tmp/atlas-life
 ATLAS_SOAK=1 pnpm exec vitest run src/features/atlas/engine/living/flow.test.ts --reporter verbose
 ```
 
-Set `ATLAS_URL` for a different running instance. Pipeline checks are in [the rebuild guide](docs/data.md). See the [repository map](.github/REPO_MAP.md) and [engineering guide](.github/copilot-instructions.md).
+</details>
 
-[Before and after](docs/visuals/index.html) · [Measurements](docs/implementation_progress.md) · [Roadmap](docs/implementation_roadmap.md)
+## Documentation
+
+| Topic            | Guides                                                                                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| World generation | [Data and rebuild checks](docs/data.md) · [Mesh generation](docs/mesh.md) · [Runtime](docs/runtime.md)                                               |
+| Exploration      | [Place search](docs/place_search_implementation.md) · [Living city](docs/living_city.md) · [Mission field guide](docs/expanded_mission_catalogue.md) |
+| Project progress | [Roadmap](docs/implementation_roadmap.md) · [Measurements](docs/implementation_progress.md) · [Visual comparisons](docs/visuals/index.html)          |
+
+## Data and credits
+
+Open **Sources** in Atlas for credits and the derived district database. See [map provenance](docs/data.md) and the [radio licensing matrix](docs/radio_licensing_matrix.md) for source-specific permissions and restrictions.

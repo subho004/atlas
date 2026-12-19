@@ -1,0 +1,317 @@
+import { z } from "zod";
+import {
+  authorised,
+  channels,
+  city,
+  personal,
+  streamUrl,
+  type Selection,
+  type Approved,
+} from "./catalogue";
+import { createPlayback, type PlaybackStatus } from "./playback";
+import { useAtlas } from "../store";
+
+const key = "atlas.radio.v1";
+const level = z.number().min(0).max(1);
+const prefsSchema = z.object({
+  volume: level,
+  ambient: level,
+  muted: z.boolean(),
+  favourites: z.array(z.string()).max(100),
+  last: z.string(),
+});
+type Preferences = z.infer<typeof prefsSchema>;
+const defaults: Preferences = {
+  volume: 0.45,
+  ambient: 0.26,
+  muted: false,
+  favourites: [],
+  last: channels[0]?.id ?? "",
+};
+function read() {
+  try {
+    const result = prefsSchema.safeParse(
+      JSON.parse(localStorage.getItem(key) ?? "null"),
+    );
+    if (result.success) {
+      const saved = result.data;
+      return {
+        ...saved,
+        favourites: saved.favourites.filter((id) =>
+          channels.some((a) => a.id === id),
+        ),
+      };
+    }
+  } catch {
+    /* Storage can be unavailable in a private tab. */
+  }
+  return defaults;
+}
+
+type State = Preferences & {
+  stations: Approved[];
+  current?: Selection;
+  status: PlaybackStatus;
+  message?: string;
+  cityOn: boolean;
+  cityError: boolean;
+};
+const initial: State = {
+  ...defaults,
+  stations: [],
+  status: "off",
+  cityOn: false,
+  cityError: false,
+};
+type World = ReturnType<typeof useAtlas.getState>;
+
+export function position(
+  world: Pick<World, "ride" | "heading" | "x" | "y" | "altitude" | "walk">,
+) {
+  const source = world.ride?.source;
+  const cabin = !!world.ride?.riding;
+  if (!source || cabin) return { distance: 0, pan: 0, cabin };
+  const dx = source.x - world.x,
+    dy = source.y - world.y;
+  const distance = Math.hypot(dx, dy, world.walk ? 0 : world.altitude);
+  const heading = (world.heading * Math.PI) / 180;
+  const pan =
+    (dx * Math.cos(heading) - dy * Math.sin(heading)) / Math.max(1, distance);
+  return { distance, pan, cabin };
+}
+export const active = (status: PlaybackStatus) =>
+  status === "playing" || status === "buffering" || status === "loading";
+
+export function createReceiver() {
+  let state = initial;
+  const listeners = new Set<() => void>();
+  let engine: ReturnType<typeof createPlayback> | undefined;
+  let focus: BroadcastChannel | undefined;
+  let expiry: number | undefined;
+  let attached: number | undefined;
+  function patch(change: Partial<State>) {
+    state = { ...state, ...change };
+    listeners.forEach((fn) => fn());
+  }
+  function mix(world: World) {
+    if (!engine) return;
+    const location = position(world);
+    const ride = world.ride;
+    if (attached !== undefined && (!ride?.source || location.distance >= 42)) {
+      attached = undefined;
+      if (active(state.status)) engine.pause();
+    }
+    if (
+      ride?.source &&
+      !ride.riding &&
+      (location.distance >= 42 || !active(state.status))
+    ) {
+      portable();
+      return;
+    }
+    attached = ride?.source?.id;
+    engine.mix({
+      ...location,
+      volume: state.volume,
+      muted: state.muted,
+      ambient: state.ambient,
+      wind: world.wind / 18,
+      rain: world.weather === "Rain",
+    });
+  }
+  function save(change: Partial<Preferences>) {
+    patch(change);
+    mix(useAtlas.getState());
+    try {
+      localStorage.setItem(key, JSON.stringify(prefsSchema.parse(state)));
+    } catch {
+      /* Keep tab-local controls available. */
+    }
+  }
+  function releaseFile() {
+    if (state.current?.provider === "file")
+      URL.revokeObjectURL(state.current.url);
+  }
+  function away() {
+    engine?.pause();
+    engine?.ambience(false);
+    if (state.cityOn) patch({ cityOn: false });
+  }
+  function connect() {
+    patch(read());
+    refresh();
+    engine = createPlayback(
+      (status, message) => patch({ status, message }),
+      () => patch({ cityOn: false, cityError: true }),
+    );
+    mix(useAtlas.getState());
+    const unsubscribe = useAtlas.subscribe(mix);
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        focus = new BroadcastChannel("atlas.audio");
+        focus.onmessage = (e) => {
+          if (e.data === "play") away();
+        };
+      }
+    } catch {
+      /* Cross-tab messaging can be blocked in private contexts. */
+    }
+    function hide() {
+      if (document.hidden) away();
+      else refresh();
+    }
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", away);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", away);
+      unsubscribe();
+      focus?.close();
+      focus = undefined;
+      window.clearTimeout(expiry);
+      engine?.dispose();
+      engine = undefined;
+      releaseFile();
+      state = initial;
+    };
+  }
+  function portable() {
+    attached = undefined;
+    useAtlas.getState().ride?.release();
+  }
+  function stop() {
+    engine?.stop();
+    releaseFile();
+    if (state.current && personal(state.current))
+      patch({
+        current:
+          state.stations.find((a) => a.id === state.last) ?? state.stations[0],
+      });
+    portable();
+  }
+  function refresh() {
+    window.clearTimeout(expiry);
+    const now = Date.now();
+    const stations = channels.filter((a) => authorised(a, now));
+    const next = Math.min(
+      ...stations.map((a) =>
+        a.expiresAt ? Date.parse(a.expiresAt) : Infinity,
+      ),
+    );
+    if (Number.isFinite(next))
+      expiry = window.setTimeout(refresh, Math.min(next - now, 2_000_000_000));
+    const current = state.current;
+    patch({ stations });
+    if (current && (personal(current) || stations.includes(current))) return;
+    if (current) stop();
+    patch({
+      current: stations.find((a) => a.id === state.last) ?? stations[0],
+      ...(current
+        ? {
+            status: "error",
+            message: "This permission has expired. Choose another station.",
+          }
+        : {}),
+    });
+  }
+  function tune(item: Selection) {
+    if (
+      !personal(item) &&
+      (!state.stations.includes(item) || !authorised(item, Date.now()))
+    )
+      return refresh();
+    if (state.current !== item) releaseFile();
+    if (position(useAtlas.getState()).distance >= 42) portable();
+    patch({ current: item });
+    if (!personal(item)) save({ last: item.id });
+    focus?.postMessage("play");
+    if (personal(item))
+      engine?.play({ url: item.url, live: item.provider === "custom" });
+    else if (item.asset)
+      engine?.play({ url: item.asset, live: item.kind === "live" });
+  }
+  function toggle() {
+    const item = state.current;
+    if (!item) return;
+    if (active(state.status)) engine?.pause();
+    else if (state.status === "paused") {
+      if (!personal(item) && !authorised(item, Date.now())) return refresh();
+      if (position(useAtlas.getState()).distance >= 42) portable();
+      focus?.postMessage("play");
+      engine?.resume();
+    } else tune(item);
+  }
+  function step(direction: number) {
+    const channels = state.stations.filter((a) => authorised(a, Date.now()));
+    if (!channels.length) return refresh();
+    const i = channels.findIndex((a) => a === state.current);
+    tune(
+      channels[
+        i < 0
+          ? direction > 0
+            ? 0
+            : channels.length - 1
+          : (i + channels.length + direction) % channels.length
+      ],
+    );
+  }
+  function custom(value: string | File) {
+    if (typeof value === "string") {
+      const url = streamUrl(value);
+      if (!url)
+        return "Enter a direct, public HTTPS audio URL without login credentials.";
+      tune({ provider: "custom", title: new URL(url).hostname, url });
+    } else {
+      if (
+        !value.size ||
+        !/^audio\/(mpeg|mp3|mp4|x-m4a|ogg|wav|x-wav|aac|flac|webm|opus)$/i.test(
+          value.type,
+        )
+      )
+        return "Choose a non-empty audio file supported by this browser.";
+      tune({
+        provider: "file",
+        title: value.name,
+        url: URL.createObjectURL(value),
+      });
+    }
+  }
+  function ambience() {
+    if (!city || !authorised(city, Date.now())) return;
+    const next = !state.cityOn;
+    patch({ cityOn: next, cityError: false });
+    if (next) focus?.postMessage("play");
+    engine?.ambience(next);
+  }
+  function favourite(id: string) {
+    if (!state.stations.some((a) => a.id === id)) return;
+    const list = state.favourites;
+    save({
+      favourites: list.includes(id)
+        ? list.filter((s) => s !== id)
+        : [...list, id],
+    });
+  }
+  return {
+    connect,
+    stop,
+    toggle,
+    step,
+    custom,
+    ambience,
+    portable,
+    favourite,
+    save,
+    select: (item: Approved) => tune(item),
+    snapshot: () => state,
+    server: () => initial,
+    subscribe: (fn: () => void) => {
+      listeners.add(fn);
+      return () => {
+        listeners.delete(fn);
+      };
+    },
+  };
+}
+export type Receiver = ReturnType<typeof createReceiver>;
+export type RadioState = State;

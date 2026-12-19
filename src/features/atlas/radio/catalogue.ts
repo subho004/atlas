@@ -149,9 +149,10 @@ export function filterChannels(
   search: string,
   favourites: string[],
   only: boolean,
+  stations: Approved[] = channels,
 ) {
   const terms = search.trim().toLowerCase().split(/\s+/);
-  return channels.filter((a) => {
+  return stations.filter((a) => {
     const haystack = [
       a.station,
       a.artist,

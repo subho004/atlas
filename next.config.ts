@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:",
+              "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob: https:",
           },
           { key: "Strict-Transport-Security", value: "max-age=31536000" },
           { key: "X-Content-Type-Options", value: "nosniff" },

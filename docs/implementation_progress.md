@@ -4,6 +4,30 @@
 
 Open the HTML locally in a browser. Drag the divider or focus the slider and use the arrow keys. These are JPEG copies of actual agent-browser screenshots. The saved camera presets are repeatable. Wind, swimming displacement, asset arrival and adaptive resolution can vary. Additional views show the [shop](visuals/after-market.jpg), [rickshaw](visuals/after-yield.jpg), [tablet](visuals/after-tablet.jpg) and [phone](visuals/after-mobile.jpg).
 
+## Bengaluru vehicle variety
+
+19 December 2026 · [Matched Walk comparison](visuals/living/fleet-comparison.jpg) · [Six street views](visuals/living/fleet.jpg) · [Trip and model selection](living_city.md#bengaluru-street-fleet)
+
+The [regression sample](../src/features/atlas/engine/living/variety.test.ts) covers the same thirteen HSR place and time combinations before and after. It moved from 18 to 34 distinct vehicle bodies. The new sample has 727 two-wheelers across ten profiles in 988 observations. A wider check at eight Walk cameras, every 15 minutes from 08:35 IST on 18 December for 24 hours with the Weekday profile, observed 34,928 vehicles across 38 models. The 07:15 school approach at district coordinates (−199.01, −293.04) supplied the final school-bus profile. No initial lane-width or first-turn violations were found. These counts describe the simulation.
+
+`sh e2e/realism.sh /tmp/atlas-fleet-stills fleet` ran seven isolated Chromium Walk replays with agent-browser on a production build. The 39 screenshots include 32 fixed-tick views and seven initial frames. Network logs show 29 different vehicle GLBs across the visits. The following short 1440 × 864 samples used automatic quality before the replay clock and 45° camera zoom. The frame sampler counts WebGL submissions. Heap figures are after explicit garbage collection in the test browser.
+
+| Place and time (IST)      | FPS | p95 frame time | Calls | JS heap |
+| ------------------------- | --: | -------------: | ----: | ------: |
+| Outer Ring Road 08:35     |  60 |        16.7 ms |   199 | 134 MiB |
+| Service Road 12:30        |  60 |        16.7 ms |   172 | 127 MiB |
+| Service Road 17:35        |  60 |        16.8 ms |   250 | 128 MiB |
+| Service Road 13:35        |  60 |        16.7 ms |   164 | 129 MiB |
+| Auto-rickshaw route 07:35 |  60 |        16.7 ms |   291 | 130 MiB |
+| Outer Ring Road 15:05     |  60 |        16.8 ms |   185 | 129 MiB |
+| 17th Cross Road 07:50     |  60 |        16.7 ms |   461 | 127 MiB |
+
+With two other 3D tabs running, the first three samples had dropped to 39–42 FPS. With one active tab, Fly measured 60 FPS and 110 median submissions at 270 m. The 103 m descent and night views also reached 60 FPS. The 820 × 1180 tablet and 390 × 844 phone checks used the same desktop Chromium renderer. Night Walk at 1280 × 760 reached 57 FPS. No console, resource or WebGL errors appeared on these runs. These samples do not establish sustained performance on physical phones.
+
+The 3,164 parked vehicles keep their collision rectangles. The new profiles reduce geometry from 8,634,280 to 8,338,952 triangles across the near layer but increase compressed tiles by 4,347,164 bytes across the district. The view baker checks all 507 cells. An independent pixel check found front and rear light masks on all 39 bodies and no lamp centres below ground in any of the 468 street projections. The auto-rickshaw viewpoint moved 3.92 m along the same verge to clear a pole.
+
+The first 10-minute rainy rush run on 19th Main failed the motion threshold. The generator was adding new vehicles to queues. Deferring spawns on backed-up approaches raised the share of nearby vehicle samples moving faster than 0.2 m/s from 44.4% to 55.7%. The longest observed wait there fell from 32.3 to 28.1 seconds. Lower arrival counts contribute to the improvement. The [flow suite](../src/features/atlas/engine/living/flow.test.ts) passed all eight Walk viewpoints at 08:35, 11:59 and rainy 18:15 with `ATLAS_WALK_VIEWS=1 ATLAS_SOAK=1`. Across 24 ten-minute simulations the lowest moving fraction was 51.8%, longest observed wait was 44.8 seconds and peak pool count was 247. No overlap was detected at the five-second sampling interval. Agent-browser then revisited the rainy junction, Outer Ring Road and Service Road.
+
 ## Automatic Yellow Line service
 
 19 December 2026 · [Schedule and limits](living_city.md#yellow-line-timetable) · [Fly](visuals/living/rail.jpg) · [Walk](visuals/living/walk-rail.jpg) · [Phone board](visuals/living/departures.jpg)

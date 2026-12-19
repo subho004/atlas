@@ -1,5 +1,11 @@
 # Atlas technical decisions
 
+## Vehicle selection and distance
+
+[Trip purpose](../src/features/atlas/engine/living/schedule.ts) and [body shape](../src/features/atlas/engine/living/vehicle-model.ts) use independent seeded draws. Paint, axle pivots and lane clearance all follow the selected model. Both the reachability tables and the next-turn chooser must apply the tighter turning constraint above 5 m. Otherwise a relatively narrow pickup can commit to a road with only an impossible onward turn.
+
+At distance the [renderer](../src/features/atlas/engine/living/vehicle-batch.ts) selects the view from each actor toward the eye. It projects the roof onto the road plane when looking down steeply. At lower angles it draws the same vehicle in one of twelve directions. The [offline sheet](../pipeline/fleet-views.mjs) costs 866,452 bytes over the wire before any HTTP compression and 5.94 MiB for one uncompressed 1248 × 1248 RGBA texture level. It replaces repeated canvas allocation for categories, colours, angles and night variants. Shader inputs carry paint, jacket, brightness and brake state. The simulation retains its usual population and detailed model caps. A single batch serves the remaining moving vehicles. The GPU allocation including driver overhead was not measured.
+
 ## Evidence and boundaries
 
 The [reference log](visual_quality_tracker.md) distinguishes local photographic evidence from inference. Keep Overture outlines, identifiers, centre lines and height flags intact. Derive all added features in the existing east-north-up coordinate frame. Rebuilding the district must not require an additional online service. See [data and attribution](data.md) for licensing and uncertainties.

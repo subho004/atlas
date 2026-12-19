@@ -10,6 +10,12 @@ The target is a credible HSR walk, flight and return to the same street after ra
 
 A score is provisional for the named scope. Stronger results in one view do not certify the district.
 
+## Fleet follow-up
+
+1. Repeat the [seven Walk captures](living_city.md#bengaluru-street-fleet) on integrated graphics and a physical phone. Record the model-to-card transition in a low descending turn. Check long vehicles crossing the 30° view boundaries for visible snapping.
+2. Compare occupancy, model families and turning movements with timed HSR junction counts. The current seeded weights are illustrative. Keep measured values separate by road, hour and weather.
+3. Prioritise rider hands, saddle contact and reflective glass on street-parked cars in the next close inspection. Check compressed bytes and camera-distance cost alongside triangles.
+
 ## Yellow Line follow-up
 
 Validate the [estimated calls](living_city.md#yellow-line-timetable) against time-stamped departures at both local stations. Recheck the Saturday opening interval and holiday exceptions against the next operator release. Revisit the one-train-per-track budget if the district expands or service becomes more frequent than the time to clear a track.

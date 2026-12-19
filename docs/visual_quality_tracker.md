@@ -2,6 +2,16 @@
 
 [Compare cars and people in Walk](visuals/realism/index.html) · [Scoring criteria, references and results](realism_benchmark.md)
 
+## Bengaluru street fleet
+
+[Matched before and after, previous build on the left](visuals/living/fleet-comparison.jpg) · [Six current Walk frames](visuals/living/fleet.jpg) · [Replay settings and limitations](living_city.md#bengaluru-street-fleet)
+
+| Reference                                                                                                                                                                                                                                                                      | Earlier gap                                  | Current check                                                                                                               | Remaining gap                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [Bengaluru traffic photo](https://bangaloremirror.indiatimes.com/bangalore/cover-story/in-a-state-of-apathy/articleshow/120972111.cms) and [registration mix](https://timesofindia.indiatimes.com/city/bengaluru/1-2cr-vehicles-in-bluru-900-per-km/articleshow/129988726.cms) | Repeated frames, seat lines and fairings     | Service Road shows an exposed commuter frame at 12:30, a rounded step-through scooter at 13:35 and a full fairing at 17:35. | Hands and clothing folds remain simplified.                 |
+| [Tall hatchback](https://www.marutisuzuki.com/arena/wagon-r) and [family MPV](https://www.marutisuzuki.com/arena/ertiga)                                                                                                                                                       | Repeated cabin and kerbside silhouette       | 17th Cross shows a short crossover with a dark roof. Outer Ring Road shows distinct parked cars.                            | Parked glass lacks the moving fleet’s reflection treatment. |
+| [Electric bus service](https://www.deccanherald.com/india/karnataka/bengaluru/in-a-first-ac-e-buses-hit-bengaluru-roads-3352221) and [small goods carrier](https://smalltrucks.tatamotors.com/blogs/tata-ace-gold-petrol-cx-partner-new-beginnings)                            | Freight and buses shared distant rectangles. | Outer Ring Road shows roof equipment, a low bus floor and a separate drop-side cargo bed with crates.                       | Fleet liveries and duty assignments are illustrative.       |
+
 ## Couriers and commuters
 
 [Courier crops](visuals/realism/couriers.jpg) · [Office outfits](visuals/realism/commuters.jpg) · [Checks and limits](implementation_progress.md#delivery-work-and-office-outfits)

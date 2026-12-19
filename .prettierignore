@@ -1,0 +1,8 @@
+.next
+out
+build
+coverage
+pnpm-lock.yaml
+public
+node_modules/next/dist/docs
+pnpm-workspace.yaml

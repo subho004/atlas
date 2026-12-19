@@ -13,7 +13,6 @@ const frame: Frame = {
   heading: 0,
   walk: true,
   ms: Date.parse("2026-12-18T08:30:00+05:30"),
-  manual: true,
   profile: "Weekday",
   rain: false,
   density: 100,
@@ -298,4 +297,38 @@ it("keeps model demand finite through flights, crowds, rain, replay and departur
     sim.advance({ ...rush, replay: 1 }, 0).actors.map((a) => a.seed),
   ).toEqual(ids);
   expect(sim.advance({ ...rush, density: 0 }, 0.1).actors.length).toBe(0);
+});
+
+it("updates demand across clock windows without rewinding traffic or accelerating movement", () => {
+  const sim = simulation(network(crossing));
+  const start = { ...frame, x: 0, y: 0, density: 180 };
+  const first = sim.advance(start, 0.1);
+  const seeds = first.actors.map((a) => a.seed);
+  expect(seeds.length).toBeGreaterThan(0);
+  const jump = { ...start, ms: start.ms + 2 * 3600000 };
+  const next = sim.advance(jump, 0.1);
+  expect(next.plan.name).toBe("Midday");
+  expect(next.actors.map((a) => a.seed)).toEqual(seeds);
+  expect(next.seconds).toBeCloseTo(0.2);
+  expect(sim.advance({ ...jump, replay: 1 }, 0).seconds).toBe(0);
+});
+
+it("keeps the occupied car when changing the date into the monsoon", () => {
+  const sim = simulation(network(crossing));
+  const start = { ...frame, x: 0, y: 0, density: 180 };
+  const car = sim.advance(start, 0.1).actors.find((a) => a.motor);
+  if (!car) throw Error("Missing car");
+  const drive = { id: car.id, pedal: 0 };
+  const next = sim.advance(
+    {
+      ...start,
+      drive,
+      rain: true,
+      ms: Date.parse("2026-06-21T08:35:00+05:30"),
+    },
+    0.1,
+  );
+  expect(next.plan.rain).toBe(true);
+  expect(next.actors.some((a) => a.id === drive.id)).toBe(true);
+  expect(next.seconds).toBeCloseTo(0.2);
 });

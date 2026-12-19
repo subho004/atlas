@@ -11,6 +11,7 @@ import { lakeShader } from "./lake-shader";
 import { weatherDynamics, type WaterMotion } from "./weather-dynamics";
 
 export type Library = typeof import("cesium");
+type Settings = Conditions & { walk: boolean };
 
 function lake(
   C: Library,
@@ -96,7 +97,13 @@ export function environment(
   const shader = surfaces(C, frame);
   const sky = atmosphere(C, scene, material.uniforms.localUp);
   let sun = { elevation: 0, azimuth: 0, precise: false };
-  let previous = "",
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const nightSky = new C.Color(0.045, 0.075, 0.15);
+  const daySky = new C.Color(0.65, 0.79, 0.86);
+  const instant = new C.JulianDate();
+  const date = new Date(0);
+  let previous: Settings | undefined;
+  let previousTime = NaN,
     day = 0,
     cloud = 0;
   const dynamics = weatherDynamics();
@@ -107,11 +114,12 @@ export function environment(
   const camera = new C.Cartesian3();
   const contact = new C.Cartesian3();
   function sync(
-    state: Conditions & { walk: boolean },
+    state: Settings,
+    ms: number,
     dt: number,
     motion: WaterMotion & { feetZ: number },
   ) {
-    updateLighting(state);
+    updateLighting(state, ms);
     const fx = dynamics(
       dt,
       state.wind,
@@ -146,20 +154,19 @@ export function environment(
     }
     return sun;
   }
-  function updateLighting(state: Conditions & { walk: boolean }) {
-    const ms = state.time ?? state.now;
-    const id = [
-      ms,
-      state.weather,
-      state.water,
-      state.shadows,
-      state.walk,
-      state.wind,
-      state.quality,
-    ].join();
-    if (id === previous && sun.precise) return;
-    previous = id;
-    const instant = C.JulianDate.fromDate(new Date(ms));
+  function updateLighting(state: Settings, ms: number) {
+    const refresh =
+      !previous ||
+      previous.weather !== state.weather ||
+      previous.water !== state.water ||
+      previous.shadows !== state.shadows ||
+      previous.walk !== state.walk ||
+      previous.wind !== state.wind ||
+      previous.quality !== state.quality;
+    if (ms === previousTime && sun.precise && !refresh) return;
+    previousTime = ms;
+    date.setTime(ms);
+    C.JulianDate.fromDate(date, instant);
     widget.clock.currentTime = instant;
     sun = track(instant);
     const { elevation } = sun;
@@ -168,46 +175,41 @@ export function environment(
     cloud = profile.cover;
     const warm = profile.gold;
     material.uniforms.twilight = warm;
-    material.uniforms.traceRange =
-      state.quality === "Eco" ? 0 : state.walk ? 210 : 85;
-    material.uniforms.rainfall = state.weather === "Rain" ? 1 : 0;
     hour = (((ms / 3600000 + 5.5) % 24) + 24) % 24;
     shader.setUniform("u_hour", hour);
     shader.setUniform("u_warm", warm);
+    material.uniforms.direct = Math.max(0, Math.min(1, elevation / 4));
+    light.intensity = (0.22 + day * (2.55 - 0.88 * warm)) * (1 - cloud);
+    light.color.green = 1 - 0.34 * warm;
+    light.color.blue = 1 - 0.69 * warm;
+    shader.setUniform("u_night", 1 - day);
+    scene.shadowMap.enabled = state.shadows && elevation > 0 && cloud < 0.74;
+    material.uniforms.daylight = day;
+    material.uniforms.overcast = cloud;
+    C.Color.lerp(nightSky, daySky, day, scene.backgroundColor);
+    if (refresh) applySettings(state);
+  }
+  function applySettings(state: Settings) {
+    previous = state;
+    material.uniforms.traceRange =
+      state.quality === "Eco" ? 0 : state.walk ? 210 : 85;
+    material.uniforms.rainfall = state.weather === "Rain" ? 1 : 0;
     shader.setUniform("u_trace", state.quality === "Eco" ? 0 : 1);
     scene.shadowMap.maximumDistance = shadowDistance(state.walk, state.quality);
-    material.uniforms.direct = Math.max(0, Math.min(1, elevation / 4));
     scene.shadowMap.darkness = 0.48 + 0.35 * cloud;
     scene.shadowMap.softShadows = state.quality === "High";
-    light.intensity = (0.22 + day * (2.55 - 0.88 * warm)) * (1 - cloud);
-    light.color = new C.Color(1, 1 - 0.34 * warm, 1 - 0.69 * warm);
-    shader.setUniform("u_night", 1 - day);
-    shader.setUniform(
-      "u_wind",
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? 0
-        : state.wind * 1.3,
-    );
+    shader.setUniform("u_wind", reduced.matches ? 0 : state.wind * 1.3);
     shader.setUniform(
       "u_fog",
       0.00013 + cloud * 0.00062 + (state.weather === "Haze" ? 0.00046 : 0),
     );
 
-    scene.shadowMap.enabled = state.shadows && elevation > 0 && cloud < 0.74;
     scene.shadowMap.size = state.quality === "Eco" ? 1024 : 2048;
     water.show = state.water;
     material.uniforms.strength =
       0.09 +
       Math.sqrt(state.wind) * 0.115 +
       (state.weather === "Rain" ? 0.11 : 0);
-    material.uniforms.daylight = day;
-    material.uniforms.overcast = cloud;
-    scene.backgroundColor = C.Color.lerp(
-      new C.Color(0.045, 0.075, 0.15),
-      new C.Color(0.65, 0.79, 0.86),
-      day,
-      new C.Color(),
-    );
     if (scene.skyAtmosphere) {
       scene.atmosphere.dynamicLighting =
         C.DynamicAtmosphereLightingType.SUNLIGHT;

@@ -21,7 +21,6 @@ const base: Frame = {
   height: 1.7,
   walk: true,
   ms: Date.parse("2026-12-18T08:35:00+05:30"),
-  manual: true,
   profile: "Weekday",
   rain: false,
   density: 100,

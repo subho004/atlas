@@ -32,6 +32,20 @@ agent-browser wait --fn 'document.querySelector("[aria-label=\"Show controls\"]"
 check_repo
 button 'Show controls'
 button Environment
+agent-browser fill 'input[type=date]' 1970-01-01
+agent-browser fill 'input[type=time]' 05:30
+agent-browser wait --fn 'document.querySelector("button[aria-label=Environment]").textContent.includes("05:30")'
+agent-browser fill 'input[type=date]' 2026-03-20
+agent-browser fill 'input[type=time]' 06:15
+agent-browser wait --fn 'document.body.innerText.includes("Sun altitude -3°")'
+button '600×'
+agent-browser wait --fn 'Number(document.querySelector("[aria-label=\"Time of day\"]").value)>390 && document.querySelector("button[aria-label=Environment] .lucide-sun")!==null'
+button Pause
+agent-browser eval 'window.frozen=document.querySelector("input[type=time]").value'
+button Close
+button Environment
+agent-browser eval 'if (document.querySelector("input[type=time]").value!==window.frozen) throw Error("Sky clock moved while paused")'
+button 'Live time'
 agent-browser fill 'input[type=date]' 2026-12-22
 agent-browser fill 'input[type=time]' 12:18
 agent-browser wait --fn 'document.body.innerText.includes("Sun altitude 54° · 180° S")'

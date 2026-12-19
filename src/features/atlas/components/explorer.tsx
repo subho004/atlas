@@ -13,6 +13,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { ist } from "../climate";
+import { sunVisible } from "../engine/solar";
 import { patch, useAtlas, switchMode } from "../store";
 import { start } from "../engine/scene";
 import { Instruments } from "./instruments";
@@ -38,7 +39,7 @@ export function Explorer() {
     status,
     failed,
     now,
-    time,
+    clock,
     sun,
     panel,
     nav,
@@ -56,7 +57,7 @@ export function Explorer() {
       });
     }
   }, [ready]);
-  const DayIcon = sun > 0 ? Sun : Moon;
+  const DayIcon = sunVisible(sun) ? Sun : Moon;
   return (
     <main className="relative h-dvh w-full overflow-hidden">
       <Script
@@ -154,9 +155,11 @@ export function Explorer() {
               >
                 <DayIcon className="text-sun" size={16} />
                 <span className="tabular-nums max-[360px]:hidden">
-                  {now ? ist(time ?? now).slice(11) : "–"}
+                  {clock || now ? ist(now).slice(11) : "–"}
                 </span>
-                <span className="hidden text-mist sm:block">IST</span>
+                <span className="hidden text-mist sm:block">
+                  {clock && clock.rate > 1 ? clock.rate + "×" : "IST"}
+                </span>
               </button>
               <div className="mx-0.5 h-4 border-r border-white/15" />
               <button

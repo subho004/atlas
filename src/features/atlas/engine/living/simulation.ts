@@ -199,18 +199,18 @@ export function simulation(graph: Network) {
   }
   function advance(view: Frame, elapsed: number) {
     const key = [
-      view.manual ? view.ms : "live",
       view.profile,
-      view.rain,
       view.density,
       view.replay,
       view.height > 95,
     ].join("/");
-    const reset = key !== lastKey;
+    const rainChanged = plan?.rain !== view.rain;
+    const reset = key !== lastKey || (rainChanged && !view.drive);
     const resized = reduced !== (view.compact || view.eco);
     reduced = view.compact || view.eco;
     const window = Math.floor((view.ms + 19800000) / 900000);
-    if (!plan || reset || plan.window !== window) plan = schedule(view);
+    if (!plan || reset || rainChanged || plan.window !== window)
+      plan = schedule(view);
     if (reset) {
       ticks = carry = generation = 0;
       lastKey = key;

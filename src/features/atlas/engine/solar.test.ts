@@ -1,7 +1,7 @@
 // @vitest-environment node
 import * as C from "cesium";
 import { expect, it, vi } from "vitest";
-import { solarTracker, discLift, solarBearing } from "./solar";
+import { solarTracker, discLift, solarBearing, sunVisible } from "./solar";
 
 const frame = C.Transforms.eastNorthUpToFixedFrame(
   C.Cartesian3.fromDegrees(77.64, 12.915, 900),
@@ -43,4 +43,10 @@ it("rounds clockwise bearings across true north", () => {
   expect(solarBearing(359.9)).toBe("0° N");
   expect(solarBearing(117.35)).toBe("117° SE");
   expect(solarBearing(264.86)).toBe("265° W");
+});
+
+it("switches to the daytime icon once the upper limb clears the horizon", () => {
+  expect(sunVisible(-0.84)).toBe(false);
+  expect(sunVisible(-0.83)).toBe(true);
+  expect(sunVisible(-0.058)).toBe(true);
 });

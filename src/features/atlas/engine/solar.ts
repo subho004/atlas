@@ -1,6 +1,11 @@
 import type { JulianDate, Matrix4 } from "cesium";
 import type { Library } from "./environment";
 
+const refractionMinutes = 34;
+export const discRadius = 16 / 60;
+export const sunVisible = (elevation: number) =>
+  elevation > -(discRadius + refractionMinutes / 60);
+
 export function solarTracker(C: Library, toLocal: Matrix4) {
   const rotation = new C.Matrix3();
   const direction = new C.Cartesian3();
@@ -40,6 +45,6 @@ export function discLift(elevation: number) {
     h > 5
       ? cot * (58.1 - 0.07 * cot ** 2 + 0.000086 * cot ** 4)
       : 1735 + h * (-518.2 + h * (103.4 + h * (-12.79 + h * 0.711)));
-  const bend = (rad * Math.min(34 * 60, arcseconds)) / 3600;
+  const bend = (rad * Math.min(refractionMinutes * 60, arcseconds)) / 3600;
   return Math.sin(bend) / Math.cos(elevation * rad + bend);
 }

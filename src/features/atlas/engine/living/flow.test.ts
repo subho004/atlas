@@ -48,7 +48,6 @@ it.each(scenarios)(
         heading,
         height: 1.7,
         walk: true,
-        manual: true,
         ms: Date.parse(`2026-12-18T${time}:00+05:30`),
         profile: "Weekday",
         rain,

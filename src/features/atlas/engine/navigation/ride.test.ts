@@ -47,7 +47,6 @@ async function route(compact: boolean) {
       eco,
       replay,
       ms: Date.parse("2026-12-18T08:35:00+05:30"),
-      manual: true,
       profile: "Calendar",
       rain: false,
       density: 100,

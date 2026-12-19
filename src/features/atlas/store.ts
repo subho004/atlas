@@ -1,3 +1,4 @@
+import type { Clock } from "./clock";
 import { useShallow } from "zustand/react/shallow";
 import type { Telemetry } from "./engine/telemetry";
 import { defaults, savePreferences, type Preferences } from "./preferences";
@@ -8,7 +9,7 @@ import type { createNavigation } from "./engine/navigation";
 import type { Ride } from "./engine/navigation/ride";
 
 export type Conditions = {
-  time: number | null;
+  clock: Clock;
   now: number;
   season: Season;
   weather: Weather;
@@ -60,7 +61,7 @@ export const useAtlas = create<Atlas>(() => ({
   immersion: 0,
   switching: false,
   now: 0,
-  time: null,
+  clock: null,
   season: "Winter",
   weather: "Clear",
   wind: 3,
@@ -121,7 +122,7 @@ export function updatePreferences(values: Partial<Preferences>) {
 export function useConditions() {
   return useAtlas(
     useShallow((s) => ({
-      time: s.time,
+      clock: s.clock,
       now: s.now,
       sun: Math.round(s.sun),
       azimuth: s.azimuth,

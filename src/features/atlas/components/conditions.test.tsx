@@ -57,3 +57,34 @@ it("shows the solar altitude and compass direction for the rendered scene", () =
   render(<ConditionsPanel />);
   expect(screen.getByText("Sun altitude 54° · 180° S")).toBeVisible();
 });
+
+it("pauses a chosen time, plays from it and returns to live IST", async () => {
+  const user = userEvent.setup();
+  useAtlas.setState({ now: Date.parse("2026-12-18T07:00+05:30") });
+  render(<ConditionsPanel />);
+  const live = screen.getByRole("button", { name: "Live time" });
+  expect(live).toHaveAttribute("aria-pressed", "true");
+  await user.tripleClick(screen.getByLabelText("Time"));
+  await user.paste("07:01");
+  expect(screen.getByLabelText("Time")).toHaveValue("07:01");
+  const pause = screen.getByRole("button", { name: "Pause" });
+  expect(pause).toHaveAttribute("aria-pressed", "true");
+  expect(live).toHaveAttribute("aria-pressed", "false");
+  const faster = screen.getByRole("button", { name: "600×" });
+  await user.click(faster);
+  expect(faster).toHaveAttribute("aria-pressed", "true");
+  await user.click(pause);
+  expect(pause).toHaveAttribute("aria-pressed", "true");
+  await user.click(live);
+  expect(live).toHaveAttribute("aria-pressed", "true");
+});
+
+it("keeps street life running when confirming live time or changing speed", async () => {
+  const user = userEvent.setup();
+  render(<ConditionsPanel />);
+  const before = useAtlas.getState().replay;
+  await user.click(screen.getByRole("button", { name: "Live time" }));
+  await user.click(screen.getByRole("button", { name: "60×" }));
+  await user.click(screen.getByRole("button", { name: "Pause" }));
+  expect(useAtlas.getState().replay).toBe(before);
+});

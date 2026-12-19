@@ -1,3 +1,4 @@
+import { lastInstant } from "./clock";
 export const seasons = {
   Winter: { weather: "Clear", wind: 3 },
   Summer: { weather: "Haze", wind: 5 },
@@ -25,7 +26,7 @@ export function changeTime(local: string) {
   const ms = Date.parse(local + "+05:30");
   return Number.isFinite(ms) &&
     ms >= Date.UTC(1900, 0, 1) - 19800000 &&
-    ms < Date.UTC(2101, 0, 1) - 19800000
+    ms <= lastInstant
     ? ms
     : undefined;
 }

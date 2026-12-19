@@ -23,7 +23,6 @@ export type Frame = Point & {
   camera?: Point;
   footBlocked?: (x: number, y: number, radius: number) => boolean;
   ms: number;
-  manual: boolean;
   profile: Profile;
   rain: boolean;
   density: number;

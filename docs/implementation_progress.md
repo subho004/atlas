@@ -4,6 +4,18 @@
 
 Open the HTML locally in a browser. Drag the divider or focus the slider and use the arrow keys. These are JPEG copies of actual agent-browser screenshots. The saved camera presets are repeatable. Wind, swimming displacement, asset arrival and adaptive resolution can vary. Additional views show the [shop](visuals/after-market.jpg), [rickshaw](visuals/after-yield.jpg), [tablet](visuals/after-tablet.jpg) and [phone](visuals/after-mobile.jpg).
 
+## Sun path and time controls
+
+19 December 2026 · [Sunrise recording](visuals/realism/sunrise.mp4) · [Rooftop shadow comparison](visuals/realism/shadows.jpg) · [Clock and rendering](runtime.md#solar-time)
+
+The original 06:15 IST capture on 20 March showed the disc before sunrise. In the repeat capture the sky brightens before the disc appears. For the recording, set Fly to 60 m, face east, choose 20 March 2026 at 06:10, use Clear weather and select 600×. The clip covers about 95 simulated minutes. The dawn fog artefact disappeared when the second fog pass was disabled.
+
+The four High quality frames face north at 60 m. On 22 December 2026 at 07:45, 12:18 and 16:30 the tank shadows point northwest, north and northeast. The last frame at 12:21 on 21 June shows the shorter shadow to the south. In the Environment panel, 12:22 on 21 June measured 79° altitude and 359° bearing. At 12:18 on 22 December it measured 54° and 180°. Reference checks used [Bengaluru in June](https://www.timeanddate.com/sun/india/bengaluru?month=6) and [December](https://www.timeanddate.com/sun/india/bengaluru?month=12) and [USNO horizontal coordinates](https://aa.usno.navy.mil/faq/alt_az).
+
+Chromium via agent-browser on the local production server covered pause, year rollover, the upper date limit, return to live time and a Walk sunset on an 820 × 1060 viewport. At 320 and 390 px wide, the clock controls fit without horizontal scrolling and supported keyboard navigation. These checks used desktop hardware.
+
+A 25.2 second playback at 3600× ran from dawn through the next morning in Fly, 1280 × 760, Auto. Over 59 interior samples the minute display advanced 23 hours and 10 minutes in 23.20 seconds, about 3595× at HUD precision. Median reported FPS was 60 on this host. A separate Outer Ring Road ride retained the vehicle through playback, pause, a date change into the monsoon and a return to Live time.
+
 ## Delivery work and office outfits
 
 19 December 2026 · [Before and after](visuals/realism/workwear-comparison.jpg) · [Couriers](visuals/realism/couriers.jpg) · [Commuters](visuals/realism/commuters.jpg) · [Browser readings](visuals/realism/workwear.json) · [Replay instructions](living_city.md#couriers-and-commuters)

@@ -201,7 +201,6 @@ it("replays seeded park dogs on footways within existing density caps", () => {
     height: 1.7,
     walk: true,
     ms: Date.parse("2026-12-18T13:45:00+05:30"),
-    manual: true,
     profile: "Weekday" as const,
     rain: false,
     density: 100,

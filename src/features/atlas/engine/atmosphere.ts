@@ -1,4 +1,4 @@
-import { discLift } from "./solar";
+import { discLift, discRadius, sunVisible } from "./solar";
 import { clouds } from "./clouds";
 import type { Scene } from "cesium";
 import type { Library } from "./environment";
@@ -61,7 +61,7 @@ void main(){
    vec3 amber=vec3(1.,.58,.24);
    color=mix(color,amber,warm*halo*horizon*(.17+.21*day));
    float pixel=abs(czm_inverseProjection[1][1])/czm_viewport.w;
-   float radius=radians(16./60.);
+   float radius=radians(${discRadius});
    float limb=length(ray-sun)-radius;
    float disc=(1.-smoothstep(-pixel,pixel,limb))*smoothstep(-pixel,pixel,altitude);
    float rising=smoothstep(-.012,.025,dot(sun,vertical));
@@ -143,7 +143,7 @@ export function atmosphere(
   ) => {
     const { day, cover, gold, exposure } = daylightProfile(elevation, weather);
     lift = discLift(elevation);
-    if (scene.moon) scene.moon.show = elevation < 0;
+    if (scene.moon) scene.moon.show = !sunVisible(elevation);
     advection = reduced.matches ? 0 : drift * 0.055;
     const hdr = high && scene.highDynamicRangeSupported;
     if (scene.highDynamicRange !== hdr) scene.highDynamicRange = hdr;

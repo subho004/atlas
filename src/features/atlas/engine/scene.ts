@@ -1,3 +1,4 @@
+import { clockTime, lastInstant } from "../clock";
 import { cityLife } from "./living";
 import { viaduct } from "./navigation/viaduct";
 import { createTelemetry } from "./telemetry";
@@ -174,6 +175,7 @@ export function start(element: HTMLElement, C: Library) {
       }
       last = timestamp;
       const state = useAtlas.getState();
+      const ms = clockTime(state.clock, timestamp, Date.now());
       nav.configure(state.preferences);
       nav.chase(state.thirdPerson);
       nav.weather(state.water, state.wind);
@@ -191,8 +193,7 @@ export function start(element: HTMLElement, C: Library) {
         walk: state.walk && !motion.transitioning,
         drive: motion.drive,
         footBlocked: nav.footBlocked,
-        ms: state.time ?? state.now,
-        manual: state.time !== null,
+        ms,
         profile: state.preferences.profile,
         rain: state.weather === "Rain",
         density: state.preferences.density,
@@ -237,6 +238,7 @@ export function start(element: HTMLElement, C: Library) {
       });
       const { elevation: sun, azimuth } = env.sync(
         state,
+        ms,
         Math.min(0.1, elapsed / 1000),
         {
           ...motion,
@@ -299,6 +301,10 @@ export function start(element: HTMLElement, C: Library) {
           heading: view.heading,
           blocked,
           falling,
+          now: ms,
+          ...(ms === lastInstant && state.clock?.rate
+            ? { clock: { instant: ms, started: timestamp, rate: 0 as const } }
+            : {}),
           sun,
           azimuth,
           immersion: motion.immersion,
@@ -320,7 +326,6 @@ export function start(element: HTMLElement, C: Library) {
         tiles.maximumScreenSpaceError = quality.error;
         tiles.cacheBytes = quality.bytes;
         patch({
-          now: Date.now(),
           fps,
           telemetry,
 

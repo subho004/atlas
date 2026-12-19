@@ -17,7 +17,6 @@ it("holds steering through the 19th Main bend and limits rear axle scrub", () =>
     heading: bearing,
     walk: true,
     ms: Date.parse("2026-12-18T11:35:00+05:30"),
-    manual: true,
     profile: "Weekday",
     rain: false,
     density: 100,

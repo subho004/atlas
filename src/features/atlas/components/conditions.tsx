@@ -1,74 +1,14 @@
-import { solarBearing } from "../engine/solar";
 import { Activity } from "./activity";
-import {
-  changeTime,
-  climate,
-  ist,
-  seasons,
-  type Season,
-  type Weather,
-} from "../climate";
+import { TimeControls } from "./time-controls";
+import { seasons, type Season, type Weather } from "../climate";
 import { patch, useConditions, type Conditions } from "../store";
+
 export function ConditionsPanel() {
   const s = useConditions();
   const stats = s.telemetry;
-  const stamp = ist(s.time ?? s.now);
-  const [date, time] = stamp.split("T");
-  function set(value: string, reset = false) {
-    const ms = changeTime(value);
-    if (ms !== undefined) patch({ time: ms, ...(reset ? climate(ms) : {}) });
-  }
   return (
     <div className="grid gap-4">
-      <div className="flex items-center justify-between">
-        <div>
-          Bengaluru · IST
-          <p className="text-xs text-mist tabular-nums">
-            Sun altitude {s.sun}° · {solarBearing(s.azimuth)}
-          </p>
-        </div>
-        <button
-          className="tool px-4"
-          aria-pressed={s.time === null}
-          onClick={() => patch({ time: null, ...climate(Date.now()) })}
-        >
-          Live time
-        </button>
-      </div>
-      <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-[1.3fr_1fr]">
-        <input
-          aria-label="Date"
-          className="field w-full"
-          type="date"
-          min="1900-01-01"
-          max="2100-12-31"
-          value={date}
-          onChange={(e) => set(e.target.value + "T" + time, true)}
-        />
-        <input
-          aria-label="Time"
-          className="field"
-          type="time"
-          value={time}
-          onChange={(e) => set(date + "T" + e.target.value)}
-        />
-      </div>
-      <input
-        aria-label="Time of day"
-        className="w-full accent-sun"
-        type="range"
-        max="1439"
-        value={Number(time.slice(0, 2)) * 60 + Number(time.slice(3))}
-        onChange={(e) =>
-          set(
-            date +
-              "T" +
-              new Date(Number(e.target.value) * 60000)
-                .toISOString()
-                .slice(11, 16),
-          )
-        }
-      />
+      <TimeControls />
       <div className="grid grid-cols-2 gap-2">
         <label className="grid min-w-0 gap-1">
           Season

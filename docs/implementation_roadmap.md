@@ -10,6 +10,12 @@ The target is a credible HSR walk, flight and return to the same street after ra
 
 A score is provisional for the named scope. Stronger results in one view do not certify the district.
 
+## Courier and commuter follow-up
+
+1. Compare the [delivery and office replays](visual_quality_tracker.md#couriers-and-commuters) on a physical phone. Check the switch between detailed webbing and the smaller distant silhouette, including an unbranded daypack entering view immediately after a courier.
+2. Validate an end-to-end handoff at a mapped pickup point. Today a rider can pull over and a walker can pause at a shop. Linking these actions needs a safe standing space, a legal pullout and a checked return path to the same motorcycle.
+3. Measure shoulder and neck clearance on additional seated poses, especially during turns. Keep the helmet and luggage within the existing vehicle envelope.
+
 ## Next pedestrian checks
 
 The [blocked-path replay](visual_quality_tracker.md#passing-a-stationary-player) now covers a path join and opposing pedestrian traffic. Next, test a moving obstruction in a dense crowd on the narrow verges near shops. Check that a walker can recover when a second obstruction appears just after the turn.

@@ -3,6 +3,7 @@
 # clock or instrumentation ever runs during a live performance sample.
 set -eu
 out="${1:?Supply a new destination directory}"
+suite=${2:-default}
 mkdir "$out"
 ab(){ agent-browser "$@"; }
 button(){ ab find role button click --exact --name "$1"; }
@@ -31,6 +32,10 @@ run(){
  button Walk
  ab wait --fn 'document.body.innerText.includes("1.7 m")'
  button 'HSR Layout'
+ case "$place" in
+   'Go Pizza'|'Urban Vault'|'Aston Service Apartments'|'CK Pearl Complex'|'Nandini Milk Shop')
+     ab fill '[aria-label="Search HSR Layout"]' "$place" ;;
+ esac
  button "$place"
  ab wait 1900
  button Environment
@@ -52,9 +57,11 @@ run(){
  ab wait --fn 'document.querySelector("[aria-label=\"Rendering performance\"]").innerText.includes("1.3×")'
  button Replay
  button Close
- ab record start "$out/$id.mp4" --fps 30
- ab wait 8000
- ab record stop
+ if [ "$suite" != workwear ]; then
+   ab record start "$out/$id.mp4" --fps 30
+   ab wait 8000
+   ab record stop
+ fi
  button Environment
  ab eval "$(cat e2e/replay-clock.js)"
  for tick in "$@"; do
@@ -69,6 +76,22 @@ run(){
  ab close
  trap - EXIT
 }
+# Workwear is a separate set of stills. Keep the four scored film
+# sequences and their report comparable to the original release.
+if [ "$suite" = workwear ]; then
+ run office '27th Main · shopfronts' 08:35 Clear 25 40 54 96 147 179
+ run cafe '19th Main · cafés' 12:30 Clear 35 65 96 130 177 225
+ run park 'Swabhiman Park' 17:30 Clear 19 24 49 66 82
+ run kurta 'Urban Vault' 08:00 Clear 4 30 48 67 98
+ run swiggy '17th Cross Road' 15:00 Clear 19 20 21 23
+ run zomato '17th Cross Road' 17:45 Clear 40 42 43 45
+ run pizza 'Go Pizza' 18:15 Clear 80 105 112 124 146 156 168 185
+ run blinkit 'Nandini Milk Shop' 14:00 Clear 55 68 76 80
+ run zepto '17th Cross Road' 20:00 Clear 22 24 27 29
+ run orange 'Aston Service Apartments' 13:30 Clear 12 25 35 44 52 60
+ run red 'CK Pearl Complex' 13:00 Clear 10 22 36 44 55 68
+ exit 0
+fi
 run taxi 'Service Road · crossing' 12:30 Clear 48 56 64 110
 run front '17th Cross Road' 08:35 Rain 35 84 140
 run face 'Swabhiman Park' 17:10 Clear 38 70 93 145 270 400 430

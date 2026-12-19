@@ -4,6 +4,46 @@
 
 Open the HTML locally in a browser. Drag the divider or focus the slider and use the arrow keys. These are JPEG copies of actual agent-browser screenshots. The saved camera presets are repeatable. Wind, swimming displacement, asset arrival and adaptive resolution can vary. Additional views show the [shop](visuals/after-market.jpg), [rickshaw](visuals/after-yield.jpg), [tablet](visuals/after-tablet.jpg) and [phone](visuals/after-mobile.jpg).
 
+## Delivery work and office outfits
+
+19 December 2026 · [Before and after](visuals/realism/workwear-comparison.jpg) · [Couriers](visuals/realism/couriers.jpg) · [Commuters](visuals/realism/commuters.jpg) · [Browser readings](visuals/realism/workwear.json) · [Replay instructions](living_city.md#couriers-and-commuters)
+
+The meal draw now includes sidewalks leading to restaurant doors. Of 1,255 walk edges leading to a dining spur, 1,028 carry residential zoning. The original rush-hour office draw and rain draw could consume every walking delivery candidate at restaurants. The revised draw keeps the actor caps, prevents family-group assignments and updates uncommitted turns after pickup.
+
+### Population samples
+
+Using the 18 December 2026 Clear Weekday replay at 100% density, we counted initial occupants within 55 m of 19th Main cafés, 19th Main Road, 17th Cross, Go Pizza, Udupi Food Park, Nandini Milk Shop, Urban Vault and 27th Main shopfronts. The counts sum observations across views, including any overlap. They describe the simulation only.
+
+| IST   | Walking couriers before → after | Riding couriers before → after | Office workers before → after |
+| ----- | ------------------------------- | ------------------------------ | ----------------------------- |
+| 08:45 | 0 → 29                          | 4 → 11                         | 181 → 158                     |
+| 13:15 | 27 → 35                         | 6 → 7                          | 52 → 41                       |
+| 18:30 | 0 → 38                          | 3 → 6                          | 267 → 229                     |
+| 20:15 | 25 → 34                         | 2 → 4                          | 52 → 45                       |
+
+Across 32 samples, total nonmotor observations stayed at 1,400 and motor observations at 213. Family-group delivery assignments fell from 17 to zero. The shared pedestrian meshes and portraits grew from 6.14 to 6.46 MiB. The updated courier bike has 6,208 triangles. Every pedestrian still uses one primitive and 23 joints. The largest has 23,914 triangles.
+
+### Delivery and office checks
+
+The independent review found an obsolete turn after a pickup, a midday overlap between freight and bike draws, a backpack clipping through rider shoulders, competing lid faces and a distant daypack in the wrong pigment. The second review checked the fixes against the code, released geometry and browser crops.
+
+With `ATLAS_SOAK=1 ATLAS_WALK_VIEWS=1 pnpm exec vitest run src/features/atlas/engine/living/flow.test.ts --reporter verbose`, all 24 ten-minute traffic cases passed. The highest simulation pool count was 247 against a cap of 248. The longest sampled driver wait was 43.7 seconds near the cafés in evening rain. Only 45.5% of driver samples were moving at 19th Main Road in that scenario, near the 45% floor. Queueing remains visible.
+
+The workwear suite recorded 58 fixed ticks and 11 live samples in agent-browser 0.45.0 with Chromium 158. No failed requests, browser exceptions or shader errors were reported. The 72° Auto samples ranged from 45 to 60 FPS, with 121–138 MiB of JS heap after requested collection. The 45° High screenshots are for visual inspection. The early samples overlapped a CPU traffic test. Several streets still exceed the frame submission, triangle and GLB latency targets. The shopfront sample reached 50 ms p95 and the afternoon 17th Cross sample reached 325 MiB before falling to 130 MiB after collection.
+
+In separate fresh tabs after the traffic test ended, shopfronts measured 50 FPS and 33.4 ms p95 at the same 491 calls. The 17th Cross repeat measured 58 FPS and 16.8 ms p95, 139 MiB during sampling and 130 MiB after collection. The initial 325 MiB observation did not repeat. The initial frame sample and the later explicit collection are separate readings, so their difference cannot be attributed solely to the collector.
+
+A separate 820 × 1180 Walk tab revisited these four streets three times at 18:15 IST. The table gives JS heap in MiB after requested collection, using the same 2.25-second settling interval as `e2e/tour.sh`.
+
+| View                 | Lap 1 | Lap 2 | Lap 3 |
+| -------------------- | ----- | ----- | ----- |
+| 27th Main shopfronts | 273   | 169   | 171   |
+| Swabhiman Park       | 145   | 147   | 147   |
+| 17th Cross Road      | 148   | 170   | 173   |
+| 19th Main cafés      | 141   | 151   | 157   |
+
+The first cold shopfront sample exceeded 220 MiB even after collection. The modest rise at the cafés merits a longer test. These short runs cannot establish long-term retention or GPU memory use.
+
 ## Pedestrian fit and motion
 
 19 December 2026 · [Matched Walk captures](visual_quality_tracker.md#hair-necks-and-shirts) · [Browser readings](visuals/realism/wardrobe.json) · [Rig decisions](technical_decisions.md#pedestrian-fit-and-hair-movement)

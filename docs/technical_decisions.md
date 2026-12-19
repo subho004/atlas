@@ -4,6 +4,14 @@
 
 The [reference log](visual_quality_tracker.md) distinguishes local photographic evidence from inference. Keep Overture outlines, identifiers, centre lines and height flags intact. Derive all added features in the existing east-north-up coordinate frame. Rebuilding the district must not require an additional online service. See [data and attribution](data.md) for licensing and uncertainties.
 
+### Occupations, clothing and delivery stops
+
+The [schedule](../src/features/atlas/engine/living/schedule.ts) draws delivery work independently of office and rain clothing. The work windows in IST start at opening and run until 10:00, from 12:00 to 15:00 and from 18:00 until closing. These are illustrative peaks. Off-peak visits remain possible. A directed link to a dining entrance affects the sidewalk even when its land use is residential. Motorbike assignment runs after bus, school, emergency and freight reservations. A successful collection refreshes the next turn and its clearance envelope if the destination changes and the junction is still uncommitted.
+
+The [occupation](../src/features/atlas/engine/living/people-style.ts) selects from existing cuts. [Workwear](../pipeline/workwear.py) uses panel tags 14–18 for ID tape, card, glasses, laptop bag and tie. Tags 19–26 cover the insulated pack, jersey, edge, reflector, daypack, pocket, zip and shared harness. Hidden components collapse before rasterization. Their vertices still count toward the mesh budget. Both packs can use the same adult rig, with the daypack reserved for unbranded walkers. The model pool checks actor ID, seed and role before reusing an assignment.
+
+[Courier printing](../src/features/atlas/engine/living/courier-print.ts) typesets four names into separate channels of one 128 × 32 byte RGBA mask. The raw 16 KiB buffer is shared locally. Each applicable Cesium shader can allocate its own texture and mip levels. The 448-frame pedestrian atlas uses the shirt channel for a distant insulated pack, with no text at that size. Close and distant motorcycles read the same service palette independently of the vehicle paint. No logo images, remote fonts, new dependencies or provider requests are needed.
+
 ### Pedestrian fit and hair movement
 
 [The neck surface](../pipeline/neckline.py) follows the ordered cut through the head mesh before the texture seams are split. It meets the collarbones below the shirt opening. Coincident positions share normals and skin weights through the join. The collar, placket and buttons follow the gathered front of the shirt. Sleeve patterns wrap around the arm in bind space.

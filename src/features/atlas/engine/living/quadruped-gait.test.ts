@@ -41,10 +41,13 @@ function paw(
   const chest = front ? p.chest : 0,
     root = read(side + "Upper");
   let forward =
-    (front ? read("chest").y : 0) +
+    (front ? read("chest").y + p.chestY : 0) +
     root.y * Math.cos(chest) -
     root.z * Math.sin(chest);
-  const z = root.y * Math.sin(chest) + root.z * Math.cos(chest);
+  const z =
+    (front ? p.chestZ : 0) +
+    root.y * Math.sin(chest) +
+    root.z * Math.cos(chest);
   let down = 0,
     pad = species[kind].height + root.z;
   function link(key: string, theta: number) {
@@ -233,3 +236,36 @@ it("distinguishes a 5 cm paved shoulder from the raised street bed", () => {
   expect(roadUserHeight(12, false, false, true)).toBeCloseTo(12.05);
   expect(roadUserHeight(12, false, true, true)).toBeCloseTo(12.08);
 });
+
+it.each(["dog", "cat"] as const)(
+  "keeps %s paws grounded during a sit and rise",
+  (kind) => {
+    const read = released(kind),
+      bind = anatomy(kind, read),
+      get = supports(4);
+    for (let step = 0; step <= 60; step++) {
+      const time = step / 30;
+      const actor = {
+        x: 0,
+        y: 0,
+        z: 0,
+        yaw: 0,
+        width: 1,
+        scale: 1,
+        seed: 2,
+        speed: 0,
+        travel: 0,
+        turn: 0,
+        rest: 1 - Math.abs(time - 1),
+        floor: () => 0,
+      };
+      const pose = quadrupedPose(bind, actor, get(1, time, actor), time, false);
+      if (step === 30)
+        expect(pose.hip).toBeLessThan(species[kind].height * 0.62);
+      for (let i = 0; i < 4; i++) {
+        const p = paw(read, kind, pose, i);
+        expect(Math.abs(p.z)).toBeLessThan(0.002);
+      }
+    }
+  },
+);

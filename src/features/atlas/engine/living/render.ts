@@ -1,3 +1,4 @@
+import { birds } from "./birds";
 import { streetLight } from "./street-light";
 import { cityHorizon, type Streetscape } from "./skyline";
 import { quadrupeds } from "./quadrupeds";
@@ -59,9 +60,12 @@ export function renderer(
     ),
     sprites = impostors(C, scene, frame, signal);
   const fauna: Pose[] = [];
+  const flock = birds(C, scene, frame, signal, data);
   const animals = quadrupeds(C, scene, frame, signal, floor);
   const crowd: Pose[] = [],
-    cars: Pose[] = [];
+    cars: Pose[] = [],
+    pedestrians: Pose[] = [],
+    detailedCars: Pose[] = [];
   const poses = new WeakMap<Rider, Pose>();
   return (
     actors: Rider[],
@@ -70,7 +74,12 @@ export function renderer(
     seconds: number,
     day: number,
   ) => {
-    fauna.length = crowd.length = cars.length = 0;
+    pedestrians.length =
+      detailedCars.length =
+      fauna.length =
+      crowd.length =
+      cars.length =
+        0;
     const yaw = (view.heading * Math.PI) / 180,
       ux = Math.sin(yaw),
       uy = Math.cos(yaw);
@@ -130,6 +139,11 @@ export function renderer(
       p.z = z;
 
       p.braking = a.braking;
+      p.attention = a.attention;
+      p.talk = a.talk;
+      p.rest = a.rest;
+      p.checking = a.checking;
+      p.alert = a.alert;
       // Head and shoulders anticipate the next path without snapping at a node.
       const elapsed = seconds - p.last;
       const gain =
@@ -155,20 +169,22 @@ export function renderer(
     crowd.sort(nearest);
     cars.sort(nearest);
     light.update(view, cars, day, view.rain);
-    for (const actor of crowd) if (isAnimal(actor.kind)) fauna.push(actor);
+    for (const actor of crowd) {
+      if (isAnimal(actor.kind)) fauna.push(actor);
+      else if (pedestrians.length < cap) pedestrians.push(actor);
+    }
+    for (let i = 0; i < Math.min(cap, cars.length); i++)
+      detailedCars.push(cars[i]);
     const wild = animals(fauna, seconds, day);
-    const near = walkers(
-      crowd.filter((a) => !isAnimal(a.kind)).slice(0, cap),
-      seconds,
-      day,
-      view.rain,
-    );
-    const moving = vehicles(cars.slice(0, cap), seconds, day, view.rain);
+    const near = walkers(pedestrians, seconds, day, view.rain);
+    const moving = vehicles(detailedCars, seconds, day, view.rain);
     for (const a of cars) if (!moving.has(a.id)) sprites.show(a, true, day);
     for (const a of crowd)
       if (!near.has(a.id) && !wild.has(a.id)) sprites.show(a, false, day);
     sprites.end();
     shade(cars, crowd, view, animals.steps);
-    return near.size + moving.size + wild.size;
+    return (
+      near.size + moving.size + wild.size + flock(actors, view, seconds, day)
+    );
   };
 }

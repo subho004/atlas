@@ -1,6 +1,6 @@
 import { followPass, type Pass } from "./passing";
 import { animalPosition, steerAnimal } from "./animal-motion";
-import { canFollow, isAnimal } from "./animals";
+import { canFollow, isAnimal, landing, livestockTurn } from "./animals";
 import { minLane, throughExit, turnEnvelope } from "./junctions";
 import type { Actor, Point } from "./types";
 import {
@@ -119,7 +119,8 @@ export function choose(a: Rider, network: Network, plan: Plan) {
     if (a.motor && (turn > 2.65 || (a.length > 5 && turn > 0.67))) continue;
     if (
       (a.kind === "cow" || a.kind === "goat") &&
-      turn > (a.kind === "cow" ? 0.66 : 1.12)
+      (!livestockTurn(a.kind, e, b) ||
+        (b.kind === 2 && !landing(a.kind, b, a.width, network.edges)))
     )
       continue;
     const shop =
@@ -195,7 +196,7 @@ function advanceEdge(a: Rider, network: Network, plan: Plan) {
     a.goal = destination(plan, a.kind, edge.zone, a.seed + a.stops);
   choose(a, network, plan);
   if (a.motor) collection(a);
-  if (a.motor || a.edge.kind === 2 || a.pass) return;
+  if (a.motor || edge.kind === 2 || a.edge.kind === 2 || a.pass) return;
   if (edge.kind === 3 && target.kind === 3) {
     a.pause = 3 + 9 * random(a.lane + a.stops);
   } else if (

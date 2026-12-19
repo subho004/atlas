@@ -56,6 +56,22 @@ export function rig(C: Library, frame: Matrix4) {
     R.multiply(rot, R.fromRotationX(x, axis), rot);
     write(body, name, rot, size);
   }
+  function bend(
+    body: Model,
+    name: string,
+    pitch: number,
+    dy: number,
+    dz: number,
+  ) {
+    const node = body.getNode(name);
+    if (!node) return;
+    T.fromRotationTranslation(
+      R.fromRotationX(pitch, rot),
+      V.fromElements(0, dy, dz, v),
+      local,
+    );
+    node.matrix = T.multiplyTransformation(node.originalMatrix, local, result);
+  }
   function trunk(body: Model, name: string, x: number, y = 0, z = 0, size = 1) {
     rotate(body, name, x, y, z, size);
     if (name === "hips") {
@@ -98,5 +114,5 @@ export function rig(C: Library, frame: Matrix4) {
     );
     write(body, side + (quadruped ? "Paw" : "Foot"), rot);
   }
-  return { place, rotate, trunk, leg };
+  return { place, rotate, trunk, leg, bend };
 }

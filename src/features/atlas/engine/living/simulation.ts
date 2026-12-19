@@ -1,4 +1,5 @@
 import { cornerSpeed, driveRate } from "./dynamics";
+import { respond } from "./encounters";
 import { animalPace, isAnimal } from "./animals";
 import { localAccess } from "./access";
 import { queued, tryPass } from "./passing";
@@ -14,7 +15,9 @@ const dt = 1 / 20;
 function limit(a: Rider, plan: Plan) {
   if (a.exit || a.pause > 0) return 0;
   if (isAnimal(a.kind) && a.edge.kind === 1 && a.edge.id >= 0)
-    return a.cruise * animalPace(a.kind, a.life, a.seed);
+    return (
+      a.cruise * Math.max(a.alert ?? 0, animalPace(a.kind, a.life, a.seed))
+    );
   if (a.pass) return Math.min(1.35, a.cruise);
   if (!a.motor) return a.cruise * (a.edge.kind === 2 ? 1.12 : 1);
   const road = a.edge.width;
@@ -138,8 +141,17 @@ export function simulation(graph: Network) {
       if (ticks === 1 || (ticks + a.seed) % stride === 0) {
         if (player && a.pause === 0) tryPass(a, view, nearby);
         a.turn = nextBend(a);
+        if (!a.motor && d2 >= 85 ** 2) {
+          a.alert = a.attention = a.talk = a.checking = a.rest = 0;
+        }
         const pace =
-          pedal === undefined ? 1 : pedal < 0 ? 0 : 0.72 + 0.28 * pedal;
+          !a.motor && d2 < 85 ** 2
+            ? respond(a, nearby, player, p, dt * stride)
+            : pedal === undefined
+              ? 1
+              : pedal < 0
+                ? 0
+                : 0.72 + 0.28 * pedal;
         a.desired = safeSpeed(
           a,
           nearby,
@@ -171,7 +183,10 @@ export function simulation(graph: Network) {
         a.braking = a.motor;
       }
       const resting =
-        isAnimal(a.kind) && a.edge.kind === 1 && limit(a, p) === 0;
+        isAnimal(a.kind) &&
+        a.edge.kind === 1 &&
+        (a.alert ?? 0) < 0.1 &&
+        animalPace(a.kind, a.life, a.seed) === 0;
       const held = pedal !== undefined && pedal < 0;
       a.waiting = !resting && !held && a.speed < 0.075 ? a.waiting + dt : 0;
       if (

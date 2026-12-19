@@ -5,6 +5,9 @@ import type { Place } from "../data";
 import { useAtlas, patch, enterLake, swimPlace } from "../store";
 
 const tours = [
+  { name: "Residential · zebra", x: -1573.768, y: 169.226, bearing: 178.5 },
+  { name: "Park · benches", x: 44.4, y: -438.41, bearing: 172 },
+
   { name: "27th Main · shopfronts", x: 1298.03, y: -561.51, bearing: 268 },
   { name: "Auto-rickshaw route", x: 176.36, y: -49, bearing: 354 },
   { name: "Service Road · crossing", x: -1105.43, y: -1012.39, bearing: 349 },

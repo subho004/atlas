@@ -53,7 +53,9 @@ it.each([
         if (
           a.edge.kind === 3 ||
           ((a.kind === "cow" || a.kind === "goat") &&
-            (a.edge.kind !== 1 || a.edge.zone !== 0))
+            (a.edge.kind === 2
+              ? a.edge.width < 1.5 || a.target?.kind !== 1
+              : a.edge.kind !== 1 || a.edge.zone !== 0))
         )
           misplaced = true;
         if (a.id !== id) continue;
@@ -96,4 +98,33 @@ it("checks a small cat nose to tail even beside a pedestrian", () => {
   const person = { x: 0, y: 0.49, width: 0.47, length: 0.46, yaw: 0 };
   expect(overlaps(cat, person)).toBe(true);
   expect(overlaps(cat, { ...person, x: 0.41, y: 0 })).toBe(false);
+});
+
+it("clears a morning zebra with the original cow and nearby braking traffic", () => {
+  const sim = simulation(graph);
+  const frame = {
+    ...view(0, "08:15"),
+    x: -1573.768,
+    y: 169.226,
+    heading: 178.5,
+  };
+  const cow = sim.advance(frame, 0).actors.find((a) => a.kind === "cow");
+  if (!cow) throw Error("Missing morning herd");
+  let crossing = 0,
+    braking = 0;
+  for (let tick = 1; tick < 271; tick++) {
+    const actors = sim.advance(frame, 0.05).actors;
+    if (cow.edge.kind !== 2) continue;
+    crossing++;
+    for (const actor of actors) {
+      if (!actor.motor) continue;
+      if (overlaps(actor, cow)) throw Error("Unsafe tail clearance at " + tick);
+      if (Math.hypot(actor.x - cow.x, actor.y - cow.y) < 10 && actor.braking)
+        braking++;
+    }
+  }
+  expect(crossing).toBeGreaterThan(60);
+  expect(braking).toBeGreaterThan(0);
+  expect(cow.edge.kind).toBe(1);
+  expect(cow.s).toBeGreaterThan(0);
 });

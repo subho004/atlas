@@ -121,7 +121,7 @@ export function quadrupeds(
       a.yaw,
       scale,
     );
-    expression(kind, body, pose, a.turn);
+    expression(kind, body, pose, a.turn, a.attention ?? 0);
     for (let i = 0; i < 4; i++)
       skeleton.leg(body, legNames[i], pose.legs[i], i < 2 ? chest : 0);
     body.show = true;
@@ -133,6 +133,7 @@ export function quadrupeds(
     body: Model,
     pose: ReturnType<typeof quadrupedPose>,
     turn: number,
+    attention: number,
   ) {
     const { chest, t, move, time, sniff, wag } = pose;
     const cat = kind === "cat",
@@ -142,11 +143,19 @@ export function quadrupeds(
       ? 0
       : 0.26 * Math.sin(time * 1.53) * Math.max(0, Math.cos(time * 0.98));
     const look =
-      (cat ? 1.4 : cow ? 0.58 : 1) * glance + (cow ? 0.28 : 0.6) * turn;
+      (cat ? 1.4 : cow ? 0.58 : 1) * glance * (1 - pose.alert) +
+      (cow ? 0.28 : 0.6) * turn +
+      (reduced ? 0 : attention * (cow ? 0.48 : 0.76));
     const nod =
       move * (cat ? 0.026 : cow ? 0.067 : 0.053) * Math.sin(2 * t - 0.95);
-    skeleton.rotate(body, "chest", chest);
-    skeleton.rotate(body, "neck", nod - 0.73 * sniff, 0, look * 0.44);
+    skeleton.bend(body, "chest", chest, pose.chestY, pose.chestZ);
+    skeleton.rotate(
+      body,
+      "neck",
+      nod - 0.73 * sniff + 0.135 * pose.alert - 0.27 * chest,
+      0,
+      look * 0.44,
+    );
     skeleton.rotate(
       body,
       "head",
@@ -181,7 +190,7 @@ export function quadrupeds(
         body,
         i === 0 ? "leftEar" : "rightEar",
         0.065 * move * Math.cos(2 * t) - 0.23 * flick,
-        (i === 0 ? -1 : 1) * (0.11 * flick + 0.07 * look),
+        (i === 0 ? -1 : 1) * (0.11 * flick + 0.07 * look + 0.21 * pose.alert),
       );
     }
   }

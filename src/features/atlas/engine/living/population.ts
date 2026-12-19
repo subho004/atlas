@@ -105,7 +105,9 @@ function kindFor(
     if (c.member === 2 || (c.member === 1 && p.free && random(seed) < 0.27))
       return "child";
     const animal =
-      counts && !c.group ? localAnimal(e, seed, p, counts) : undefined;
+      counts && !c.group
+        ? localAnimal(e, seed, p, counts, network.edges)
+        : undefined;
     if (animal) return animal;
     // Many café approaches are tagged residential up to the entrance spur.
     const dining =
@@ -204,6 +206,11 @@ export function spawn(
     previousTravel: 0,
     pitch: 0,
     braking: false,
+    attention: 0,
+    talk: 0,
+    checking: 0,
+    rest: 0,
+    alert: 0,
     turn: 0,
     waiting: 0,
     committed: false,

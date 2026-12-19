@@ -1,5 +1,5 @@
 import { random, type Plan } from "./schedule";
-import type { Edge } from "./network";
+import { angle, at, type Edge } from "./network";
 
 // Dimensions in bind-pose metres. Centre is the forward distance from hips
 // to the middle of the collision box. The solver reads bones from each skin.
@@ -121,12 +121,15 @@ export function footprint(kind: Species, seed: number) {
 }
 
 export function canFollow(kind: Species, e: Edge, width: number) {
-  if (e.kind === 2) return kind === "dog" || kind === "cat";
+  if (e.kind === 2)
+    return (
+      kind === "dog" || kind === "cat" || (e.width >= 1.5 && e.length >= 3)
+    );
   if (e.kind !== 1 || e.width < width + 0.32) return false;
   if (kind === "cow" || kind === "goat") {
     if (
       e.zone !== 0 ||
-      e.width < (kind === "cow" ? 1.5 : 1.16) ||
+      e.width < (kind === "cow" ? 1.2 : 1.16) ||
       e.length < (kind === "cow" ? 6 : 2)
     )
       return false;
@@ -137,6 +140,29 @@ export function canFollow(kind: Species, e: Edge, width: number) {
   return true;
 }
 
+// Both directions must lead out of the carriageway. Only allow sharp
+// livestock turns at a zebra with a clear, compatible far verge.
+export function livestockTurn(kind: "cow" | "goat", from: Edge, to: Edge) {
+  const limit =
+    from.kind === 2 || to.kind === 2 ? 1.92 : kind === "cow" ? 0.66 : 1.12;
+  return Math.abs(angle(at(to, 0).yaw - at(from, from.length).yaw)) <= limit;
+}
+export function landing(
+  kind: "cow" | "goat",
+  e: Edge,
+  width: number,
+  edges: Edge[],
+) {
+  return e.next.some((id) => {
+    const exit = edges[id];
+    return (
+      exit.kind === 1 &&
+      canFollow(kind, exit, width) &&
+      livestockTurn(kind, e, exit)
+    );
+  });
+}
+
 // Only solitary footway candidates are eligible. No animal displaces a
 // group member. A neighbourhood has a small shared budget for all species.
 export function localAnimal(
@@ -144,6 +170,7 @@ export function localAnimal(
   seed: number,
   p: Plan,
   counts: Record<Species, number>,
+  edges: Edge[],
 ) {
   if (e.kind !== 1 || e.length <= 8 || e.width < 1.16) return;
   if (
@@ -161,7 +188,17 @@ export function localAnimal(
     if (
       !counts.cow &&
       random(seed + 218) < 0.29 &&
-      canFollow("cow", e, species.cow.width * species.cow.max)
+      canFollow("cow", e, species.cow.width * species.cow.max) &&
+      (e.width >= 1.5 ||
+        e.next.some((id) => {
+          const zebra = edges[id];
+          return (
+            zebra.kind === 2 &&
+            canFollow("cow", zebra, 0.81) &&
+            livestockTurn("cow", e, zebra) &&
+            landing("cow", zebra, 0.81, edges)
+          );
+        }))
     )
       return "cow";
     if (
@@ -190,13 +227,14 @@ export function animalSpeed(kind: Species, seed: number, r: number) {
 
 export function animalPace(kind: Species, life: number, seed: number) {
   const phase = seed & 255;
-  if (kind === "dog") return 1 + 0.21 * Math.sin(life * 0.79 + phase);
+  const dog = kind === "dog";
   // Stagger brief inspections. The controller brakes and recovers normally.
   const cat = kind === "cat",
     cow = kind === "cow";
-  const cycle = cat ? 12.4 : cow ? 22.3 : 16.8;
+  const cycle =
+    (dog ? 24 : cat ? 16 : cow ? 22.3 : 16.8) + random(seed + 47) * 5;
   const t = (life + random(seed + 122) * cycle) % cycle;
-  const pause = cow ? 3.7 : cat ? 1.15 : 2.15;
+  const pause = cow ? 3.7 : dog ? 3.65 : cat ? 2.85 : 2.15;
   const ramp = Math.min(1, Math.max(0, (t - pause) * 1.7), (cycle - t) * 1.7);
   return (
     ramp *

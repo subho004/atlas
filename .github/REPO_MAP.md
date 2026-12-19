@@ -1,5 +1,5 @@
 ---
-verified_commit: 2ab09c1
+verified_commit: 0649993
 verified_date: 2026-12-19
 ---
 
@@ -27,6 +27,8 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 | Walk rigs, portrait atlases and camera presets        | `pipeline/people.py`, `pipeline/portraits.py`, `pipeline/garments.py`, `pipeline/face_targets.py`, `pipeline/facial_surface.py`, `src/features/atlas/walk-views.ts`                                |
 | Bone hierarchies and contact                          | `src/features/atlas/engine/gait.ts`, `src/features/atlas/engine/rig.ts`, `src/features/atlas/engine/living/support.ts`, `pipeline/human_rig.py`                                                    |
 | Player and pedestrian steps                           | `src/features/atlas/engine/navigation/footwork.ts`, `src/features/atlas/engine/living/biped.ts`, `src/features/atlas/engine/living/poses.ts`                                                       |
+| Social cues, avoidance and crossing clearance         | `src/features/atlas/engine/living/` → `encounters.ts`, `simulation.ts`, `routing.ts`, `spacing.ts`                                                                                                 |
+| Bird skeletons, perches and bounded flight            | `pipeline/birds.py`, `pipeline/birds_sites.py`, `src/features/atlas/engine/living/` → `birds.ts`, `birds-flight.ts`, `birds-sites.ts`, `birds-pose.ts`                                             |
 | Animal models                                         | `pipeline/canine.py`, `pipeline/feline.py`, `pipeline/bovid.py`, `pipeline/canine_mesh.py`                                                                                                         |
 | Species, steering, gait and model pool                | `src/features/atlas/engine/living/` → `animals.ts`, `animal-motion.ts`, `quadruped-gait.ts`, `quadrupeds.ts`, `animal-sprite.ts`                                                                   |
 | Seeded vehicles, parked cars and distant views        | `src/features/atlas/engine/living/vehicle-model.ts`, `pipeline/parked.py`, `pipeline/fleet-views.mjs`, `src/features/atlas/engine/living/vehicle-batch.ts`                                         |

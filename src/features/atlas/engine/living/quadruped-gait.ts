@@ -14,7 +14,8 @@ export const animalPhase = (
   scale: number,
 ) => cycleAt(travel / (species[kind].stride * scale) + (seed & 255) / 256);
 
-type Body = Base & Pick<Actor, "seed" | "travel" | "speed" | "turn">;
+type Body = Base &
+  Pick<Actor, "seed" | "travel" | "speed" | "turn" | "rest" | "alert">;
 
 // Read the flexed rest pose once per skin. The two front elbows and rear
 // stifles bend in opposite directions. Rear limbs include a distal hock.
@@ -85,6 +86,9 @@ function target(
   side: number,
   chest: number,
   shift: number,
+  sit: number,
+  chestY: number,
+  chestZ: number,
 ) {
   const { kind } = skeleton;
   const link = front ? skeleton.fore : skeleton.hind;
@@ -93,7 +97,7 @@ function target(
   const x = (kind === "cat" ? 0.018 : pivot.x) * side;
   // Aim for the midpoint of the next support arc. Fore and hind paws
   // sweep opposite ways on a bend, even when the body has the same yaw.
-  const y = link.groundY;
+  const y = link.groundY + (front ? 0 : 0.245 * species[kind].height * sit);
   const curve = Math.max(
     -1.25,
     Math.min(1.25, (foot.turnRate * a.scale) / Math.max(0.55, a.speed)),
@@ -113,11 +117,16 @@ function target(
   );
   const tilt = front ? chest : 0;
   const shoulderY =
-    link.base + pivot.y * Math.cos(tilt) - pivot.z * Math.sin(tilt);
-  const shoulderZ = pivot.y * Math.sin(tilt) + pivot.z * Math.cos(tilt);
+    link.base +
+    (front ? chestY : 0) +
+    pivot.y * Math.cos(tilt) -
+    pivot.z * Math.sin(tilt);
+  const shoulderZ =
+    (front ? chestZ : 0) + pivot.y * Math.sin(tilt) + pivot.z * Math.cos(tilt);
   const hoof = kind === "cow" || kind === "goat";
   const hockAngle =
     hockBind +
+    0.77 * sit +
     (hoof ? 0.74 : 1) *
       ((0.997 * t.forward) / species[kind].stride - 0.44 * t.arc * move);
   const forward =
@@ -198,7 +207,20 @@ export function quadrupedPose(
   const weight = kind === "cow" ? 0.67 : kind === "cat" ? 0.77 : 1;
   const shift =
     gain * weight * 0.01 * Math.sin(t - 0.13) * move * (1 - 0.72 * trot);
-  const chest = weight * 0.036 * Math.sin(2 * t - 0.18) * move;
+  const time = seconds + (a.seed % 251);
+  const sit = kind === "cat" || kind === "dog" ? (a.rest ?? 0) * (1 - move) : 0;
+  const inhale = reduced
+    ? 0
+    : 0.011 * Math.sin(time * (kind === "cow" ? 1.86 : 2.74));
+  const rise = sit * (kind === "cat" ? 0.44 : 0.52);
+  const chest =
+    weight * 0.036 * Math.sin(2 * t - 0.18) * move + rise + inhale * (1 - move);
+  // Rotate the spine about the hindquarters, not the centre of the ribs.
+  // The same arc must drive the render node and the front-leg IK roots.
+  const lever = skeleton.fore.base - skeleton.hind.pivot.y;
+  const chestY = lever * (Math.cos(rise) - 1),
+    chestZ = lever * Math.sin(rise);
+
   const get = (i: number) =>
     target(
       skeleton,
@@ -211,24 +233,31 @@ export function quadrupedPose(
       i % 2 === 0 ? -1 : 1,
       chest,
       shift,
+      sit,
+      chestY,
+      chestZ,
     );
   const lf = get(0),
     rf = get(1),
     lr = get(2),
     rr = get(3);
   const natural =
-    height -
+    height * (1 - 0.51 * sit) -
     gain *
       move *
       (0.017 + weight * (0.009 + 0.013 * trot) * Math.cos(2 * t - 0.51));
   const hip = Math.min(natural, lf.limit, rf.limit, lr.limit, rr.limit);
-  const time = seconds + (a.seed % 251);
+  const alert = a.alert ?? 0;
   const sniff = reduced
     ? 0
-    : smooth((Math.sin(time * 1.21) - 0.21) / 0.79) * (1 - move);
+    : smooth((Math.sin(time * 1.21) - 0.21) / 0.79) *
+      (1 - move) *
+      (1 - sit) *
+      (1 - alert);
   const wag = reduced
     ? 0
-    : (0.12 + 0.22 * smooth(Math.sin(0.8 * time))) *
+    : (1 - 0.66 * alert) *
+      (0.12 + 0.22 * smooth(Math.sin(0.8 * time))) *
       Math.sin(
         time * (kind === "cat" ? 2.1 : kind === "cow" ? 2.7 : 6.4) +
           Math.sin(time * 1.6),
@@ -236,6 +265,10 @@ export function quadrupedPose(
   return {
     hip,
     chest,
+    chestY,
+    chestZ,
+    alert,
+    sit,
     shift,
     t,
     move,

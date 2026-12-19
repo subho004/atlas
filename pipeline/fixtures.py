@@ -152,27 +152,8 @@ def wheel(f,x,y,side):
 
 
 def car(f,rng):
-    color=rng.choice([(218,219,211),(73,81,85),(191,196,191),(49,58,74),
-                      (158,57,48),(238,235,220),(89,115,134)])
-    length=rng.uniform(3.7,4.34)
-    h=rng.choice([.53,.63,.69])
-    # Continuous painted shoulder line below a narrower glazed cabin.
-    f.box(DARK,0,0,.256,length-.12,1.6,.18)
-    f.box(color,0,0,.4,length,1.71,.51,taper=.95)
-    f.box((46,66,76),-.18,0,.903,length*.73,1.6,h,taper=.76,shift=-.15)
-    f.box(color,-.33,0,.9+h,length*.57,1.26,.09,taper=.87)
-    for side in (-1,1):
-        for x in (-.316*length,.316*length):
-            wheel(f,x,.78*side,side)
-        f.box(DARK,-.27,.712*side,.91,.094,.19,h)
-        f.box(color,.83,.88*side,.95,.22,.21,.13,taper=.76)
-        for x in (.33,-.73):
-            f.box(IRON,x,.846*side,.735,.18,.032,.04)
-        for end,col in [(-1,(174,47,39)),(1,(227,224,207))]:
-            f.box(col,end*length*.487,.59*side,.706,.087,.39,.12)
-    f.box(DARK,length*.489,0,.522,.13,.83,.26)
-    for end in (-1,1):
-        f.box(PAINT,end*length*.502,0,.526,.035,.44,.11)
+    from parked import parked
+    parked(f,rng)
 
 
 def kerb(f,length):

@@ -1,3 +1,4 @@
+import { discLift } from "./solar";
 import { clouds } from "./clouds";
 import type { Scene } from "cesium";
 import type { Library } from "./environment";
@@ -19,6 +20,7 @@ uniform sampler2D colorTexture;
 uniform sampler2D depthTexture;
 uniform vec3 up;
 uniform vec4 lighting;
+uniform float lift;
 uniform vec3 shower;
 uniform float advection;
 ${clouds}
@@ -41,17 +43,34 @@ void main(){
  float day=lighting.x, clouds=lighting.y, warm=lighting.z;
  if(depth>=.9999999){
    vec3 ray=normalize((czm_inverseProjection*vec4(uv*2.-1.,1.,1.)).xyz);
-   float height=clamp(dot(ray,czm_viewRotation*up),0.,1.);
+   vec3 vertical=czm_viewRotation*up;
+   float altitude=dot(ray,vertical);
+   float height=max(0.,altitude);
    float horizon=exp(-height*5.);
-   float facing=max(0.,dot(ray,czm_sunDirectionEC));
+   vec3 sun=normalize(czm_sunDirectionEC+vertical*lift);
+   float facing=clamp(dot(ray,sun),0.,1.);
    float halo=pow(facing,8.);
-   vec3 amber=mix(vec3(.66,.418,.364),vec3(1.,.68,.37),halo);
-   vec3 twilight=mix(vec3(.068,.099,.208),vec3(.36,.48,.63),day);
-   vec3 evening=mix(twilight,amber,horizon*(.72+.28*halo));
-   color=mix(color,evening,warm*(.53+.38*horizon));
-   color+=warm*vec3(.42,.22,.04)*pow(facing,46.);
-   color+=vec3(.95,.77,.43)*smoothstep(.99988,.999985,facing)*day*(1.-clouds);
-   color+=vec3(.146,.117,.117)*horizon*(1.-day);
+   vec3 dusk=mix(vec3(.14,.17,.25),vec3(.87,.52,.34),.36+.64*halo);
+   vec3 haze=mix(vec3(.085,.103,.164),vec3(.8,.86,.9),day);
+   haze=mix(haze,dusk*(.57+.57*day),warm);
+   // A finite district has no opaque globe behind it. Blend the bright
+   // atmospheric limb into haze and clip the solar disc to the local horizon.
+   float layerWeight=.92*smoothstep(.0,.14,height)+.08*smoothstep(.0,.33,height);
+   color=mix(haze,color,layerWeight);
+   color=mix(color,vec3(.32,.38,.49)*(.31+.69*day),smoothstep(.0,.15,-altitude)*.74);
+   vec3 amber=vec3(1.,.58,.24);
+   color=mix(color,amber,warm*halo*horizon*(.17+.21*day));
+   float pixel=abs(czm_inverseProjection[1][1])/czm_viewport.w;
+   float radius=radians(16./60.);
+   float limb=length(ray-sun)-radius;
+   float disc=(1.-smoothstep(-pixel,pixel,limb))*smoothstep(-pixel,pixel,altitude);
+   float rising=smoothstep(-.012,.025,dot(sun,vertical));
+   float glow=.12*pow(facing,88.)+.2*pow(facing,1900.);
+   vec3 radiance=mix(vec3(1.,.97,.87),amber,warm);
+   color*=1.-.14*pow(facing,42.)*day;
+   color+=radiance*glow*rising*(1.-clouds)*(1.-.42*color);
+   color=mix(color,mix(vec3(1.25,1.2,1.11),vec3(1.25,1.02,.66),warm*warm),
+       disc*(1.-smoothstep(.15,.78,clouds)));
    vec3 cloudy=mix(vec3(.29,.34,.41),vec3(.74,.76,.78),horizon);
    color=mix(color,cloudy*(.13+.87*day),clouds*.69);
    vec3 east=normalize(cross(vec3(0.,0.,1.),up));
@@ -72,7 +91,7 @@ void main(){
      color=mix(color,shade*(.135+.865*day),edge*smoothstep(.018,.135,height)*min(.86,1.43*clouds));
    }
    float canopy=smoothstep(.0,.075,source.g-source.b)*smoothstep(.0,.05,source.g-source.r);
-   color=mix(color,source.rgb,canopy);
+   color=mix(color,source.rgb,canopy*(1.-smoothstep(.38,.55,source.g)));
  }else{
    float luma=dot(color,vec3(.213,.715,.072));
    float shade=1.-smoothstep(.05,.47,luma);
@@ -94,16 +113,21 @@ export function atmosphere(
   scene: Scene,
   up: import("cesium").Cartesian3,
 ) {
+  if (scene.sun) scene.sun.show = false;
+  scene.sunBloom = false;
+  scene.fog.renderable = false;
   const lighting = new C.Cartesian4();
   const shower = new C.Cartesian3();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let advection = 0;
+  let advection = 0,
+    lift = 0;
   const stage = new C.PostProcessStage({
     name: "atlas-atmosphere",
     fragmentShader,
     uniforms: {
       up,
       advection: () => advection,
+      lift: () => lift,
       lighting: () => lighting,
       shower: () => shower,
     },
@@ -118,6 +142,8 @@ export function atmosphere(
     high: boolean,
   ) => {
     const { day, cover, gold, exposure } = daylightProfile(elevation, weather);
+    lift = discLift(elevation);
+    if (scene.moon) scene.moon.show = elevation < 0;
     advection = reduced.matches ? 0 : drift * 0.055;
     const hdr = high && scene.highDynamicRangeSupported;
     if (scene.highDynamicRange !== hdr) scene.highDynamicRange = hdr;

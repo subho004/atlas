@@ -59,7 +59,7 @@ czm_material czm_getMaterial(czm_materialInput inputData){
   fresnel=clamp(.09+.91*fresnel,0.,1.);
   m.emission=mix(body,sky,fresnel)*mix(.1,1.,daylight);
   m.emission=mix(m.emission,shore.rgb,shore.a*min(.98,fresnel+.13));
-  m.emission+=light*daylight*(1.-overcast)*mix(vec3(2.,1.9,1.6),vec3(2.9,1.21,.33),twilight);
+  m.emission+=light*direct*(1.-overcast)*mix(vec3(2.,1.9,1.6),vec3(2.9,1.21,.33),twilight);
   m.emission+=max(0.,ripple)*vec3(.13,.16,.17)*mix(.12,1.,daylight);
   m.diffuse=body*.22;
   m.normal=faceforward(n,-eye,n);

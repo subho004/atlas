@@ -32,9 +32,12 @@ agent-browser wait --fn 'document.querySelector("[aria-label=\"Show controls\"]"
 check_repo
 button 'Show controls'
 button Environment
+agent-browser fill 'input[type=date]' 2026-12-22
+agent-browser fill 'input[type=time]' 12:18
+agent-browser wait --fn 'document.body.innerText.includes("Sun altitude 54° · 180° S")'
 agent-browser fill 'input[type=date]' 2026-06-21
 agent-browser fill 'input[type=time]' 12:22
-agent-browser wait --fn 'document.body.innerText.includes("Sun altitude 79°")'
+agent-browser wait --fn 'document.body.innerText.includes("Sun altitude 79° · 359° N")'
 agent-browser wait 1000
 agent-browser eval 'if(document.querySelector("[role=status]")) throw Error("Render failed during monsoon")'
 agent-browser select '[aria-label="Season"]' Winter

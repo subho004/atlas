@@ -1,3 +1,4 @@
+import { solarTracker } from "./solar";
 import { shadowDistance } from "./quality";
 import { openingMotion } from "./shop-hours";
 import { atmosphere, daylightProfile } from "./atmosphere";
@@ -10,18 +11,6 @@ import { lakeShader } from "./lake-shader";
 import { weatherDynamics, type WaterMotion } from "./weather-dynamics";
 
 export type Library = typeof import("cesium");
-
-export function solarElevation(C: Library, time: Date) {
-  const jd = C.JulianDate.fromDate(time);
-  const vector =
-    C.Simon1994PlanetaryPositions.computeSunPositionInEarthInertialFrame(jd);
-  const rotation =
-    C.Transforms.computeIcrfToFixedMatrix(jd) ??
-    C.Transforms.computeTemeToPseudoFixedMatrix(jd);
-  const sun = C.Matrix3.multiplyByVector(rotation, vector, vector);
-  const up = C.Cartesian3.fromDegrees(77.64, 12.915);
-  return 90 - C.Math.toDegrees(C.Cartesian3.angleBetween(up, sun));
-}
 
 function lake(
   C: Library,
@@ -65,6 +54,7 @@ function lake(
         cameraLocal: new C.Cartesian3(),
         silhouette: "/atlas/skyline.png",
         twilight: 0,
+        direct: 0,
         traceRange: 0,
         rainfall: 0,
         walker: new C.Cartesian3(),
@@ -105,14 +95,15 @@ export function environment(
   scene.shadowMap.darkness = 0.56;
   const shader = surfaces(C, frame);
   const sky = atmosphere(C, scene, material.uniforms.localUp);
-  let elevation = 0,
-    previous = "",
+  let sun = { elevation: 0, azimuth: 0, precise: false };
+  let previous = "",
     day = 0,
     cloud = 0;
   const dynamics = weatherDynamics();
   const open = openingMotion();
   let hour = 0;
   const toLocal = C.Matrix4.inverseTransformation(frame, new C.Matrix4());
+  const track = solarTracker(C, toLocal);
   const camera = new C.Cartesian3();
   const contact = new C.Cartesian3();
   function sync(
@@ -129,7 +120,7 @@ export function environment(
       motion,
     );
     sky(
-      elevation,
+      sun.elevation,
       state.weather,
       state.wind,
       fx.elapsed,
@@ -153,7 +144,7 @@ export function environment(
       uniforms.seconds = fx.elapsed;
       uniforms.drift = fx.drift;
     }
-    return elevation;
+    return sun;
   }
   function updateLighting(state: Conditions & { walk: boolean }) {
     const ms = state.time ?? state.now;
@@ -166,11 +157,12 @@ export function environment(
       state.wind,
       state.quality,
     ].join();
-    if (id === previous) return;
+    if (id === previous && sun.precise) return;
     previous = id;
-    const date = new Date(ms);
-    widget.clock.currentTime = C.JulianDate.fromDate(date);
-    elevation = solarElevation(C, date);
+    const instant = C.JulianDate.fromDate(new Date(ms));
+    widget.clock.currentTime = instant;
+    sun = track(instant);
+    const { elevation } = sun;
     const profile = daylightProfile(elevation, state.weather);
     day = profile.day;
     cloud = profile.cover;
@@ -184,6 +176,7 @@ export function environment(
     shader.setUniform("u_warm", warm);
     shader.setUniform("u_trace", state.quality === "Eco" ? 0 : 1);
     scene.shadowMap.maximumDistance = shadowDistance(state.walk, state.quality);
+    material.uniforms.direct = Math.max(0, Math.min(1, elevation / 4));
     scene.shadowMap.darkness = 0.48 + 0.35 * cloud;
     scene.shadowMap.softShadows = state.quality === "High";
     light.intensity = (0.22 + day * (2.55 - 0.88 * warm)) * (1 - cloud);

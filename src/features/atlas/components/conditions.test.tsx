@@ -51,3 +51,9 @@ it("explains when street activity is disabled", () => {
   expect(screen.getByText("Off")).toBeVisible();
   expect(screen.getByRole("button", { name: "Replay" })).toBeDisabled();
 });
+
+it("shows the solar altitude and compass direction for the rendered scene", () => {
+  useAtlas.setState({ sun: 53.65, azimuth: 180.05 });
+  render(<ConditionsPanel />);
+  expect(screen.getByText("Sun altitude 54° · 180° S")).toBeVisible();
+});

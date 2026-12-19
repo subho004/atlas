@@ -44,6 +44,7 @@ type Atlas = Conditions & {
   scale: number;
   memory: number;
   sun: number;
+  azimuth: number;
   selection: string;
 };
 export const useAtlas = create<Atlas>(() => ({
@@ -75,6 +76,7 @@ export const useAtlas = create<Atlas>(() => ({
   scale: 1,
   memory: 0,
   sun: 0,
+  azimuth: 0,
   selection: "",
 }));
 export const patch = useAtlas.setState;
@@ -122,6 +124,7 @@ export function useConditions() {
       time: s.time,
       now: s.now,
       sun: Math.round(s.sun),
+      azimuth: s.azimuth,
       season: s.season,
       weather: s.weather,
       wind: s.wind,

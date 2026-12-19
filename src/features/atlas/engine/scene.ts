@@ -235,10 +235,14 @@ export function start(element: HTMLElement, C: Library) {
           roll: 0,
         },
       });
-      const sun = env.sync(state, Math.min(0.1, elapsed / 1000), {
-        ...motion,
-        feetZ: walkVisible ? motion.feetZ : -999,
-      });
+      const { elevation: sun, azimuth } = env.sync(
+        state,
+        Math.min(0.1, elapsed / 1000),
+        {
+          ...motion,
+          feetZ: walkVisible ? motion.feetZ : -999,
+        },
+      );
       // The environment probe retains daylight through abrupt clock changes.
       // Attenuate indirect light separately so wet streets reflect local lamps.
       const daylight = Math.min(1, Math.max(0, (sun + 7) / 12));
@@ -296,6 +300,7 @@ export function start(element: HTMLElement, C: Library) {
           blocked,
           falling,
           sun,
+          azimuth,
           immersion: motion.immersion,
           activity: life.stats(),
           ride: nav.ride.snapshot(),

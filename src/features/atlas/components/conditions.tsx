@@ -1,3 +1,4 @@
+import { solarBearing } from "../engine/solar";
 import { Activity } from "./activity";
 import {
   changeTime,
@@ -22,7 +23,9 @@ export function ConditionsPanel() {
       <div className="flex items-center justify-between">
         <div>
           Bengaluru · IST
-          <p className="text-xs text-mist">Sun altitude {s.sun}°</p>
+          <p className="text-xs text-mist tabular-nums">
+            Sun altitude {s.sun}° · {solarBearing(s.azimuth)}
+          </p>
         </div>
         <button
           className="tool px-4"

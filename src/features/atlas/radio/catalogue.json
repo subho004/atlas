@@ -22,7 +22,7 @@
     "verification": "verified",
     "verifiedOn": "2026-12-19",
     "expiresAt": null,
-    "technical": "pending",
+    "technical": "tested",
     "sha256": "a811c635f96da6660346021e9b3a5b4b91cd2ef8031d3ff1bbfee3084545400b"
   },
   {
@@ -48,7 +48,7 @@
     "verification": "verified",
     "verifiedOn": "2026-12-19",
     "expiresAt": null,
-    "technical": "pending",
+    "technical": "tested",
     "sha256": "4a7524f20f1f7edd52868acdf174526066298752c594ce28fc66257a5a16e232"
   },
   {
@@ -74,7 +74,7 @@
     "verification": "verified",
     "verifiedOn": "2026-12-19",
     "expiresAt": null,
-    "technical": "pending",
+    "technical": "tested",
     "sha256": "1b12b7aad4320f655dcf97aa02499025f3d62b0ff5b23c7c70696c7b5a70f936"
   },
   {
@@ -100,7 +100,7 @@
     "verification": "verified",
     "verifiedOn": "2026-12-19",
     "expiresAt": null,
-    "technical": "pending",
+    "technical": "tested",
     "sha256": "2486b8ecfe4575f9ab31613a2c03c2ee45e6e5280301d05b4dd7237c9e1c2531"
   },
   {
@@ -126,6 +126,6 @@
     "verification": "verified",
     "verifiedOn": "2026-12-19",
     "expiresAt": null,
-    "technical": "pending"
+    "technical": "tested"
   }
 ]

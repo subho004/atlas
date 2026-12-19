@@ -131,7 +131,7 @@ export function Instruments() {
       <Touch />
       {!walk && <FlightControls />}
       {preferences.showFps && (
-        <div className="absolute top-14 left-0 surface px-2 py-1 font-mono">
+        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 surface px-2 py-1 font-mono">
           {fps} FPS
         </div>
       )}

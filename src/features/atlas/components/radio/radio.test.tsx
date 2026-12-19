@@ -1,0 +1,97 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, it, expect, vi } from "vitest";
+import type { PlaybackStatus } from "../../radio/playback";
+import { patch } from "../../store";
+import { Radio } from "./radio";
+
+const play = vi.hoisted(() => vi.fn());
+vi.mock("../../radio/playback", () => ({
+  createPlayback: (change: (s: PlaybackStatus) => void) => ({
+    play: (url: unknown) => {
+      play(url);
+      change("playing");
+    },
+    mix: vi.fn(),
+    ambience: vi.fn(),
+    dispose: vi.fn(),
+    resume: () => change("playing"),
+    pause: () => change("paused"),
+    stop: () => change("off"),
+  }),
+}));
+const button = (name: string) => screen.getByRole("button", { name });
+beforeEach(() => {
+  play.mockClear();
+  localStorage.clear();
+  patch({ status: "", panel: null, hidden: false });
+});
+afterEach(() => {
+  patch({ status: "Loading HSR Layout" });
+  localStorage.clear();
+});
+
+it("tunes an attributed recording without autoplay and can switch while minimized", async () => {
+  const user = userEvent.setup();
+  render(<Radio />);
+  await user.click(button("Radio"));
+  expect(play).not.toHaveBeenCalled();
+  await user.click(button("Tune to Open Window"));
+  expect(
+    screen.getByRole("link", { name: /Easy Lemon · Kevin MacLeod/ }),
+  ).toHaveAttribute("href", expect.stringContaining("USUAN1200076"));
+  expect(screen.getByRole("link", { name: "CC BY 4.0" })).toHaveAttribute(
+    "href",
+    "https://creativecommons.org/licenses/by/4.0/",
+  );
+  await user.click(button("Minimize radio"));
+  expect(screen.queryByRole("region", { name: "Atlas Radio" })).toBeNull();
+  await user.keyboard("]");
+  expect(button("Radio")).toHaveTextContent("Canopy FM");
+  expect(play).toHaveBeenCalledTimes(2);
+  await user.keyboard("k");
+  expect(button("Play radio")).toBeEnabled();
+  await user.keyboard("i");
+  await user.click(button("City ambience"));
+  await user.click(button("Turn off radio"));
+  expect(button("City ambience")).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("Radio off")).toBeVisible();
+});
+it("combines search and favourites, keeps typing separate from gameplay", async () => {
+  const user = userEvent.setup();
+  render(<Radio />);
+  await user.keyboard("i");
+  await user.click(button("Favourites only"));
+  expect(screen.getByText(/No matching favourites/)).toBeVisible();
+  await user.click(button("Show all"));
+  await user.click(button("Favourite Terrace Jazz"));
+  await user.click(button("Favourites only"));
+  expect(button("Tune to Terrace Jazz")).toBeEnabled();
+  expect(
+    screen.queryByRole("button", { name: "Tune to Canopy FM" }),
+  ).toBeNull();
+  await user.type(screen.getByRole("searchbox"), "india k");
+  expect(screen.getByText(/No matching favourites/)).toBeVisible();
+  expect(play).not.toHaveBeenCalled();
+  await user.keyboard("{Escape}");
+  expect(button("Radio")).toBeVisible();
+});
+it("explains unverified sources, blocks invalid URLs and forgets personal streams", async () => {
+  const user = userEvent.setup();
+  render(<Radio />);
+  await user.click(button("Radio"));
+  await user.click(button("Personal"));
+  expect(screen.getByText(/responsible for having permission/)).toBeVisible();
+  const field = screen.getByRole("textbox", { name: "Direct HTTPS stream" });
+  await user.type(field, "http://localhost/song.mp3");
+  await user.click(button("Play stream"));
+  expect(screen.getByRole("alert")).toHaveTextContent("HTTPS");
+  expect(play).not.toHaveBeenCalled();
+  await user.clear(field);
+  await user.type(field, "https://radio.example.org/music.mp3");
+  await user.click(button("Play stream"));
+  expect(field).toHaveValue("");
+  expect(screen.getByText(/Personal stream/)).toBeVisible();
+  await user.click(button("Turn off radio"));
+  expect(screen.queryByText(/Personal stream/)).toBeNull();
+});

@@ -1,5 +1,5 @@
 ---
-verified_commit: 7b4e1ed
+verified_commit: 78939fa
 verified_date: 2026-12-19
 ---
 
@@ -14,6 +14,7 @@ Atlas is a single-district 3D explorer. The implementation and measured limitati
 | Reviewed audio, credits and score source              | `src/features/atlas/radio/catalogue.json`, `src/features/atlas/radio/catalogue.ts`, `public/radio/`, `pipeline/radio.py`                                                                           |
 | Route-assisted driving, boarding and brake controls   | `src/features/atlas/engine/navigation/ride.ts`, `src/features/atlas/components/ride-controls.tsx`, `src/features/atlas/engine/living/simulation.ts`                                                |
 | Gesture-driven audio and spatial mixing               | `src/features/atlas/radio/receiver.ts`, `src/features/atlas/radio/playback.ts`, `src/features/atlas/radio/media.ts`, `src/features/atlas/radio/spatial.ts`, `src/features/atlas/radio/city-bed.ts` |
+| In-world radio, personal playback and presets         | `src/features/atlas/components/radio/`, `docs/radio_research.md`, `docs/radio_licensing_matrix.md`                                                                                                 |
 | Shared scene state, preferences and Indian time       | `src/features/atlas/store.ts`, `src/features/atlas/preferences.ts`, `src/features/atlas/climate.ts`                                                                                                |
 | Local district validation and coordinates             | `src/features/atlas/data.ts`                                                                                                                                                                       |
 | Cesium streaming, camera updates and adaptive quality | `src/features/atlas/engine/scene.ts`, `src/features/atlas/engine/quality.ts`                                                                                                                       |

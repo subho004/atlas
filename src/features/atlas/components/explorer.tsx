@@ -17,6 +17,7 @@ import { patch, useAtlas, switchMode } from "../store";
 import { start } from "../engine/scene";
 import { Instruments } from "./instruments";
 import { RepositoryLink } from "./repository-link";
+import { Radio } from "./radio/radio";
 import { Panel } from "./panel";
 import { useShortcuts } from "./shortcuts";
 
@@ -171,6 +172,7 @@ export function Explorer() {
           <Instruments />
         </>
       )}
+      <Radio />
       {status && (
         <div
           className="absolute inset-0 grid place-content-center bg-ink/70 p-4 text-center"

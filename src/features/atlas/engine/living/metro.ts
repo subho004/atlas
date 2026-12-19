@@ -1,17 +1,19 @@
 import type { Matrix4, Model, Scene } from "cesium";
 import type { Library } from "../environment";
+import type { Frame } from "./types";
+import {
+  railService,
+  trainAge,
+  dwellSeconds,
+  stopInterval,
+  type Direction,
+} from "./rail-service";
 
 type TrackPoint = [number, number, number];
 type Route = {
   tracks: TrackPoint[][];
   stations: [number, number, number, number][];
 };
-
-export function service(ms: number) {
-  const date = new Date(ms + 19800000);
-  const hour = date.getUTCHours();
-  return hour >= (date.getUTCDay() === 0 ? 7 : 6) && hour < 23;
-}
 
 // Representative six-coach operation. Constant speed on the open viaduct,
 // with a quadratic braking/acceleration ramp either side of each dwell.
@@ -51,24 +53,24 @@ export function railPath(points: TrackPoint[], stations: Route["stations"]) {
     const t = (s - dist[i - 1]) / (dist[i] - dist[i - 1]);
     return { x: x + t * (a - x), y: y + t * (b - y), z: z + t * (c - z) };
   }
-  function chainage(seconds: number) {
-    let t = seconds % 720;
-    const speed = 16,
-      ramp = 16,
-      brake = (speed * ramp) / 2,
-      dwell = 24;
+  const ramp = 16;
+  // Two half-speed ramps and one dwell fit between the platform departures.
+  const speed = (stops[1] - stops[0]) / (stopInterval - dwellSeconds - ramp);
+  const brake = (speed * ramp) / 2;
+  const lead = stops[0] / speed + ramp / 2 + dwellSeconds;
+  function chainage(t: number) {
     for (const stop of stops) {
       const start = (stop - brake) / speed;
       if (t < start) break;
       if (t < start + ramp) return stop - brake * (1 - (t - start) / ramp) ** 2;
-      if (t < start + ramp + dwell) return stop;
-      if (t < start + 2 * ramp + dwell)
-        return stop + brake * ((t - start - ramp - dwell) / ramp) ** 2;
-      t -= ramp + dwell;
+      if (t < start + ramp + dwellSeconds) return stop;
+      if (t < start + 2 * ramp + dwellSeconds)
+        return stop + brake * ((t - start - ramp - dwellSeconds) / ramp) ** 2;
+      t -= ramp + dwellSeconds;
     }
     return t * speed;
   }
-  return { length, stops, position, chainage };
+  return { length, stops, position, chainage, lead };
 }
 
 export function metro(
@@ -83,7 +85,7 @@ export function metro(
   const trains: {
     model: Model;
     path: ReturnType<typeof railPath>;
-    offset: number;
+    direction: Direction;
   }[] = [];
   let deck: Model | undefined;
   async function load(name: string) {
@@ -116,7 +118,7 @@ export function metro(
           trains.push({
             model,
             path: railPath(track, route.stations),
-            offset: i ? 120 : 51,
+            direction: i ? 1 : 0,
           });
       }),
     );
@@ -131,13 +133,7 @@ export function metro(
     },
     { once: true },
   );
-  return (
-    viewer: { x: number; y: number; height: number },
-    seconds: number,
-    ms: number,
-    daylight: number,
-    enabled: boolean,
-  ) => {
+  return (viewer: Frame, daylight: number) => {
     if (signal.aborted) return;
     if (!active) {
       if (
@@ -159,17 +155,18 @@ export function metro(
     const power = daylight * 1.9 + 0.48;
     const light = new V(power, power, power);
     deck.lightColor = light;
-    for (const { model, path, offset } of trains) {
-      const s = path.chainage(seconds + offset);
+    const service = railService(viewer.ms, viewer.profile);
+    for (const { model, path, direction } of trains) {
+      model.show = false;
+      if (!model.ready || !service || viewer.density === 0) continue;
+      const age = trainAge(service, viewer.ms, direction, path.lead);
+      if (age === undefined) continue;
+      const s = path.chainage(age);
+      if (s < 60 || s > path.length - 60) continue;
       const center = path.position(s);
-      model.show =
-        enabled &&
-        model.ready &&
-        service(ms) &&
-        s >= 60 &&
-        s <= path.length - 60 &&
-        Math.hypot(viewer.x - center.x, viewer.y - center.y) < 3600;
-      if (!model.show) continue;
+      if (Math.hypot(viewer.x - center.x, viewer.y - center.y) >= 3600)
+        continue;
+      model.show = true;
       model.lightColor = light;
       model.modelMatrix = T.multiplyByTranslation(
         frame,

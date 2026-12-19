@@ -71,8 +71,6 @@ export function Places() {
         altitude: 52,
       });
     } else nav?.go(p.x, p.y, tour?.bearing ?? bearings[p.name] ?? 0);
-    if (p.name === "Yellow Line · viaduct")
-      patch((s) => ({ replay: s.replay + 1 }));
     patch({ panel: null, selection: "", lastPlace: p.name });
   }
   function surprise() {

@@ -88,3 +88,43 @@ it("keeps street life running when confirming live time or changing speed", asyn
   await user.click(screen.getByRole("button", { name: "Pause" }));
   expect(useAtlas.getState().replay).toBe(before);
 });
+
+it("shows estimated IST departures and changes the timetable with the day profile", async () => {
+  const user = userEvent.setup();
+  useAtlas.setState({ now: Date.parse("2026-12-21T05:15:15+05:30") });
+  render(<ConditionsPanel />);
+  const board = screen.getByRole("table", { name: /Yellow Line/i });
+  expect(board).toHaveTextContent("Bommanahalli");
+  expect(board).toHaveTextContent("05:15:30");
+  expect(board).toHaveTextContent("05:25:30");
+  expect(screen.getByText("At platform")).toBeVisible();
+  await user.selectOptions(screen.getByLabelText("Day profile"), "Holiday");
+  expect(board).toHaveTextContent("06:10:30");
+  expect(board).toHaveTextContent("06:20:30");
+  expect(screen.queryByText("At platform")).toBeNull();
+});
+
+it("does not restart local activity when looking at the Yellow Line", async () => {
+  const before = useAtlas.getState().replay;
+  render(<Places />);
+  await userEvent
+    .setup()
+    .click(screen.getByRole("button", { name: "Yellow Line · viaduct" }));
+  expect(useAtlas.getState().replay).toBe(before);
+});
+
+it("shows a sampled clock without a stale platform indicator during fast-forward", () => {
+  const now = Date.parse("2026-12-21T05:15:15+05:30");
+  useAtlas.setState({ now, clock: { instant: now, started: 0, rate: 600 } });
+  render(<ConditionsPanel />);
+  expect(screen.getByText("05:15:15 IST")).toBeVisible();
+  expect(screen.getByText("05:15:30")).toBeVisible();
+  expect(screen.queryByText("At platform")).toBeNull();
+});
+
+it("explains why there are no departures before passenger service began", () => {
+  useAtlas.setState({ now: Date.parse("2025-08-10T09:00+05:30") });
+  render(<ConditionsPanel />);
+  expect(screen.getByText(/Passenger service began/)).toBeVisible();
+  expect(screen.queryByRole("table", { name: /Yellow Line/i })).toBeNull();
+});

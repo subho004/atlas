@@ -1,5 +1,8 @@
 import { it, expect } from "vitest";
-import { railPath, service } from "./metro";
+import { readFileSync } from "node:fs";
+import type { Deck } from "../navigation/viaduct";
+import { railPath } from "./metro";
+import { railService, trainAge } from "./rail-service";
 
 const path = railPath(
   [
@@ -17,26 +20,55 @@ it("orders platforms in travel direction, interpolates the grade and dwells at e
   expect(path.stops).toEqual([900, 2100]);
   expect(path.position(1500)).toEqual({ x: 0, y: 1500, z: 5 });
   for (const [i, s] of path.stops.entries()) {
-    const arrival = s / 16 + 8 + i * 40;
+    const arrival = path.lead - 24 + i * 130;
     expect(path.chainage(arrival - 1)).toBeLessThan(s);
     expect(path.chainage(arrival + 12)).toBe(s);
     expect(path.chainage(arrival + 24)).toBe(s);
     expect(path.chainage(arrival + 25)).toBeGreaterThan(s);
   }
 });
-it("resets outside the map and respects the operating speed through both stations", () => {
-  expect(path.chainage(51)).toBe(path.chainage(771));
-  for (let i = 1; i < 260; i++) {
+it("respects the operating speed through both stations", () => {
+  for (let i = 1; i < 310; i++) {
     const travel = path.chainage(i) - path.chainage(i - 1);
     expect(travel).toBeGreaterThanOrEqual(0);
     expect(travel).toBeLessThanOrEqual(16);
   }
 });
-it("uses IST with a later Sunday start and no late night service", () => {
-  const ist = (day: number, hour: number) =>
-    Date.UTC(2025, 11, day, hour) - 19800000;
-  expect(service(ist(21, 6))).toBe(false);
-  expect(service(ist(21, 7))).toBe(true);
-  expect(service(ist(22, 6))).toBe(true);
-  expect(service(ist(22, 23))).toBe(false);
+it("runs off the end of the track instead of looping after twelve minutes", () => {
+  expect(path.chainage(735)).toBeGreaterThan(path.length);
 });
+
+const route: Deck = JSON.parse(readFileSync("public/atlas/metro.json", "utf8"));
+it.each([0, 1] as const)(
+  "keeps the mapped train on track %i aligned with both departures",
+  (direction) => {
+    const actual = railPath(route.tracks[direction], route.stations);
+    const ms = Date.parse(
+      direction ? "2026-12-18T06:20:30+05:30" : "2026-12-18T06:10:30+05:30",
+    );
+    const service = railService(ms, "Calendar");
+    if (!service) throw Error("Missing weekday service");
+    const at = (seconds: number) => {
+      const age = trainAge(
+        service,
+        ms + seconds * 1000,
+        direction,
+        actual.lead,
+      );
+      return age === undefined ? undefined : actual.chainage(age);
+    };
+    expect(at(-200)).toBeUndefined();
+    expect(at(-25)).toBeLessThan(actual.stops[0]);
+    expect(at(-12)).toBeCloseTo(actual.stops[0]);
+    expect(at(0)).toBeCloseTo(actual.stops[0]);
+    expect(at(1)).toBeGreaterThan(actual.stops[0]);
+    expect(at(105)).toBeLessThan(actual.stops[1]);
+    expect(at(106)).toBeCloseTo(actual.stops[1]);
+    expect(at(130)).toBeCloseTo(actual.stops[1]);
+    expect(at(131)).toBeGreaterThan(actual.stops[1]);
+    expect(at(305)).toBeGreaterThan(actual.length);
+    expect(at(-12)).toBeCloseTo(actual.stops[0]);
+    // One model per direction suffices even at the minimum 5½-minute headway.
+    expect(actual.chainage(330)).toBeGreaterThan(actual.length);
+  },
+);

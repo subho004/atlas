@@ -41,6 +41,10 @@ ab select '[aria-label="Day profile"]' Weekday
 ab fill 'input[type=time]' '08:35'
 button Close
 capture fly profile
+button Environment
+ab fill 'input[type=time]' 08:37
+ab wait --fn 'document.querySelector("table[aria-label*=Yellow]")?.textContent.includes("08:37:30")'
+button Close
 visit 'Yellow Line · viaduct'
 capture viaduct
 button Walk

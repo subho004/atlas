@@ -63,10 +63,10 @@ export function cityLife(
     view: Frame,
     day: number,
   ) {
+    trains(view, day);
     if (!traffic || !sim) return;
     const { actors, plan, alpha, seconds, pool } = traffic;
     const near = draw(actors, alpha, view, seconds, day);
-    trains(view, seconds, view.ms, day, view.density > 0);
     if (last > 0.35 || !summary.loaded) {
       let animals = 0,
         motors = 0,

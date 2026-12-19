@@ -1,3 +1,4 @@
+import { MetroTimes } from "./metro-times";
 import { Activity } from "./activity";
 import { TimeControls } from "./time-controls";
 import { seasons, type Season, type Weather } from "../climate";
@@ -81,6 +82,7 @@ export function ConditionsPanel() {
         </select>
       </label>
       <Activity />
+      <MetroTimes />
       <section
         aria-label="Rendering performance"
         className="grid gap-1 text-xs text-mist tabular-nums"

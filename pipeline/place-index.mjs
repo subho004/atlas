@@ -13,7 +13,8 @@ import { placeSchema } from "../src/features/atlas/search/contracts.ts";
 
 const input = "data/places.ndjson.gz";
 const hash = (buffer) => createHash("sha256").update(buffer).digest("hex");
-const revision = hash(readFileSync(input));
+const supplement = readFileSync("data/place-supplement.json", "utf8");
+const revision = hash(readFileSync(input)) + hash(supplement);
 const schema =
   hash(readFileSync(import.meta.filename)) +
   hash(readFileSync("src/features/atlas/search/normalize.ts")) +
@@ -125,6 +126,16 @@ async function stage(db) {
     .prepare("SELECT count(*) AS total FROM incoming")
     .get().total;
   if (!count) throw Error("Empty search release");
+  const additions = JSON.parse(supplement);
+  if (!Array.isArray(additions)) throw Error("Invalid place supplement");
+  const collision = db.prepare(
+    "SELECT 1 FROM sites JOIN incoming USING(n) WHERE id=?",
+  );
+  for (const record of additions) {
+    if (collision.get(record.id))
+      throw Error("Duplicate place ID: " + record.id);
+    changed += insert(JSON.stringify(placeSchema.parse(record)));
+  }
   const stale = db
     .prepare("SELECT n FROM sites WHERE n NOT IN (SELECT n FROM incoming)")
     .all();
@@ -133,7 +144,7 @@ async function stage(db) {
   db.prepare("INSERT INTO keys VALUES(?,?)").run(revision, schema);
   db.exec("COMMIT;PRAGMA optimize;");
   console.info(
-    `action=places.stage outcome=ok rows=${count} changed=${changed} removed=${stale.length}`,
+    `action=places.stage outcome=ok rows=${count + additions.length} changed=${changed} removed=${stale.length}`,
   );
 }
 mkdirSync(".atlas", { recursive: true });

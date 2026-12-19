@@ -16,9 +16,19 @@ ready
 button 'HSR Layout'
 for query in 'Urban Vault 468' 'UrbanVault-468' 'urbanvault468'; do
   search "$query"
+  ab wait '[data-place-id="cityinfo-8d4ig27"]'
+  ab eval 'if(document.querySelector("button[data-hit]")?.dataset.placeId!=="cityinfo-8d4ig27") throw Error("Incorrect branch")'
+done
+ab press Enter
+ab wait --fn 'document.querySelector(`[aria-label="Place details"]`)?.innerText.includes("Urban Vault 468")'
+ab screenshot "$out/468.png"
+button 'Dismiss place'
+button 'HSR Layout'
+for query in 'Urban Vault 99999' 'UrbanVault-99999' 'urbanvault99999'; do
+  search "$query"
   ab wait 'button[data-hit="alternative"]'
   ab eval 'if(!document.querySelector("dialog").innerText.includes("No verified number match") || document.querySelector("button[data-hit=place]")) throw Error("Unsupported number presented as verified")'
-  if [ "$query" = 'Urban Vault 468' ];then ab screenshot "$out/related.png";fi
+  if [ "$query" = 'Urban Vault 99999' ];then ab screenshot "$out/related.png";fi
 done
 search 'Urban Vault 1515'
 ab wait '[data-place-id="4503b63c-2754-4f22-a966-e1bc4667061b"]'

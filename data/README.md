@@ -11,3 +11,9 @@ Atlas filtered, normalized, joined and deduplicated the [Overture 2026-12-16.0 r
 - Foursquare OS Places © 2026 Foursquare Labs, Inc. See the complete [NOTICE](../public/atlas/places/NOTICE.txt) and [Apache License 2.0](../public/atlas/places/apache-2.0.txt).
 
 Keep the accompanying notices and licence files with redistributions. The original contributor terms continue to apply. Atlas does not verify business status, categories, entrances or street addresses independently.
+
+## Supplemental pins
+
+[place-supplement.json](place-supplement.json) holds manually checked place facts outside the Overture snapshot. The indexer validates them as ordinary places, rejects reused record IDs and includes the file in its refresh fingerprint. Check for existing names and nearby matches before adding a record or refreshing the base release. Retire a supplemental entry when the base release covers it.
+
+- **Urban Vault 468** — [Cityinfo Services](https://properties.cityinfoservices.com/urban-vault-hsr-468-hsr-layout-bangalore/8d4ig27/pjd) supplies the approximate listing point at 12.911361° N, 77.649639° E. [Dexwork](https://dexwork.in/listings/managed-office/urban-vault-hsr-468-hsrlayout) independently names the branch in Parangi Palaya, Sector 2. Checked 19 December 2026. The listings give different street numbers (470 and 468). Atlas uses 468 as a branch identifier and omits the disputed street number, building association and entrance. Convert longitude and latitude to district metres using the same projection as [discovery.py](../pipeline/discovery.py).

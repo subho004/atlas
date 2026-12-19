@@ -1,0 +1,18 @@
+[
+  {
+    "id": "cityinfo-8d4ig27",
+    "name": "Urban Vault 468",
+    "aliases": ["Urban Vault - HSR 468"],
+    "category": "coworking_space",
+    "address": "Parangi Palaya, Sector 2, HSR Layout",
+    "locality": "Bengaluru",
+    "postcode": "560102",
+    "status": "Approximate listing pin",
+    "x": 1046.22,
+    "y": -402.62,
+    "sources": [
+      "Cityinfo Services/8d4ig27",
+      "Dexwork/urban-vault-hsr-468-hsrlayout"
+    ]
+  }
+]

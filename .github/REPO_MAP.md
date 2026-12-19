@@ -61,7 +61,7 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 
 7. `pipeline/discovery_source.py` reads Overture Places in a separate city crop. `pipeline/discovery.py` joins district sources and produces `data/places.ndjson.gz`. Contributor terms live in `data/README.md`.
 
-8. `pipeline/place-index.mjs` materializes `.atlas/places.sqlite` for dev, build and tests. The public Next.js route calls the server-only retrieval layer. Only the browser tab caches successful pages for up to 60 seconds.
+8. `pipeline/place-index.mjs` combines the release with `data/place-supplement.json` and materializes `.atlas/places.sqlite` for dev, build and tests. The public Next.js route calls the server-only retrieval layer. Only the browser tab caches successful pages for up to 60 seconds.
 
 9. `components/places.tsx` and `engine/pick.ts` use the typed search client. `store.ts` keeps selection independent of camera motion. Results inside HSR drive the existing navigation controller and highlight the target in the mini-map and 3D scene.
 

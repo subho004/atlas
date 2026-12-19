@@ -5,12 +5,31 @@ import { GET } from "@/app/api/v1/places/route";
 
 vi.mock("server-only", () => ({}));
 const find = (q: string) => discover({ q, x: 0, y: 0 }).page;
-it("keeps address numbers precise and labels alternatives as unverified", () => {
+it("resolves a sourced branch pin without attaching an inferred building", () => {
   for (const q of [
     "Urban Vault 468",
     "UrbanVault-468",
     "urbanvault468",
     "468 Urban Vault",
+  ]) {
+    const page = find(q);
+    expect(page.fallback).toBeUndefined();
+    expect(page.items[0]).toMatchObject({
+      name: "Urban Vault 468",
+      x: 1046.22,
+      y: -402.62,
+      inScene: true,
+      status: "Approximate listing pin",
+    });
+    expect(page.items[0].building).toBeUndefined();
+  }
+});
+it("keeps address numbers precise and labels alternatives as unverified", () => {
+  for (const q of [
+    "Urban Vault 99999",
+    "UrbanVault-99999",
+    "urbanvault99999",
+    "99999 Urban Vault",
   ]) {
     const page = find(q);
     expect(page.fallback).toBe("number");

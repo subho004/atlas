@@ -2,6 +2,9 @@
 // Each positive has one target in sites.payload. Keep the canonical ID fixed across
 // spelling changes and locality ties. The camera is at the HSR district origin.
 const cases = [
+  ["Urban Vault 468", "Urban Vault 468", "cityinfo-8d4ig27"],
+  ["UrbanVault-468", "Urban Vault 468", "cityinfo-8d4ig27"],
+  ["urbanvault468", "Urban Vault 468", "cityinfo-8d4ig27"],
   [
     "Urban Vault 477",
     "Urban Vault 477",
@@ -84,9 +87,7 @@ const cases = [
   ],
 ];
 
-// There is no verified 468 branch in this snapshot. A related result is acceptable
-// only if the API explicitly warns about the unsupported number. Never score it as a hit.
-const negatives = ["Urban Vault 468", "UrbanVault-468", "urbanvault468"];
+const negatives = ["Urban Vault 99999", "UrbanVault-99999", "urbanvault99999"];
 const tests = [...cases, ...negatives.map((q) => [q, "Number fallback"])];
 const percent = (n, total) =>
   total ? ((100 * n) / total).toFixed(1) + "%" : "—";

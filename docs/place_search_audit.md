@@ -1,5 +1,7 @@
 # Atlas place search audit
 
+> These results describe the original Overture release. The current index also includes [supplemental pins](../data/README.md#supplemental-pins). Urban Vault 468 is now a positive test. Unsupported-number checks use 99999.
+
 Baseline `af94eee` · 19 December 2026 · HSR Layout and the pinned Bengaluru crop
 
 ## Why the search failed

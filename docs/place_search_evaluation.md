@@ -1,5 +1,7 @@
 # Search evaluation
 
+> These results describe the original Overture release. The current index also includes [supplemental pins](../data/README.md#supplemental-pins). Urban Vault 468 is now a positive test. Unsupported-number checks use 99999.
+
 19 December 2026 · production Next server on localhost:3130 · Node 26.14.0 · Overture 2026-12-16.0
 
 ## Result

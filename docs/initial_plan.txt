@@ -1,0 +1,32 @@
+Layer	Technology
+Frontend	React + TypeScript
+Geospatial engine	CesiumJS
+Custom 3D	Three.js
+Camera controls	Cesium camera + custom FPS controller
+Physics	Rapier
+Scene state	Zustand
+3D formats	3D Tiles + GLB/glTF
+Building data	OpenStreetMap
+Terrain	Cesium terrain
+Backend	FastAPI
+Spatial database	in memory something
+
+
+Generate your own Bengaluru 3D city
+Best for control and customization
+Use:
+- OpenStreetMap for roads, building footprints, amenities and POIs.
+- Google Open Buildings / Microsoft building footprints for additional building geometry.
+- Terrain elevation datasets for ground surfaces.
+- Procedural extrusion to generate 3D buildings.
+- Your own 3D Tiles pipeline for streaming.
+
+
+Features:
+For start a flying and a walk view. timings a to be customizable default to browser time. season options. sunlight shadow reflection water wind etc to be physics accurate
+
+it'll be a realisting verison of bengaluru starting from hsr area then we'll go further.
+
+user can select their spawn location or random spawn
+
+every theme design color choices needs to be validated among other better choices so use web search sub agents visual check articles forums etc very much

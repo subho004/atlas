@@ -16,7 +16,8 @@ export function wardrobe(C: Library) {
       u_skin: colour(),
       u_accent: colour(),
       u_hair: colour(),
-      u_style: colour(),
+      u_fabric: colour(),
+      u_style: { type: C.UniformType.VEC4, value: new C.Cartesian4() },
       u_shape: colour(),
       u_faceBasis: { type: C.UniformType.MAT3, value: new C.Matrix3() },
       u_gaze: { type: C.UniformType.FLOAT, value: 0 },
@@ -26,7 +27,12 @@ export function wardrobe(C: Library) {
     },
     vertexShaderText: `
 void vertexMain(VertexInput vsInput,inout czm_modelVertexOutput vsOutput){
-  if(abs(vsInput.attributes.texCoord_0.x-10.)<.01){
+  float panel=vsInput.attributes.texCoord_0.x;
+  if(panel>11.5){
+    vec2 crown=(vsInput.attributes.texCoord_2*65535.-32768.)/32767.;
+    vec3 cut=vec3(u_style.x*.014,u_shape.y*.006,.007+u_shape.x*.007);
+    vsOutput.positionMC+=u_faceBasis*(cut*crown.x-vec3(0.,0.,.009*u_style.x*crown.y));
+  }else if(abs(panel-10.)<.01){
     vec2 delta=(vsInput.attributes.texCoord_2*65535.-32768.)*.0000005;
     vec2 st=vsInput.attributes.texCoord_1;
     float weight=st.x<.28?u_blink:u_smile;
@@ -74,14 +80,18 @@ vec3 faceColour(vec2 st,vec3 albedo){
  colour*=mix(vec3(1.),vec3(1.08,.87,.91),lip);
  colour*=1.-.35*(1.-smoothstep(.0004,.0027+aa,abs(uv.x-.919-.0014*sin(x*208.))))*
     (1.-smoothstep(.008,.021,x));
- float beard=smoothstep(.892,.929,uv.x+grain*.009+x*.48)*(1.-smoothstep(.056,.089,x))*
+ float beard=smoothstep(.892,.929,uv.x+grainMask*(grain-.5)*.006+x*.48)*(1.-smoothstep(.056,.089,x))*
    smoothstep(.004,.021,length(vec2(uv.x-.919,x*.62)));
- colour*=1.-u_style.z*beard*(.35+.62*grain);
+ float moustache=1.-smoothstep(.004,.009,length(vec2(uv.x-.908-.002*sin(97.*x),x*.27)));
+ float bristle=.54+.32*grainMask*(grain-.5);
+ colour=mix(colour,u_hair,u_style.z*max(beard,.78*moustache)*bristle);
  colour*=vec3(1.,.97,.96)+vec3(.035,-.015,-.01)*cheek;
  float edge=.782+.019*smoothstep(.041,.087,x)+.003*(grain-.5)+.002*sin(uv.y*182.);
  colour*=1.-.16*(1.-smoothstep(.0,.02,uv.x-edge));
  colour=mix(colour,u_hair,smoothstep(.0,.024,edge-uv.x));
- return mix(colour,u_hair*.75,brow*(.68+.29*grain));
+ colour=mix(colour,u_hair*.75,brow*(.8+.3*grainMask*(grain-.5)));
+ // The neck and ear islands end outside the facial crop.
+ return mix(u_skin,colour,smoothstep(.001,.014,length(st-vec2(.465,.25))));
 }
 
 vec3 eyes(vec2 st){
@@ -89,12 +99,12 @@ vec3 eyes(vec2 st){
  p-=vec2(u_gaze,.022);
  float d=length(p);
  float aa=clamp(fwidth(d),.008,.09);
- float iris=1.-smoothstep(.142-aa,.157+aa,d);
+ float iris=1.-smoothstep(.15-aa,.163+aa,d);
  vec3 brown=mix(vec3(.007,.004,.003),vec3(.084,.037,.013),smoothstep(.058,.11,d));
  float limbus=smoothstep(.095,.145,d);
  brown*=1.-.68*limbus;
  float edge=smoothstep(.13,.32,abs(st.x-.5));
- vec3 white=mix(vec3(.44,.397,.361),vec3(.28,.168,.128),edge);
+ vec3 white=mix(vec3(.36,.325,.286),vec3(.245,.159,.132),edge);
  vec3 eye=mix(white,brown,iris);
  float glint=1.-smoothstep(.006,.031+aa*.38,length(p-vec2(.041,.051)));
  eye+=vec3(1.04,1.11,1.18)*glint*(1.-smoothstep(.06,.09,aa));
@@ -103,32 +113,68 @@ vec3 eyes(vec2 st){
  return mix(eye,u_skin*.75,lid);
 }
 
+float pattern(vec2 p, float pixel) {
+ float kind=u_fabric.x;
+ vec2 grid=p*u_fabric.y;
+ float aa=clamp(pixel*u_fabric.y*.5,.012,.22);
+ vec2 cell=fract(grid)-.5;
+ vec2 d=abs(cell);
+ if(kind<.5) return 0.;
+ if(kind<1.5) {
+   float band=1.-smoothstep(.073-aa,.073+aa,d.y);
+   return band+.42*(1.-smoothstep(.022-aa,.022+aa,abs(d.y-.165)));
+ }
+ if(kind<2.5){
+   vec2 warp=1.-smoothstep(vec2(.13-aa),vec2(.13+aa),d);
+   float pin=1.-smoothstep(.019-aa,.019+aa,abs(min(d.x,d.y)-.23));
+   return .55*(warp.x+warp.y)+.64*pin;
+ }
+ if(kind>3.5 && kind<4.5) return 1.-smoothstep(.04-aa,.04+aa,d.x);
+ // Stagger the printed rows. Keep signed coordinates for the petal shapes.
+ cell.x=fract(grid.x+.5*mod(floor(grid.y),2.))-.5;
+ if(kind<3.5){
+   float r=length(cell);
+   float petals=.17+.068*cos(6.*atan(cell.y,cell.x+.00001));
+   float ink=1.-smoothstep(.033-aa,.033+aa,abs(r-petals));
+   return max(ink,1.-smoothstep(.063-aa,.063+aa,r));
+ }
+ cell.x*=mix(-1.,1.,mod(floor(grid.y),2.));
+ vec2 leaf=mat2(.8,-.6,.6,.8)*cell;
+ float edge=abs(leaf.x)+.25*abs(leaf.y)+.75*leaf.y*leaf.y;
+ float vein=smoothstep(.012-aa,.012+aa,abs(leaf.x));
+ return (1.-smoothstep(.146-aa,.146+aa,edge))*(.24+.76*vein);
+}
+
 vec3 cloth(vec2 uv,float panel){
  vec2 p=(uv-.5)*vec2(1.,2.);
  float pixel=max(fwidth(p.x),fwidth(p.y));
- float visible=1.-smoothstep(.002,.018,pixel);
- p.y+=.006*sin(p.x*25.+p.y*21.);
- p.x+=.004*sin(p.y*42.+p.x*27.);
+ float visible=1.-smoothstep(.001,.005,pixel);
+ p.y+=.003*sin(p.x*25.+p.y*21.);
+ p.x+=.002*sin(p.y*42.+p.x*27.);
  vec3 base=panel<.5?u_top:u_bottom;
- float yarn=fleck(floor(p*390.))-.5;
+ vec2 thread=p*340.;
+ float yarn=fleck(floor(thread))-.5;
+ float weave=cos(3.14159*thread.x)*cos(3.14159*thread.y);
  float gathering=exp(-abs(p.y-.09)*10.)+.47*exp(-abs(p.y+.46)*17.);
  float crease=sin(p.y*121.+sin(p.x*19.)*2.+p.x*13.);
- float dye=.96+.19*yarn*visible+(.026+.138*gathering)*crease;
- if(panel<.5 && visible>0.){
-   vec2 grid=abs(fract(p*vec2(26.,23.))-.5);
-   float print=0.;
-   if(u_style.x>2.5){
-     float petal=length(grid)-.147+.035*cos(atan(grid.y,grid.x)*4.);
-     print=(1.-smoothstep(.017,.09,abs(petal)))*.35;
-   }else if(u_style.x>1.5){
-     print=(1.-smoothstep(.013,.085,min(grid.x,grid.y)))*.25;
-     dye-=.15*visible*step(.25,grid.x);
-   }else if(u_style.x>.5){
-     print=(1.-smoothstep(.014,.07,grid.y))*.16;
-   }
-   base=mix(base,u_accent,print*visible);
+ float dye=.97+(.18*yarn+.076*weave)*visible+(.02+.117*gathering)*crease;
+ float ink=1.-smoothstep(.085,.34,pixel*u_fabric.y);
+ if(panel<.5 && ink>0.){
+   base=mix(base,u_accent,pattern(p,pixel)*ink*u_fabric.z);
  }
  return base*dye;
+}
+
+float hairFibres(vec2 st){
+ // The broad cards of the parted bob run diagonally in the source atlas.
+ float u=(st.x-.5)*2.;
+ float comb=u-u_style.w*st.y*(1.-smoothstep(.68,.78,u));
+ comb+=.003*sin(st.y*21.+u*11.)+.001*sin(st.y*37.-u*7.);
+ float width=fwidth(comb);
+ float bands=fleck(vec2(floor(comb*79.),21.))-.5;
+ float fine=fleck(vec2(floor(comb*315.),7.))-.5;
+ return 1.+.42*bands*(1.-smoothstep(.005,.016,width))
+          +.65*fine*(1.-smoothstep(.001,.005,width));
 }
 
 void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
@@ -138,16 +184,15 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
  vec3 tint;
  float strand=1.;
  if(m>12.5){
-   // Fade fine hair into the forehead. The crown faces the sky so it
-   // keeps the actual hair colour rather than picking up skin tones.
    strand=.68+fract(st.x*2.)*.46;
-   float fade=st.x<.5?.14+.61*smoothstep(.18,1.,st.y):.0;
+   float fade=st.x<.5?.16*smoothstep(.48,1.,st.y):.0;
    tint=mix(u_hair*strand,u_skin,fade);
  }else if(m>11.5){
+   float textureDetail=hairFibres(st);
    if(material.diffuse.r<.14) discard;
    // UV0.y carries a map-specific midtone for the authored lock texture.
    float source=pow(max(.0005,material.diffuse.g),.45455);
-   strand=clamp(1.+(source-tag.y)*(.93/(tag.y+.046)),.39,1.86);
+   strand=textureDetail*clamp(1.+(source-tag.y)*(1.11/(tag.y+.046)),.37,1.91);
    tint=u_hair*strand;
    tag.y=.94;
  }else if(m>10.5) tint=eyes(st);
@@ -163,17 +208,20 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
  float rim=pow(max(0.,1.-abs(dot(n,eye))),3.);
  bool skin=abs(m-2.)<.5||abs(m-10.)<.5;
  bool hair=m>11.5;
- float fibre=m<1.5?.19:hair?.3:.04;
+ float fibre=m<1.5?.08:hair?.3:.04;
  material.diffuse=tint*tag.y*(1.+rim*fibre);
+ if(m<1.5) material.diffuse+=sqrt(tint)*(.085*rim*tag.y);
  material.specular=m<1.5?vec3(.009):hair?vec3(.003):vec3(.029);
  // Soft skylight on upward-facing planes and warmer bounce under the chin.
  vec3 ambient=mix(vec3(.69,.58,.51),vec3(1.71,1.92,2.13),sky);
  if(hair) ambient=mix(vec3(.71,.64,.59),vec3(1.81,1.83,1.87),sky);
  if(skin){
    float incidence=dot(n,czm_sunDirectionEC);
-   float wrap=max(0.,1.-abs(incidence+.06)*1.82);
-   ambient+=vec3(.48,.28,.19)*wrap+vec3(.13,.11,.1);
-   material.diffuse*=.95;
+   float wrap=clamp((incidence+.42)/1.42,0.,1.);
+   float scatter=smoothstep(0.,.26,wrap)*(1.-smoothstep(.26,.66,wrap));
+   ambient+=vec3(.6,.34,.23)*scatter+vec3(.24,.23,.22);
+   material.diffuse*=.92;
+   material.specular=vec3(.022);
  }
  material.emissive=material.diffuse*u_fill*ambient;
  ${bounce}
@@ -188,8 +236,8 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
      tangent/=max(.001,length(tangent));
      vec3 halfRay=normalize(czm_sunDirectionEC-eye+.0001*up);
      float across=dot(tangent,halfRay)+.16+.17*(strand-1.);
-     float sheen=exp(-12.*across*across)*max(0.,dot(n,halfRay));
-     reflection=strand*(.025+.047*rim+.15*sheen)*(m>12.5?.52:1.);
+     float sheen=exp(-16.*across*across)*max(0.,dot(n,halfRay));
+     reflection=strand*(.019+.038*rim+.117*sheen)*(m>12.5?.37:1.);
      reflectedSky=.26+.74*reflectedSky;
    }
    // A broad secondary lobe returns through the hair pigment. Keep the

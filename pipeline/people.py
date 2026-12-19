@@ -11,7 +11,7 @@ from pilot import ROOT
 from face_targets import load_shapes
 from garments import TOP, BOTTOM, BODY, TRIM, pelvis, outfit, limbs
 from human_rig import BONES, INDEX, skin as skin_weights
-from portraits import LOOKS, FACE, LOCKS, assets, atlas, head_mesh, portrait
+from portraits import LOOKS, FACE, LOCKS, WISP, HAIR_BIAS, assets, atlas, head_mesh, portrait
 
 PROFILES = tuple(LOOKS)
 
@@ -30,23 +30,40 @@ def assemble(node,mesh,style):
               parts[name+"Knee"],parts[name+"Foot"],s,style)
 
 
-# A per-map median sRGB reference in the unused hair occlusion channel.
-# Dark source textures otherwise lose most strand contrast in linear light.
-HAIR_BIAS={"short01":28,"short02":61,"short04":36,"bob02":147,"ponytail01":56}
+def cloth_uv(name, xyz, origin):
+    """Wrap each cut around its own centre, meeting at the side seams."""
+    x,y,z = xyz.T
+    if name.endswith("Arm"):
+        # A sleeve has its own grain and the seam runs along the inside arm.
+        arc = .066*np.arctan2(y, abs(x-origin[0])+.001)
+    elif name.endswith("Leg"):
+        arc = .08*np.arctan2(x-origin[0], abs(y)+.001)
+    else:
+        arc = .148*np.arctan2(.78*x, abs(y)+.001)
+    return np.column_stack((.5+arc, .5+.5*z))
+
+
+def smooth_seams(normals, positions, materials):
+    # Match lighting across the UV split at the nape and the join to BODY.
+    skin = np.isin(np.asarray(materials)[:,0], [FACE, BODY]) & (positions[:,2]>.5)
+    points, ids = np.unique(positions[skin], axis=0, return_inverse=True)
+    merged = np.zeros_like(points)
+    np.add.at(merged, ids, normals[skin])
+    normals[skin] = merged[ids]
 
 
 def occlusion(mat,x,y,z):
-    if mat == FACE:
+    if mat == FACE or (mat == BODY and z>.36 and abs(x)<.14):
         orbit = exp(-((abs(x)-.034)/.021)**2-((z-.658)/.012)**2)
-        throat = max(0,min(1,(.578-z)/.041))
+        throat = exp(-((z-.533)/.057)**2)
         jaw = exp(-((z-.538)/.019)**2-((y-.054)/.043)**2)
-        return .98 - .23*orbit - .29*throat - .22*jaw
+        hollow = exp(-(x/.021)**2-((z-.444)/.016)**2)
+        return .98 - .23*orbit - .26*throat - .19*jaw - .12*hollow
     if mat in (TOP,BOTTOM):
         crease = sin(59*z+9*x+2*cos(x*39)) * cos(27*y+z*22)
         arm = exp(-((abs(x)-.165)/.055)**2-((z-.327)/.086)**2)
-        return .87+.077*crease-.26*arm
-    if mat==BODY and z>.45:
-        return .7
+        collar = exp(-((abs(x)-.063)/.042)**2-((z-.456)/.042)**2)
+        return .89+.061*crease-.26*arm-.19*collar
     return .98
 
 
@@ -89,6 +106,8 @@ def model(mesh,coords,style):
                 expression.extend([(0,0,0,0)]*len(xyz))
             if mat in coords:
                 detail.extend(coords[mat])
+            elif mat in (TOP,BOTTOM):
+                detail.extend(cloth_uv(name,xyz,origins[bone]))
             else:
                 detail.extend((.5+x, .5+.5*z) for x,_,z in xyz)
             for x,y,z in xyz:
@@ -105,6 +124,13 @@ def model(mesh,coords,style):
     expression=np.rint((keys[:,:2]+keys[:,2:])*210000)+32768
     assert expression.min()>=0 and expression.max()<=65535
     v=np.array(points,dtype="<f4")
+    # The expression channel is free on hair. Store the crown falloff and
+    # lateral moment so a swept part can vary without displacing the roots.
+    hair = np.isin(np.asarray(uv)[:,0],[LOCKS,WISP])
+    height = np.clip((v[hair,2]-.66)/.105,0,1)
+    lift = height*height*(3-2*height)
+    slope = lift*np.clip(v[hair,0]/.085,-1,1)
+    expression[hair] = np.rint(32768+32767*np.column_stack((lift,slope)))
     f=np.array(faces,dtype="<u2")
     a,b,c=v[f].transpose(1,0,2)
     normals=np.cross(b-a,c-a)
@@ -112,6 +138,7 @@ def model(mesh,coords,style):
     smooth=np.zeros_like(v)
     for column in f.T:
         np.add.at(smooth,column,normals)
+    smooth_seams(smooth,v,uv)
     lengths=np.linalg.norm(smooth,axis=1)
     smooth[lengths==0]=(0,1,0)
     smooth/=np.linalg.norm(smooth,axis=1)[:,None]

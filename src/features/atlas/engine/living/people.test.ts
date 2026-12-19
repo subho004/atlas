@@ -40,6 +40,44 @@ it("matches the distant colour contract across ages and outfits", () => {
     expect(actor.height < 1.4).toBe(kind === "child");
   }
 });
+it("varies cuts and fabric within each wardrobe while keeping uniforms plausible", () => {
+  for (const kind of [
+    "traditional",
+    "shopper",
+    "office",
+    "student",
+    "runner",
+    "delivery",
+    "senior",
+    "casual",
+  ]) {
+    const samples = Array.from({ length: 80 }, (_, seed) =>
+      appearance(seed, kind),
+    );
+    expect(
+      new Set(samples.map((look) => look.hair)).size,
+    ).toBeGreaterThanOrEqual(3);
+    expect(new Set(samples.map((look) => look.sweep)).size).toBeGreaterThan(60);
+    const patterns = new Set(samples.map((look) => look.fabric[0]));
+    expect(patterns.size).toBeGreaterThanOrEqual(2);
+    if (kind === "traditional" || kind === "shopper") {
+      expect(patterns.has(3) && patterns.has(5)).toBe(true);
+    }
+    if (kind === "delivery" || kind === "runner") {
+      expect([...patterns].every((pattern) => pattern < 2)).toBe(true);
+    }
+    for (const {
+      fabric: [, frequency, contrast],
+      sweep,
+    } of samples) {
+      expect(Math.abs(sweep)).toBeLessThanOrEqual(1);
+      expect(frequency).toBeGreaterThanOrEqual(9);
+      expect(frequency).toBeLessThanOrEqual(34);
+      expect(contrast).toBeGreaterThan(0);
+      expect(contrast).toBeLessThan(0.65);
+    }
+  }
+});
 it("keeps the planted foot stationary in world space across sizes", () => {
   for (const height of [1.2, 1.65, 1.83]) {
     const at = (travel: number) =>

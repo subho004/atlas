@@ -1,11 +1,22 @@
 """Pedestrian wardrobe in metres. Origins are the bind joints from people.py."""
 from math import cos, pi, sin
 
+import numpy as np
+
 from pilot import loft
 from rickshaw import rod
 
 TOP, BOTTOM, BODY, TRIM, HAIR, SHOE, WHITE, BAG, DARK, GLASS = range(10)
 TUCKED = ("office", "senior", "delivery")
+COLLARED = (*TUCKED, "student")
+# Neck half width and centre-front height. A negative power cuts a V,
+# positive powers sweep a curved neckline from shoulder to centre front.
+CUTS = {
+    "office": (.073, .418, -1.3), "senior": (.079, .407, -1.15),
+    "delivery": (.072, .432, -1.5), "student": (.066, .447, -1.25),
+    "kurta": (.081, .426, 1.6), "shopper": (.091, .419, 2.25),
+    "casual": (.078, .455, 2.6), "runner": (.074, .439, -1),
+}
 
 
 def cloth(part, mat, rings, count=20, folds=.02, phase=0):
@@ -40,40 +51,108 @@ def pelvis(hips, style, female):
             rod(hips, BOTTOM, (x, .095, -.023), (x, .089, .019), .008, 6)
 
 
+def neckline(style, c, s):
+    width, front, power = CUTS[style]
+    # The loft straddles the centre line by half a sample.
+    half = pi/32
+    u = max(0, (abs(c)-sin(half))/(1-sin(half)))
+    fall = (1-u)**-power if power < 0 else (max(0, s)/cos(half))**power
+    drop = (.486-front)*fall if s > 0 else .004*s
+    return width*c, (.066+.88*max(0, drop))*s, .486-drop
+
+
+def yoke(body, style, rings):
+    # Shape each row towards the cut edge. The fabric runs back inside the
+    # chest at the last row, well below the throat, including during head turns.
+    shoulder = [(.407, .187, .127), (.438, .185, .111), (.461, .17, .094),
+                (.476, .139, .083), (.483, .096, .073), (.486, .072, .066)]
+    cloth(body, TOP, rings+shoulder+[(.39, .05, .048)], 32, .014 if style == "runner" else .021)
+    points = body[TOP][0]
+    start = len(rings)*32
+    for i in range(32):
+        t = (i+.5)*pi/16
+        c, s = cos(t), sin(t)
+        px, py, pz = neckline(style, c, s)
+        for j, (height, _, _) in enumerate(shoulder[:-1]):
+            index = start+32*j+i
+            x, y, z = points[index]
+            k = (height-.372)/.114
+            points[index] = (x+k*(px-.072*c), y+k**1.5*(py-.066*s),
+                             height+k*(pz-.486)+(1-k)*(z-height))
+        points[-64+i] = (px, py, pz)
+    return np.array(points[:-32]).reshape(-1, 32, 3)[:, 7:9, :].mean(1)
+
+
 def collar(body, style):
-    if style in TUCKED or style == "student":
-        loft(body, TOP, (0, .007, 0), [
-            (.46, .088, .075), (.493, .083, .072), (.518, .068, .067)], 20, .96)
-        for s in (-1, 1):
-            loft(body, TOP, (0, 0, 0), [
-                (.444, .004, .005, s*.056, .12), (.479, .027, .015, s*.047, .094),
-                (.5, .026, .02, s*.041, .077), (.518, .023, .019, s*.037, .057)], 10, .65)
-    else:
-        # A narrow binding follows the change in slope from shoulder to neck.
-        mat = TRIM if style in ("kurta", "shopper") else TOP
-        loft(body, mat, (0, .006, 0), [
-            (.48, .101, .082), (.491, .094, .085), (.499, .069, .072)])
+    # Closed strip along the cut, with a rolled outer edge and an inside
+    # facing. On a shirt the stand rises behind the neck and opens in front.
+    mat = TRIM if style in ("kurta", "runner", "shopper", "delivery") else TOP
+    points, faces = body[mat]
+    start = len(points)
+    for i in range(32):
+        t = (i+.5)*pi/16
+        c, s = cos(t), sin(t)
+        x, y, z = neckline(style, c, s)
+        rise = 0
+        if style in COLLARED:
+            rise = (.024 if style in ("office", "senior") else .016)*min(1, (1-s)*6)
+        for width, dz in [(.011, -.007), (.012, -.002), (.004, .004+rise),
+                          (-.002, .002+rise), (-.002, -.006)]:
+            points.append((x+c*width, y+s*width, z+dz))
+        for j in range(5):
+            a, b = start+5*i, start+5*((i+1)%32)
+            k = (j+1)%5
+            faces.extend([(a+j,b+j,b+k), (a+j,b+k,a+k)])
+    if style in COLLARED:
+        leaves(body, style, mat, np.array(points[start+2::5]))
 
 
-def placket(body, style, rings):
-    # Follow the cotton across the chest and back into the waistband.
-    front = [(z, d+(offset[-1] if offset else 0)+.002) for z, _, d, *offset in rings
-             if z >= (.326 if style in ("kurta", "student") else .018)]
+def leaves(body, style, mat, crest):
+    # Fold from the actual stand into a pair of thin, bowed leaves. The
+    # spread points follow the chest and turn back onto the shoulders.
+    tip = {"office": (.062,.119,.424), "senior": (.073,.122,.415),
+           "delivery": (.054,.109,.439), "student": (.049,.104,.446)}[style]
+    for side in (-1, 1):
+        points = body[mat][0]
+        start = len(points)
+        loft(body, mat, (0, 0, 0), [(i, .5, .002) for i in range(7)], 8, .24)
+        for i in range(7):
+            t = i/6
+            x, y, z = tip
+            hem = np.array([side*(x+(.102-x)*sin(t*pi/2)),
+                            y+(.021-y)*t, .481-(.481-z)*(1-t)**2])
+            inside = crest[6-i if side > 0 else 9+i]-[0, 0, .002]
+            for j in range(start+8*i, start+8*(i+1)):
+                width, thickness, _ = points[j]
+                u = .5+width*side
+                crease = sin(u*pi)
+                points[j] = inside*(1-u)+hem*u+[0, .006*crease, .007*crease+thickness]
+
+
+def placket(body, style, front):
+    # Use the actual gathered front, including the tuck at the waist.
+    _, depth, height = front.T
+    count, gap = (5, .079) if style in ("office", "senior") else (
+        (3, .055) if style == "kurta" else (2, .052))
+    bottom = .018 if count == 5 else height[-1]-gap*count
+    samples = [bottom, *height[height > bottom]]
     edge = TRIM if style == "kurta" else TOP
-    loft(body, edge, (0, 0, 0), [(z, .012, .004, 0, y) for z, y in front], 8, .41)
-    previous = -.02
-    for z, y in front[1:-2]:
-        if z-previous < .063:
-            continue
-        rod(body, WHITE, (0, y+.002, z), (0, y+.007, z), .005, 8)
-        previous = z
+    band = [(z, .013, .003, 0, np.interp(z, height, depth)+.001) for z in samples]
+    if style == "kurta":
+        band.insert(0, (bottom-.012, .001, .002, 0, np.interp(bottom-.012, height, depth)))
+    loft(body, edge, (0, 0, 0), band, 8, .28)
+    for i in range(count):
+        z = height[-1]-.024-gap*i
+        y = np.interp(z, height, depth)
+        rod(body, WHITE, (0, y+.003, z), (0, y+.006, z), .005, 8)
     if style == "office":
         for s in (-1, 1):
-            piping(body, BOTTOM, [(s*.073, .022, .503), (s*.088, .093, .472),
-                  (s*.057, .15, .366), (s*.009, .14, .244)], .005)
-        loft(body, BOTTOM, (0, .14, 0), [(.16, .031, .006), (.25, .031, .006)], 10, .26)
-        loft(body, WHITE, (0, .146, 0), [(.174, .027, .002), (.239, .027, .002)], 8, .23)
-        rod(body, BOTTOM, (0, .148, .221), (0, .15, .221), .01, 8)
+            strap = [(.246,.008,.134),(.312,.035,.143),(.371,.057,.146),
+                     (.426,.076,.117),(.465,.085,.079),(.493,.078,.024)]
+            loft(body, BOTTOM, (0, 0, 0), [(z,.007,.002,s*x,y) for z,x,y in strap], 8, .35)
+        loft(body, BOTTOM, (0, .133, 0), [(.16, .031, .004), (.25, .031, .004)], 10, .26)
+        loft(body, WHITE, (0, .137, 0), [(.174, .027, .001), (.239, .027, .001)], 8, .23)
+        rod(body, BOTTOM, (0, .138, .221), (0, .14, .221), .01, 8)
     if style == "senior":
         loft(body, TOP, (.076, 0, 0), [(.28, .034, .011, 0, .114),
              (.31, .046, .015, 0, .12), (.366, .045, .016, 0, .126)], 12, .53)
@@ -127,13 +206,11 @@ def outfit(body, style, female):
     rings = low + [(.049, waist+.019, .126), (.067, waist+.014, .124),
         (.083, waist+.018, .129), (.109, waist+.007, .12), (.135, waist+.011, .122),
         (.163, waist, .113), (.22, waist+.004, .115), (.275, torso-.014, .124),
-        (.326, torso, .13, 0, .01), (.372, torso+.003, .134, 0, .011),
-        (.407, torso+.009, .127), (.438, torso+.008, .112), (.461, torso, .102),
-        (.477, .144, .093), (.489, .095, .083), (.495, .062, .068)]
-    cloth(body, TOP, rings, 32, .014 if style == "runner" else .021)
+        (.326, torso, .13, 0, .01), (.372, torso+.003, .134, 0, .011)]
+    front = yoke(body, style, rings)
     collar(body, style)
     if style in (*TUCKED, "kurta", "student"):
-        placket(body, style, rings)
+        placket(body, style, front)
     if style in ("student", "delivery"):
         pack(body, style == "delivery")
     if style == "shopper":
@@ -141,15 +218,24 @@ def outfit(body, style, female):
 
 
 def sleeve(arm, s, style):
-    short = style in ("runner", "casual", "student", "delivery", "senior")
-    length = .144 if style == "runner" else .202 if short else .425 if style == "office" else .46
-    cuff = [(-length, .058, .063), (.012-length, .061, .065), (.026-length, .06, .064)]
+    lengths = {"runner": .152, "casual": .179, "student": .187, "delivery": .201,
+               "senior": .244, "shopper": .407, "office": .449, "kurta": .465}
+    length = lengths[style]
+    short = length < .25
+    cuff = [(-length, .059, .064), (.004-length, .061, .066), (.016-length, .061, .066),
+            (.019-length, .059, .064), (.035-length, .062, .069)]
     if style in ("delivery", "student", "runner"):
-        cloth(arm, TRIM, [(-length, .06, .065), (.01-length, .063, .067)], 16, .031, s)
+        cloth(arm, TRIM, [(-length-.002, .06, .065), (.004-length, .062, .067),
+              (.013-length, .062, .067)], 16, .031, s)
     if not short:
-        cuff = [(-length, .049, .05), (.008-length, .052, .051), (.034-length, .055, .054),
-                (.04-length, .051, .052), (-.361, .057, .059), (-.331, .053, .057),
-                (-.303, .057, .064), (-.273, .054, .058), (-.248, .058, .063), (-.191, .057, .06)]
+        cuff = [(-length, .046, .048), (.005-length, .048, .05), (.036-length, .05, .052),
+                (.04-length, .049, .051), (.044-length, .054, .056), (.059-length, .056, .059),
+                (-.337, .053, .057), (-.319, .058, .064), (-.304, .054, .058),
+                (-.284, .058, .064), (-.273, .054, .058), (-.248, .058, .063), (-.191, .057, .06)]
+        if style == "office":
+            rod(arm, WHITE, (s*.046, 0, -.429), (s*.052, 0, -.429), .005, 8)
+        if style == "kurta":
+            cloth(arm, TRIM, [(-length-.002, .047, .049), (.012-length, .05, .052)], 16, .031, s)
     cloth(arm, TOP, cuff + [(-.11, .062, .07), (-.073, .063, .075),
           (-.018, .065, .084, -s*.009, 0), (.017, .059, .08, -s*.016, 0),
           (.036, .046, .061, -s*.023, 0), (.051, .029, .032, -s*.042, 0)], 16, .031, s)

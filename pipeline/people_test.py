@@ -189,7 +189,15 @@ class PeopleTests(unittest.TestCase):
                 self.assertTrue(.525 < v[chin,2].min() < .557)
                 self.assertEqual(len(tags), len(v))
                 keys = read(attr["TEXCOORD_2"],"<u2",2)
-                active = np.any(keys!=32768,axis=1)
+                hair = np.isin(tags, [12,13])
+                crown = (v[hair,2]-.66)/.105
+                lift = np.clip(crown,0,1)
+                lift = lift**2 * (3-2*lift)
+                actual = (keys[hair].astype(float)-32768)/32767
+                np.testing.assert_allclose(actual[:,0],lift,atol=.00004)
+                np.testing.assert_allclose(actual[:,1],lift*np.clip(v[hair,0]/.085,-1,1),atol=.00004)
+                self.assertGreater(actual[:,0].max(),.8)
+                active = ~hair & np.any(keys!=32768,axis=1)
                 self.assertTrue((tags[active]==10).all())
                 self.assertTrue((joints[active,0]==2).all())
                 self.assertTrue((weights[active,0]==255).all())

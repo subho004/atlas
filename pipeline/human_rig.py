@@ -1,6 +1,6 @@
 """Common pedestrian bind skeleton and skinning weights in hips-space metres."""
 from garments import BAG, BODY, TOP, TRIM
-from portraits import FACE
+from portraits import FACE, LOCKS
 
 
 def hierarchy():
@@ -67,7 +67,9 @@ def skin(name, style, mat, x, y, z):
     """Return a normalized 8-bit pair per vertex, padded for glTF VEC4."""
     if name == "chest":
         return torso(style, mat, x, y, z)
-    if mat == FACE and z < .565:
+    if mat == LOCKS and style in ("kurta", "runner") and z < .59 and y < -.063:
+        return blend("chest", "head", smooth(.426, .59, z))
+    if name == "head" and mat in (FACE, BODY) and z < .565:
         if z < .509:
             return blend("chest", "neck", smooth(.453, .509, z))
         # Keep the protruding chin on the skull when the neck flexes.

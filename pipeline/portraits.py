@@ -9,20 +9,25 @@ import numpy as np
 
 from walker import SOURCE_SHA
 from face_targets import sculpt
+from neckline import fit_neck
 
 PACK_SHA = "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107"
 FACE, EYE, LOCKS, WISP = 10, 11, 12, 13
 # Source material, hairstyle, cheek width, lower jaw width, chin length
 LOOKS = {
     "office": ("middleage_asian_male", "short02", 1.02, 1.12, 1.03),
-    "casual": ("young_asian_male", "short04", 1.05, 1.14, .97),
+    "casual": ("young_asian_male", "afro01", 1.05, 1.14, .97),
     "senior": ("old_asian_male", "short04", 1.01, 1.08, 1.04),
     "delivery": ("young_caucasian_male2", "short01", .99, 1.12, .99),
     "shopper": ("middleage_asian_female", "bob02", 1.02, 1.03, .95),
-    "kurta": ("young_asian_female", "ponytail01", 1, .98, .97),
-    "student": ("young_caucasian_female2", "bob02", .97, 1, .94),
+    "kurta": ("young_asian_female", "braid01", 1, .98, .97),
+    "student": ("young_caucasian_female2", "short03", .97, 1, .94),
     "runner": ("young_asian_female", "ponytail01", 1.01, 1.03, 1.0),
 }
+
+# Median encoded brightness of the opaque strands after the atlas transform.
+HAIR_BIAS = {"short01": 28, "short02": 61, "short03": 47, "short04": 36,
+             "afro01": 29, "bob02": 147, "braid01": 23, "ponytail01": 56}
 
 
 def surface(source, groups=None):
@@ -100,20 +105,44 @@ def coordinates(base, style):
     return np.column_stack((x*(1-.085*throat),(z-.008)*neck-.011*load,y-.015*load))
 
 
+def fit_hair(vertices, base, style):
+    """Leave room for the fringe over the brow and the tied ends over the back."""
+    x,y,z = vertices.T
+    # The facial taper at the jaw would flatten hair outside the cheeks.
+    spread = -base[:,0]*.105*LOOKS[style][2]
+    x += (spread-x)*np.clip((abs(spread)-.075)/.024,0,1)*.68
+    if style in ("shopper","student","kurta"):
+        sweep = np.clip((y-.072)/.052,0,1)*np.clip((.246-z)/.085,0,1)
+        angle = .54*sweep*np.clip((x+.053)/.047,0,1)
+        x[:],y[:] = x*np.cos(angle)+(y-.043)*np.sin(angle), .043+(y-.043)*np.cos(angle)-x*np.sin(angle)
+        z += sweep*.026
+        y -= sweep*.008
+    if style=="shopper":
+        # Break the uniform hem of the bob into longer, wavy cheek pieces.
+        lower = np.clip((.183-z)/.133,0,1)
+        x += lower*.008*np.sin(64*z+33*y)
+        z -= lower*(.017+.009*np.sin(72*y+18*x))
+    if style=="kurta":
+        tie = np.clip((.057-z)/.132,0,1)
+        y -= .071*tie
+        x += .038*tie
+        z += .26*np.maximum(0,-z)
+    if style=="runner":
+        ends = np.clip((.149-z)/.251,0,1)*np.clip((-y-.044)/.033,0,1)
+        y -= .058*ends
+        z += .059*ends
+
+
 def append(part, coords, src, style, motion=None):
     base, uv, faces = src
     vertices = coordinates(base, style)
     hair = motion is None
-    if hair and style in ("shopper","student"):
-        # Sweep the fringe away from the nearer eye.
-        x,y,z = vertices.T
-        sweep = np.clip((y-.085)/.044,0,1)*np.clip((.24-z)/.075,0,1)
-        angle=.52*sweep*np.clip((x+.048)/.036,0,1)
-        # Rotate around the skull instead of pulling the fringe through it.
-        x[:],y[:] = x*np.cos(angle)+(y-.049)*np.sin(angle), .049+(y-.049)*np.cos(angle)-x*np.sin(angle)
-        z += sweep*.019
+    if not hair:
+        faces = fit_neck(part,vertices,faces,style)
+    else:
+        fit_hair(vertices,base,style)
         if style=="student":
-            x *= -1
+            vertices[:,0] *= -1
             faces = [(g,p[::-1]) for g,p in faces]
     lookup = {}
     for group, face in faces:
@@ -145,24 +174,51 @@ def append(part, coords, src, style, motion=None):
             triangles.append((ids[0],ids[k],ids[k+1]))
 
 
-def wisps(part,coords,style):
-    """Root tapered ribbons on the actual fringe and crown of each fitted hairstyle."""
+def diffuse(pack, prefix):
+    [file] = [f for f in pack.namelist() if f.startswith(prefix) and "diffuse" in f and f.endswith(".png")]
+    return pack.read(file)
+
+
+def hair_filter(hair):
+    # Recover strand contrast in the very dark curl and plait textures
+    # before JPEG quantisation. The red channel holds the strand mask.
+    channels = {"afro01":"ra=1.6:gr=2", "braid01":"ra=1:gg=2"}.get(hair,"ra=1")
+    return f"scale=384:384,format=rgba,colorchannelmixer=rr=0:{channels},format=rgb24"
+
+
+def roots(part, coords, pack, hair, samples):
+    """Intersect longitudinal sections with opaque portions of the hair cards."""
+    raw = subprocess.check_output(["ffmpeg","-v","error","-i","pipe:0","-vf",
+        hair_filter(hair)+",extractplanes=r","-pix_fmt","gray","-f","rawvideo","pipe:1"],
+        input=diffuse(pack, f"hair/{hair}/"))
+    opacity = np.frombuffer(raw, "u1").reshape(384,384)
     points, tris = part[LOCKS]
-    vertices = np.array(points)
-    # Longitudinal sections catch the silhouette even between sparse vertices.
+    vertices = np.column_stack((points,coords[LOCKS]))
     f = np.array(tris)
     edges = np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]])
     a,b = vertices[edges].transpose(1,0,2)
     centres = np.tile(vertices[f].mean(axis=1),(3,1))
+    for x in samples:
+        mask=(a[:,0]<=x)&(b[:,0]>x)
+        lo,delta=a[mask],b[mask]-a[mask]
+        path=lo+delta*((x-lo[:,0])/delta[:,0])[:,None]
+        # Move just inside the triangle, then sample its interpolated UV.
+        path=.86*path+.14*centres[mask]
+        u,v=np.clip((path[:,3:]-[.5,0])*[768,384],0,383).astype(int).T
+        yield x,path[opacity[v,u]>168,:3]
+
+
+def wisps(part,coords,style,pack):
+    """Root tapered ribbons on the fringe, temples and crown."""
     rng = np.random.default_rng(list(LOOKS).index(style))
     v,triangles = part[WISP]
     uv = coords[WISP] = []
 
-    def ribbon(root,drift,curve,width,crown=False):
+    def ribbon(root,drift,curve,width,normal=(0,1,0)):
         start = len(v)
-        side = np.cross(drift, [0,1,0])
+        side = np.cross(drift, normal)
         side *= width/np.linalg.norm(side)
-        tone = rng.uniform(.055,.47)+(.5 if crown else 0)
+        tone = rng.uniform(.055,.47)+(.5 if normal[1]==0 else 0)
         for i,t in enumerate([0,.32,.68,1]):
             center = root+t*drift+4*t*(1-t)*curve
             for sign in (-1,1):
@@ -172,31 +228,33 @@ def wisps(part,coords,style):
                 j=start+2*i
                 triangles.extend([(j-2,j-1,j),(j,j-1,j+1)])
 
-    for x in np.linspace(-.071,.071,96)+rng.uniform(-.00055,.00055,96):
-        mask=(a[:,0]<=x)&(b[:,0]>x)
-        lo,delta=a[mask],b[mask]-a[mask]
-        path=lo+delta*((x-lo[:,0])/delta[:,0])[:,None]
+    samples=np.linspace(-.09,.09,142)+rng.uniform(-.00055,.00055,142)
+    for x,path in roots(part,coords,pack,LOOKS[style][1],samples):
         cut=.095-.04*(x/.07)**2
-        front=path[(path[:,1]>cut)&(path[:,2]>.139)]
+        front=path[(path[:,1]>cut)&(path[:,2]>.149)]
         if len(front):
             p=front[front[:,2].argmin()]
             # A short, irregular fringe follows the natural part, with
             # longer swept strands near the temples and space above the eyes.
-            length=min(p[2]-.145,rng.uniform(.0025,.0069)+.0007*abs(x/.07))
-            if length>.001:
-                sweep=.54*np.sin(x*60+.6)+rng.uniform(-.38,.38)
-                drift=np.array([sweep,.28,-1.])*length
-                root=p+[-.003*sweep,-.002,.003]
-                ribbon(root,drift,np.array([.0006,.0021,.0]),rng.uniform(.00036,.00091))
+            length=min(p[2]-.146,rng.uniform(.0025,.0089)+.0007*abs(x/.07))
+            sweep=.54*np.sin(x*60+.6)+rng.uniform(-.38,.38)
+            drift=np.array([sweep,.14,-1.])*length
+            ribbon(p,drift,np.array([.0006,.0018,.0]),rng.uniform(.00036,.00081))
+        if abs(x)>.067:
+            side=path[(path[:,1]>.0)&(path[:,2]<.159)&(abs(path[:,0])>.065)]
+            if len(side):
+                p=side[side[:,1].argmax()]
+                length=rng.uniform(.008,.020)
+                s=np.sign(x)
+                ribbon(p,np.array([s*.001,-.3*length,-length]),
+                       np.array([s*.003,.002,.0]),.00062,(s,0,0))
         if len(path) and rng.random()<.4:
-            # Start within the source triangle. Shifting the root down in Z
-            # can put it in air on a nearly horizontal crown.
-            top=path[:,2].argmax()
-            p=.81*path[top]+.19*centres[mask][top]
-            rise=rng.uniform(.001,.0031)
+            p=path[path[:,2].argmax()]
+            rise=rng.uniform(.001,.0039)
             length=rng.uniform(.008,.021)
-            ribbon(p,np.array([length,0,-1.6*x*length/.09]),
-                   np.array([0,.003,rise]),rng.uniform(.00028,.00067),crown=True)
+            back=style in ("runner","senior","delivery")
+            drift=np.array([.18,-1.,-.17] if back else [1.,-.21,-1.6*x/.09])
+            ribbon(p,drift*length,np.array([0,.003,rise]),rng.uniform(.00028,.00067),(0,0,1))
 
 
 def portrait(mesh, style, pack, shapes):
@@ -208,7 +266,7 @@ def portrait(mesh, style, pack, shapes):
     motion = np.column_stack((lids[:,1], lids[:,2], shapes["smile"][:,1], shapes["fold"][:,2]))
     append(part,coords,(head,*mesh[1:]),style,motion)
     append(part,coords,hairstyle(pack, LOOKS[style][1], head),style)
-    wisps(part, coords, style)
+    wisps(part, coords, style, pack)
     return part, coords
 
 
@@ -217,14 +275,13 @@ def atlas(pack, style, destination):
     skin, hair = LOOKS[style][:2]
     with TemporaryDirectory() as temp:
         paths = []
-        for prefix in [f"skins/{skin}/", f"hair/{hair}/"]:
-            [file] = [f for f in pack.namelist() if f.startswith(prefix) and "diffuse" in f and f.endswith(".png")]
-            path = Path(temp)/Path(file).name
-            path.write_bytes(pack.read(file))
+        for folder,key in [("skins",skin), ("hair",hair)]:
+            path = Path(temp)/(folder+".png")
+            path.write_bytes(diffuse(pack, f"{folder}/{key}/"))
             paths.extend(["-i", str(path)])
         subprocess.run(["ffmpeg","-v","error","-y",*paths,"-filter_complex",
             "[0:v]crop=iw*.3125:ih*.3125:iw*.6875:ih*.359375,scale=384:384,format=rgb24[f];"
-            "[1:v]scale=384:384,format=rgba,colorchannelmixer=rr=0:ra=1,format=rgb24[h];"
+            f"[1:v]{hair_filter(hair)}[h];"
             "[f][h]hstack,format=yuvj444p", "-q:v","2", str(destination)], check=True)
 
 

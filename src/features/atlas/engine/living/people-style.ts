@@ -48,6 +48,27 @@ const tones = [
   "#744B37",
   "#AD7253",
 ];
+const hairDyes = ["#211C19", "#211916", "#362720", "#171517", "#282221"];
+const greying = ["#706962", "#534E4A", "#928A81", "#423D3B", "#605B58"];
+
+// Plain, striped, checked, floral, pinstripe, leaf. Repeats per metre are
+// sampled once per person, so a print follows the same cut through every pose.
+function textile(profile: string, random: () => number) {
+  const options =
+    profile === "kurta"
+      ? [3, 3, 4, 5, 5, 0]
+      : profile === "shopper"
+        ? [5, 2, 3, 1, 5, 0]
+        : profile === "office" || profile === "senior"
+          ? [0, 4, 2, 4, 0, 2]
+          : profile === "delivery" || profile === "runner"
+            ? [0, 0, 0, 1]
+            : [0, 0, 1, 2, 1];
+  const repeat = options[Math.floor(random() * options.length)];
+  const frequency = repeat === 4 ? 24 + 10 * random() : 9 + 12 * random();
+  const dye = repeat === 3 || repeat === 5 ? 0.32 : 0.14;
+  return [repeat, frequency, dye + 0.23 * random()] as const;
+}
 export function appearance(seed: number, kind: string) {
   let n = (seed | 0) ^ 0x9e3779b9;
   function random() {
@@ -121,9 +142,20 @@ export function appearance(seed: number, kind: string) {
       .join("")
       .toUpperCase();
   const shape = [random() * 2 - 1, random() * 2 - 1, random() * 2 - 1] as const;
-  const hair =
-    profile === "senior"
-      ? "#776F67"
-      : ["#261F1C", "#261D1B", "#33241E", "#1C1918"][(seed >>> 7) & 3];
-  return { top, bottom, skin, hair, height, accent, profile, build, shape };
+  const hair = pick(profile === "senior" ? greying : hairDyes);
+  const sweep = 2 * random() - 1;
+  const fabric = textile(profile, random);
+  return {
+    top,
+    bottom,
+    skin,
+    hair,
+    height,
+    accent,
+    profile,
+    build,
+    shape,
+    sweep,
+    fabric,
+  };
 }

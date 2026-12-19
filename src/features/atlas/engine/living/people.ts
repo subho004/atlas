@@ -90,18 +90,15 @@ export function people(
     }
     slot.look = look;
     slot.owner = a.id;
-    const patterned = look.profile === "kurta" || look.profile === "shopper";
+    slot.shader.setUniform("u_fabric", new V(...look.fabric));
     const stubble = ["office", "casual", "delivery"].includes(look.profile);
     slot.shader.setUniform(
       "u_style",
-      new V(
-        patterned
-          ? 3
-          : ["delivery", "runner"].includes(look.profile)
-            ? 0
-            : (a.seed >>> 5) % 3,
+      new C.Cartesian4(
+        look.sweep,
         ((a.seed >>> 4) & 31) / 31,
         stubble ? ((a.seed >>> 12) & 7) / 7 : 0,
+        look.profile === "shopper" ? 0.54 : 0,
       ),
     );
     slot.shader.setUniform("u_shape", new V(...look.shape));

@@ -23,7 +23,7 @@ export function vehicleModel(
     case "bus":
       return pick < 0.38 ? "ebus" : "bus";
     case "van":
-      if (plan.school && zone === 3 && width >= 8) return "school";
+      if (plan.school && zone === 3) return width >= 8 ? "school" : "van";
       return pick < 0.46 ? "minitruck" : "van";
     case "truck":
       return pick < 0.37 ? "minitruck" : pick < 0.65 ? "pickup" : "truck";

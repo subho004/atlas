@@ -1,8 +1,9 @@
 import type { Edge } from "./network";
 import type { Rider } from "./routing";
 
-export function minLane(width: number) {
-  return width > 2.08 ? 8 : width > 1.8 ? 7 : width > 1 ? 5.6 : 4;
+export function minLane(width: number, length: number) {
+  // The 8 m reachability table also enforces the long chassis turn limit.
+  return length > 5 || width > 2.08 ? 8 : width > 1.8 ? 7 : width > 1 ? 5.6 : 4;
 }
 
 // A turn can cross another near either end, well away from both midpoints.

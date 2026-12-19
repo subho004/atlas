@@ -107,7 +107,7 @@ export function choose(a: Rider, network: Network, plan: Plan) {
   for (const id of e.next) {
     const b = network.edges[id];
     if (a.motor) {
-      if (!network.remaining(minLane(a.width), id)) continue;
+      if (!network.remaining(minLane(a.width, a.length), id)) continue;
       if (a.kind === "airport" && !b.airport) continue;
     }
     // An incomplete far verge would strand a walker in the road.
@@ -127,7 +127,7 @@ export function choose(a: Rider, network: Network, plan: Plan) {
     const score =
       random(a.lane + id * 31 + a.stops * 713) +
       (a.motor
-        ? Math.min(2.6, network.remaining(minLane(a.width), id) / 94)
+        ? Math.min(2.6, network.remaining(minLane(a.width, a.length), id) / 94)
         : 0) +
       (a.goal === b.zone ? 0.57 : 0) +
       (shop ? 1.2 : 0) +

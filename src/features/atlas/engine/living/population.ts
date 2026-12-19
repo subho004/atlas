@@ -135,7 +135,7 @@ function kindFor(
       : model(random(seed + 32) < 0.56 ? "bike" : "scooter");
   if (
     (style.length > 5 && e.length < 26) ||
-    (style.width > 2.08 && e.width < 8)
+    e.width < minLane(style.width, style.length)
   )
     return model("hatch");
   return k;
@@ -291,7 +291,8 @@ export function replenish(
     );
     if (
       a.motor &&
-      (!a.target || net.remaining(minLane(a.width), c.edge.id) - c.s < 165) &&
+      (!a.target ||
+        net.remaining(minLane(a.width, a.length), c.edge.id) - c.s < 165) &&
       c.edge.width > 4
     ) {
       const smallAuto =
@@ -319,7 +320,8 @@ export function replenish(
     const padding = a.motor ? 5 : c.group ? 0.23 : 1;
     if (
       (a.motor &&
-        (!a.target || net.remaining(minLane(a.width), c.edge.id) - c.s < 38)) ||
+        (!a.target ||
+          net.remaining(minLane(a.width, a.length), c.edge.id) - c.s < 38)) ||
       (frame.walk && clearance(frame, a) < 2.8) ||
       index
         .around(a, neighbors)

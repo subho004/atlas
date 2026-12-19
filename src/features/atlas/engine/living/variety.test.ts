@@ -53,7 +53,9 @@ it("mixes local vehicle bodies on actual HSR roads reproducibly", () => {
   expect(new Set(two.map((a) => a.kind)).size).toBe(10);
   expect(two.length).toBeGreaterThan(all.length * 0.4);
   for (const a of all) {
-    expect(a.edge.width, a.kind).toBeGreaterThanOrEqual(minLane(a.width));
+    expect(a.edge.width, a.kind).toBeGreaterThanOrEqual(
+      minLane(a.width, a.length),
+    );
     expect(a.width).toBe(fleetStyle(a.kind, a.seed).width);
   }
 });
@@ -73,4 +75,26 @@ it("only runs school buses on wide approaches during weekday arrival or dismissa
   expect(count(arrival)).toBeGreaterThan(0);
   expect(count({ ...arrival, profile: "Holiday" })).toBe(0);
   expect(count({ ...morning, ms: morning.ms + 3600000 * 5 })).toBe(0);
+});
+
+it("plans the long pickup around the sharp exit beyond HSR edge 122", () => {
+  const pickup = fleetStyle("pickup", 1);
+  const width = minLane(pickup.width, pickup.length);
+  expect(hsr.remaining(7, 122)).toBeGreaterThan(165);
+  expect(hsr.remaining(width, 122)).toBeLessThan(165);
+  const approach = {
+    ...morning,
+    x: -1891.36,
+    profile: "Weekday" as const,
+    y: 257.22,
+    heading: 0,
+    ms: Date.parse("2026-12-18T11:05:00+05:30"),
+  };
+  expect(
+    traffic(approach).some((a) => a.kind === "pickup" && a.edge.id === 122),
+  ).toBe(false);
+});
+it("keeps school traffic on narrower streets in passenger vans", () => {
+  const plan = schedule(morning);
+  expect(vehicleModel("van", plan, 3, 7, 2323191729)).toBe("van");
 });

@@ -16,6 +16,7 @@ import { ist } from "../climate";
 import { patch, useAtlas, switchMode } from "../store";
 import { start } from "../engine/scene";
 import { Instruments } from "./instruments";
+import { RepositoryLink } from "./repository-link";
 import { Panel } from "./panel";
 import { useShortcuts } from "./shortcuts";
 
@@ -76,6 +77,11 @@ export function Explorer() {
           className="pointer-events-none absolute top-1/2 left-1/2 size-1.5 -translate-1/2 rounded-full border border-black/60 bg-white/85"
         />
       )}
+      {(hidden || status) && !panel && (
+        <div className="absolute top-3 left-3 z-10 surface p-1">
+          <RepositoryLink />
+        </div>
+      )}
       {hidden ? (
         <button
           className="absolute top-3 right-3 tool surface opacity-45 hover:opacity-100"
@@ -89,7 +95,7 @@ export function Explorer() {
         <>
           <header className="pointer-events-none absolute inset-hud flex items-start justify-between gap-1 text-xs">
             <div className="pointer-events-auto flex items-center surface p-1">
-              <h1 className="flex items-center gap-1.5 px-2 text-base font-semibold tracking-tight">
+              <h1 className="flex items-center gap-1.5 px-1 text-base font-semibold tracking-tight max-[339px]:sr-only md:px-2">
                 <svg
                   width="20"
                   height="20"
@@ -100,11 +106,12 @@ export function Explorer() {
                 >
                   <path d="M4 33 20 5l16 28h-7L20 17l-4 7h5l3 5H13l-2 4Z" />
                 </svg>
-                <span className="sr-only sm:not-sr-only">Atlas</span>
+                <span className="sr-only md:not-sr-only">Atlas</span>
               </h1>
+              {!status && !panel && <RepositoryLink />}
               <div className="h-4 border-r border-white/15" />
               <button
-                className="tool px-2"
+                className="tool px-1 sm:px-2"
                 title="Map & places (M)"
                 onClick={() => patch({ panel: "Places" })}
               >
@@ -145,7 +152,7 @@ export function Explorer() {
                 onClick={() => patch({ panel: "Environment" })}
               >
                 <DayIcon className="text-sun" size={16} />
-                <span className="tabular-nums">
+                <span className="tabular-nums max-[360px]:hidden">
                   {now ? ist(time ?? now).slice(11) : "–"}
                 </span>
                 <span className="hidden text-mist sm:block">IST</span>

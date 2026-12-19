@@ -1,3 +1,4 @@
+import { RepositoryLink } from "./repository-link";
 import { Settings } from "./settings";
 import { Controls } from "./controls";
 import { useEffect, useRef } from "react";
@@ -34,7 +35,8 @@ export function Panel({ title }: { title: string }) {
       }}
     >
       <div className="sticky top-0 z-10 mb-2 flex items-center justify-between bg-ink py-2">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="mr-auto text-lg font-semibold">{title}</h2>
+        <RepositoryLink />
         <button
           aria-label="Close"
           className="tool"

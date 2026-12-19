@@ -3,6 +3,9 @@
 set -eu
 export AGENT_BROWSER_SESSION="atlas-e2e-$$"
 trap 'agent-browser close >/dev/null' EXIT
+check_repo() {
+  agent-browser eval 'if (![...document.querySelectorAll("a")].some(a => a.href==="https://github.com/subho004/atlas" && a.target==="_blank" && a.rel.includes("noopener") && a.getBoundingClientRect().width>0 && a.getBoundingClientRect().top<60)) throw Error("Missing Atlas repository link")'
+}
 button() {
   agent-browser find role button click --name "$1" --exact
 }
@@ -10,7 +13,9 @@ agent-browser open "${ATLAS_URL:-http://localhost:3000}"
 agent-browser set viewport 1280 760
 agent-browser wait --fn 'document.querySelector("canvas") && !document.querySelector("[role=status]")'
 agent-browser wait --fn '!document.querySelector("[role=status]") && document.querySelector("[data-altitude]")?.dataset.altitude==="245" && !document.querySelector("img[title*=Cesium]")'
+check_repo
 agent-browser press p
+check_repo
 agent-browser focus '[aria-label="Walking speed"]'
 agent-browser press ArrowRight
 agent-browser wait --fn 'document.querySelector("[aria-label=\"Walking speed\"]").value==="2.3"'
@@ -24,6 +29,7 @@ button Close
 agent-browser wait --fn '!document.querySelector("dialog")'
 agent-browser press h
 agent-browser wait --fn 'document.querySelector("[aria-label=\"Show controls\"]")!==null'
+check_repo
 button 'Show controls'
 button Environment
 agent-browser fill 'input[type=date]' 2026-06-21

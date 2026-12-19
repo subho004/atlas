@@ -1,6 +1,6 @@
 # Atlas filming inventory
 
-Audited the HSR application at `4640f1a` on 19 December 2026. This is the shot plan. Use the [recording index](recording-index.md) for the delivered takes and their limits. A scene suggestion here is not a claim that an encounter occurred.
+Audited the HSR application at `4640f1a` with search updated at `b943e83` on 19 December 2026. This is the shot plan. Use the [recording index](recording-index.md) for the delivered takes and their limits. A scene suggestion here is not a claim that an encounter occurred.
 
 **Ready** means a visitor action and its result are implemented. **Limited** indicates narrower coverage, inferred detail or external dependencies. **Experimental** indicates hardware dependence or a simulated service estimate. **Excluded** means there is no working example in this release. Each numbered group proposes a separate film. Rows within it belong together. Close modal panels and move focus away from text fields before using scene shortcuts.
 
@@ -77,7 +77,7 @@ The [field guide](../../docs/expanded_mission_catalogue.md) lists individual ste
 | Nearby browsing           | Ready   | Restrict to Visible map or use Find on map to select a point and browse within 500 m. Clear the point to broaden the search.                                                   |
 | Result details and travel | Limited | Select Urban Vault 477 and follow the camera and marker. Inspect available category, address and provenance. Outer Bengaluru records have coordinates and external links only. |
 | Building inspection       | Limited | In Fly pick a roof and read its height source. A building may lack a business association. A nearby result alone cannot identify its tenant.                                   |
-| Missing identifiers       | Limited | Search Urban Vault 468. This release lacks a verified number match. Keep alternatives distinct from exact records.                                                             |
+| Missing identifiers       | Limited | Search Urban Vault 99999 for a missing branch. Urban Vault 468 now has an approximate listing pin. Keep alternatives distinct from exact records.                              |
 
 ## 08 · Lake immersion and radio
 

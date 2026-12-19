@@ -1,6 +1,6 @@
 # Recording index
 
-Captured on **19 December 2026** from Atlas `4640f1a` on localhost. All films use the same production build. The dates and times seen in Environment are simulation settings in IST.
+Captured on **19 December 2026** on localhost. Film 07 uses `b943e83` (build `NPrNj8Gpze1Z2qltfZTaQ`) with the supplemental place index. The other films use `4640f1a`. The dates and times seen in Environment are simulation settings in IST.
 
 | Film                                                                       | Duration | Resolution | Review                       |
 | -------------------------------------------------------------------------- | -------- | ---------- | ---------------------------- |
@@ -10,7 +10,7 @@ Captured on **19 December 2026** from Atlas `4640f1a` on localhost. All films us
 | [04-auto-ride.mp4](../videos/transportation/04-auto-ride.mp4)              | 1:10     | 1440 × 810 | Decoded and visually sampled |
 | [05-first-badges.mp4](../videos/missions/05-first-badges.mp4)              | 1:00     | 1440 × 810 | Decoded and visually sampled |
 | [06-light-and-rain.mp4](../videos/environment/06-light-and-rain.mp4)       | 1:18     | 1440 × 810 | Decoded and visually sampled |
-| [07-place-finder.mp4](../videos/place-search/07-place-finder.mp4)          | 0:55     | 1440 × 810 | Decoded and visually sampled |
+| [07-place-finder.mp4](../videos/place-search/07-place-finder.mp4)          | 0:50     | 1440 × 810 | Decoded and visually sampled |
 | [08-lakeside-radio.mp4](../videos/advanced-features/08-lakeside-radio.mp4) | 0:54     | 1440 × 810 | Decoded and visually sampled |
 
 ## 01 · Across HSR Layout
@@ -49,11 +49,11 @@ At 19th Main Road in Walk, start on 18 December at 12:22. Change the date to 21 
 
 **Scope.** The date change also changes the weather preset. This is a visual comparison under different conditions, not an isolated measure of solar angle or wind speed.
 
-## 07 · Which Urban Vault?
+## 07 · Finding Urban Vault 468
 
-Open M and search Urban Vault 468. Read the number warning. Replace it with Urban Vault 1515, press Enter and inspect the marker. Dismiss the card and pick the roof near (725, 385). Switch to Walk and choose Nandini Milk Shop from “Nandni Milk Shop”. Try Whitefield Railway Station, then “HSR layout bda comp” and Enter.
+At 15:20 in Fly, open Places, enter Urban Vault, then Urban Vault 468. Select the exact result and open Details & sources. Switch to Walk, search for `urbanvault468` and press Enter. Inspect the result again at street level.
 
-**Scope.** 468 is unverified. The card for Whitefield reports Outside 3D coverage and leaves the camera in HSR. The BDA result identifies a land-use area. Nearby façades do not establish an exact storefront.
+**Scope.** [Listing sources](../../data/README.md#supplemental-pins) put this branch in Parangi Palaya, Sector 2. Atlas shows the approximate Cityinfo pin at 12.91136° N, 77.64964° E. Street numbers differ across listings. The camera lands on a nearby walkable surface. No entrance or façade has been verified.
 
 ## 08 · Radio on the lakeshore
 
@@ -63,7 +63,7 @@ At Agara Lake Trail at 15:20 open Radio, press Play, tune to Terrace Jazz and fa
 
 ## How to repeat the recordings
 
-1. Follow the [local setup](../../README.md#quick-start), build once and serve with `pnpm start --port 3130`. This avoids development overlays. Use a WebGL 2 browser. The build identifier for this shoot was `BvzbOjxtPjALSa3MKAfw8`.
+1. Follow the [local setup](../../README.md#quick-start), build once and serve with `pnpm start --port 3130`. This avoids development overlays. Use a WebGL 2 browser. The original build identifier was `BvzbOjxtPjALSa3MKAfw8`.
 2. Use a single agent-browser session at a time. Start each scene after tiles have settled. Use a fresh session for the first badges and radio favourites. Keep a separate temporary directory for raw MP4s.
 3. The default controlled setup was 18 December 2026, Winter, Clear and Weekday with the unmodified population slider. Set the listed clock in Environment. The overview uses the running browser clock at the start. Weather and calendar choices in the clips are deliberate changes.
 4. Follow each shot list above through the controls. A location name means **HSR Layout → named tour**. Allow 2–4 seconds to read panels and 4–10 seconds for movement. Traffic and suggestions can differ. Inspect visible outcomes before moving on.

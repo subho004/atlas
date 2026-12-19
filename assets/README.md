@@ -40,11 +40,11 @@ Start above HSR Layout, follow the street traffic or go straight to a task. Thes
 
 **For lighting and world artists.** Watch pedestrians cross 19th Main at noon, compare late afternoon and night, then follow the rain to the lake.
 
-### 07 · [Which Urban Vault?](videos/place-search/07-place-finder.mp4) · 0:55
+### 07 · [Finding Urban Vault 468](videos/place-search/07-place-finder.mp4) · 0:50
 
-[![Which Urban Vault?](thumbnails/07.jpg)](videos/place-search/07-place-finder.mp4)
+[![Finding Urban Vault 468](thumbnails/07.jpg)](videos/place-search/07-place-finder.mp4)
 
-**For people looking up an address.** Compare a missing identifier with a verified address, pick a roof and try a misspelled shop name. See what happens beyond HSR.
+**For people looking up an address.** Search for Urban Vault 468, inspect the [listing pin](screenshots/features/urban-vault-468.jpg) in Sector 2 and revisit it on foot. The pin is approximate.
 
 ### 08 · [Radio on the lakeshore](videos/advanced-features/08-lakeside-radio.mp4) · 0:54
 

@@ -1,3 +1,4 @@
+import { followTrip, type Trip } from "./trip";
 import { followPass, type Pass } from "./passing";
 import { animalPosition, steerAnimal } from "./animal-motion";
 import { canFollow, isAnimal, landing, livestockTurn } from "./animals";
@@ -14,6 +15,7 @@ import {
 import { destination, hash, random, type Plan } from "./schedule";
 
 export type Rider = Actor & {
+  trip?: Trip;
   edge: Edge;
   s: number;
   motor: boolean;
@@ -103,6 +105,7 @@ export function collect(a: Rider, plan: Plan, network: Network) {
   }
 }
 export function choose(a: Rider, network: Network, plan: Plan) {
+  if (a.trip && followTrip(a)) return;
   const { edge: e } = a;
   const end = at(e, e.length);
   let best = -Infinity;
@@ -198,7 +201,7 @@ function advanceEdge(a: Rider, network: Network, plan: Plan) {
   if (a.kind === "delivery" && edge.kind === 3 && target.kind === 3)
     a.goal = destination(plan, a.kind, edge.zone, a.seed + a.stops);
   choose(a, network, plan);
-  if (a.motor) collection(a);
+  if (a.motor && !a.trip) collection(a);
   if (a.motor || edge.kind === 2 || a.edge.kind === 2 || a.pass) return;
   if (edge.kind === 3 && target.kind === 3) {
     a.pause = 3 + 9 * random(a.lane + a.stops);
@@ -294,7 +297,7 @@ export function nextBend(a: Rider) {
   return angle(ahead.yaw - a.yaw);
 }
 export function reconsider(a: Rider, network: Network, plan: Plan) {
-  if (a.edge.id < 0 || a.committed || a.waiting < 2.5) return;
+  if (a.trip || a.edge.id < 0 || a.committed || a.waiting < 2.5) return;
   if (!a.motor) {
     a.pass = undefined;
     const reverse = [

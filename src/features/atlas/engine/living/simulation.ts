@@ -51,6 +51,7 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
     const a = active[i];
     const b = active.pop();
     if (b && b !== a) active[i] = b;
+    a.trip = undefined;
     pool.push(a);
   }
   function populate(view: Frame, p: Plan, reset: boolean, refresh: boolean) {
@@ -186,23 +187,47 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
           dt * stride,
         );
       }
+      const trip = a.trip;
+      const stopAt =
+        trip?.end === a.edge ? Math.max(0, trip.stop - a.s) : Infinity;
       const target =
         a.pause > 0
           ? 0
-          : Math.min(a.desired, Math.sqrt(4.9 * Math.max(0, a.pickup - a.s)));
+          : Math.min(
+              a.desired,
+              Math.sqrt(4.9 * (trip?.remaining ?? Infinity)),
+              Math.sqrt(4.9 * Math.max(0, a.pickup - a.s)),
+            );
       const rate = a.motor ? driveRate(a, target, p.rain) : 2.95;
       const speed =
         a.speed + Math.max(-rate * dt, Math.min(rate * dt, target - a.speed));
       a.braking = a.motor && (speed < a.speed - 0.04 || speed < 0.1);
       a.speed = speed;
       if (a.pause > 0) continue;
+      const edge = a.edge,
+        before = a.s;
       const moved = move(
         a,
-        a.pass ? speed * dt : Math.min(left, speed * dt),
+        a.pass ? speed * dt : Math.min(left, speed * dt, stopAt),
         net,
         p,
         allowed,
       );
+      if (trip && moved) {
+        trip.remaining = Math.max(
+          0,
+          trip.remaining - ((edge === a.edge ? a.s : edge.length) - before),
+        );
+        if (a.edge === trip.end) {
+          trip.remaining = Math.max(0, trip.stop - a.s);
+          if (trip.remaining < 0.01) {
+            trip.remaining = 0;
+            trip.arrived = true;
+            a.speed = 0;
+            a.braking = true;
+          }
+        }
+      }
       if (!moved) {
         a.speed = 0;
         a.braking = a.motor;
@@ -263,6 +288,7 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
       carry -= dt;
     }
     return {
+      network: graph,
       actors: active,
       steps: ticks - firstTick,
       alpha: Math.max(0, carry / dt),

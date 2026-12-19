@@ -69,7 +69,7 @@ export function collection(a: Rider) {
       0.09,
   );
 }
-export function collect(a: Rider, plan: Plan) {
+export function collect(a: Rider, plan: Plan, network: Network) {
   if (!Number.isFinite(a.pickup)) {
     a.lateral *= 0.96;
     return;
@@ -84,8 +84,11 @@ export function collect(a: Rider, plan: Plan) {
     a.waiting = 0;
     a.pause = 2.2 + random(a.seed + a.stops) * 4;
     a.pickup = Infinity;
-    if (a.kind === "courier")
+    if (a.kind === "courier") {
+      const previous = a.goal;
       a.goal = destination(plan, a.kind, a.edge.zone, a.seed + a.stops);
+      if (!a.committed && previous !== a.goal) choose(a, network, plan);
+    }
   }
 }
 export function choose(a: Rider, network: Network, plan: Plan) {

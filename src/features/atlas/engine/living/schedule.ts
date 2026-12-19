@@ -189,8 +189,10 @@ export function vehicle(
   if ((s.phase === 3 || s.phase === 1) && r < 0.18)
     return q < 0.45 ? "courier" : q < 0.69 ? "cargo" : "van";
   if (zone === 6 && r < 0.21) return "courier";
-  if (mealtime(s) && r < (zone === 1 || zone === 2 ? 0.105 : 0.047))
-    return "courier";
+  if (r < 0.38 && mealtime(s)) {
+    const pickup = zone === 1 || zone === 2 || zone === 6;
+    if (random(seed + 614) < (pickup ? 0.28 : 0.11)) return "courier";
+  }
 
   if (r < 0.18) return "bike";
   if (r < 0.38) return q < 0.39 ? "electric" : "scooter";

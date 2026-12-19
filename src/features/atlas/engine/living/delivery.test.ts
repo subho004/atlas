@@ -99,19 +99,89 @@ it("uses restaurant entrances on residential pavements without putting couriers 
   expect([0, 2]).toContain(rider.goal);
 });
 it("redirects stopped couriers to weekday offices and evening homes", () => {
-  const a = walker(73);
-  Object.assign(a, {
-    motor: true,
-    kind: "courier",
-    edge: net.edges[1],
-    pickup: a.s,
-    goal: 6,
-  });
-  collect(a, at(19));
+  const junction = network([
+    [
+      0,
+      6,
+      7,
+      [
+        [0, -100],
+        [0, 0],
+      ],
+      [1, 2],
+    ],
+    [
+      0,
+      0,
+      7,
+      [
+        [0, 0],
+        [60, 80],
+      ],
+      [],
+    ],
+    [
+      0,
+      2,
+      7,
+      [
+        [0, 0],
+        [-60, 80],
+      ],
+      [],
+    ],
+  ]);
+  const rider = (seed: number) =>
+    spawn(
+      {
+        seed,
+        group: 0,
+        lane: seed,
+        s: 50,
+        d: 5,
+        member: 0,
+        edge: junction.edges[0],
+      },
+      lunch,
+      seed,
+      junction,
+      undefined,
+      "courier",
+    );
+  // Nearly equal seeded turn scores at the two symmetric exits.
+  const a = rider(12);
+  expect(a.goal).toBe(2);
+  expect(a.target?.zone).toBe(2);
+  const previous = a.link;
+  a.pickup = a.s;
+  collect(a, at(19), junction);
   expect(a.pause).toBeGreaterThan(2);
   expect(a.goal).toBe(0);
+  expect(a.target?.zone).toBe(0);
+  expect(a.link).not.toBe(previous);
+  const committed = rider(a.seed);
+  committed.committed = true;
+  committed.pickup = committed.s;
+  collect(committed, at(19), junction);
+  expect(committed.target?.zone).toBe(2);
   const office = (p: typeof lunch) =>
     seeds.filter((seed) => destination(p, "courier", 6, seed) === 2).length;
   expect(office(lunch)).toBeGreaterThan(500);
   expect(office(at(13, false, "Weekend"))).toBe(0);
+});
+
+it("boosts lunch motorbike pickups even after bus and freight reservations", () => {
+  for (const width of [7, 8]) {
+    const before = at(11);
+    let extra = 0;
+    for (const seed of seeds) {
+      const original = vehicle(before, width, 1, 1, seed);
+      const meal = vehicle(lunch, width, 1, 1, seed);
+      if (original === meal) continue;
+      expect(["bike", "scooter", "electric"]).toContain(original);
+      expect(meal).toBe("courier");
+      extra++;
+    }
+    expect(extra).toBeGreaterThan(25);
+  }
 });

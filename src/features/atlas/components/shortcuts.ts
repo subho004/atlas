@@ -28,15 +28,17 @@ export function useShortcuts() {
         patch({ selectedPlace: undefined, selection: "" });
       } else {
         const panel =
-          key === "m"
-            ? "Places"
-            : key === "p"
-              ? "Settings"
-              : key === "t"
-                ? "Environment"
-                : key === "?"
-                  ? "Controls"
-                  : null;
+          key === "n"
+            ? "Missions"
+            : key === "m"
+              ? "Places"
+              : key === "p"
+                ? "Settings"
+                : key === "t"
+                  ? "Environment"
+                  : key === "?"
+                    ? "Controls"
+                    : null;
         if (!panel) return;
         if (document.pointerLockElement) document.exitPointerLock();
         patch({ panel, hidden: false });

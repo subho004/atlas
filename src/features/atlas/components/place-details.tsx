@@ -1,3 +1,4 @@
+import { MissionsInline } from "./missions-inline";
 import { ArrowUpRight, MapPin, X } from "lucide-react";
 import { coordinates } from "../data";
 import { patch, useAtlas } from "../store";
@@ -38,6 +39,7 @@ export function PlaceDetails() {
           <X size={16} aria-hidden />
         </button>
       </div>
+      <MissionsInline />
       {!place.inScene && <p className="mt-2 text-sun">Outside 3D coverage</p>}
       <div className="mt-2 flex flex-wrap items-start justify-between gap-x-3 border-t border-white/15 pt-2">
         <details className="group min-w-0 open:order-last open:w-full">

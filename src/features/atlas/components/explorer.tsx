@@ -59,7 +59,7 @@ export function Explorer() {
   }, [ready]);
   const DayIcon = sunVisible(sun) ? Sun : Moon;
   return (
-    <main className="relative h-dvh w-full overflow-hidden">
+    <main className="group/world relative h-dvh w-full overflow-hidden">
       <Script
         src="/cesium/Cesium.js"
         onReady={() => setReady(true)}

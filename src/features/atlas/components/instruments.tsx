@@ -1,9 +1,11 @@
+import { MissionsHud } from "./missions-hud";
 import { PlaceDetails } from "./place-details";
 import { RideControls } from "./ride-controls";
 import {
   Camera,
   Waves,
   CircleHelp,
+  Flag,
   Maximize,
   ArrowDown,
   ArrowUp,
@@ -132,6 +134,7 @@ export function Instruments() {
         </div>
       )}
       <PlaceDetails />
+      <MissionsHud />
       {walk && <RideControls />}
       <Touch />
       {!walk && <FlightControls />}
@@ -149,6 +152,15 @@ export function Instruments() {
         </button>
       )}
       <div className="pointer-events-auto absolute right-0 bottom-0 flex surface p-0.5 text-mist">
+        <button
+          className="tool px-1 text-sun lg:px-2"
+          aria-label="Missions"
+          title="Missions & discovery (N)"
+          onClick={() => patch({ panel: "Missions" })}
+        >
+          <Flag size={16} />
+          <span className="hidden lg:inline">Missions</span>
+        </button>
         <button
           className="tool"
           aria-label="Hide controls"

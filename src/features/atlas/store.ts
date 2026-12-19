@@ -24,7 +24,14 @@ type Atlas = Conditions & {
   replay: number;
   preferences: Preferences;
   hidden: boolean;
-  panel: "Settings" | "Places" | "Environment" | "Controls" | "Sources" | null;
+  panel:
+    | "Settings"
+    | "Places"
+    | "Environment"
+    | "Controls"
+    | "Sources"
+    | "Missions"
+    | null;
   lastPlace?: string;
   selectedPlace?: SearchPlace;
   viewBounds?: [number, number, number, number];

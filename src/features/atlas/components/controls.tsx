@@ -16,6 +16,7 @@ const bindings = [
   ["Accelerate / brake on route", "W / S"],
   ["Switch fly / walk", "V"],
   ["Return to centre", "R"],
+  ["Missions & discovery", "N"],
   ["Map & places", "M"],
   ["Time & weather", "T"],
   ["Settings", "P"],

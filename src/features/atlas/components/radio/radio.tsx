@@ -1,3 +1,4 @@
+import { MissionsInline } from "../missions-inline";
 import { FmTuner } from "./fm-tuner";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Radio as Tuner, Power, Minus } from "lucide-react";
@@ -63,6 +64,7 @@ export function Radio() {
     <div className="pointer-events-none absolute inset-hud text-xs">
       {open ? (
         <section
+          data-radio-open
           aria-label="Atlas Radio"
           data-riding={riding}
           className="pointer-events-auto absolute top-32 left-0 max-h-[calc(100%-8rem)] w-80 max-w-full overflow-y-auto overscroll-contain surface bg-ink/95 px-4 pb-3 max-sm:data-[riding=true]:top-44 max-sm:data-[riding=true]:max-h-[calc(100%-11rem)] sm:top-14 sm:max-h-[calc(100%-3.5rem)]"
@@ -87,6 +89,7 @@ export function Radio() {
               <Minus size={18} />
             </button>
           </div>
+          <MissionsInline />
           <div className="grid gap-2">
             <div className="flex gap-3 border-t border-white/10 pt-1">
               {["Stations", "FM", "Personal"].map((t) => (

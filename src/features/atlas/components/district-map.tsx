@@ -1,3 +1,5 @@
+import { missions } from "../missions/catalogue";
+import { useMissions } from "../missions/engine";
 import { useMemo } from "react";
 import { useAtlas, patch } from "../store";
 
@@ -7,6 +9,10 @@ type DistrictMapProps = {
 };
 export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
   const { x, y, heading, data, nav, selectedPlace } = useAtlas();
+  const target = useMissions(
+    (state) =>
+      missions.find((m) => m.id === state.active)?.steps[state.step]?.target,
+  );
   const layers = useMemo(() => {
     if (!data) return;
     const path = (line: number[][]) =>
@@ -91,6 +97,17 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
             strokeWidth={15}
           />
         </g>
+        {target && (
+          <g
+            transform={`translate(${target.x} ${-target.y}) scale(${large ? 1.6 : 1})`}
+          >
+            <path
+              d="M0 0V-198H136L100 -140L136 -82H0"
+              strokeWidth={16}
+              className="fill-sun stroke-ink"
+            />
+          </g>
+        )}
         {selectedPlace?.inScene && (
           <g
             transform={`translate(${selectedPlace.x} ${-selectedPlace.y}) scale(${large ? 1.6 : 1})`}

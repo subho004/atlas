@@ -1,4 +1,5 @@
 import { RepositoryLink } from "./repository-link";
+import { Missions } from "./missions";
 import { Settings } from "./settings";
 import { Controls } from "./controls";
 import { useEffect, useRef } from "react";
@@ -47,6 +48,7 @@ export function Panel({ title }: { title: string }) {
       </div>
       {title === "Environment" && <ConditionsPanel />}
       {title === "Places" && <Places />}
+      {title === "Missions" && <Missions />}
       {title === "Settings" && <Settings />}
       {title === "Controls" && <Controls />}
       {title === "Sources" && (

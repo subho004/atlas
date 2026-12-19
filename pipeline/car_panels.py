@@ -3,9 +3,11 @@ from math import sin, cos, pi
 
 from fleet_parts import (PAINT, RUBBER, HEAD, TAIL, RED, IVORY, BLUE, BLINK,
                          PLASTIC, WHEEL, CHROME, GLASS, PLATE, plate, vehicle)
-from rickshaw import batch, box, panel, rod
+from rickshaw import batch, panel, rod
 from pilot import loft
 from wipers import blades
+from car_details import (VARIANTS, HIGH, CABS, TWO_TONE, patch, bumpers,
+                         trim, rear_screen, taxi_sign, liner, profile)
 
 
 def caplet(p,color,center,x,y,h):
@@ -15,25 +17,13 @@ def caplet(p,color,center,x,y,h):
 # Length, width including mirrors, height, rear glass foot and head as fractions
 # of half-length, wheel pattern, grille half-width and lamp height.
 CUTS = {
+    **VARIANTS,
     "hatch": (3.84, 1.90, 1.54, .859, .679, 7, .40, .123),
     "taxi": (4.04, 1.91, 1.51, .725, .425, 8, .46, .119),
     "sedan": (4.42, 1.94, 1.49, .701, .421, 10, .54, .088),
     "suv": (4.39, 2.03, 1.76, .869, .711, 6, .57, .158),
     "ev": (3.98, 1.95, 1.61, .805, .57, 5, .49, .069),
 }
-
-
-def patch(p, color, rows, reverse=False):
-    """Smooth within a stamped panel. Adjacent materials retain a hard seam."""
-    v, faces = p[color]
-    n = len(rows[0])
-    for j, row in enumerate(rows):
-        i = len(v)
-        v.extend(row)
-        if j:
-            for k in range(i, i+n-1):
-                a,b,c,d = k-n,k+1-n,k+1,k
-                faces.extend([(a,d,c),(a,c,b)] if reverse else [(a,b,c),(a,c,d)])
 
 
 def tyre(p,x,y,r,w,spokes):
@@ -67,12 +57,9 @@ def tyre(p,x,y,r,w,spokes):
             panel(p,CHROME if d>0 else WHEEL,face if s*d>0 else face[::-1])
 
 
-def shell(p,w,l,h):
+def shell(p,w,l,h,kind):
     """End sections bow around the body, the shoulder rising towards the boot."""
-    def depth(x):
-        return l - .065*x*x - .241*x**8
-    def cap(y):
-        return h*.595 + .035 - .056*y - .17*max(0,(y-.485)/.515)**1.64
+    depth,cap=profile(kind,l,h)
     # Beltline, rolled lip, shoulder, belly, sill, spoiler and floor edge.
     rings = [(1,.910,.0),(.97,.958,.005),(.91,.995,.008),(.86,1,.0),
              (.81,.991,.0),(.68,.978,.0),(.46,.976,.0),(.35,.998,.0),
@@ -80,17 +67,20 @@ def shell(p,w,l,h):
     # End faces go from +X to -X across the nose for a CCW outside loop.
     cross = [-1,-.966,-.91,-.82,-.72,-.54,-.39,0,
              .39,.54,.72,.82,.91,.966,1]
-    ys = [-1,-.85,-.56,0,.49,.61,.72,.84,.93,1]
+    ys = [-1,-.56,0,.49,.72,.84,.93,1] if kind in VARIANTS else [
+        -1,-.85,-.56,0,.49,.61,.72,.84,.93,1]
+    # Anchor the lip below the intake even on high-beltline models.
+    base = {.297:.279,.268:.247,.218:.223,.19:.199} if kind in VARIANTS else {}
     rows=[]
     for level,scale,offset in rings:
         row=[]
         for sign in (1,-1):
             for f in cross[:-1]:
                 y=sign*(depth(f)-offset)
-                row.append((-sign*w*scale*f,y,.16+(cap(y/l)-.16)*level))
+                row.append((-sign*w*scale*f,y,base.get(level,.16+(cap(y/l)-.16)*level)))
             for t in ys[:-1]:
                 y=-sign*t*(depth(1)-offset)
-                row.append((-sign*w*scale,y,.16+(cap(y/l)-.16)*level))
+                row.append((-sign*w*scale,y,base.get(level,.16+(cap(y/l)-.16)*level)))
         rows.append(row+[row[0]])
     patch(p,PAINT,rows[:10],True)
     patch(p,PLASTIC,rows[9:],True)
@@ -185,6 +175,7 @@ def greenhouse(p,w,l,roof,kind,cap):
     """A curved windscreen, separate side lights and tapered C-pillars."""
     back,top=CUTS[kind][3:5]
     ts=(0,.21,.51,.78,.94,1)
+    cap_color=PLASTIC if kind in TWO_TONE else PAINT
     def edge(side,t):
         start,stop=(.519,.192) if side>0 else (back,top)
         return l*side*(start+(stop-start)*t*(.82+.18*t))
@@ -197,23 +188,32 @@ def greenhouse(p,w,l,roof,kind,cap):
     def endpt(side,f,t):
         x,y,z=sidepoint(edge(side,t),t,f)
         return x,y+side*(1-f*f)*(.101-.041*t),z+(.025+.022*t)*(1-f*f)
+    pillars=kind in ("mpv","offroad","tallboy")
+    colors=(cap_color,RUBBER,GLASS,RUBBER,GLASS,RUBBER,PAINT)
+    if pillars:
+        colors=(*colors[:3],RUBBER,GLASS,*colors[3:])
     for s in (-1,1):
         def sides(t):
             rear,front=edge(-1,t),edge(1,t)
             a=rear+.125+.092*t
             b=-.157-.079*t
             c=front-.069-.027*t
-            ys=(rear,a-.025,a,b-.046,b+.046,c,c+.023,front)
+            d=a+(b-a)*(.28 if kind=="mpv" else .245)
+            c_pillar=(d-.036,d+.036) if pillars else ()
+            ys=(rear,a-.025,a,*c_pillar,b-.046,b+.046,c,c+.023,front)
             return [sidepoint(y,t,s) for y in ys]
-        for i,color in enumerate((PAINT,RUBBER,GLASS,RUBBER,GLASS,RUBBER,PAINT)):
+        for i,color in enumerate(colors):
             patch(p,color,[sides(t)[i:i+2] for t in ts],s<0)
-        for t0,t1,color in [(0,.033,CHROME),(.033,.059,RUBBER),(.956,1,PAINT)]:
+        for t0,t1,color in [(0,.033,CHROME),(.033,.059,RUBBER),(.956,1,cap_color)]:
             patch(p,color,[[((abs(x)+.005)*s,y,z) for x,y,z in sides(t)]
                            for t in (t0,t1)],s<0)
         for a,b,color,n in [(-1,-.96,PAINT,1),(-.96,-.927,RUBBER,1),(-.927,.927,GLASS,12),
                             (.927,.96,RUBBER,1),(.96,1,PAINT,1)]:
             patch(p,color,[[endpt(s,a+(b-a)*i/n,t) for i in range(n+1)]
                            for t in ts],s>0)
+        if kind in VARIANTS:
+            foot=[endpt(s,.927*i/6,0) for i in range(-6,7)]
+            patch(p,RUBBER,[[(x,y,z-.066) for x,y,z in foot],foot],s>0)
         a=.324*l
         rod(p,PLASTIC,(s*.826*w,a+.059,cap(.324)+.068),
             (s*(w+.009),a,cap(.324)+.088),.027,7)
@@ -231,30 +231,22 @@ def greenhouse(p,w,l,roof,kind,cap):
             y=y+(y2-y)*t
             row.append((x,y,z+(.065+.004*(1-f*f))*sin(t*pi)**.69))
         rows.append(row)
-    patch(p,PAINT,rows)
+    patch(p,cap_color,rows)
     # Continuous metal above the glass. The outer lip covers the chord
     # between each pair of posts even at the peak of the curved roof.
     for s in (-1,1):
         upper=[row[0 if s<0 else -1] for row in rows]
         middle=[(x+.012*s,y,z-.012) for x,y,z in upper]
         lower=[(x+.023*s,y,z-.047) for x,y,z in upper]
-        patch(p,PAINT,[lower,middle,upper],s<0)
-    if kind=="suv":
+        patch(p,cap_color,[lower,middle,upper],s<0)
+    if kind in HIGH:
         for s in (-1,1):
             for i in range(1,7):
                 rod(p,CHROME,rows[i][6+4*s],rows[i+1][6+4*s],.021,6)
-    if kind=="taxi":
-        box(p,PLATE,(0,-.19,roof+.038),(.296,.117,.094))
-        for s in (-1,1):
-            for k,glyph in enumerate(("72222","25755","55255","72227")):
-                for j,n in enumerate(glyph):
-                    for i in range(3):
-                        if int(n)&(4>>i):
-                            x=s*(7-(k*4+i))*.015
-                            z=roof+.038+(.024-j*.012)
-                            panel(p,RUBBER,[(x+s*dx,-.19+s*.059,z+dz) for dx,dz in
-                                            ((.008,-.006),(-.008,-.006),(-.008,.006),(.008,.006))])
-
+    if kind in CABS:
+        taxi_sign(p,roof)
+    if kind in VARIANTS:
+        rear_screen(p,kind,endpt,cap_color)
     return blades(w,l,roof,cap(.519)-.004,endpt)
 
 
@@ -265,7 +257,9 @@ def doors(p,w,l,r,kind,cap):
             rows=[]
             for rad,x in [(r+.014,w+.043),(r+.045,w+.045),(r+.056,w-.015)]:
                 rows.append([(x*s,y+rad*cos(i*pi/16),r+rad*sin(i*pi/16)) for i in range(17)])
-            patch(p,PLASTIC if kind=="suv" else PAINT,rows,s>0)
+            if kind in VARIANTS:
+                liner(p,s,w,r,rows[0])
+            patch(p,PLASTIC if kind in HIGH else PAINT,rows,s>0)
             patch(p,RUBBER,[[(s*(w-.065),y,z) for _,y,z in rows[0]],rows[0]],s<0)
         for t in (-.426,-.08,.407):
             base=t*l
@@ -281,7 +275,7 @@ def doors(p,w,l,r,kind,cap):
             z=.16+(cap(t)-.16)*.826
             caplet(p,PLASTIC,(s*w,l*t,z),.011,.092,.053)
             caplet(p,CHROME,(s*(w+.012),l*t,z+.011),.016,.081,.033)
-        if kind=="taxi":
+        if kind in CABS:
             patch(p,PLATE,[[(s*w,l*t,.16+(cap(t)-.16)*v)
                              for t in (-.52,-.25,0,.25,.52)] for v in (.701,.754)],s<0)
 
@@ -290,12 +284,16 @@ def passenger(kind):
     length,width,h,_,_,spokes,_,_=CUTS[kind]
     w=width/2-.099
     l=length/2-.047
-    r=.34 if kind=="suv" else .301
-    roof=h-{"taxi":.1,"suv":.04}.get(kind,.006)
+    r=.34 if kind in HIGH else .301
+    roof=h-(.1 if kind in CABS else .04 if kind in HIGH else .006)
     p=batch()
-    depth,cap=shell(p,w,l,h)
+    depth,cap=shell(p,w,l,h,kind)
     wipers=greenhouse(p,w,l,roof,kind,cap)
     doors(p,w,l,r,kind,cap)
-    fascia(p,w,l,kind,depth,cap)
+    if kind in VARIANTS:
+        bumpers(p,w,l,kind,depth,cap)
+        trim(p,kind,w,l,r,cap)
+    else:
+        fascia(p,w,l,kind,depth,cap)
     wheels=[(s*w*.918,i*.646*l,r,.192) for s in (-1,1) for i in (-1,1)]
     return vehicle(p,wheels,lambda *args: tyre(*args,spokes),wipers)

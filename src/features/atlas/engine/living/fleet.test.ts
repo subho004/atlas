@@ -1,7 +1,12 @@
 import { cabinLayout } from "./cabin";
 import { it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
-import { fleetStyle } from "./fleet-style";
+import {
+  fleetStyle,
+  passengerCars,
+  fleetKinds,
+  fleetAsset,
+} from "./fleet-style";
 import { chassis } from "./chassis";
 import type { Actor } from "./types";
 
@@ -9,7 +14,10 @@ it("keeps each fleet body inside its navigation footprint", () => {
   const paths = readdirSync("public/atlas").filter(
     (path) => path.startsWith("fleet-") && path.endsWith(".glb"),
   );
-  expect(paths).toHaveLength(19);
+  expect(paths).toHaveLength(37);
+  expect(fleetKinds.map((k) => fleetAsset(k) + ".glb").sort()).toEqual(
+    [...paths, "rickshaw.glb", "rickshaw-electric.glb"].sort(),
+  );
   for (const path of paths) {
     const data = readFileSync("public/atlas/" + path);
     const doc = JSON.parse(
@@ -72,13 +80,18 @@ it("leans two-wheelers into bends, without drifting when parked", () => {
 });
 
 it("sets driver eye height inside the passenger glass and below each roof", () => {
-  for (const kind of ["taxi", "suv", "ev", "hatch", "sedan"]) {
+  for (const kind of passengerCars) {
     const { height } = fleetStyle(kind, 0);
     const layout = cabinLayout(kind, height);
     if (!layout) throw Error("Missing passenger layout");
     const { sill, head, seat } = layout;
     const roof =
-      height - (kind === "taxi" ? 0.1 : kind === "suv" ? 0.04 : 0.006);
+      height -
+      (["taxi", "cab"].includes(kind)
+        ? 0.1
+        : ["suv", "crossover", "offroad"].includes(kind)
+          ? 0.04
+          : 0.006);
     expect(head - 0.13).toBeGreaterThan(sill);
     expect(head + 0.13).toBeLessThan(roof);
     expect(seat).toBeGreaterThan(0);

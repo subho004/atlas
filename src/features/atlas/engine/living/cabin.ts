@@ -1,8 +1,15 @@
+import { passengerCars, tallAxles } from "./fleet-style";
 // Metres in the fleet mesh frame. A taxi sign counts towards the published
 // vehicle height but is above the roof. Keep eye and sill heights separate.
 export function cabinLayout(kind: string, height: number) {
-  if (!["hatch", "sedan", "ev", "taxi", "suv"].includes(kind)) return;
-  const roof = height - (kind === "taxi" ? 0.1 : kind === "suv" ? 0.04 : 0.006);
+  if (!passengerCars.has(kind)) return;
+  const roof =
+    height -
+    (kind === "taxi" || kind === "cab"
+      ? 0.1
+      : tallAxles.has(kind)
+        ? 0.04
+        : 0.006);
   return { seat: 0.18, head: roof - 0.256, sill: height * 0.595 };
 }
 

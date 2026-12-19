@@ -1,12 +1,15 @@
 """Assemble local road users on the same metre scale as the street surface."""
 from pilot import loft, ROOT
+from car_panels import CUTS
+import two_wheelers
+import local_transport
 from rickshaw import batch, box, cushion, rod
 from fleet_parts import (PAINT, FABRIC, GLASS, RUBBER, PLASTIC, CHROME, WHEEL, HEAD,
                          TAIL, BLINK, IVORY, PLATE, BLUE, RED, plate, badge, lamps,
                          arch, mirrors, windows, vehicle, car)
 
 BIKES=('scooter','bike','electric','courier')
-CARS=('hatch','sedan','suv','ev','taxi')
+CARS=tuple(CUTS)
 BUSES=('airport','bus')
 COMMERCIAL={'van':(4.41,1.94,2.20),'truck':(6.84,2.36,3.18),'waste':(5.15,2.24,2.64),
             'tanker':(7.48,2.44,3.06),'tipper':(6.56,2.40,2.99),'utility':(4.88,2.03,2.27),
@@ -260,7 +263,9 @@ def hauler(kind):
 
 
 def models():
-    for group,create in [(BIKES,bike),(CARS,car),(BUSES,bus),(COMMERCIAL,hauler)]:
+    for group,create in [(BIKES,bike), (two_wheelers.BIKES,two_wheelers.bike),
+                         (CARS,car), (BUSES,bus), (COMMERCIAL,hauler),
+                         (local_transport.TRANSPORT,local_transport.transport)]:
         for kind in group:
             yield kind,create(kind)
 

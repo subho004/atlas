@@ -7,6 +7,11 @@ import numpy as np
 
 from fleet import BIKES, CARS, BUSES, COMMERCIAL, ROOT
 from car_panels import CUTS
+from car_details import CABS, HIGH
+from two_wheelers import BIKES as LOCAL_BIKES
+from local_transport import TRANSPORT
+
+BODIES = (*BIKES,*CARS,*BUSES,*COMMERCIAL,*LOCAL_BIKES,*TRANSPORT)
 
 
 def decode(name, raw=None):
@@ -31,7 +36,7 @@ def decode(name, raw=None):
 
 class FleetTests(unittest.TestCase):
     def test_vehicle_geometry(self):
-        for name in (*BIKES,*CARS,*BUSES,*COMMERCIAL):
+        for name in BODIES:
             with self.subTest(name=name):
                 faces, v, normals, uv, colors = decode(name)
                 self.assertLess(len(faces),7000)
@@ -90,7 +95,7 @@ class FleetTests(unittest.TestCase):
                 self.assertEqual(tags.sum(),160)
                 length,width,h = CUTS[name][:3]
                 w,l = width/2-.099,length/2-.047
-                roof = h-{"taxi":.1,"suv":.04}.get(name,.006)
+                roof = h-(.1 if name in CABS else .04 if name in HIGH else .006)
                 low = h*.595+.031-.056*.519-.17*(.034/.515)**1.64
                 span = np.hypot(.327*l+.041,roof-.118-low+.022)
                 for anchor,limit in [(-.09,.696),(.60,.75)]:
@@ -120,7 +125,7 @@ class FleetTests(unittest.TestCase):
                     self.assertGreater(area,.20,name)
 
     def test_wheel_contact_even_when_spun(self):
-        for name in (*BIKES,*CARS,*BUSES,*COMMERCIAL):
+        for name in BODIES:
             with self.subTest(name=name):
                 _,v,_,uv,_=decode(name)
                 pivots=np.unique(uv[uv[:,1]>0],axis=0)

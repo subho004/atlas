@@ -28,7 +28,7 @@ it("holds steering through the 19th Main bend and limits rear axle scrub", () =>
     network(JSON.parse(readFileSync("public/atlas/life.json", "utf8"))),
   );
   const solve = chassis(),
-    rear = axles("hatch").rear;
+    rear = axles("compact").rear;
   let previous: ReturnType<typeof interpolate> | undefined,
     peak = 0,
     slip = 0,
@@ -38,7 +38,7 @@ it("holds steering through the 19th Main bend and limits rear axle scrub", () =>
   for (let frame = 1; frame <= 420; frame++) {
     const { actors, alpha, seconds } = sim.advance(view, 1 / 60);
     const car = actors.find((a) => a.id === 1);
-    if (!car || car.kind !== "hatch") throw Error("Missing reference car");
+    if (!car || car.kind !== "compact") throw Error("Missing reference car");
     const pose = interpolate(car, alpha);
     const yaw = pose.yaw;
     pose.yaw = steeringYaw(

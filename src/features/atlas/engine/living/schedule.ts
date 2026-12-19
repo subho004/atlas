@@ -217,7 +217,8 @@ export function destination(s: Plan, kind: string, zone: number, seed: number) {
     return mealtime(s) && random(seed + 523) < 0.8 ? 6 : 1;
   }
   if (kind === "shopper") return s.phase === 1 ? 0 : s.phase >= 4 ? 6 : 1;
-  if (kind === "bus" || kind === "airport") return 5;
+  if (kind === "school") return s.hour < 10 ? 3 : 0;
+  if (kind === "bus" || kind === "ebus" || kind === "airport") return 5;
   return random(seed + 34) < 0.44
     ? zone
     : s.rush

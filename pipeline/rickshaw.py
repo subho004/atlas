@@ -115,7 +115,7 @@ def mudguard(part,x,y,half):
             panel(part,BONNET if j in (1,2,3) else RUBBER,[a[j],a[j+1],b[j+1],b[j]])
 
 
-def chassis(p):
+def chassis(p, electric=False):
     box(p,TRIM,(0,-.23,.254),(.934,1.75,.12))
     box(p,PAINT,(0,.092,.341),(1.20,1.336,.085))
     box(p,PAINT,(0,-.878,.341),(.92,.604,.085))
@@ -152,15 +152,24 @@ def chassis(p):
             rod(p,STEEL,(.342*s,-1.314,z),(.342*s,-1.32,z),.01,6)
         for i in range(6):
             rod(p,STEEL,(s*.629,-.79-i*.081,.959),(s*.641,-.79-i*.081,.959),.007,6)
-    for i in range(6):
-        box(p,TRIM,(0,-1.32,.56+i*.041),(.606,.019,.018))
+    if electric:
+        # The battery sits under the floor. A flush hatch replaces the engine vents.
+        box(p,TRIM,(0,-.22,.188),(.864,1.22,.11))
+        box(p,ALLOY,(0,-1.32,.774),(.695,.015,.023))
+        cushion(p,TRIM,(0,-1.323,.731),.105,.019,.046)
+        box(p,TRIM,(-.256,-1.323,.624),(.113,.02,.127))
+        box(p,BONNET,(-.256,-1.336,.624),(.098,.012,.109))
+    else:
+        for i in range(6):
+            box(p,TRIM,(0,-1.32,.56+i*.041),(.606,.019,.018))
     box(p,GOLD,(0,-1.318,.442),(.286,.025,.105))
     for i in range(8):
         box(p,TRIM,((i-3.5)*.031,-1.334,.44),(.014,.01,.051 if i%3 else .036))
-    rod(p,TRIM,(.314,-1.16,.242),(.302,-1.368,.204),.024)
+    if not electric:
+        rod(p,TRIM,(.314,-1.16,.242),(.302,-1.368,.204),.024)
 
 
-def cabin(p):
+def cabin(p, electric=False):
     # Front cowling with recessed sides and a rolled waist seam.
     loft(p,PAINT,(0,.762,0),[(.323,.428,.121),(.415,.52,.16),
           (.548,.577,.21),(.824,.603,.281),(.98,.60,.294)],24,.51)
@@ -188,11 +197,23 @@ def cabin(p):
     for i in range(8):
         box(p,TRIM,(-.239+(i-3.5)*.026,1.073,.77),(.012,.009,.045 if i%3 else .033))
     mudguard(p,0,1,.105)
-    for j in range(5):
-        box(p,RUBBER,(0,1.006+j*.014,.604+j*.063),(.145,.042,.031))
-    rod(p,TRIM,(0,.966,.535),(0,1.182,.556),.067,18,.102)
-    rod(p,ALLOY,(0,1.181,.556),(0,1.204,.558),.103,20,.094)
-    rod(p,LAMP,(0,1.203,.558),(0,1.223,.56),.083,20,.076)
+    if electric:
+        for sign in (-1,1):
+            x=sign*.338
+            cushion(p,TRIM,(x,.983,.696),.15,.061,.173)
+            box(p,STEEL,(x,1.044,.703),(.225,.014,.108))
+            box(p,LAMP,(x,1.054,.717),(.185,.011,.061))
+            box(p,LAMP,(x,1.054,.665),(.166,.011,.01))
+            rod(p,ALLOY,(sign*.51,.878,.57),(sign*.2,.987,.537),.014)
+        box(p,TRIM,(0,1.038,.875),(.433,.045,.064))
+        box(p,ALLOY,(0,1.061,.875),(.383,.005,.012))
+        box(p,TRIM,(0,.99,.52),(.437,.047,.059))
+    else:
+        for j in range(5):
+            box(p,RUBBER,(0,1.006+j*.014,.604+j*.063),(.145,.042,.031))
+        rod(p,TRIM,(0,.966,.535),(0,1.182,.556),.067,18,.102)
+        rod(p,ALLOY,(0,1.181,.556),(0,1.204,.558),.103,20,.094)
+        rod(p,LAMP,(0,1.203,.558),(0,1.223,.56),.083,20,.076)
     box(p,TRIM,(0,.53,1.077),(.702,.134,.077))
     rod(p,TRIM,(0,.54,.52),(0,.453,1.03),.039)
     rod(p,ALLOY,(-.34,.453,1.019),(.34,.453,1.019),.015)
@@ -227,6 +248,33 @@ def roof(p):
         rod(p,PIPING,(-.508,y,1.758),(.508,y,1.758),.007)
 
 
+def metal_roof(p):
+    # Hard top, wide gasketed rear window, rain gutters and half doors.
+    loft(p,TRIM,(0,-.17,0),[(1.59,.66,1.17),(1.62,.663,1.17)],28,.24)
+    loft(p,GOLD,(0,-.17,0),[(1.615,.664,1.164),(1.703,.661,1.166),
+                            (1.766,.597,1.103),(1.779,.495,.928)],28,.21)
+    for x in (-.36,-.18,0,.18,.36):
+        box(p,GOLD,(x,-.16,1.78),(.048,1.7,.016))
+    box(p,PAINT,(0,-1.244,1.033),(1.213,.077,.185))
+    box(p,GOLD,(0,-1.246,1.576),(1.228,.088,.109))
+    box(p,GLASS,(0,-1.272,1.327),(.993,.016,.444))
+    for z in (1.12,1.534):
+        box(p,TRIM,(0,-1.288,z),(1.024,.026,.039))
+    for sign in (-1,1):
+        box(p,GOLD,(sign*.552,-1.252,1.332),(.124,.083,.47))
+        box(p,TRIM,(sign*.49,-1.286,1.323),(.029,.033,.416))
+        box(p,BONNET,(sign*.622,-.918,1.009),(.06,.753,.135))
+        box(p,GLASS,(sign*.606,-.934,1.32),(.016,.54,.49))
+        for y in (-1.207,-.656):
+            rod(p,GOLD,(sign*.609,y,1.041),(sign*.604,y,1.643),.034)
+        box(p,TRIM,(sign*.652,-.963,1.067),(.016,.654,.017))
+        box(p,GOLD,(sign*.636,-.206,.583),(.04,.541,.422))
+        box(p,BONNET,(sign*.649,-.207,.571),(.024,.525,.365))
+        box(p,TRIM,(sign*.663,-.21,.793),(.032,.563,.041))
+        box(p,ALLOY,(sign*.666,-.326,.713),(.013,.143,.031))
+        box(p,TRIM,(sign*.662,-.234,1.617),(.023,1.971,.016))
+
+
 def driver(p):
     """A seated driver in a khaki uniform, wrists aligned with the grips."""
     loft(p,SHIRT,(0,.248,0),[(.709,.161,.122),(.863,.155,.117),
@@ -257,7 +305,7 @@ FINISHES = [
 ]
 
 
-def model():
+def model(electric=False):
     """Batch by finish and add linear vertex colours to the shared GLB layout."""
     colours = defaultdict(bytearray)
     def merge(source,target,mesh):
@@ -273,8 +321,10 @@ def model():
 
     def assemble(node):
         p = batch()
-        for section in (chassis,cabin,roof,driver):
-            section(p)
+        chassis(p,electric)
+        cabin(p,electric)
+        (metal_roof if electric else roof)(p)
+        driver(p)
         merge(p,node("body",[0,0,0]),0)
         w = batch()
         wheel(w)
@@ -313,3 +363,4 @@ def model():
 
 if __name__ == "__main__":
     (ROOT/"rickshaw.glb").write_bytes(model())
+    (ROOT/"rickshaw-electric.glb").write_bytes(model(True))

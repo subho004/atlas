@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { expect, it } from "vitest";
-import { axles } from "./fleet-style";
+import { axles, passengerCars } from "./fleet-style";
 import { chassis, type ChassisPose } from "./chassis";
 import type { Actor } from "./types";
 
@@ -141,7 +141,7 @@ it("resets pooled identities, replay time and discontinuous travel without steer
   expect(rig(a, 0.1, level)).toEqual(initial);
 });
 
-it("uses the released rickshaw node translations and all nineteen GLB axle pivots", () => {
+it("matches the released rickshaw nodes and all fleet wheel pivots", () => {
   const f = readFileSync("public/atlas/rickshaw.glb");
   const meta = JSON.parse(f.toString("utf8", 20, 20 + f.readUInt32LE(12)));
   const auto = axles("auto");
@@ -153,7 +153,7 @@ it("uses the released rickshaw node translations and all nineteen GLB axle pivot
     [-auto.track, auto.rear, auto.radius],
     [auto.track, auto.rear, auto.radius],
   ]);
-  expect(kinds).toHaveLength(19);
+  expect(kinds).toHaveLength(37);
   for (const kind of kinds) checkPivots(kind);
 });
 function checkPivots(kind: string) {
@@ -168,6 +168,7 @@ function checkPivots(kind: string) {
     pos = offset("POSITION"),
     uv = offset("TEXCOORD_0");
   const positions = [new Set<number>(), new Set<number>()];
+  const leftEdge = [Infinity, Infinity];
   const widths = [Infinity, Infinity],
     ends = [0, 0];
   let error = 0;
@@ -186,9 +187,12 @@ function checkPivots(kind: string) {
     );
     // The tyre sidewall is centred on the axle. Decorative caps stick out.
     const axle = y > 0 ? 0 : 1;
-    if (Math.abs(b.readFloatLE(pos + 12 * i + 8) - r) > 0.83 * r && x > 0) {
-      widths[axle] = Math.min(widths[axle], x);
-      ends[axle] = Math.max(ends[axle], x);
+    if (Math.abs(b.readFloatLE(pos + 12 * i + 8) - r) > 0.83 * r) {
+      leftEdge[axle] = Math.min(leftEdge[axle], x);
+      if (x > 0) {
+        widths[axle] = Math.min(widths[axle], x);
+        ends[axle] = Math.max(ends[axle], x);
+      }
     }
     positions[axle].add(y);
   }
@@ -197,7 +201,11 @@ function checkPivots(kind: string) {
     expect(positions[j].size, kind).toBe(1);
     const half = j === 0 && spec.singleFront ? 0 : spec.track;
     if (half) expect((widths[j] + ends[j]) * 0.5, kind).toBeCloseTo(half, 5);
-    else expect(ends[j], kind).toBeLessThan(0.07);
+    else {
+      expect(leftEdge[j], kind).toBeCloseTo(-ends[j], 5);
+      if (kind === "sport") expect(ends[j] * 2).toBeCloseTo(0.147, 5);
+      else expect(ends[j], kind).toBeLessThan(0.07);
+    }
   }
 }
 
@@ -231,7 +239,7 @@ it("tracks steering across the yaw wrap and limits the inner wheel at a sharp co
 });
 
 it("keeps loaded wheel arches clear while the nose dips and the body rolls outwards", () => {
-  for (const kind of ["hatch", "taxi", "sedan", "ev", "suv"]) {
+  for (const kind of passengerCars) {
     const rig = chassis(),
       a = { ...origin, kind, speed: 8 };
     const road = (x: number, y: number) => 0.04 * y + 0.02 * x + 0.008 * x * y;

@@ -5,13 +5,14 @@ import unittest
 
 import numpy as np
 
-from rickshaw import model, RADIUS
+from rickshaw import model, RADIUS, ROOT
 
 
 class RickshawTests(unittest.TestCase):
+    electric=False
     @classmethod
     def setUpClass(cls):
-        cls.raw = model()
+        cls.raw = model(electric=cls.electric)
         size = struct.unpack_from("<I",cls.raw,12)[0]
         cls.doc = json.loads(cls.raw[20:20+size])
         cls.binary = cls.raw[28+size:]
@@ -58,6 +59,12 @@ class RickshawTests(unittest.TestCase):
         self.assertEqual(self.doc["materials"][2]["alphaMode"],"BLEND")
         self.assertEqual(self.doc["materials"][3]["emissiveFactor"][0],1)
 
+
+class ElectricRickshawTests(RickshawTests):
+    electric=True
+    def test_dedicated_shell(self):
+        self.assertNotEqual(self.raw, model())
+        self.assertEqual((ROOT/"rickshaw-electric.glb").read_bytes(), self.raw)
 
 if __name__ == "__main__":
     unittest.main()

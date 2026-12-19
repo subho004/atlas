@@ -6,6 +6,7 @@ import {
   type Species,
 } from "./animals";
 import { minLane } from "./junctions";
+import { vehicleModel } from "./vehicle-model";
 import { fleetStyle } from "./fleet-style";
 import { at, distance, type Edge, type Network } from "./network";
 import { collection, choose, type Rider } from "./routing";
@@ -119,16 +120,24 @@ function kindFor(
       ? "casual"
       : kind;
   }
-  if (c.publicService) return random(seed + 851) < 0.22 ? "airport" : "bus";
-  const k = vehicle(p, e.width, e.airport, e.zone, seed);
+  const model = (role: string) => vehicleModel(role, p, e.zone, e.width, seed);
+  const k = model(
+    c.publicService
+      ? random(seed + 851) < 0.22
+        ? "airport"
+        : "bus"
+      : vehicle(p, e.width, e.airport, e.zone, seed),
+  );
   const style = fleetStyle(k, seed);
   if (style.width > 1.8 && e.width < 7)
-    return random(seed + 55) < 0.58 ? "auto" : "scooter";
+    return random(seed + 55) < 0.36
+      ? "auto"
+      : model(random(seed + 32) < 0.56 ? "bike" : "scooter");
   if (
     (style.length > 5 && e.length < 26) ||
     (style.width > 2.08 && e.width < 8)
   )
-    return "hatch";
+    return model("hatch");
   return k;
 }
 function cruise(kind: string, c: Candidate, p: Plan) {
@@ -296,7 +305,15 @@ export function replenish(
         a.id,
         net,
         a,
-        smallAuto ? "auto" : vehicle(p, 4, 0, c.edge.zone, c.seed),
+        smallAuto
+          ? "auto"
+          : vehicleModel(
+              vehicle(p, 4, 0, c.edge.zone, c.seed),
+              p,
+              c.edge.zone,
+              4,
+              c.seed,
+            ),
       );
     }
     const padding = a.motor ? 5 : c.group ? 0.23 : 1;

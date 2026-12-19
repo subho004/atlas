@@ -1,3 +1,4 @@
+import { passengerCars, isAuto } from "../living/fleet-style";
 import type { Rider } from "../living/routing";
 import { interpolate } from "../living/simulation";
 import { clearance, overlaps, playerBox } from "../living/spacing";
@@ -16,15 +17,6 @@ export type Ride = {
 };
 type Streets = ReturnType<typeof indexObstacles>;
 type Traffic = { actors: Rider[]; alpha: number };
-const passenger = new Set([
-  "auto",
-  "eauto",
-  "hatch",
-  "sedan",
-  "suv",
-  "ev",
-  "taxi",
-]);
 const rad = Math.PI / 180;
 
 // Keep only the actor's serial between simulation updates. The same pooled
@@ -45,7 +37,13 @@ export function createRide(
     let best: Rider | undefined;
     let range = 24 ** 2;
     for (const a of traffic?.actors ?? []) {
-      if (!a.motor || a.exit || !a.target || !passenger.has(a.kind)) continue;
+      if (
+        !a.motor ||
+        a.exit ||
+        !a.target ||
+        (!passengerCars.has(a.kind) && !isAuto(a.kind))
+      )
+        continue;
       const d = (a.x - position.x) ** 2 + (a.y - position.y) ** 2;
       if (d >= range) continue;
       range = d;

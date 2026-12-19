@@ -54,8 +54,16 @@ export function collection(a: Rider) {
   const { zone, length } = a.edge;
   const commercial = zone === 1 || zone === 6 || zone === 2;
   const courier =
-    a.kind === "courier" || a.kind === "cargo" || a.kind === "van";
-  const hire = a.kind === "auto" || a.kind === "eauto" || a.kind === "taxi";
+    a.kind === "courier" ||
+    a.kind === "cargo" ||
+    a.kind === "carrier" ||
+    a.kind === "minitruck" ||
+    a.kind === "van";
+  const hire =
+    a.kind === "auto" ||
+    a.kind === "eauto" ||
+    a.kind === "taxi" ||
+    a.kind === "cab";
   if (!courier && !hire) return;
   const seed = a.seed + 709 * a.stops;
   if (random(seed + 313) > (commercial ? 0.58 : courier ? 0.29 : 0.12)) return;

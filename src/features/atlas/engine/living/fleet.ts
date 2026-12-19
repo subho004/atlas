@@ -7,7 +7,7 @@ import { cabinLayout } from "./cabin";
 import type { Matrix4, Model, Scene } from "cesium";
 import type { Library } from "../environment";
 import type { Actor } from "./types";
-import { fleetStyle } from "./fleet-style";
+import { fleetStyle, isAuto, fleetAsset } from "./fleet-style";
 import { lacquer } from "./fleet-shader";
 
 type Slot = {
@@ -30,7 +30,6 @@ const coats = [
 ];
 export const fleetLimit = 20;
 const maxPool = 30;
-const auto = "auto";
 
 export function fleet(
   C: Library,
@@ -78,7 +77,7 @@ export function fleet(
     release(slot);
   }
   async function load(slot: Slot) {
-    const name = slot.asset === auto ? "rickshaw" : "fleet-" + slot.asset;
+    const name = fleetAsset(slot.asset);
     try {
       const body = await C.Model.fromGltfAsync({
         url: "/atlas/" + name + ".glb",
@@ -120,7 +119,7 @@ export function fleet(
         asset,
         suspension: chassis(),
         horizon: probe(C, sample),
-        shader: lacquer(C, asset === auto, asset === "courier"),
+        shader: lacquer(C, isAuto(asset), asset === "courier"),
         last: tick,
         owner: a.id,
         seed: NaN,
@@ -139,7 +138,9 @@ export function fleet(
         "u_seat",
         cabin
           ? new V(cabin.seat, cabin.head, cabin.sill)
-          : new V(length / 2 - 0.79, head, 0),
+          : a.kind === "pickup"
+            ? new V(0.99, 1.52, 0)
+            : new V(length / 2 - 0.79, head, 0),
       );
       const kit = asset === "courier" ? courierKit(a.seed) : undefined;
       if (kit) slot.shader.setUniform("u_company", kit.channel);
@@ -178,7 +179,7 @@ export function fleet(
       "u_lights",
       U.fromElements(day, Number(a.braking), turn, Number(rain), lights),
     );
-    if (slot.asset === auto) rig.rickshaw(body, pose);
+    if (isAuto(slot.asset)) rig.rickshaw(body, pose);
     else {
       slot.shader.setUniform(
         "u_drive",
@@ -212,8 +213,7 @@ export function fleet(
     }
     for (let i = 0; i < count; i++) {
       const a = actors[i];
-      const asset = a.kind === "eauto" ? auto : a.kind;
-      const slot = reserve(a, asset);
+      const slot = reserve(a, a.kind);
       if (slot) move(slot, a, seconds, daylight, rain);
     }
     return drawing;

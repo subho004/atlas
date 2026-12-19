@@ -10,6 +10,10 @@ The target is a credible HSR walk, flight and return to the same street after ra
 
 A score is provisional for the named scope. Stronger results in one view do not certify the district.
 
+## Yellow Line follow-up
+
+Validate the [estimated calls](living_city.md#yellow-line-timetable) against time-stamped departures at both local stations. Recheck the Saturday opening interval and holiday exceptions against the next operator release. Revisit the one-train-per-track budget if the district expands or service becomes more frequent than the time to clear a track.
+
 ## Courier and commuter follow-up
 
 1. Compare the [delivery and office replays](visual_quality_tracker.md#couriers-and-commuters) on a physical phone. Check the switch between detailed webbing and the smaller distant silhouette, including an unbranded daypack entering view immediately after a courier.

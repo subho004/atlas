@@ -4,6 +4,14 @@
 
 Open the HTML locally in a browser. Drag the divider or focus the slider and use the arrow keys. These are JPEG copies of actual agent-browser screenshots. The saved camera presets are repeatable. Wind, swimming displacement, asset arrival and adaptive resolution can vary. Additional views show the [shop](visuals/after-market.jpg), [rickshaw](visuals/after-yield.jpg), [tablet](visuals/after-tablet.jpg) and [phone](visuals/after-mobile.jpg).
 
+## Automatic Yellow Line service
+
+19 December 2026 · [Schedule and limits](living_city.md#yellow-line-timetable) · [Fly](visuals/living/rail.jpg) · [Walk](visuals/living/walk-rail.jpg) · [Phone board](visuals/living/departures.jpg)
+
+The original train moved while the clock was paused. Chromium through agent-browser on the production server now holds both trains through a five-second pause at 08:36:45 IST on 18 December 2026. Street replay and a repeat visit preserve their positions. At 1× the trains moved past each other. The Walk frame shows the passing train at 08:36:45 and the Fly frame shows the pair at 08:37. At 02:30 the same track was clear.
+
+The 1280 × 760 Fly sample with both trains in view measured 59 FPS over 207 frames, 16.7 ms p95 frame time, 493 median draw submissions and 112 MiB reported JavaScript heap. No failed resources appeared in the sample. These numbers describe one desktop run. The 320 × 640 and 390 × 844 viewport checks covered the overnight service, Sunday restart, early Monday boarding and Holiday override. The 820 × 1060 run covered 600×, Pause and Live time. The final browser run logged no page errors or failed resource responses.
+
 ## Sun path and time controls
 
 19 December 2026 · [Sunrise recording](visuals/realism/sunrise.mp4) · [Rooftop shadow comparison](visuals/realism/shadows.jpg) · [Clock and rendering](runtime.md#solar-time)

@@ -4,6 +4,10 @@
 
 The [reference log](visual_quality_tracker.md) distinguishes local photographic evidence from inference. Keep Overture outlines, identifiers, centre lines and height flags intact. Derive all added features in the existing east-north-up coordinate frame. Rebuilding the district must not require an additional online service. See [data and attribution](data.md) for licensing and uncertainties.
 
+### Yellow Line clock
+
+[Train service](living_city.md#yellow-line-timetable) uses the same instant as the sun. A street simulation restart or a camera change must preserve rail positions. The service day rolls over at 01:00 IST so the final train can finish after midnight. Look up the latest terminal departure that has reached the map edge, then integrate the speed profile analytically. A delayed asset loads straight into the current trip. No timers, network polling, or missed-frame replay are needed.
+
 ### Occupations, clothing and delivery stops
 
 The [schedule](../src/features/atlas/engine/living/schedule.ts) draws delivery work independently of office and rain clothing. The work windows in IST start at opening and run until 10:00, from 12:00 to 15:00 and from 18:00 until closing. These are illustrative peaks. Off-peak visits remain possible. A directed link to a dining entrance affects the sidewalk even when its land use is residential. Motorbike assignment runs after bus, school, emergency and freight reservations. A successful collection refreshes the next turn and its clearance envelope if the destination changes and the junction is still uncommitted.

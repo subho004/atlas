@@ -63,7 +63,7 @@ it("keeps personal streams scoped to city and frequency, with no automatic play 
   dial.assign("https://example.org/channel1");
   dial.select(92200);
   dial.assign("https://example.org/channel2");
-  dial.step(1, true);
+  dial.step(-1);
   expect(play).toHaveBeenLastCalledWith(
     expect.objectContaining({
       provider: "custom",

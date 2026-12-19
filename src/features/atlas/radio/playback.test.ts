@@ -300,3 +300,18 @@ it("cleans up rapid tuning, timers and media on disposal", async () => {
   expect(contexts[0].elements.every((e) => !e.hasAttribute("src"))).toBe(true);
   expect(vi.getTimerCount()).toBe(0);
 });
+
+it("joins a scheduled score in progress and retires its end callback on retune", () => {
+  const next = vi.fn();
+  playback.play({ ...first, offset: 18, next });
+  const track = contexts[0].elements[0];
+  expect(track.loop).toBe(false);
+  Object.defineProperty(track, "duration", { value: 96 });
+  track.dispatchEvent(new Event("loadedmetadata"));
+  expect(track.currentTime).toBe(18);
+  track.dispatchEvent(new Event("ended"));
+  expect(next).toHaveBeenCalledTimes(1);
+  playback.play(second);
+  track.dispatchEvent(new Event("ended"));
+  expect(next).toHaveBeenCalledTimes(1);
+});

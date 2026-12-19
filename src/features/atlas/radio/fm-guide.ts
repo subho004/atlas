@@ -115,6 +115,9 @@ export function nextFrequency(khz: number, direction: number, list: number[]) {
 }
 
 const sites: Record<string, string> = {
+  "Akashvani Classical": "https://akashvani.gov.in/radio/live.php",
+  "FM Rainbow": "https://akashvani.gov.in/radio/live.php",
+  "Vividh Bharati": "https://akashvani.gov.in/radio/live.php",
   "Radio City": "https://www.radiocity.in/",
   "Red FM": "https://www.redfmindia.in/",
   "Radio Mirchi": "https://mirchi.in/",

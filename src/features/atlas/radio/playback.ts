@@ -231,7 +231,8 @@ export function createPlayback(
     if (disposed) return;
     detach(true);
     source = next;
-    offset = retry = 0;
+    offset = next.offset ?? 0;
+    retry = 0;
     begin();
   }
   function fm(khz: number) {

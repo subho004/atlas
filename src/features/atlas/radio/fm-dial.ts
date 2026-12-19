@@ -13,6 +13,7 @@ export function createDial(
   update: (state: Dial) => void,
   hardware: () => boolean,
   play: (source: Personal) => void,
+  programme?: () => void,
 ) {
   const mapping = new Map<Market, Map<number, string>>();
   function select(khz: number, market = read().market) {
@@ -31,6 +32,13 @@ export function createDial(
       ),
     });
     if (hardware()) connect();
+    return true;
+  }
+  function tune(khz = read().khz) {
+    const attached = hardware();
+    if (!select(khz) || attached) return;
+    if (read().mapped.includes(khz)) return playMapped(khz);
+    programme?.();
   }
   function connect() {
     const { khz } = read();
@@ -67,16 +75,16 @@ export function createDial(
     mapping.get(market)?.delete(khz);
     update({ ...read(), mapped: read().mapped.filter((x) => x !== khz) });
   }
-  function step(direction: number, personalOnly = false) {
+  function step(direction: number) {
     const { khz, market, mapped } = read();
-    if (personalOnly && mapped.length)
-      return playMapped(nextFrequency(khz, direction, mapped));
-    select(
-      nextFrequency(khz, direction, Object.keys(market.stations).map(Number)),
-    );
+    const presets = [
+      ...new Set([...Object.keys(market.stations).map(Number), ...mapped]),
+    ].sort((a, b) => a - b);
+    tune(nextFrequency(khz, direction, presets));
   }
   return {
     select,
+    tune,
     connect,
     step,
     assign,

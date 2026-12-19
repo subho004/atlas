@@ -32,6 +32,9 @@ const schema = z.object({
   provider: z.enum(["original", "catalogue", "station"]),
   kind: z.enum(["track", "ambience", "live"]),
   station: text,
+  fm: z
+    .object({ city: text, khz: z.int().min(87500).max(108000).multipleOf(100) })
+    .optional(),
   title: text,
   artist: text,
   genre: text,
@@ -104,7 +107,7 @@ export function readCatalogue(input: unknown, now: number) {
       )
         continue;
     } else {
-      if (!a.distribution || a.kind === "live") continue;
+      if (a.fm || !a.distribution || a.kind === "live") continue;
       if (a.kind === "ambience") {
         if (
           a.provider !== "original" ||

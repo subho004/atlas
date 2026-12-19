@@ -1,3 +1,4 @@
+import { programme } from "./fm-programme";
 import { radioChange } from "../missions/sound";
 import { createDial, initialDial, type Dial } from "./fm-dial";
 import { z } from "zod";
@@ -52,7 +53,9 @@ function read() {
 
 type State = Preferences & {
   dial: Dial;
+  onDial: boolean;
   stations: Approved[];
+  checkedAt: number;
   current?: Selection;
   status: PlaybackStatus;
   message?: string;
@@ -62,7 +65,9 @@ type State = Preferences & {
 const initial: State = {
   ...defaults,
   dial: initialDial,
+  onDial: false,
   stations: [],
+  checkedAt: 0,
   status: "off",
   cityOn: false,
   cityError: false,
@@ -95,10 +100,25 @@ export function createReceiver() {
   let attached: number | undefined;
   const dial = createDial(
     () => state.dial,
-    (dial) => patch({ dial }),
+    (dial) => {
+      if (
+        state.onDial &&
+        state.dial.market !== dial.market &&
+        state.current?.provider !== "fm"
+      )
+        stop();
+      patch({ dial });
+    },
     () => state.current?.provider === "fm" && active(state.status),
-    tune,
+    (item) => tune(item, true),
+    playProgramme,
   );
+  function playProgramme() {
+    const { market, khz } = state.dial;
+    const entry = programme(state.stations, market, khz, Date.now());
+    if (!entry) return stop();
+    tune(entry.item, true, entry.offset);
+  }
   function patch(change: Partial<State>) {
     const previous = state;
     state = { ...state, ...change };
@@ -195,6 +215,7 @@ export function createReceiver() {
   }
   function stop() {
     engine?.stop();
+    if (state.onDial) patch({ onDial: false });
     releaseFile();
     if (state.current && personal(state.current))
       patch({
@@ -215,7 +236,7 @@ export function createReceiver() {
     if (Number.isFinite(next))
       expiry = window.setTimeout(refresh, Math.min(next - now, 2_000_000_000));
     const current = state.current;
-    patch({ stations });
+    patch({ stations, checkedAt: now });
     if (current && (personal(current) || stations.includes(current))) return;
     if (current) stop();
     patch({
@@ -228,7 +249,7 @@ export function createReceiver() {
         : {}),
     });
   }
-  function tune(item: Selection) {
+  function tune(item: Selection, onDial = false, offset = 0) {
     if (
       !personal(item) &&
       (!state.stations.includes(item) || !authorised(item, Date.now()))
@@ -236,20 +257,26 @@ export function createReceiver() {
       return refresh();
     if (state.current !== item) releaseFile();
     if (position(useAtlas.getState()).distance >= 42) portable();
-    patch({ current: item, status: "loading" });
-    if (!personal(item)) save({ last: item.id });
+    patch({ current: item, status: "loading", onDial, message: undefined });
+    if (!onDial && !personal(item)) save({ last: item.id });
     focus?.postMessage("play");
     if (item.provider === "fm") engine?.fm(item.khz);
     else if (personal(item))
       engine?.play({ url: item.url, live: item.provider === "custom" });
     else if (item.asset)
-      engine?.play({ url: item.asset, live: item.kind === "live" });
+      engine?.play({
+        url: item.asset,
+        live: item.kind === "live",
+        ...(onDial && item.provider === "original"
+          ? { offset, next: playProgramme }
+          : {}),
+      });
   }
   function toggle() {
     const item = state.current;
     if (!item) return;
     if (active(state.status)) engine?.pause();
-    else if (item.provider === "fm") dial.connect();
+    else if (state.onDial) dial.tune();
     else if (state.status === "paused") {
       if (!personal(item) && !authorised(item, Date.now())) return refresh();
       if (position(useAtlas.getState()).distance >= 42) portable();
@@ -258,14 +285,11 @@ export function createReceiver() {
     } else tune(item);
   }
   function step(direction: number) {
-    if (state.current?.provider === "fm" && active(state.status))
-      return dial.step(direction);
     if (
-      state.current?.provider === "custom" &&
-      state.current.market === state.dial.market.city &&
-      state.dial.mapped.length
+      state.onDial &&
+      (state.current?.provider !== "fm" || active(state.status))
     )
-      return dial.step(direction, true);
+      return dial.step(direction);
     const channels = state.stations.filter((a) => authorised(a, Date.now()));
     if (!channels.length) return refresh();
     const i = channels.findIndex((a) => a === state.current);

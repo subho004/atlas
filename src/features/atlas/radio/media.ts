@@ -1,4 +1,9 @@
-export type PlaybackSource = { url: string; live: boolean };
+export type PlaybackSource = {
+  url: string;
+  live: boolean;
+  offset?: number;
+  next?: () => void;
+};
 type Signals = {
   playing: () => void;
   waiting: () => void;
@@ -25,8 +30,8 @@ export function createDeck(
   const { signal } = controller;
   const options = { signal };
 
-  function start({ url, live }: PlaybackSource, offset: number) {
-    media.loop = !live;
+  function start({ url, live, next }: PlaybackSource, offset: number) {
+    media.loop = !live && !next;
     if (!live && offset > 0) {
       media.addEventListener(
         "loadedmetadata",
@@ -64,7 +69,11 @@ export function createDeck(
       () => signals.failed(media.error?.code === 2),
       options,
     );
-    media.addEventListener("ended", () => signals.failed(true), options);
+    media.addEventListener(
+      "ended",
+      next ?? (() => signals.failed(true)),
+      options,
+    );
     media.src = url;
     void media.play().catch((error: unknown) => {
       if (signal.aborted) return;

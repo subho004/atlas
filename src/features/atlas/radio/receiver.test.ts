@@ -141,3 +141,28 @@ it("returns to approved audio on Next after the USB chooser is cancelled", () =>
     status: "playing",
   });
 });
+
+it("resolves personal overrides and returns to clocked originals on adjacent frequencies", () => {
+  const radio = mount();
+  radio.dial.assign("https://example.org/stream");
+  radio.dial.tune(92700);
+  expect(radio.snapshot().current?.provider).toBe("original");
+  radio.step(-1);
+  expect(hooks.play).toHaveBeenLastCalledWith({
+    url: "https://example.org/stream",
+    live: true,
+  });
+  radio.dial.forget();
+  radio.dial.tune();
+  expect(radio.snapshot().current?.provider).toBe("original");
+});
+
+it("keeps USB opt-in after cancelling the hardware picker", () => {
+  const radio = mount();
+  radio.dial.connect();
+  radio.toggle();
+  expect(radio.snapshot()).toMatchObject({
+    current: { provider: "original" },
+    status: "playing",
+  });
+});

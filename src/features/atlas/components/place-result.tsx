@@ -1,18 +1,24 @@
+import { expectArrival } from "../missions/arrival";
 import { useId } from "react";
 import { MapPin, Map } from "lucide-react";
 import type { SearchPlace } from "../search/contracts";
 import { useAtlas, patch } from "../store";
 import { PlaceLabel } from "./place-label";
 
-type PlaceResultProps = { place: SearchPlace; nameOnly: boolean };
-export function PlaceResult({ place, nameOnly }: PlaceResultProps) {
+type PlaceResultProps = {
+  place: SearchPlace;
+  nameOnly: boolean;
+  query?: string;
+};
+export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
   const description = useId();
   function visit() {
     const { nav } = useAtlas.getState();
     let selection = "";
     if (place.inScene) {
       try {
-        nav?.go(place.x, place.y, 0, 0, true);
+        const end = nav?.go(place.x, place.y, 0, 0, true);
+        if (end && query?.trim() && !nameOnly) expectArrival(place, end);
       } catch {
         selection = "No safe landing nearby. Switch to Fly to visit.";
       }

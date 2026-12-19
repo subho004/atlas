@@ -1,0 +1,39 @@
+# Atlas mission catalogue
+
+The [playable definitions](../src/features/atlas/missions/catalogue.ts) map to the [audited capabilities](atlas_feature_inventory.md). Each mission supplies its own story, objective text, hints, required capabilities and a named badge. A stage indicates the normal order of discovery. A visitor can still explore independently.
+
+| Stage | Mission                               | Category    | Minutes | Player actions in order                                                                                                                           | Badge and points       |
+| ----- | ------------------------------------- | ----------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1     | First footsteps (`steps`)             | Explore     | 1       | Walk 5 m along a street                                                                                                                           | Street explorer · 10   |
+| 1     | A change of perspective (`lens`)      | Explore     | 1       | Switch between first and third person                                                                                                             | New perspective · 10   |
+| 1     | Above the rooftops (`skyline`)        | Explore     | 1       | Fly at least 150 m above ground                                                                                                                   | High flier · 10        |
+| 2     | A name on the map (`find`)            | Places      | 1       | Search and reach a place in HSR                                                                                                                   | Place finder · 15      |
+| 2     | Behind the address (`facade`)         | Places      | 1       | Inspect a building or mapped place                                                                                                                | Roof reader · 15       |
+| 2     | A pocket of green (`gardens`)         | Places      | 2       | Reach Swabhiman Park → Reach Sector 2 Park                                                                                                        | Park visitor · 20      |
+| 3     | People on the pavement (`neighbours`) | Street life | 1       | Watch a nearby pedestrian                                                                                                                         | People watcher · 15    |
+| 3     | Paws and wings (`wildlife`)           | Street life | 2       | Spot a nearby animal or bird                                                                                                                      | Urban naturalist · 20  |
+| 3     | Rush hour (`junction`)                | Street life | 1       | Watch a nearby vehicle                                                                                                                            | Traffic spotter · 15   |
+| 4     | Along for the ride (`ride`)           | Travel      | 3       | Board a nearby auto or car → Ride 25 m or more, then choose Exit                                                                                  | First journey · 30     |
+| 4     | Right of way (`crossing`)             | Travel      | 2       | Reach Residential · zebra → Watch traffic or a crossing here                                                                                      | Crossing observer · 25 |
+| 5     | Blue hour (`dusk`)                    | Environment | 2       | Set an evening or dawn time → Change the time to night                                                                                            | Twilight explorer · 20 |
+| 5     | First drops (`rain`)                  | Environment | 1       | Change the weather to Rain                                                                                                                        | Rain watcher · 10      |
+| 5     | Into Agara Lake (`lake`)              | Environment | 1       | Float in the lake                                                                                                                                 | Lake swimmer · 15      |
+| 5     | Tune in (`airwaves`)                  | Sound       | 1       | Play a bundled track                                                                                                                              | Station finder · 15    |
+| 5     | Saturday pace (`weekend`)             | Street life | 2       | Set the Weekday profile → Switch to Weekend                                                                                                       | Weekend observer · 20  |
+| 6     | A different season (`almanac`)        | Environment | 3       | Change the date → Set daylight hours → Change the time to night                                                                                   | Sun tracker · 30       |
+| 6     | Walking soundtrack (`commute`)        | Sound       | 2       | Walk 5 m along a street → Travel 15 m with a bundled track playing                                                                                | Sound of the city · 25 |
+| 6     | From park to high street (`circuit`)  | Explore     | 6       | Reach Swabhiman Park → Walk 5 m along a street → Optional • Reach Agara Lake Trail → Change the weather to Rain → Search and reach a place in HSR | HSR discoverer · 50    |
+
+## Field notes
+
+- **Movement** requires distance on foot. Relocations and mode changes cannot substitute. For the flight objective, steer or climb at altitude.
+- **Place discovery** counts an actual in-scene search result and arrival. Try “urbanvault477” in HSR. The name is a hint from the [release benchmark](place_search_evaluation.md), never a programmed search result. The separate building task uses Fly picking.
+- **Observation** uses the camera and nearby actors. For pedestrians try Park · benches at 16:00. For wildlife try Neighbourhood · verge at 07:15 or Park · birds at 16:30. Try Residential · zebra at 08:15 for the crossing. A crossing, yield or passing vehicle qualifies for the second step. For the documented [replays](living_world_quality_tracker.md), set 18 December 2026, Clear, Weekday, 100% population and Replay in Environment.
+- **Travel** accepts either an auto or passenger car. Use Walk on Outer Ring Road · buses at 08:35. When Ride becomes available the nearest eligible vehicle is within 24 m. Board, travel at least 25 m on its route and exit voluntarily. Choosing another location is not a trip.
+- **Time** uses IST. The golden and night tasks use clock windows, not measured solar events. Changing the date alone is a separate objective.
+- **Sound** accepts approved playback. If playback fails, favourite a bundled station instead. Personal streams and hardware reception are never required.
+- **From park to high street** also requires First footsteps. Its Agara Lake Trail detour is optional. Reach objectives use 55 m around the named point to allow safe Walk landings. Time estimates include looking around. No timer blocks faster visitors.
+
+## Extending the catalogue
+
+Verify the new interaction in the inventory, register a capability and its validated signal if needed, then add a unique mission ID, explicit requirements and at least one required step. Each step accepts any one rule, optionally narrowed by a value or minimum amount. Give location steps an accessible target with district coordinates in metres. Include an alternative for unreliable observations. Test the producer, unavailable state, restoration and completion before publishing. Bump the session format version if saved step indices change meaning.

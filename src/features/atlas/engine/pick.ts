@@ -1,3 +1,4 @@
+import { emit } from "../missions/events";
 import type { Matrix4, Scene } from "cesium";
 import type { District } from "../data";
 import { findPlaces } from "../search/client";
@@ -69,6 +70,7 @@ export function picking(
       if (!pos) return;
       const local = C.Matrix4.multiplyByPoint(inverse, pos, new C.Cartesian3());
       const building = buildingAt(data, local.x, local.y);
+      if (building) emit("inspect");
       const label =
         building?.flag === "source"
           ? "source height"
@@ -96,8 +98,10 @@ export function picking(
           if (controller.signal.aborted) return;
           pending = undefined;
           const site = items.find((p) => p.id === building?.id) ?? items[0];
-          if (site?.inScene && (building || site.distance <= 24))
+          if (site?.inScene && (building || site.distance <= 24)) {
             patch({ selectedPlace: site });
+            if (!building) emit("inspect");
+          }
         })
         .catch(() => {
           if (!controller.signal.aborted && !building)

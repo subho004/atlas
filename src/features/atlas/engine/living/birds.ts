@@ -24,6 +24,7 @@ export function birds(
   frame: Matrix4,
   signal: AbortSignal,
   data: Streetscape,
+  observed?: (position: ReturnType<typeof sampleBird>, crow: boolean) => void,
 ) {
   const floor = (x: number, y: number) => ground(data.ground, x, y);
   const skeleton = rig(C, frame);
@@ -127,6 +128,7 @@ export function birds(
       animate(skeleton, body, q, s, t);
       body.show = true;
     }
+    observed?.(s, crow);
     return 1;
   }
 

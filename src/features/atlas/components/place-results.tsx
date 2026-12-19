@@ -79,6 +79,7 @@ export function PlaceResults({ input, widen }: PlaceResultsProps) {
             {page.items.map((place) => (
               <li key={place.id}>
                 <PlaceResult
+                  query={input.q}
                   place={place}
                   nameOnly={page.fallback === "number"}
                 />

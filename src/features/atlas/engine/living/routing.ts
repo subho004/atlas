@@ -17,6 +17,7 @@ export type Rider = Actor & {
   edge: Edge;
   s: number;
   motor: boolean;
+  yieldingTo?: number;
   width: number;
   length: number;
   goal: number;

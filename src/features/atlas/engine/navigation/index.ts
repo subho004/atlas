@@ -135,7 +135,7 @@ export function createNavigation(
         heading = Math.atan2(x - point.x, y - point.y) / rad;
       pose = { ...point, heading: wrap(heading), pitch, altitude: 1.7 };
       flight = undefined;
-      return;
+      return point;
     }
     if (faceTarget && y < -1700) heading = 180;
     const { east, north } = direction(heading);
@@ -156,6 +156,7 @@ export function createNavigation(
         ) / rad,
       altitude: 270,
     });
+    return { x: px, y: py };
   }
   async function mode(next: boolean) {
     const id = ++request;
@@ -335,6 +336,7 @@ export function createNavigation(
     blocked = false;
     const controls = ride.riding() ? input.sample() : undefined;
     const drive = controls && ride.drive(controls.forward);
+    const steering = !flight && !controls;
     if (flight) animate(dt);
     else if (controls && dt) {
       const { right, turn, forward } = controls;
@@ -378,6 +380,7 @@ export function createNavigation(
       vertical: lift.velocity,
       falling: lift.falling,
       transitioning: !!flight,
+      travel: steering ? Math.hypot(x - startX, y - startY) : 0,
     };
   }
   function destroy() {

@@ -1,3 +1,4 @@
+import { discover } from "../missions/world";
 import { clockTime, lastInstant } from "../clock";
 import { cityLife } from "./living";
 import { viaduct } from "./navigation/viaduct";
@@ -151,10 +152,12 @@ export function start(element: HTMLElement, C: Library) {
     const bounds = viewport(C, scene, frame);
     const leaves = foliage(C, scene, frame, data, nav.occupied);
     patch({ nav, ride: nav.ride.snapshot() });
+    const sampleDiscovery = discover(signal, scene.pickPositionSupported);
     release = () => {
       nav.destroy();
       env.shader.destroy();
     };
+    let travel = 0;
     let last = performance.now(),
       start = last,
       count = 0,
@@ -188,6 +191,7 @@ export function start(element: HTMLElement, C: Library) {
         );
       }
       let motion = nav.update(elapsed / 1000);
+      travel += motion.travel;
       const activity = {
         x: motion.x,
         y: motion.y,
@@ -297,6 +301,8 @@ export function start(element: HTMLElement, C: Library) {
       }
       count++;
       if (timestamp - report >= 160) {
+        sampleDiscovery(x, y, height, motion.transitioning, travel);
+        travel = 0;
         report = timestamp;
         patch({
           x,

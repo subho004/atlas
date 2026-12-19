@@ -223,6 +223,8 @@ export function safeSpeed(
   rain: boolean,
   dt: number,
 ) {
+  a.yieldingTo = undefined;
+  let zebraLimit = Infinity;
   const escaping = !a.motor && a.escapeUntil > a.s;
   const facing = escaping ? at(a.edge, a.s).yaw : a.yaw;
   const u = Math.cos(facing),
@@ -233,6 +235,10 @@ export function safeSpeed(
         ? zebraSpeed(a, other, true, rain)
         : zebraSpeed(other, a, false, rain);
       if (speed !== undefined) {
+        if (a.motor && speed < limit) {
+          zebraLimit = speed;
+          a.yieldingTo = other.id;
+        }
         limit = Math.min(limit, speed);
         return;
       }
@@ -325,6 +331,7 @@ export function safeSpeed(
   limit = kerbSpeed(a, others, limit);
   if (player && !a.pass) yieldTo(player);
   for (const b of others) yieldTo(b, b);
+  if (limit < zebraLimit) a.yieldingTo = undefined;
   if (!a.motor && !escaping && !a.pass)
     a.lateral += (footOffset(a, a.edge) - a.lateral) * (1 - Math.exp(-dt * 6));
   return limit;

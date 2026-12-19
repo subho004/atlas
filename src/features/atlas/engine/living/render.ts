@@ -1,3 +1,4 @@
+import { observations, inView } from "./observations";
 import { birds } from "./birds";
 import { streetLight } from "./street-light";
 import { cityHorizon, type Streetscape } from "./skyline";
@@ -60,7 +61,12 @@ export function renderer(
     ),
     sprites = impostors(C, scene, frame, signal);
   const fauna: Pose[] = [];
-  const flock = birds(C, scene, frame, signal, data);
+  const observe = observations(inView(C, scene, frame));
+  let sample = false,
+    last = -Infinity;
+  const flock = birds(C, scene, frame, signal, data, (p, crow) => {
+    if (sample) observe.bird(p, crow);
+  });
   const animals = quadrupeds(C, scene, frame, signal, floor);
   const crowd: Pose[] = [],
     cars: Pose[] = [],
@@ -74,6 +80,9 @@ export function renderer(
     seconds: number,
     day: number,
   ) => {
+    const now = performance.now();
+    sample = now - last >= 500 && view.height < 42 && !document.hidden;
+    if (sample) last = now;
     pedestrians.length =
       detailedCars.length =
       fauna.length =
@@ -143,6 +152,7 @@ export function renderer(
       p.yaw = pose.yaw;
       p.z = a.seated ? ground(grid, a.edge.line[0][0], a.edge.line[0][1]) : z;
       p.seated = a.seated;
+      if (sample && a.id !== view.drive?.id) observe.actor(a, p);
 
       p.braking = a.braking;
       p.attention = a.attention;
@@ -190,8 +200,8 @@ export function renderer(
         sprites.show(a, false, day);
     sprites.end();
     shade(cars, crowd, view, animals.steps);
-    return (
-      near.size + moving.size + wild.size + flock(actors, view, seconds, day)
-    );
+    const count = flock(actors, view, seconds, day);
+    if (sample) observe.end();
+    return near.size + moving.size + wild.size + count;
   };
 }

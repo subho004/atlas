@@ -1,3 +1,4 @@
+import { radioChange } from "../missions/sound";
 import { createDial, initialDial, type Dial } from "./fm-dial";
 import { z } from "zod";
 import {
@@ -99,7 +100,9 @@ export function createReceiver() {
     tune,
   );
   function patch(change: Partial<State>) {
+    const previous = state;
     state = { ...state, ...change };
+    radioChange(state, previous);
     listeners.forEach((fn) => fn());
   }
   function mix(world: World) {
@@ -182,6 +185,7 @@ export function createReceiver() {
       engine = undefined;
       releaseFile();
       dial.clear();
+      radioChange(initial, state);
       state = initial;
     };
   }
@@ -232,7 +236,7 @@ export function createReceiver() {
       return refresh();
     if (state.current !== item) releaseFile();
     if (position(useAtlas.getState()).distance >= 42) portable();
-    patch({ current: item });
+    patch({ current: item, status: "loading" });
     if (!personal(item)) save({ last: item.id });
     focus?.postMessage("play");
     if (item.provider === "fm") engine?.fm(item.khz);

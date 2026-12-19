@@ -1,10 +1,14 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { junctionLimit } from "./junctions";
 import { network } from "./network";
 import { spawn } from "./population";
 import { schedule } from "./schedule";
 import { overlaps, safeSpeed } from "./spacing";
 import { move } from "./routing";
+
+import { observations } from "./observations";
+import { emit } from "../../missions/events";
+vi.mock("../../missions/events", () => ({ emit: vi.fn() }));
 
 const net = network([
   [
@@ -262,4 +266,24 @@ it("anticipates a moving kerb arrival but never reserves for a paused walker", (
   expect(yieldSpeed()).toBeLessThan(3);
   walker.pause = 2;
   expect(yieldSpeed()).toBe(6);
+});
+
+it("credits a yielding interaction only when both actors are in frame", () => {
+  const { driver, walker } = pair();
+  driver.speed = 3;
+  walker.speed = 1.4;
+  driver.braking = true;
+  safeSpeed(driver, [walker], undefined, 6, false, 0.05);
+  const see = observations(() => true);
+  vi.mocked(emit).mockClear();
+  see.actor(driver, driver);
+  see.end();
+  expect(emit).not.toHaveBeenCalledWith("yield", expect.anything());
+  see.actor(driver, driver);
+  see.actor(walker, walker);
+  see.end();
+  expect(emit).toHaveBeenCalledWith("yield", { value: "person" });
+  expect(emit).toHaveBeenCalledWith("crossing", { value: "person" });
+  expect(emit).toHaveBeenCalledWith("traffic", { value: "car" });
+  expect(emit).toHaveBeenCalledWith("pedestrian", { value: "person" });
 });

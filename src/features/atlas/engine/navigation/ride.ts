@@ -1,3 +1,4 @@
+import { emit } from "../../missions/events";
 import { passengerCars, isAuto } from "../living/fleet-style";
 import type { Rider } from "../living/routing";
 import { interpolate } from "../living/simulation";
@@ -32,6 +33,9 @@ export function createRide(
   let origin: Pose | undefined;
   let heading = 0;
   let held = false;
+  let vehicle: "auto" | "car" = "car";
+  let odometer = 0,
+    metres = 0;
 
   function nearest(position: Point) {
     let best: Rider | undefined;
@@ -55,6 +59,11 @@ export function createRide(
     const { x, y, yaw } = interpolate(car, traffic?.alpha ?? 1);
     source = { x, y, id: car.id };
     if (!origin) return;
+    const distance = Math.floor(car.travel - odometer);
+    if (distance > metres) {
+      metres = distance;
+      emit("rideDistance", { value: vehicle, amount: metres });
+    }
     const target = -yaw / rad;
     const turn = wrap(target - heading + 180) - 180;
     heading = wrap(
@@ -68,7 +77,11 @@ export function createRide(
     const car = nearest(position);
     if (!car) return;
     origin = { ...position };
+    odometer = car.travel;
+    metres = 0;
+    vehicle = isAuto(car.kind) ? "auto" : "car";
     track(car);
+    emit("board", { value: vehicle });
     changed?.(snapshot());
   }
   function occupied(point: Point) {
@@ -93,6 +106,9 @@ export function createRide(
     return false;
   }
   function exit() {
+    leave(false);
+  }
+  function leave(interrupted: boolean) {
     if (!origin || !source) return;
     let landing: Point;
     try {
@@ -100,10 +116,14 @@ export function createRide(
     } catch {
       // A closed-off road can have no accessible verge in the search area.
       landing = origin;
+      interrupted = true;
     }
     origin = undefined;
     held = false;
     move({ x: landing.x, y: landing.y, heading, pitch: 0, altitude: 1.7 });
+    if (!interrupted && metres >= 25)
+      emit("journey", { value: vehicle, amount: metres });
+    emit("exit", { value: interrupted ? "interrupted" : vehicle });
     changed?.(snapshot());
   }
   function brake(pressed: boolean) {
@@ -115,6 +135,7 @@ export function createRide(
     changed?.(snapshot());
   }
   function cancel() {
+    if (origin) emit("exit", { value: "interrupted" });
     traffic = undefined;
     origin = undefined;
     held = false;
@@ -125,7 +146,7 @@ export function createRide(
     if (!source) return;
     const car = frame.actors.find((a) => a.id === source?.id);
     if (!car || car.exit) {
-      exit();
+      leave(true);
       release();
     } else track(car, dt);
   }

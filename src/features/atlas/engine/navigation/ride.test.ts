@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+import { emit } from "../../missions/events";
+import { expect, it, vi } from "vitest";
 import { walkViews } from "../../walk-views";
 import { network } from "../living/network";
 import { simulation } from "../living/simulation";
@@ -8,6 +9,29 @@ import type { Frame } from "../living/types";
 import { createNavigation } from "./index";
 import type { District } from "./obstacles";
 import { vehicleCamera } from "./ride";
+
+vi.mock("../../missions/events", () => ({ emit: vi.fn() }));
+
+it("requires actual continuous road travel and a voluntary exit", async () => {
+  const { nav, tick, snapshot } = await route(false);
+  const events = vi.mocked(emit);
+  events.mockClear();
+  try {
+    snapshot().enter();
+    expect(events).toHaveBeenCalledWith("board", { value: "car" });
+    snapshot().exit();
+    expect(events).not.toHaveBeenCalledWith("journey", expect.anything());
+    snapshot().enter();
+    for (let i = 0; i < 180; i++) tick();
+    snapshot().exit();
+    snapshot().exit();
+    const completed = events.mock.calls.filter(([type]) => type === "journey");
+    expect(completed).toHaveLength(1);
+    expect(completed[0][1]?.amount).toBeGreaterThanOrEqual(25);
+  } finally {
+    nav.destroy();
+  }
+}, 15000);
 
 const testPoint = walkViews.find(
   (view) => view.name === "Outer Ring Road · buses",
@@ -135,7 +159,10 @@ it("detaches from pooled actors on replay, teleport and flight", async () => {
   try {
     snapshot().enter();
     expect(snapshot().riding).toBe(true);
+    vi.mocked(emit).mockClear();
     tick(0.1, 1);
+    expect(emit).toHaveBeenCalledWith("exit", { value: "interrupted" });
+    expect(emit).not.toHaveBeenCalledWith("journey", expect.anything());
     expect(snapshot()).toMatchObject({ riding: false, source: undefined });
     const verge = nav.update(0);
     expect(nav.footBlocked(verge.x, verge.y, 0.32)).toBe(false);

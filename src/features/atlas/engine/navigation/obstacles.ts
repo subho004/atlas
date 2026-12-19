@@ -217,6 +217,29 @@ export function indexObstacles(data: District) {
       (px, py) => obstructed(px, py, 0.6) || !!occupied?.({ x: px, y: py }),
     );
   }
+  function approach(x: number, y: number) {
+    // Reserve a short line of sight from a clear verge to the selected site.
+    // A close wall on this side of the street can make the opposite side preferable.
+    try {
+      return spawn(x, y, (p) => {
+        const d = Math.hypot(x - p.x, y - p.y);
+        if (d < 4) return true;
+        for (let i = 1; i <= Math.min(5, d); i++) {
+          if (
+            obstructed(
+              p.x + ((x - p.x) * i) / d,
+              p.y + ((y - p.y) * i) / d,
+              0.28,
+            )
+          )
+            return true;
+        }
+        return false;
+      });
+    } catch {
+      return spawn(x, y);
+    }
+  }
   // Keep carriageways out of the solid colliders. They only rule out
   // a sidewalk detour, never a normal crossing, landing or flight.
   type Street = { a: number[]; b: number[]; half: number };
@@ -250,5 +273,13 @@ export function indexObstacles(data: District) {
     }
     return false;
   }
-  return { nearby, clearance, spawn, surface, footBlocked, obstructed };
+  return {
+    nearby,
+    clearance,
+    spawn,
+    approach,
+    surface,
+    footBlocked,
+    obstructed,
+  };
 }

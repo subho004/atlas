@@ -116,25 +116,44 @@ export function createNavigation(
       flight = undefined;
     }
   }
-  function go(x: number, y: number, heading = 0, pitch = 0) {
+  function go(
+    x: number,
+    y: number,
+    heading = 0,
+    pitch = 0,
+    faceTarget = false,
+  ) {
     if (walk) {
-      const point = obstacles.spawn(x, y);
+      const point = faceTarget
+        ? obstacles.approach(x, y)
+        : obstacles.spawn(x, y);
       ride.cancel();
       stop();
       orbit = 0;
       walker.reset();
+      if (faceTarget && Math.hypot(x - point.x, y - point.y) > 1)
+        heading = Math.atan2(x - point.x, y - point.y) / rad;
       pose = { ...point, heading: wrap(heading), pitch, altitude: 1.7 };
       flight = undefined;
       return;
     }
+    if (faceTarget && y < -1700) heading = 180;
     const { east, north } = direction(heading);
     const px = bound(x - east * 340),
       py = bound(y - north * 340);
     transition({
       x: px,
       y: py,
-      heading: wrap(heading),
-      pitch: -Math.atan2(270, Math.hypot(x - px, y - py)) / rad,
+      heading: faceTarget
+        ? wrap(Math.atan2(x - px, y - py) / rad)
+        : wrap(heading),
+      pitch:
+        -Math.atan2(
+          faceTarget
+            ? 270 + ground(data.ground, px, py) - ground(data.ground, x, y)
+            : 270,
+          Math.hypot(x - px, y - py),
+        ) / rad,
       altitude: 270,
     });
   }

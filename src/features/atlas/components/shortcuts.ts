@@ -23,8 +23,10 @@ export function useShortcuts() {
       else if (!s.walk && /^[1-4]$/.test(key))
         s.nav?.level(levels[Number(key) - 1]);
       else if (key === "h") patch({ hidden: !s.hidden });
-      else if (key === "r") s.nav?.go(0, 0);
-      else {
+      else if (key === "r") {
+        s.nav?.go(0, 0);
+        patch({ selectedPlace: undefined, selection: "" });
+      } else {
         const panel =
           key === "m"
             ? "Places"

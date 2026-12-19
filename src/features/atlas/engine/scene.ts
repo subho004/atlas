@@ -4,6 +4,7 @@ import { viaduct } from "./navigation/viaduct";
 import { createTelemetry } from "./telemetry";
 import { pilot } from "./pilot";
 import { readPreferences } from "../preferences";
+import { highlight, viewport } from "./place-marker";
 import { picking } from "./pick";
 import { foliage } from "./foliage";
 import { climate } from "../climate";
@@ -146,6 +147,8 @@ export function start(element: HTMLElement, C: Library) {
     const follow = pilot(C, scene, frame, signal, nav, true);
     const chase = pilot(C, scene, frame, signal, nav);
     picking(C, scene, frame, data, signal);
+    highlight(C, scene, frame, data, signal);
+    const bounds = viewport(C, scene, frame);
     const leaves = foliage(C, scene, frame, data, nav.occupied);
     patch({ nav, ride: nav.ride.snapshot() });
     release = () => {
@@ -299,6 +302,11 @@ export function start(element: HTMLElement, C: Library) {
           x,
           y,
           heading: view.heading,
+          viewBounds: bounds(
+            view.x,
+            view.y,
+            view.z - ground(data.ground, view.x, view.y),
+          ),
           blocked,
           falling,
           now: ms,

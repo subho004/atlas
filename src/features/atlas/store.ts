@@ -1,3 +1,4 @@
+import type { SearchPlace } from "./search/contracts";
 import type { Clock } from "./clock";
 import { useShallow } from "zustand/react/shallow";
 import type { Telemetry } from "./engine/telemetry";
@@ -25,6 +26,8 @@ type Atlas = Conditions & {
   hidden: boolean;
   panel: "Settings" | "Places" | "Environment" | "Controls" | "Sources" | null;
   lastPlace?: string;
+  selectedPlace?: SearchPlace;
+  viewBounds?: [number, number, number, number];
   data?: District;
   nav?: ReturnType<typeof createNavigation>;
   ride?: Ride;
@@ -101,7 +104,13 @@ export const swimPlace = "Agara Lake · swim";
 export async function enterLake() {
   const { nav, switching, wind } = useAtlas.getState();
   if (!nav || switching) return;
-  patch({ switching: true, panel: null, selection: "", water: true });
+  patch({
+    switching: true,
+    panel: null,
+    selection: "",
+    selectedPlace: undefined,
+    water: true,
+  });
   try {
     nav.weather(true, wind);
     await nav.swim(-40.46, 389.16, 135);

@@ -1,5 +1,5 @@
 ---
-verified_commit: 482177a
+verified_commit: 441a250
 verified_date: 2026-12-19
 ---
 
@@ -37,6 +37,7 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 | Offline data and tile preparation                     | `pipeline/`, `docs/data.md`, `docs/mesh.md`                                                                                                                                                        |
 | Bengaluru business and district identity resolution   | `pipeline/discovery_source.py`, `pipeline/discovery.py`, `data/`, `docs/place_search_audit.md`, `public/atlas/places/`                                                                             |
 | Public GET `/api/v1/places` and search relevance      | `src/app/api/v1/places/route.ts`, `src/features/atlas/search/`, `docs/place_search_architecture.md`                                                                                                |
+| Place selection, 3D marker and projected bounds       | `src/features/atlas/components/places.tsx`, `src/features/atlas/engine/place-marker.ts`, `docs/place_search_implementation.md`, `docs/place_search_evaluation.md`                                  |
 | Same-origin map release                               | `public/atlas/`                                                                                                                                                                                    |
 | Browser policy and runtime dependencies               | `next.config.ts`, `package.json`                                                                                                                                                                   |
 | Unit, pipeline and browser checks                     | `vitest.config.mts`, `pipeline/prepare_test.py`, `pipeline/mesh_test.py`, `e2e/explore.sh`, `e2e/visual.sh`                                                                                        |
@@ -57,6 +58,8 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 
 8. `pipeline/place-index.mjs` materializes `.atlas/places.sqlite` for dev, build and tests. The public Next.js route calls the server-only retrieval layer. Only the browser tab caches successful pages for up to 60 seconds.
 
+9. `components/places.tsx` and `engine/pick.ts` use the typed search client. `store.ts` keeps selection independent of camera motion. Results inside HSR drive the existing navigation controller and highlight the target in the mini-map and 3D scene.
+
 ## Essential scripts
 
 Build and verification run locally through `package.json`. This repository has no GitHub Actions workflows.
@@ -66,6 +69,8 @@ Build and verification run locally through `package.json`. This repository has n
 | `pipeline/discovery.py`    | Reconcile city POIs and named district geometry offline                               | `python pipeline/discovery_source.py && python pipeline/discovery.py` |
 | `pipeline/place-index.mjs` | Stage validated search postings and spatial index                                     | `node pipeline/place-index.mjs` via `package.json`                    |
 | `e2e/place-benchmark.mjs`  | Measure recall, ranking, duplicate rate and HTTP timings                              | `node e2e/place-benchmark.mjs` against port 3130                      |
+| `e2e/place-search.sh`      | Capture Fly, Walk, picking, number mismatch and phone layouts                         | `sh e2e/place-search.sh /tmp/atlas-places-run`                        |
+| `e2e/place-coverage.mjs`   | Verify all original labels through HTTP on port 3130                                  | `node e2e/place-coverage.mjs`                                         |
 | `scripts/stage-cesium.ts`  | Copy the installed engine, assets, workers and licence before development and builds  | `node scripts/stage-cesium.ts` via `package.json`                     |
 | `e2e/explore.sh`           | Drive an existing server with agent-browser                                           | `pnpm test:e2e`                                                       |
 | `pipeline/radio.py`        | Render the three original scores with the mesh environment and FFmpeg                 | `python pipeline/radio.py`                                            |

@@ -1,3 +1,4 @@
+import { PlaceDetails } from "./place-details";
 import { RideControls } from "./ride-controls";
 import {
   Camera,
@@ -88,7 +89,10 @@ export function Instruments() {
           <button
             aria-label="Return to centre"
             title="Return to centre (R)"
-            onClick={() => nav?.go(0, 0)}
+            onClick={() => {
+              nav?.go(0, 0);
+              patch({ selectedPlace: undefined, selection: "" });
+            }}
             className="tool"
           >
             <LocateFixed size={16} />
@@ -127,6 +131,7 @@ export function Instruments() {
           {immersion > 0.95 ? "Floating" : "Wading"}
         </div>
       )}
+      <PlaceDetails />
       {walk && <RideControls />}
       <Touch />
       {!walk && <FlightControls />}

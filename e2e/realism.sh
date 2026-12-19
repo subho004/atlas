@@ -34,9 +34,18 @@ run(){
  button 'HSR Layout'
  case "$place" in
    'Go Pizza'|'Urban Vault'|'Aston Service Apartments'|'CK Pearl Complex'|'Nandini Milk Shop')
-     ab fill '[aria-label="Search HSR Layout"]' "$place" ;;
+     ab fill '[aria-label="Search HSR Layout"]' "$place"
+     case "$place" in
+       'Urban Vault') idref=bb059d73-b763-4ea0-9efc-27eeafb3a673 ;;
+       'Go Pizza') idref=8d017045-eecd-4137-9f4f-9f57090528b8 ;;
+       'Nandini Milk Shop') idref=5713f944-3072-4c47-8def-280c9a4db1d5 ;;
+       'Aston Service Apartments') idref=ed5ff2be-071e-4c9f-9f99-11468de24eb9 ;;
+       'CK Pearl Complex') idref=71e65cb2-ade0-4b39-8ea1-9f75311a2feb ;;
+     esac
+     ab wait "[data-place-id='$idref']"
+     ab click "[data-place-id='$idref']" ;;
+   *) button "$place" ;;
  esac
- button "$place"
  ab wait 1900
  button Environment
  ab select 'dialog label.flex select:not([aria-label])' Auto

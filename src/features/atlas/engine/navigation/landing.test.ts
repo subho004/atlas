@@ -17,6 +17,11 @@ it("resolves every named destination and keeps the street cameras on their measu
     fixtures: read("tiles/fixtures"),
     deck: read("metro"),
   });
+  const shop = map.approach(-220.03, -121.36);
+  const distance = Math.hypot(shop.x + 220.03, shop.y + 121.36);
+  expect(distance).toBeGreaterThan(8);
+  expect(distance).toBeLessThan(35);
+  expect(map.obstructed(shop.x, shop.y, 0.6)).toBe(false);
   for (const { name, x, y } of walkViews)
     expect(map.spawn(x, y), name).toEqual({ x, y });
   for (const { x, y } of data.places) {

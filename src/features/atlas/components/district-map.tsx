@@ -1,8 +1,12 @@
 import { useMemo } from "react";
 import { useAtlas, patch } from "../store";
 
-export function DistrictMap({ large = false }: { large?: boolean }) {
-  const { x, y, heading, data, nav } = useAtlas();
+type DistrictMapProps = {
+  large?: boolean;
+  onExplore?: (x: number, y: number) => void;
+};
+export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
+  const { x, y, heading, data, nav, selectedPlace } = useAtlas();
   const layers = useMemo(() => {
     if (!data) return;
     const path = (line: number[][]) =>
@@ -32,7 +36,13 @@ export function DistrictMap({ large = false }: { large?: boolean }) {
   }, [data]);
   return (
     <button
-      aria-label={large ? "Choose point on map" : "Open district map"}
+      aria-label={
+        onExplore
+          ? "Find places near this point"
+          : large
+            ? "Choose point on map"
+            : "Open district map"
+      }
       className={
         large
           ? "block aspect-square w-full overflow-hidden rounded-xl bg-ink"
@@ -44,14 +54,29 @@ export function DistrictMap({ large = false }: { large?: boolean }) {
           return;
         }
         const b = e.currentTarget.getBoundingClientRect();
-        nav?.go(
-          e.detail ? 4096 * ((e.clientX - b.left) / b.width - 0.5) : 0,
-          e.detail ? 4096 * (0.5 - (e.clientY - b.top) / b.height) : 0,
-        );
-        patch({ panel: null });
+        const east =
+          e.detail && b.width
+            ? 4096 * ((e.clientX - b.left) / b.width - 0.5)
+            : 0;
+        const north =
+          e.detail && b.height
+            ? 4096 * (0.5 - (e.clientY - b.top) / b.height)
+            : 0;
+        if (onExplore) return onExplore(east, north);
+        try {
+          nav?.go(east, north);
+          patch({ panel: null, selectedPlace: undefined, selection: "" });
+        } catch {
+          patch({
+            panel: null,
+            selection: "No safe landing here. Try a nearby street.",
+          });
+        }
       }}
     >
       <svg
+        aria-hidden="true"
+        className="size-full"
         viewBox={
           large ? "-2048 -2048 4096 4096" : `${x - 650} ${-y - 650} 1300 1300`
         }
@@ -66,6 +91,18 @@ export function DistrictMap({ large = false }: { large?: boolean }) {
             strokeWidth={15}
           />
         </g>
+        {selectedPlace?.inScene && (
+          <g
+            transform={`translate(${selectedPlace.x} ${-selectedPlace.y}) scale(${large ? 1.6 : 1})`}
+          >
+            <circle
+              r="82"
+              className="fill-ink/80 stroke-snow"
+              strokeWidth={16}
+            />
+            <circle r="45" className="fill-sun" />
+          </g>
+        )}
       </svg>
     </button>
   );

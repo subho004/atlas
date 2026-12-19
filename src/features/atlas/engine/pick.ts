@@ -1,5 +1,6 @@
 import type { Matrix4, Scene } from "cesium";
 import type { District } from "../data";
+import { findPlaces } from "../search/client";
 import { patch, useAtlas } from "../store";
 import type { Library } from "./environment";
 
@@ -25,6 +26,23 @@ export function picking(
   const inverse = C.Matrix4.inverseTransformation(frame, new C.Matrix4());
   let startX = 0,
     startY = 0;
+  let pending: AbortController | undefined;
+  const cancel = () => {
+    pending?.abort();
+    pending = undefined;
+  };
+  const unsubscribe = useAtlas.subscribe((state, old) => {
+    if (state.walk || state.panel || state.selectedPlace !== old.selectedPlace)
+      cancel();
+  });
+  signal.addEventListener(
+    "abort",
+    () => {
+      cancel();
+      unsubscribe();
+    },
+    { once: true },
+  );
   const canvas = scene.canvas;
   canvas.addEventListener(
     "pointerdown",
@@ -46,6 +64,8 @@ export function picking(
       const pos = scene.pickPosition(
         new C.Cartesian2(event.offsetX, event.offsetY),
       );
+      cancel();
+      patch({ selectedPlace: undefined, selection: "" });
       if (!pos) return;
       const local = C.Matrix4.multiplyByPoint(inverse, pos, new C.Cartesian3());
       const building = buildingAt(data, local.x, local.y);
@@ -58,6 +78,31 @@ export function picking(
       patch({
         selection: building ? `Building · ${building.height} m · ${label}` : "",
       });
+      const { x, y } = local;
+      if (Math.max(Math.abs(x), Math.abs(y)) > 2048) return;
+      pending = new AbortController();
+      const controller = pending;
+      void findPlaces(
+        {
+          q: "",
+          x,
+          y,
+          ...(building ? { building: building.id } : { scope: "nearby" }),
+          limit: 3,
+        },
+        controller.signal,
+      )
+        .then(({ items }) => {
+          if (controller.signal.aborted) return;
+          pending = undefined;
+          const site = items.find((p) => p.id === building?.id) ?? items[0];
+          if (site?.inScene && (building || site.distance <= 24))
+            patch({ selectedPlace: site });
+        })
+        .catch(() => {
+          if (!controller.signal.aborted && !building)
+            patch({ selection: "Place details unavailable." });
+        });
     },
     { signal },
   );

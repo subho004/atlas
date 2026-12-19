@@ -1,126 +1,176 @@
-import { useState } from "react";
-import { Shuffle, MapPin, Waves } from "lucide-react";
-import { walkViews } from "../walk-views";
-import type { Place } from "../data";
-import { useAtlas, patch, enterLake, swimPlace } from "../store";
+import { type KeyboardEvent, memo, useMemo, useState } from "react";
+import { MapPin, Search, X } from "lucide-react";
+import type { SearchRequest } from "../search/contracts";
+import { useAtlas } from "../store";
 import { DistrictMap } from "./district-map";
+import { PlaceResults } from "./place-results";
+import { PlaceShortcuts } from "./place-shortcuts";
 
-const tours = [
-  { name: "Service Road · crossing", x: -1105.43, y: -1012.39, bearing: 349 },
-  { name: "Outer Ring Road · buses", x: -1041.8, y: 204.18, bearing: 249 },
-  { name: "19th Main · cafés", x: 497.35, y: -688.37, bearing: 11 },
-  { name: "Yellow Line · viaduct", x: -1509, y: -328, bearing: 249 },
-];
-const favorites = [
-  ...tours.map((p) => p.name),
-  "27th Main · shopfronts",
-  "Auto-rickshaw route",
-  "Agara Lake",
-  "Agara Lake Trail",
-  "HSR Layout BDA Complex",
-  "Swabhiman Park",
-  "27th Main Road",
-  "17th Cross Road",
-  "19th Main Road",
-  "Sector 2 Park",
-  "HSR Friends Park",
-  "ITI Layout Lake",
-  "National Public School HSR",
-];
-export function Places() {
-  const [query, search] = useState("");
-  const { data, nav, x, y, lastPlace } = useAtlas();
-  const places = [
-    { name: "27th Main · shopfronts", x: 1298.03, y: -561.51 },
-    { name: "Auto-rickshaw route", x: 176.36, y: -49 },
-    ...tours,
-    ...(data?.places ?? []),
-  ];
-  const featured = places.filter((p) => favorites.includes(p.name));
-  const results = query
-    ? places
-        .filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))
-        .slice(0, 15)
-    : featured;
-  const swim = swimPlace.toLowerCase().includes(query.toLowerCase());
-  function visit(p: Place) {
-    const bearings: Record<string, number> = {
-      "27th Main · shopfronts": 268,
-      "Auto-rickshaw route": 354,
-      "17th Cross Road": 88,
-      "Agara Lake": 337,
-      "Agara Lake Trail": 7,
-      "ITI Layout Lake": 62,
-    };
-    const tour = tours.find((t) => t.name === p.name);
-    const view =
-      useAtlas.getState().walk && walkViews.find((v) => v.name === p.name);
-    if (view)
-      nav?.go(
-        view.x,
-        view.y,
-        view.bearing,
-        p.name === "Yellow Line · viaduct" ? 20 : 0,
-      );
-    else if (p.name === "Yellow Line · viaduct") {
-      nav?.scenic({
-        x: -1702,
-        y: -394,
-        heading: 75,
-        pitch: -11,
-        altitude: 52,
-      });
-    } else nav?.go(p.x, p.y, tour?.bearing ?? bearings[p.name] ?? 0);
-    patch({ panel: null, selection: "", lastPlace: p.name });
+type Scope = NonNullable<SearchRequest["scope"]>;
+function navigate(event: KeyboardEvent<HTMLDivElement>) {
+  if (
+    event.nativeEvent.isComposing ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey
+  )
+    return;
+  if (
+    event.key !== "Enter" &&
+    event.key !== "ArrowUp" &&
+    event.key !== "ArrowDown"
+  )
+    return;
+  const target = event.target;
+  if (
+    !(target instanceof HTMLElement) ||
+    !target.matches("input,button[data-hit],button[data-tour]")
+  )
+    return;
+  const targets = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>(
+      "input,button[data-hit],button[data-tour]",
+    ),
+  );
+  if (event.key === "Enter" && target === targets[0]) {
+    event.preventDefault();
+    const first = targets[1];
+    if (first?.dataset.hit === "place") first.click();
+    else first?.focus();
+  } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+    const next =
+      targets[targets.indexOf(target) + (event.key === "ArrowUp" ? -1 : 1)];
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
   }
-  function surprise() {
-    const pool = featured.filter(
-      (p) => p.name !== lastPlace && Math.hypot(x - p.x, y - p.y) > 400,
-    );
-    if (pool.length) visit(pool[Math.floor(Math.random() * pool.length)]);
+}
+
+export const Places = memo(function Places() {
+  // Keep the camera context fixed across telemetry updates and pagination.
+  const [origin] = useState(() => {
+    const { x, y, viewBounds } = useAtlas.getState();
+    return { x, y, viewBounds };
+  });
+  const [query, setQuery] = useState("");
+  const [scope, setScope] = useState<Scope>("auto");
+  const [picking, setPicking] = useState(false);
+  const [point, setPoint] = useState<{ x: number; y: number }>();
+  const q = query.trim();
+  const input = useMemo<SearchRequest>(
+    () => ({
+      q,
+      scope,
+      x: point?.x ?? origin.x,
+      y: point?.y ?? origin.y,
+      bounds: scope === "view" ? origin.viewBounds : undefined,
+    }),
+    [q, scope, point, origin],
+  );
+  function changeArea(next: Scope) {
+    setScope(next);
+    setPoint(undefined);
+    setPicking(false);
   }
+  function explore(x: number, y: number) {
+    setPoint({ x, y });
+    setScope("nearby");
+    setPicking(false);
+  }
+  const showMap = !q && scope !== "nearby";
   return (
-    <div className="grid gap-3">
-      <input
-        className="field"
-        type="search"
-        aria-label="Search HSR Layout"
-        placeholder="Search streets and places"
-        value={query}
-        onChange={(e) => search(e.target.value)}
-      />
-      {!query && (
-        <>
-          <DistrictMap large />
-          <button
-            className="tool bg-sun text-ink hover:bg-sun/90"
-            onClick={surprise}
+    <div className="grid min-w-0 grid-cols-1 gap-3" onKeyDown={navigate}>
+      <label className="relative flex items-center">
+        <Search
+          size={16}
+          className="pointer-events-none absolute left-3 text-mist"
+          aria-hidden
+        />
+        <span className="sr-only" id="place-search-help">
+          Use the up and down arrows to browse results. Press Enter to open a
+          place.
+        </span>
+        <input
+          aria-describedby="place-search-help"
+          type="search"
+          className="field w-full pl-9 text-base sm:text-sm"
+          aria-label="Search HSR Layout"
+          placeholder="Places, streets or addresses"
+          maxLength={200}
+          enterKeyHint="search"
+          autoComplete="off"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setPicking(false);
+          }}
+        />
+      </label>
+      <div className="flex items-center justify-between gap-1 text-xs">
+        <label className="grid min-w-0">
+          <span className="sr-only">Search area</span>
+          <select
+            className="min-h-8 min-w-0 rounded-lg border border-white/15 bg-ink px-2 text-snow pointer-coarse:min-h-11"
+            value={scope}
+            onChange={(e) => changeArea(e.target.value as Scope)}
           >
-            <Shuffle size={16} />
-            Surprise me
+            <option value="auto">Nearby first</option>
+            <option value="view" disabled={!origin.viewBounds}>
+              Visible map
+            </option>
+            <option value="nearby">
+              {point ? "Map point · 500 m" : "Near me · 500 m"}
+            </option>
+            <option value="district">HSR Layout</option>
+            <option value="city">Bengaluru</option>
+          </select>
+        </label>
+        {showMap && (
+          <button
+            aria-label="Find places on map"
+            aria-pressed={picking}
+            className="tool px-2"
+            onClick={() => setPicking(!picking)}
+          >
+            <MapPin size={15} aria-hidden />
+            Find on map
           </button>
+        )}
+        {point && (
+          <button
+            className="tool px-1"
+            aria-label="Clear map point"
+            onClick={() => changeArea("auto")}
+          >
+            <X size={14} aria-hidden />
+            Clear point
+          </button>
+        )}
+      </div>
+      {showMap ? (
+        <>
+          {picking && (
+            <p className="text-xs text-mist" role="status">
+              Choose a point to see places within 500 m.
+            </p>
+          )}
+          <DistrictMap large onExplore={picking ? explore : undefined} />
         </>
+      ) : q.length === 1 ? (
+        <p role="status" className="text-xs text-mist">
+          Type at least two characters.
+        </p>
+      ) : (
+        <PlaceResults
+          key={JSON.stringify(input)}
+          input={input}
+          widen={() => changeArea("city")}
+        />
       )}
-      {swim && (
-        <button
-          className="tool justify-start px-2 text-left"
-          onClick={enterLake}
-        >
-          <Waves size={16} className="text-sun" />
-          {swimPlace}
-        </button>
+      {(showMap || (q.length >= 2 && scope === "auto")) && (
+        <PlaceShortcuts query={q} />
       )}
-      {results.map((p) => (
-        <button
-          className="tool justify-start px-2 text-left"
-          key={p.name}
-          onClick={() => visit(p)}
-        >
-          <MapPin size={16} className="text-sun" />
-          {p.name}
-        </button>
-      ))}
-      {!swim && !results.length && <p role="status">No matching places</p>}
     </div>
   );
-}
+});

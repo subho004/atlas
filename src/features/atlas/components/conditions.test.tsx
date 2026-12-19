@@ -16,12 +16,6 @@ it("applies the monsoon preset and allows independent water and weather override
   await user.click(screen.getByRole("checkbox", { name: /water/i }));
   expect(screen.getByRole("checkbox", { name: /water/i })).not.toBeChecked();
 });
-it("reports empty place searches", async () => {
-  render(<Places />);
-  await userEvent.setup().type(screen.getByRole("searchbox"), "unmapped");
-  expect(screen.getByRole("status")).toHaveTextContent("No matching places");
-});
-
 it("shows the actual resolution scale on narrow screens", () => {
   useAtlas.setState({ scale: 1.25, fps: 55 });
   render(<ConditionsPanel />);

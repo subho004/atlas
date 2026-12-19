@@ -103,6 +103,7 @@ agent-browser wait --fn 'Array.from(document.querySelectorAll("button")).every(b
 agent-browser set viewport 390 844
 button 'HSR Layout'
 agent-browser fill 'input[type=search]' 'Agara Lake'
+agent-browser wait 'button[data-hit="place"]'
 button 'Agara Lake'
 agent-browser wait --fn '!document.querySelector("dialog")'
 agent-browser eval 'if(performance.getEntriesByType("resource").some(e=>e.responseStatus>=400)) throw Error("Resource failed")'

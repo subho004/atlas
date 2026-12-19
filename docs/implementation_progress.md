@@ -4,6 +4,25 @@
 
 Open the HTML locally in a browser. Drag the divider or focus the slider and use the arrow keys. These are JPEG copies of actual agent-browser screenshots. The saved camera presets are repeatable. Wind, swimming displacement, asset arrival and adaptive resolution can vary. Additional views show the [shop](visuals/after-market.jpg), [rickshaw](visuals/after-yield.jpg), [tablet](visuals/after-tablet.jpg) and [phone](visuals/after-mobile.jpg).
 
+## Pedestrian fit and motion
+
+19 December 2026 · [Matched Walk captures](visual_quality_tracker.md#hair-necks-and-shirts) · [Browser readings](visuals/realism/wardrobe.json) · [Rig decisions](technical_decisions.md#pedestrian-fit-and-hair-movement)
+
+Eight outfits now have eight distinct hair sources, necklines and sleeve lengths. An intermediate build stretched one folded collar across the throat. The revised leaf starts at the collar stand and a test checks every shirt opening. The final strand test checks roots against the underlying triangles after deformation. Across 1,392 roots, independent measurements found a worst gap below 0.001 mm. This checks attachment. Individual pixels can still disappear at the hairline.
+
+The eight GLBs and portraits together grew from 5.81 to 6.14 MiB, down from 6.42 MiB during development. The final models have 18,562–22,894 triangles, one primitive and 23 joints each. The near model pool still holds at most 26 people. The distant mask atlas retains 448 entries and distinguishes eight side silhouettes.
+
+These 3.5-second Auto samples used agent-browser 0.45.0 with Chromium 158 at 1440 × 864, first on `c9a40cf` and then on `b0ccb1a`. Counts include the whole scene and shadow passes. High inspection screenshots were taken separately.
+
+| View           | FPS     | p95 frame ms | Median calls | Median triangles        | JS heap after collection, MiB | p95 GLB ms    |
+| -------------- | ------- | ------------ | ------------ | ----------------------- | ----------------------------- | ------------- |
+| Swabhiman Park | 59 → 57 | 16.8 → 33.3  | 363 → 363    | 9,839,642 → 9,898,540   | 127 → 126                     | 102.4 → 198.7 |
+| 27th Main      | 51 → 50 | 33.4 → 33.4  | 491 → 491    | 12,825,027 → 12,863,315 | 124 → 125                     | 144.2 → 140.4 |
+
+Both views exceeded the draw, triangle and GLB latency targets. In a second 27th Main run, the initial p95 frame time reached 49.9 ms and the sampled heap reached 223 MiB. The next three samples, about ten seconds apart, recorded 33.3–33.4 ms p95 and 127 MiB each after forced collection. This short check cannot rule out long-session growth or establish GPU memory usage. Desktop and 390 × 844 Eco checks found no browser exceptions, failed resource responses or WebGL errors. Physical phone performance remains untested.
+
+The four-camera follow-up validated the extended replay times and the colour check at tick 93. The park and shopfront views measured 58 and 53 FPS respectively. In this shopfront run the heap again exceeded the 220 MiB target, reaching 226 MiB before collection and 195 MiB afterwards. GLB p95 reached 609 ms. The 30 FPS video encoder fell behind twice at that location, so the shopfront capture was repeated at 15 FPS. Other clips used 30 FPS, including the [park recording](visuals/realism/wardrobe.mp4). Live performance sampling always preceded recording.
+
 ## Passing a stationary player · 19 December 2026
 
 [Watch the park test](visual_quality_tracker.md#passing-a-stationary-player). Both tracked walkers originally reversed at the join. Both now reach the next southbound link without touching the player or each other. On a separate 1.2 m test path with road traffic excluded on one side, two northbound walkers and one southbound walker got through with zero simulated body overlaps in 280 ticks. The test also covers a player trying to step into a passing walker.

@@ -71,6 +71,6 @@ run(){
 }
 run taxi 'Service Road · crossing' 12:30 Clear 48 56 64 110
 run front '17th Cross Road' 08:35 Rain 35 84 140
-run face 'Swabhiman Park' 17:10 Clear 38 70 93
+run face 'Swabhiman Park' 17:10 Clear 38 70 93 145 270 400 430
 run stride '27th Main · shopfronts' 08:35 Clear 30 42 54 108
 node e2e/realism-report.mjs "$out"

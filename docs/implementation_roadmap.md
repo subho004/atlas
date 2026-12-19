@@ -16,6 +16,7 @@ The [blocked-path replay](visual_quality_tracker.md#passing-a-stationary-player)
 
 1. Repeat the [park colour comparison](visual_quality_tracker.md#pedestrian-colour) on a physical phone and an integrated GPU. Check the transition into the simplified crowd during turns and when the camera moves past a group.
 2. The Eco crowd still shows soft faces and a six-pose walk. Assess closer silhouettes and limb motion under dense conditions against the current 6.56 MiB mask before increasing its resolution.
+3. Recheck the [neck and hair comparisons](visual_quality_tracker.md#hair-necks-and-shirts) at park ticks 145 and 270. Prioritize fringe edge coverage, finer strand direction across the plait and smoother face shadows in side light. Profile cold model requests separately from the active pedestrian pool before increasing detail.
 
 ## Next vegetation checks
 

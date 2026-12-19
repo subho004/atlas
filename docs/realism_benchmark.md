@@ -12,6 +12,8 @@ Each category needs at least **3 of 4 on every row**. That requires at least 15/
 
 ## Follow-up mechanics check
 
+[Compare the latest Walk clothing and hair](visual_quality_tracker.md#hair-necks-and-shirts) and [review its performance measurements](implementation_progress.md#pedestrian-fit-and-motion). The original scores and recordings below remain tied to their original release.
+
 [Compare the next pass](visuals/street/index.html) for wet tyre contact, windscreen motion, cornering and shop illumination. The repeatable steering trace uses 19th Main at 11:35 IST, with further setup in [Living City](living_city.md#street-mechanics). Earlier scores below concern the original pair of captures.
 
 ## Review on 19 December 2026
@@ -50,12 +52,13 @@ The budgets are at least 30 FPS, p95 frame time up to 34 ms, 320 calls, seven mi
 
 ## Camera and subject requirements
 
-| View                               | Replay seconds         | Required evidence                                                                                                                                              |
-| ---------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Service Road · 12:30 clear         | 2.40, 2.80, 3.20, 5.50 | A taxi at least 450 pixels broadside with two unobstructed wheels. Then a full-body group crossing with shoes and shadows visible.                             |
-| 17th Cross · 08:35 rain            | 1.75, 4.20, 7.00       | An approaching car at least 250 pixels wide. Compare successive grilles, glass, drivers and paint.                                                             |
-| Swabhiman Park · 17:10 clear       | 1.90, 3.50, 4.65       | Two different approaching people and at least one head over 100 pixels wide. Inspect eyelids, hairline and neck contact.                                       |
-| 27th Main shopfronts · 08:35 clear | 1.50, 2.10, 2.70, 5.40 | Passing side profile, shoulders, hands and collar. Use the crossing clip for two steps with visible feet. The closest walker here is cropped below the thighs. |
+| View                               | Replay seconds            | Required evidence                                                                                                                                              |
+| ---------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Service Road · 12:30 clear         | 2.40, 2.80, 3.20, 5.50    | A taxi at least 450 pixels broadside with two unobstructed wheels. Then a full-body group crossing with shoes and shadows visible.                             |
+| 17th Cross · 08:35 rain            | 1.75, 4.20, 7.00          | An approaching car at least 250 pixels wide. Compare successive grilles, glass, drivers and paint.                                                             |
+| Swabhiman Park · 17:10 clear       | 1.90, 3.50, 4.65          | Two different approaching people and at least one head over 100 pixels wide. Inspect eyelids, hairline and neck contact.                                       |
+| Swabhiman Park · extended          | 7.25, 13.50, 20.00, 21.50 | Inspect the swept fringe in profile, the braid resting on the shoulder, then the front of the office shirt as the group approaches.                            |
+| 27th Main shopfronts · 08:35 clear | 1.50, 2.10, 2.70, 5.40    | Passing side profile, shoulders, hands and collar. Use the crossing clip for two steps with visible feet. The closest walker here is cropped below the thighs. |
 
 The revised taxi spans about 600 pixels at 3.20 s and the leading car in rain about 310 pixels at 1.75 s. The approaching woman's head spans about 130 pixels at 4.65 s. The crossing at 5.50 s shows three complete figures. The [sequence](visuals/realism/crossing.jpg) samples the revised clip from 4.5 s at three frames a second. Read across, then down. Select **Inspect detail** in the viewer to enlarge the subject at each opening frame. Change to **Revision** or **Baseline** for an unobstructed view.
 

@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 const cases = {
   taxi: [48, 56, 64, 110],
   front: [35, 84, 140],
-  face: [38, 70, 93],
+  face: [38, 70, 93, 145, 270, 400, 430],
   stride: [30, 42, 54, 108],
 };
 

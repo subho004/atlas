@@ -4,6 +4,14 @@
 
 The [reference log](visual_quality_tracker.md) distinguishes local photographic evidence from inference. Keep Overture outlines, identifiers, centre lines and height flags intact. Derive all added features in the existing east-north-up coordinate frame. Rebuilding the district must not require an additional online service. See [data and attribution](data.md) for licensing and uncertainties.
 
+### Pedestrian fit and hair movement
+
+[The neck surface](../pipeline/neckline.py) follows the ordered cut through the head mesh before the texture seams are split. It meets the collarbones below the shirt opening. Coincident positions share normals and skin weights through the join. The collar, placket and buttons follow the gathered front of the shirt. Sleeve patterns wrap around the arm in bind space.
+
+[Hair strands](../pipeline/hair_strands.py) start on opaque regions of the fitted [MakeHuman cards](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html). Each flyaway inherits its root triangle's interpolated deformation. Computing the nonlinear falloff separately on each strand had opened gaps of up to 1.98 mm in a full sweep. UV2 stores lift and lateral moment on hair and facial expression coefficients on skin. Negative lift weights identify the loose ends of tied hair. They follow the shoulders with a small stride delay that settles at rest and is disabled with reduced motion.
+
+The [wardrobe shader](../src/features/atlas/engine/living/wardrobe.ts) uses a soft, tint-dependent grazing highlight informed by [Filament's cloth model](https://github.com/google/filament/blob/main/docs/Materials.md.html) and approximates skin scattering with [wrapped lighting](https://developer.nvidia.com/gpugems/gpugems/part-iii-materials/chapter-16-real-time-approximations-subsurface-scattering). The extra fill at the light boundary depends on the shadow setting and daylight. These are inexpensive approximations within the existing Cesium material pass.
+
 ### Passing on foot
 
 [Reynolds’ obstacle avoidance demonstration](https://www.red3d.com/cwr/steer/Obstacle.html) illustrates looking ahead for a collision. [DetourCrowd](https://github.com/recastnavigation/recastnavigation/blob/main/DetourCrowd/Source/DetourObstacleAvoidance.cpp) scores candidate velocities with a side preference. Atlas uses its own short sampled curves to keep the chosen shoulder stable and to check the return to the footpath before stepping off the walking line.

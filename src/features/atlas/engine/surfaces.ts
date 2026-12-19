@@ -6,11 +6,18 @@ import {
 } from "./living/contact";
 import { reflections } from "./reflections";
 import { finishes, frontageFunctions } from "./finishes";
-import { barkFragment, leafVertex, leafFragment } from "./canopy";
+import {
+  canopyShadows,
+  canopyCutout,
+  barkFragment,
+  leafVertex,
+  leafFragment,
+} from "./canopy";
 import type { Matrix4 } from "cesium";
 import type { Library } from "./environment";
 
 export function surfaces(C: Library, frame: Matrix4) {
+  canopyShadows(C);
   const texture = (url: string) => ({
     type: C.UniformType.SAMPLER_2D,
     value: new C.TextureUniform({
@@ -94,6 +101,7 @@ export function surfaces(C: Library, frame: Matrix4) {
  }
  void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
    vec3 c=fsInput.attributes.color_0.rgb;
+   ${canopyCutout}
    if(v_surfaceId<0.){
      // Rubber insulation catches a small amount of ambient light from
      // the street. Avoid the specular flashes of the triangular end caps.

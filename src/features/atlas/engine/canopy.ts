@@ -56,3 +56,41 @@ export const barkFragment = `
      }
      material.roughness=.98;
 `;
+
+// Cesium 1.148 skips the fragment stage of opaque sun casters unless they
+// clip. Opt in only the district shader, retaining Cesium's own cache key.
+// Guard the private hook so a changed engine can still draw the scene.
+type Source = { sources: string[] };
+const installed = new WeakSet<object>();
+export function canopyShadows(library: object) {
+  const engine = Reflect.get(library, "ShadowMapShader") as
+    | {
+        hasClippingForShadowCast?: (source: Source) => boolean;
+      }
+    | undefined;
+  const clips = engine?.hasClippingForShadowCast;
+  if (!engine || !clips || installed.has(engine)) return;
+  engine.hasClippingForShadowCast = (source) =>
+    clips(source) ||
+    source.sources.some((part) => part.includes("ATLAS_CANOPY_CUTOUT"));
+  installed.add(engine);
+}
+
+// Only the cast fragment shader defines SHADOW_MAP. Sample in tree space
+// so gaps stay on the same twigs when the camera moves between cascades.
+export const canopyCutout = `
+#ifdef SHADOW_MAP
+   #define ATLAS_CANOPY_CUTOUT
+   if(c.g>1.30*c.r && c.g>1.37*c.b){
+     vec2 branch = v_location.xy - vec2(.42,.87)*v_location.z;
+     float mass = textureLod(u_leaves,branch.yx/28.,2.).g;
+     vec3 p = v_location/3.4;
+     float spray = textureLod(u_leaves,p.xy,3.).g
+                 + textureLod(u_leaves,p.yz,3.).g
+                 + textureLod(u_leaves,p.zx,3.).g;
+     float edge = 1.-abs(normalize(material.normalEC).z);
+     if (.31*mass+.23*spray < .509+.038*edge) discard;
+   }
+   return;
+#endif
+`;

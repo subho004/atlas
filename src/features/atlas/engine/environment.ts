@@ -92,7 +92,7 @@ export function environment(
   scene.light = light;
   scene.shadowMap.maximumDistance = 540;
   scene.shadowMap.size = 2048;
-  scene.shadowMap.softShadows = false;
+  scene.shadowMap.softShadows = true;
   scene.shadowMap.darkness = 0.56;
   const shader = surfaces(C, frame);
   const sky = atmosphere(C, scene, material.uniforms.localUp);
@@ -197,7 +197,7 @@ export function environment(
     shader.setUniform("u_trace", state.quality === "Eco" ? 0 : 1);
     scene.shadowMap.maximumDistance = shadowDistance(state.walk, state.quality);
     scene.shadowMap.darkness = 0.48 + 0.35 * cloud;
-    scene.shadowMap.softShadows = state.quality === "High";
+    scene.shadowMap.softShadows = state.quality !== "Eco";
     shader.setUniform("u_wind", reduced.matches ? 0 : state.wind * 1.3);
     shader.setUniform(
       "u_fog",

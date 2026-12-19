@@ -118,7 +118,17 @@ check 'document.querySelector("[aria-label=\"Radio volume\"]").value==="46"&&doc
 ab eval "$(cat e2e/radio-probe.js)"
 btn FM
 ab set viewport 390 844
+btn 'Play frequency'
+playing
+btn 'Next FM frequency'
+playing
+check 'document.querySelector("[aria-label=\"FM frequency\"]").value==="92700"'
+btn 'Previous FM frequency'
+playing
 ab screenshot "$out/fm-mobile.png"
+sample dial
+btn 'Pause radio'
+check 'audioSample().count===0'
 # Stub only browser permission boundaries. No host coordinates or USB devices.
 ab eval 'navigator.geolocation.getCurrentPosition=ok=>{window.finishLocation=()=>ok({coords:{latitude:13.08,longitude:80.27}})};true'
 btn 'Use my location'
@@ -132,6 +142,7 @@ ab focus '[aria-label="FM frequency"]'
 ab press ArrowRight
 check 'document.querySelector("[aria-label=\"FM frequency\"]").value==="92800"'
 ab eval 'navigator.usb.requestDevice=async()=>{throw new DOMException("Cancelled","NotFoundError")};true'
+ab find text 'Optional USB receiver' click
 btn 'Connect USB'
 check 'document.body.innerText.includes("No FM receiver selected")'
 btn 'Minimize radio'

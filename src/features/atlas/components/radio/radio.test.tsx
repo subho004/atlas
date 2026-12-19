@@ -96,7 +96,7 @@ it("explains unverified sources, blocks invalid URLs and forgets personal stream
   expect(screen.queryByText(/Personal stream/)).toBeNull();
 });
 
-it("looks up the dial without opening hardware or playing a broadcaster", async () => {
+it("plays Atlas music on tuning and keeps location changes silent", async () => {
   const user = userEvent.setup();
   render(<Radio />);
   await user.click(button("Radio"));
@@ -104,7 +104,16 @@ it("looks up the dial without opening hardware or playing a broadcaster", async 
   expect(
     screen.getByRole("link", { name: "Listen on Indigo" }),
   ).toHaveAttribute("href", "https://www.indigomusic.com/listen");
+  expect(play).not.toHaveBeenCalled();
+  expect(screen.getByText(/No approved live feeds/)).toBeVisible();
   await user.click(button("Next FM frequency"));
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(play).toHaveBeenCalledWith(
+    expect.objectContaining({
+      live: false,
+      url: expect.stringMatching(/^\/radio\//),
+    }),
+  );
   const dial = screen.getByRole("slider", { name: "FM frequency" });
   expect(dial).toHaveValue("92700");
   await user.selectOptions(
@@ -114,5 +123,28 @@ it("looks up the dial without opening hardware or playing a broadcaster", async 
   expect(button("93.5 Suryan FM")).toBeEnabled();
   await user.click(button("Use map"));
   expect(button("93.5 Red FM")).toBeEnabled();
-  expect(play).not.toHaveBeenCalled();
+  expect(play).toHaveBeenCalledTimes(1);
+  await user.click(button("93.5 Red FM"));
+  await user.click(button("Pause radio"));
+  await user.click(button("Play frequency"));
+  expect(play).toHaveBeenCalledTimes(3);
+  await user.click(button("Minimize radio"));
+  await user.keyboard("]");
+  await user.click(button("Radio"));
+  expect(screen.getByRole("slider", { name: "FM frequency" })).toHaveValue(
+    "95000",
+  );
+});
+
+it("can pause regular playback from the FM guide before tuning", async () => {
+  const user = userEvent.setup();
+  render(<Radio />);
+  await user.click(button("Radio"));
+  await user.click(button("Play radio"));
+  await user.click(button("FM"));
+  await user.keyboard("k");
+  expect(screen.getByText("paused")).toBeVisible();
+  expect(play).toHaveBeenCalledTimes(1);
+  await user.keyboard("k");
+  expect(play).toHaveBeenCalledTimes(2);
 });

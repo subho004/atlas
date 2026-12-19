@@ -72,26 +72,26 @@ export function FmLocation({ radio, state }: LocationProps) {
           aria-label="Use my location"
         >
           <LocateFixed size={14} />
-          Sync nearby
+          Near me
         </button>
       </div>
-      <div className="flex items-center justify-between gap-1 text-[11px] text-mist">
-        <span aria-live="polite">
-          {note || "One-time location match on this device."}
-        </span>
-        <button
-          className="whitespace-nowrap text-sun"
-          disabled={pending}
-          onClick={() => {
-            const { x, y } = useAtlas.getState();
-            const [lat, lon] = coordinates(x, y);
-            radio.dial.select(khz, nearest(Number(lat), Number(lon)));
-            setNote("Matched the HSR Layout map.");
-          }}
-        >
-          Use map
-        </button>
-      </div>
+      {(note || market.city !== "Bengaluru") && (
+        <div className="flex items-center justify-between gap-1 text-[11px] text-mist">
+          <span aria-live="polite">{note}</span>
+          <button
+            className="whitespace-nowrap text-sun"
+            disabled={pending}
+            onClick={() => {
+              const { x, y } = useAtlas.getState();
+              const [lat, lon] = coordinates(x, y);
+              radio.dial.select(khz, nearest(Number(lat), Number(lon)));
+              setNote("Matched the HSR Layout map.");
+            }}
+          >
+            Use map
+          </button>
+        </div>
+      )}
     </div>
   );
 }

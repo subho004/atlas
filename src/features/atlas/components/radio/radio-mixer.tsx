@@ -38,11 +38,11 @@ export function RadioMixer({ radio, state }: MixerProps) {
           <button
             aria-label="City ambience"
             aria-pressed={state.cityOn}
-            className="tool justify-start px-1.5"
+            className="tool justify-start px-1.5 aria-pressed:text-sun"
             onClick={radio.ambience}
           >
             <AudioLines size={15} />
-            City
+            City {state.cityOn ? "on" : "off"}
           </button>
           <input
             type="range"

@@ -2,7 +2,7 @@ import { MissionsInline } from "../missions-inline";
 import { FmTuner } from "./fm-tuner";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Radio as Tuner, Power, Minus } from "lucide-react";
-import { createReceiver } from "../../radio/receiver";
+import { active as isPlaying, createReceiver } from "../../radio/receiver";
 import { personal } from "../../radio/catalogue";
 import { useAtlas } from "../../store";
 import { PersonalSources } from "./personal-sources";
@@ -20,7 +20,7 @@ export function Radio() {
     radio.snapshot,
     radio.server,
   );
-  const provider = state.current?.provider;
+
   const riding = useAtlas((s) => s.ride?.riding);
   const blocked = useAtlas((s) => !!(s.panel || s.status || s.hidden));
   useEffect(() => radio.connect(), [radio]);
@@ -41,18 +41,20 @@ export function Radio() {
       if (k === "i") {
         if (!open && document.pointerLockElement) document.exitPointerLock();
         setOpen(!open);
-      } else if (k === "k") radio.toggle();
-      else if (k === "[" || k === "]") {
+      } else if (k === "k") {
+        if (tab === "FM" && open && !state.onDial && !isPlaying(state.status))
+          radio.dial.tune();
+        else radio.toggle();
+      } else if (k === "[" || k === "]") {
         const direction = k === "[" ? -1 : 1;
-        if (tab === "FM" && open && provider !== "custom")
-          radio.dial.step(direction);
+        if (tab === "FM" && open) radio.dial.step(direction);
         else radio.step(direction);
       } else return;
       e.preventDefault();
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [radio, blocked, open, tab, provider]);
+  }, [radio, blocked, open, tab, state.onDial, state.status]);
   if (blocked) return null;
   const active = state.status !== "off";
   const item = state.current;
@@ -115,28 +117,6 @@ export function Radio() {
               <>
                 <NowPlaying radio={radio} state={state} />
                 <Transport radio={radio} state={state} />
-              </>
-            )}
-            {tab === "FM" && active && (
-              <>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate">
-                    <span
-                      className="text-sun capitalize"
-                      data-playback={state.status}
-                      aria-live="polite"
-                    >
-                      {state.status}
-                    </span>{" "}
-                    · {name}
-                  </span>
-                  <Transport mini radio={radio} state={state} />
-                </div>
-                {state.message && (
-                  <p role="alert" className="text-sun">
-                    {state.message}
-                  </p>
-                )}
               </>
             )}
             <RadioMixer radio={radio} state={state} />

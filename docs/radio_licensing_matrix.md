@@ -58,3 +58,15 @@ Excluded sources remain outside the default player. Where terms are unclear, ref
 - **Listen on Indigo** opens the [operator’s own Bengaluru player](https://www.indigomusic.com/listen) externally. Other broadcaster links may lead to information only. Their services set their own playback conditions, availability, charges and territories.
 - A connected receiver tunes a local broadcast on the listener’s request. A personal mapping uses an HTTPS URL entered by the listener. Neither is editorially approved. Local laws and rights still apply, especially to public use, recorded gameplay, streaming or redistribution. Atlas offers no recording or rebroadcast function. The [Apache software licence](../public/radio/apache-2.0.txt) covers the USB and decoding libraries only.
 - [STYNGR](https://www.styngr.com/devpartners) offers commercial game integration by arrangement. No agreement, station entitlement or pricing has been established for Atlas. Excluded.
+
+## Bengaluru dial review
+
+No local live broadcast was cleared for in-app use in this review. Frequency data, official listening pages and directory listings establish no such permission. Approved originals supply the browser dial. Official player links open separately.
+
+| Bengaluru frequency (MHz) | Evidence and disposition                                                                                                                                                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 90.4                      | [Radio Active](https://radioactivecr.wordpress.com/join-us/) gives contact information. No application grant located.                                                                                                                               |
+| 91.9                      | [Indigo terms](https://www.indigomusic.com/terms-of-use) restrict reuse. Link to its own player.                                                                                                                                                    |
+| 95.0, 98.3                | [Mirchi terms](https://mirchi.in/terms-of-use.html) cover personal, non-commercial access. Excluded from automatic live playback.                                                                                                                   |
+| 100.1, 101.3, 102.9       | [Prasar Bharati terms](https://prasarbharati.gov.in/en/terms-conditions/) and [disclaimer](https://prasarbharati.gov.in/en/disclaimer/) provide no verified commercial in-game grant. Link to [Akashvani](https://akashvani.gov.in/radio/live.php). |
+| 91.1, 92.7, 93.5, 104.0   | No explicit commercial in-app playback grant verified for Radio City, BIG FM, Red FM or Fever. Guide and broadcaster links only.                                                                                                                    |

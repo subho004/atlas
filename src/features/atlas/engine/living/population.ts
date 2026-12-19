@@ -259,11 +259,19 @@ export function replenish(
     else people++;
     index.insert(a);
   }
-  for (const a of actors) insert(a);
+  // Stop seeding extra arrivals into queues. Take one snapshot per
+  // replenishment so the next wave can use the road as soon as it clears.
+  const waiting = new Map<Edge, number>();
+  for (const a of actors) {
+    insert(a);
+    if (a.motor && a.edge.id >= 0 && a.waiting >= 2 && !a.pause)
+      waiting.set(a.edge, (waiting.get(a.edge) ?? 0) + 1);
+  }
   const next = candidates(net, center, radius, p, generation, flight);
   const neighbors: Rider[] = [];
   for (const c of next) {
     if (c.edge.kind === 0 ? motors >= maxMotor : people >= maxPeople) continue;
+    if ((waiting.get(c.edge) ?? 0) >= 3) continue;
     if (!initial && c.d < Math.min(65, radius * 0.47)) {
       const pos = at(c.edge, c.s);
       const theta = (frame.heading * Math.PI) / 180;

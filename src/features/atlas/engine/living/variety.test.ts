@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { network } from "./network";
+import { walkViews } from "../../walk-views";
+import { angle, at, network } from "./network";
 import { simulation } from "./simulation";
 import { minLane } from "./junctions";
 import { schedule } from "./schedule";
 import { vehicleModel } from "./vehicle-model";
-import { fleetStyle } from "./fleet-style";
+import { fleetKinds, fleetStyle } from "./fleet-style";
 import type { Frame } from "./types";
 
 const morning: Frame = {
@@ -97,4 +98,78 @@ it("plans the long pickup around the sharp exit beyond HSR edge 122", () => {
 it("keeps school traffic on narrower streets in passenger vans", () => {
   const plan = schedule(morning);
   expect(vehicleModel("van", plan, 3, 7, 2323191729)).toBe("van");
+});
+
+it("does not keep spawning traffic on an approach already queued in the rain", () => {
+  const sim = simulation(hsr);
+  const frame: Frame = {
+    ...morning,
+    x: 522.66,
+    y: 236.39,
+    heading: 11,
+    profile: "Weekday",
+    rain: true,
+    ms: Date.parse("2026-12-18T18:15:00+05:30"),
+  };
+  let queues = 0;
+  for (let tick = 1; tick <= 120 * 5; tick++) {
+    if (tick % 30) {
+      sim.advance(frame, 0.2);
+      continue;
+    }
+    const stopped = new Map<number, number>();
+    for (const a of sim.advance(frame, 0).actors) {
+      if (a.motor && a.waiting >= 2 && !a.pause && a.edge.id >= 0)
+        stopped.set(a.edge.id, (stopped.get(a.edge.id) ?? 0) + 1);
+    }
+    const after = sim.advance(frame, 0.2).actors;
+    for (const [edge, count] of stopped) {
+      if (count < 3) continue;
+      queues++;
+      expect(
+        after.some((a) => a.motor && a.edge.id === edge && a.life < 0.1),
+        `edge ${edge} at ${tick / 5}s`,
+      ).toBe(false);
+    }
+  }
+  expect(queues).toBeGreaterThan(0);
+});
+
+it("can dispatch every fleet body and seeds only feasible first turns across the day", () => {
+  const kinds = new Set<string>();
+  for (const { x, y, bearing: heading } of walkViews) {
+    for (let slot = 0; slot < 96; slot++) {
+      const frame = {
+        ...morning,
+        x,
+        y,
+        heading,
+        ms: morning.ms + 900000 * slot,
+        profile: "Weekday" as const,
+      };
+      for (const a of traffic(frame)) {
+        kinds.add(a.kind);
+        const width = minLane(a.width, a.length);
+        const { edge, target } = a;
+        if (!target || Math.min(edge.width, target.width) < width)
+          throw Error(`Missing onward lane for ${a.kind} on edge ${edge.id}`);
+        if (
+          a.length > 5 &&
+          Math.abs(angle(at(target, 0).yaw - at(edge, edge.length).yaw)) > 0.67
+        )
+          throw Error(
+            `Impossible turn for ${a.kind} from ${edge.id} to ${target.id}`,
+          );
+      }
+    }
+  }
+  // School activity occurs beyond the eight general Walk viewpoints.
+  const school = {
+    ...morning,
+    x: -199.01,
+    y: -293.04,
+    ms: Date.parse("2026-12-18T07:15+05:30"),
+  };
+  for (const a of traffic(school)) kinds.add(a.kind);
+  expect(kinds).toEqual(new Set(fleetKinds));
 });

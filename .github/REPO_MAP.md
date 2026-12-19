@@ -1,5 +1,5 @@
 ---
-verified_commit: 0c35c06
+verified_commit: 22d1e6d
 verified_date: 2026-12-19
 ---
 
@@ -42,7 +42,19 @@ Atlas is a single-district 3D explorer. The implementation and measured limitati
 
 ## Essential scripts
 
-| Script                    | Purpose                                                                              | Invocation                                        |
-| ------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| `scripts/stage-cesium.ts` | Copy the installed engine, assets, workers and licence before development and builds | `node scripts/stage-cesium.ts` via `package.json` |
-| `e2e/explore.sh`          | Drive an existing server with agent-browser                                          | `pnpm test:e2e`                                   |
+| Script                    | Purpose                                                                              | Invocation                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `scripts/stage-cesium.ts` | Copy the installed engine, assets, workers and licence before development and builds | `node scripts/stage-cesium.ts` via `package.json`               |
+| `e2e/explore.sh`          | Drive an existing server with agent-browser                                          | `pnpm test:e2e`                                                 |
+| `e2e/visual.sh`           | Capture repeatable views and sample WebGL calls                                      | `sh e2e/visual.sh /tmp/atlas-capture`                           |
+| `e2e/living.sh`           | Record street population and performance at six locations and four times             | `sh e2e/living.sh /tmp/atlas-life`                              |
+| `e2e/people.sh`           | Capture contact, expressions, traffic and JS heap on Walk replays                    | `ATLAS_RECORD=1 sh e2e/people.sh /tmp/atlas-people`             |
+| `e2e/passing.sh`          | Replay opposing walkers at Swabhiman Park                                            | `ATLAS_RECORD=1 sh e2e/passing.sh /tmp/atlas-pass`              |
+| `e2e/vegetation.sh`       | Check park vegetation in different weather and lighting                              | `sh e2e/vegetation.sh /tmp/atlas-trees`                         |
+| `e2e/motion.sh`           | Record two park dogs and third-person movement                                       | `sh e2e/motion.sh /tmp/atlas-motion`                            |
+| `e2e/animals.sh`          | Record and measure the cat, goat and cow at two street views                         | `sh e2e/animals.sh /tmp/atlas-animals`                          |
+| `e2e/street.sh`           | Record shutter travel, display light and wet roads                                   | `sh e2e/street.sh /tmp/atlas-shops`                             |
+| `e2e/steering.sh`         | Capture three junction approaches                                                    | `sh e2e/steering.sh /tmp/atlas-steering`                        |
+| `e2e/realism.sh`          | Record four Walk views, native timings and fixed replay frames                       | `sh e2e/realism.sh /tmp/atlas-walk`                             |
+| `e2e/realism-report.mjs`  | Validate a capture and export it for comparison                                      | `node e2e/realism-report.mjs /tmp/atlas-walk /tmp/atlas-export` |
+| `e2e/tour.sh`             | Inspect memory across three circuits with optional `ATLAS_COLLECT=1`                 | `sh e2e/tour.sh`                                                |

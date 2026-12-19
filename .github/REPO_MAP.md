@@ -1,5 +1,5 @@
 ---
-verified_commit: f9f55b5
+verified_commit: be1714c
 verified_date: 2026-12-19
 ---
 
@@ -36,6 +36,7 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 | Vehicle mechanics and nearby lighting                 | `src/features/atlas/engine/living/` → `dynamics.ts`, `chassis.ts`, `steering.ts`, `wheel-rig.ts`, `wipers.ts`, `skyline.ts`, `street-light.ts`, `contact.ts`                                       |
 | Moving shopfronts and hours                           | `pipeline/frontages.py`, `pipeline/street_hardware.py`, `src/features/atlas/engine/` → `roller.ts`, `storefront.ts`, `shop-hours.ts`                                                               |
 | Living world anatomy and motion                       | `docs/living_world_anatomy.md`, `docs/character_animation_architecture.md`, `docs/entity_interaction_system.md`, `docs/vehicle_physics_architecture.md`, `docs/living_world_asset_catalogue.md`    |
+| Living world camera checks and measurements           | `docs/living_world_quality_tracker.md`, `docs/visuals/world/`, `e2e/realism.sh`, `e2e/gpu-sample.js`, `e2e/world-soak.sh`                                                                          |
 | Matched car and pedestrian captures                   | `docs/realism_benchmark.md`, `docs/visuals/realism/index.html`, `e2e/replay-clock.js`                                                                                                              |
 | Offline data and tile preparation                     | `pipeline/`, `docs/data.md`, `docs/mesh.md`                                                                                                                                                        |
 | Bengaluru business and district identity resolution   | `pipeline/discovery_source.py`, `pipeline/discovery.py`, `data/`, `docs/place_search_audit.md`, `public/atlas/places/`                                                                             |

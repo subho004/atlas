@@ -1,5 +1,9 @@
 # HSR Layout implementation progress
 
+## Street interactions and articulated rigs
+
+The [living world review](living_world_quality_tracker.md) records the matched captures, memory circuits and release checks. New Walk views cover the residential crossing, a neighbourhood verge, park benches and birds. At the existing Swabhiman Park camera the revised crowd added four median calls and 8 MiB after collection. Frame p95 remained 16.8 ms in the isolated run. See [what changed in the rig](living_world_anatomy.md) and [the role of each source](living_world_asset_catalogue.md).
+
 19 December 2026 · [Interactive before and after](visuals/index.html) · [Reference photos](visual_quality_tracker.md) · [Decisions](technical_decisions.md) · [Roadmap](implementation_roadmap.md)
 
 Open the HTML locally in a browser. Drag the divider or focus the slider and use the arrow keys. These are JPEG copies of actual agent-browser screenshots. The saved camera presets are repeatable. Wind, swimming displacement, asset arrival and adaptive resolution can vary. Additional views show the [shop](visuals/after-market.jpg), [rickshaw](visuals/after-yield.jpg), [tablet](visuals/after-tablet.jpg) and [phone](visuals/after-mobile.jpg).

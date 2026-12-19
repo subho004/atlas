@@ -54,6 +54,9 @@ run(){
  ab eval 'document.querySelector("[aria-label=\"Local activity\"]").innerText' >"$out/$id-activity.json"
  button Close
  ab eval "$(cat e2e/frame-sample.js)" >"$out/$id-performance.json"
+ if [ "$suite" = world ]; then
+   ab eval "$(cat e2e/gpu-sample.js)" >"$out/$id-gpu.json"
+ fi
  ab screenshot "$out/$id-default.png"
  ab eval '(()=>{const c=document.querySelector(".cesium-widget canvas"); const before=performance.memory.usedJSHeapSize; window.gc(); return {width:c.width,height:c.height,beforeMiB:Math.round(before/1048576),afterMiB:Math.round(performance.memory.usedJSHeapSize/1048576),browser:navigator.userAgent}})()' >"$out/$id-heap.json"
  button Settings
@@ -68,7 +71,10 @@ run(){
  button Close
  if [ "$suite" != workwear ] && [ "$suite" != fleet ]; then
    ab record start "$out/$id.mp4" --fps 30
-   ab wait 8000
+   case "$id" in
+     park|cow) ab wait 14500 ;;
+     *) ab wait 8000 ;;
+   esac
    ab record stop
  fi
  button Environment
@@ -88,6 +94,21 @@ run(){
  ab close
  trap - EXIT
 }
+# Real district encounters, with native video before the fixed clock.
+if [ "$suite" = world ]; then
+ run face 'Swabhiman Park' 17:10 Clear 38 70 93 145 270 400 430
+ run dog 'Neighbourhood · verge' 07:15 Clear 6 25 45 63 82 112 164
+ run bench 'Park · benches' 16:00 Clear 16 42 91 135
+ run park 'Park · birds' 16:30 Clear 25 100 195 210 230 255
+ run cow 'Residential · zebra' 08:15 Clear 65 88 107 135 160 195 240
+ run auto 'Auto-rickshaw route' 07:35 Clear 10 16 24 36 47
+ run sport 'Service Road · crossing' 17:35 Clear 16 26 32 39 46
+ run stride '27th Main · shopfronts' 08:35 Clear 30 42 54 108
+ run taxi 'Service Road · crossing' 12:30 Clear 25 48 56 64
+ run night 'Service Road · crossing' 20:35 Clear 30 60 90
+ run rain '17th Cross Road' 08:35 Rain 35 84 140
+ exit 0
+fi
 # Compare moving and parked profiles at fixed camera angles and replay times.
 if [ "$suite" = fleet ]; then
  run bus 'Outer Ring Road · buses' 08:35 Clear 10 41 70 105

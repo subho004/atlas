@@ -1,5 +1,7 @@
 # Visual quality tracker
 
+[Review anatomy, seated contact, bird landings and crossing priority](living_world_quality_tracker.md) · [Watch the recorded walkthrough](visuals/world/walk.mp4)
+
 [Compare cars and people in Walk](visuals/realism/index.html) · [Scoring criteria, references and results](realism_benchmark.md)
 
 ## Bengaluru street fleet

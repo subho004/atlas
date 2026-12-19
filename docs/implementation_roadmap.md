@@ -10,6 +10,10 @@ The target is a credible HSR walk, flight and return to the same street after ra
 
 A score is provisional for the named scope. Stronger results in one view do not certify the district.
 
+## Street simulation follow-up
+
+The [latest measured backlog](living_world_quality_tracker.md#next-priorities) puts daylight geometry and memory profiling first. Keep the park close-up, residential zebra and steering views as regression checks while improving seated cloth, passenger handoffs, canine shapes and contextual interaction.
+
 ## Fleet follow-up
 
 1. Repeat the [seven Walk captures](living_city.md#bengaluru-street-fleet) on integrated graphics and a physical phone. Record the model-to-card transition in a low descending turn. Check long vehicles crossing the 30° view boundaries for visible snapping.

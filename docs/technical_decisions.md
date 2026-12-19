@@ -1,5 +1,9 @@
 # Atlas technical decisions
 
+## Local animation and interaction
+
+Keep the existing road graph, fixed clock, pooled glTF renderer and player collision system. [Motion](character_animation_architecture.md) and [chassis dynamics](vehicle_physics_architecture.md) use model-specific dimensions. [The interaction system](entity_interaction_system.md) gives routes and collision tests priority over social pacing. A bench is a support for a seated actor or a bird roost. A seated actor takes priority. Only close rigs receive joint correction and full pose work.
+
 ## Vehicle selection and distance
 
 [Trip purpose](../src/features/atlas/engine/living/schedule.ts) and [body shape](../src/features/atlas/engine/living/vehicle-model.ts) use independent seeded draws. Paint, axle pivots and lane clearance all follow the selected model. Both the reachability tables and the next-turn chooser must apply the tighter turning constraint above 5 m. Otherwise a relatively narrow pickup can commit to a road with only an impossible onward turn.

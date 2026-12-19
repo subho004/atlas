@@ -184,6 +184,7 @@ export function discover(signal: AbortSignal, pick: boolean) {
       (point) => Math.hypot(point.x - x, point.y - y) < 125,
     );
     const ids: string[] = [];
+    if (s.ride?.riding && !s.ride.destination) ids.push("dropoff");
     if (s.ride?.available && !s.ride.riding) ids.push("ride");
     if (searching && !p.features.includes("places")) ids.push("find");
     if (park) ids.push(s.walk ? "wildlife" : "gardens");

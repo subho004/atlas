@@ -162,3 +162,26 @@ it("has unique IDs and reachable prerequisites", () => {
       expect(registry.get(id)?.stage).toBeLessThan(m.stage);
   }
 });
+it("only credits the destination after an uninterrupted ride reaches its stop", () => {
+  emit("board", { value: "auto" });
+  expect(state().suggestion).toBe("dropoff");
+  startMission("dropoff");
+  emit("destination", { value: "Park" });
+  emit("routeCancelled");
+  expect(state().step).toBe(0);
+  emit("dropoff", { value: "Park", amount: 30 });
+  expect(state().completed).toEqual([]);
+  emit("destination", { value: "Park" });
+  expect(readProgress().step).toBe(0);
+  emit("exit", { value: "auto" });
+  expect(state().step).toBe(0);
+  emit("board", { value: "auto" });
+  emit("destination", { value: "Old stop" });
+  emit("destination", { value: "New stop" });
+  emit("dropoff", { value: "Old stop", amount: 30 });
+  expect(state().locations).toEqual([]);
+  emit("rideDistance", { value: "auto", amount: 35 });
+  expect(state().completed).toEqual([]);
+  emit("dropoff", { value: "New stop", amount: 38 });
+  expect(state().completed).toEqual(["dropoff"]);
+});

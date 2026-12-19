@@ -44,6 +44,7 @@ export function eligible(m: Mission, s: Progress) {
   );
 }
 export function boarding(m: Mission, step: number) {
+  if (m.steps[step]?.any.some((r) => r.event === "dropoff")) return 0;
   if (!m.steps[step]?.any.some((r) => r.event === "journey")) return step;
   const i = m.steps
     .slice(0, step)

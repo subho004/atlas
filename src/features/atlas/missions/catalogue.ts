@@ -249,6 +249,31 @@ export const missions: Mission[] = [
     badge: "First journey",
   },
   {
+    id: "dropoff",
+    title: "Door to door",
+    stage: 4,
+    category: "Travel",
+    minutes: 3,
+    difficulty: "Standard",
+    description:
+      "Pick a destination and follow your driver through real junctions to a nearby stopping point.",
+    requires: ["ride"],
+    steps: [
+      {
+        text: "Choose a destination on board",
+        hint: "In Walk, board a nearby auto or car. Press M and tap a road, search for a nearby place or choose Short ride.",
+        any: [{ event: "destination" }],
+      },
+      {
+        text: "Stay aboard until your driver stops",
+        hint: "The driver follows traffic. Release the brake and close Places. You can change the route with M.",
+        any: [{ event: "dropoff" }],
+      },
+    ],
+    points: 35,
+    badge: "Route finder",
+  },
+  {
     id: "crossing",
     title: "Right of way",
     description:

@@ -102,7 +102,8 @@ export function track(
   }),
 ) {
   let last = 0,
-    ride: string | undefined;
+    ride: string | undefined,
+    selected: string | undefined;
   set({ ...initial, ...readProgress(), ready: true }, true);
   const stop = subscribe((signal) => {
     const ctx = context();
@@ -123,7 +124,25 @@ export function track(
     )
       return;
     last = e.sequence;
-    if (e.event === "board") ride = e.value;
+    if (e.event === "board") {
+      ride = e.value;
+      if (
+        !s.active &&
+        !s.shown.includes("dropoff") &&
+        !s.completed.includes("dropoff")
+      ) {
+        dismissSuggestion();
+        suggest(["dropoff"]);
+      }
+    }
+    if ((e.event === "destination" || e.event === "dropoff") && !ride) return;
+    if (["board", "exit", "routeCancelled"].includes(e.event))
+      selected = undefined;
+    if (e.event === "destination") selected = e.value;
+    if (e.event === "dropoff") {
+      if (!selected || selected !== e.value) return;
+      selected = undefined;
+    }
     if (e.event === "journey" && (!ride || e.value !== ride)) return;
     if (e.event === "exit") ride = undefined;
     const m = s.active ? registry.get(s.active) : undefined;
@@ -135,7 +154,12 @@ export function track(
     )
       changes.features = [...s.features, feature];
     if (
-      (e.event === "search" || e.event === "visit") &&
+      (e.event === "search" ||
+        e.event === "visit" ||
+        (e.event === "dropoff" &&
+          e.value !== "Short ride" &&
+          !/^Stop [2-4]$/.test(e.value ?? "") &&
+          e.value !== "Map pin")) &&
       e.value &&
       !s.locations.includes(e.value) &&
       s.locations.length < 100
@@ -145,6 +169,14 @@ export function track(
       let i = s.step;
       if (e.event === "rideDistance" && ride && ride === e.value)
         changes.rideMetres = e.amount;
+      if (
+        e.event === "routeCancelled" &&
+        m.steps[i]?.any.some((r) => r.event === "dropoff")
+      )
+        Object.assign(changes, {
+          step: 0,
+          notice: "Route cancelled · choose a new destination",
+        });
       if (e.event === "exit" && boarding(m, i) !== i) {
         Object.assign(changes, {
           step: boarding(m, i),

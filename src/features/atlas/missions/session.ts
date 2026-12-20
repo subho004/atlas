@@ -3,6 +3,7 @@ import { missions } from "./catalogue";
 import { features, type Mission } from "./types";
 
 export const registry = new Map(missions.map((m) => [m.id, m]));
+export const isCustom = (id: string) => id.startsWith("local-");
 const key = "atlas.discovery";
 const version = 1;
 const ids = z
@@ -11,6 +12,7 @@ const ids = z
   .refine((a) => new Set(a).size === a.length);
 const schema = z.object({
   version: z.literal(version),
+  deadline: z.number().int().positive().optional(),
   active: z.string().optional(),
   step: z.int().nonnegative(),
   metres: z.number().nonnegative().max(10000),
@@ -61,7 +63,9 @@ export function empty(): Progress {
 }
 export function eligible(m: Mission, s: Progress) {
   return (
-    (s.completed.length + s.retired >= m.stage - 1 || s.shown.includes(m.id)) &&
+    (s.completed.filter((id) => !isCustom(id)).length + s.retired >=
+      m.stage - 1 ||
+      s.shown.includes(m.id)) &&
     (m.after ?? []).every((id) => s.completed.includes(id))
   );
 }
@@ -98,6 +102,7 @@ export function readProgress(): Progress {
     for (const id of s.completed) {
       const m = registry.get(id);
       if (!m) {
+        if (isCustom(id)) continue;
         s.retired = Math.min(5, s.retired + 1);
         continue;
       }
@@ -150,6 +155,7 @@ export function saveProgress(s: Progress) {
         objective: active ? signature(registry.get(active)!, step) : undefined,
         version,
         active,
+        deadline: active ? s.deadline : undefined,
         step,
         metres,
         completed,

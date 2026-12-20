@@ -1,5 +1,5 @@
 ---
-verified_commit: a17c48b
+verified_commit: d55d424
 verified_date: 2026-12-20
 ---
 
@@ -11,6 +11,7 @@ Atlas is a Bengaluru 3D explorer with a detailed HSR core and streamed regional 
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Static public route `/` and page shell                | `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`                                                                                                                                    |
 | Bengaluru arrival missions and reload checks          | `src/features/atlas/missions/regional.ts`, `e2e/regional-missions.sh`                                                                                                                              |
+| User mission validation and browser storage           | `src/features/atlas/missions/custom.ts`, `src/features/atlas/missions/library.ts`, `src/features/atlas/missions/session.ts`                                                                        |
 | Session missions, objectives and discovery profile    | `src/features/atlas/missions/`, `src/features/atlas/components/missions*.tsx`, `docs/mission_system_architecture.md`                                                                               |
 | Explorer UI, map, credits and weather controls        | `src/features/atlas/components/`                                                                                                                                                                   |
 | Reviewed audio, credits and score source              | `src/features/atlas/radio/catalogue.json`, `src/features/atlas/radio/catalogue.ts`, `public/radio/`, `pipeline/radio.py`                                                                           |

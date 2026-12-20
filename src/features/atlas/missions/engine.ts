@@ -1,8 +1,11 @@
+import { entry, restoreLibrary, removeMission } from "./library";
+import { verify } from "./custom";
 import { create } from "zustand";
 import { signals, type Mission, type Step } from "./types";
 import { subscribe, type Evidence } from "./events";
 import {
   registry,
+  isCustom,
   eligible,
   empty,
   boarding,
@@ -14,6 +17,7 @@ import {
 type State = Progress & {
   suggestion?: string;
   notice?: string;
+  verifying?: boolean;
   ready: boolean;
   unavailable: string[];
   rideMetres: number;
@@ -44,11 +48,36 @@ function record(
   return [{ id, action }, ...s.history.slice(0, 39)];
 }
 export function startMission(id: string) {
+  if (!isCustom(id)) begin(id);
+}
+export async function startCustom(id: string, signal: AbortSignal) {
+  const saved = entry(id);
+  if (!saved) throw Error("This mission is no longer available.");
+  await verify(saved.draft, signal);
+  signal.throwIfAborted();
+  if (entry(id) !== saved) throw Error("Library changed. Try again.");
+  begin(id);
+  if (get().active !== id)
+    throw Error("Finish your active mission or check feature availability.");
+}
+export function deleteCustom(id: string) {
+  const s = get();
+  if (!entry(id) || s.active === id)
+    throw Error("Abandon this mission before deleting it.");
+  removeMission(id);
+  set({
+    completed: s.completed.filter((v) => v !== id),
+    history: s.history.filter((h) => h.id !== id),
+  });
+}
+function begin(id: string) {
   const s = get(),
     m = registry.get(id);
   if (!s.ready || s.active || !m || !isUnlocked(m, s)) return;
+  const limit = entry(id)?.draft.limit;
   set({
     active: id,
+    deadline: limit ? Date.now() + limit * 60000 : undefined,
     history: record(s, id, "Started"),
     step: 0,
     metres: 0,
@@ -57,7 +86,14 @@ export function startMission(id: string) {
     notice: undefined,
   });
 }
-const reset = { active: undefined, step: 0, metres: 0, rideMetres: 0 };
+const reset = {
+  deadline: undefined,
+  verifying: false,
+  active: undefined,
+  step: 0,
+  metres: 0,
+  rideMetres: 0,
+};
 export function abandonMission() {
   const s = get();
   if (s.active)
@@ -136,8 +172,56 @@ export function track(
   let last = 0,
     ride: string | undefined,
     selected: string | undefined;
-  set({ ...initial, ...readProgress(), ready: true }, true);
+  restoreLibrary();
+  const prior = readProgress();
+  const saved = entry(prior.active);
+  if (!saved?.draft.limit) prior.deadline = undefined;
+  const controller = new AbortController();
+  set({ ...initial, ...prior, verifying: !!saved, ready: true }, true);
+  function interrupt(message: string) {
+    const s = get();
+    if (s.active)
+      set({
+        ...reset,
+        history: record(s, s.active, "Interrupted"),
+        notice: message,
+      });
+  }
+  function expire() {
+    const s = get();
+    if (s.active && s.deadline && Date.now() >= s.deadline)
+      interrupt("Time is up · try this mission again");
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function schedule() {
+    clearTimeout(timer);
+    const { active, deadline } = get();
+    if (active && deadline)
+      timer = setTimeout(expire, Math.max(0, deadline - Date.now()));
+  }
+  if (saved) {
+    const original = saved.id;
+    void verify(saved.draft, controller.signal)
+      .then(() => {
+        if (
+          !controller.signal.aborted &&
+          get().active === original &&
+          get().verifying
+        )
+          set({ verifying: false });
+      })
+      .catch(() => {
+        if (
+          !controller.signal.aborted &&
+          get().active === original &&
+          get().verifying
+        )
+          interrupt("Could not verify saved places · retry from My missions");
+      });
+  }
   const stop = subscribe((signal) => {
+    expire();
+    if (get().verifying) return;
     const ctx = context();
     if (
       ctx.blocked &&
@@ -267,7 +351,9 @@ export function track(
           Object.assign(changes, reset, {
             notice: replay
               ? m.title + " · replay complete"
-              : m.badge + " · +" + m.points + " pts",
+              : isCustom(m.id)
+                ? m.title + " · mission complete"
+                : m.badge + " · +" + m.points + " pts",
             history: record(s, m.id, replay ? "Replayed" : "Completed"),
             completed: replay ? s.completed : [...s.completed, m.id],
           });
@@ -287,6 +373,7 @@ export function track(
     if (Object.keys(changes).length) set(changes);
   });
   const unsub = useMissions.subscribe((s, old) => {
+    if (s.deadline !== old.deadline) schedule();
     if (
       s.completed !== old.completed ||
       s.features !== old.features ||
@@ -298,7 +385,16 @@ export function track(
     )
       saveProgress(s);
   });
+  if (
+    saved?.draft.limit &&
+    (!prior.deadline || prior.deadline > Date.now() + saved.draft.limit * 60000)
+  )
+    interrupt("Invalid mission timer · restart from My missions");
+  expire();
+  schedule();
   return () => {
+    controller.abort();
+    clearTimeout(timer);
     stop();
     unsub();
     set(initial, true);

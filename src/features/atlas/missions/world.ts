@@ -10,6 +10,7 @@ import {
   track,
   useMissions,
 } from "./engine";
+import { missions } from "./catalogue";
 import { registry } from "./session";
 import { emit } from "./events";
 import { arrive } from "./arrival";
@@ -29,7 +30,7 @@ export function missing(s: World, pick: boolean) {
   if (!s.data) disabled.push("parks");
   else {
     const known = new Set([...s.data.places, ...tours].map((p) => p.name));
-    for (const m of registry.values()) {
+    for (const m of missions) {
       if (
         m.steps.some(
           (step) =>
@@ -228,7 +229,7 @@ export function discover(signal: AbortSignal, pick: boolean) {
     ids.push(s.walk ? "wildlife" : "facade", "lens");
     first = false;
     next = performance.now() + 12000;
-    const pool = [...registry.values()].filter(
+    const pool = missions.filter(
       (m) =>
         !p.completed.includes(m.id) &&
         !p.shown.includes(m.id) &&

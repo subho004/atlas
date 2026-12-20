@@ -1,5 +1,5 @@
 ---
-verified_commit: fd6b9a6
+verified_commit: 5d3d781
 verified_date: 2026-12-20
 ---
 
@@ -35,6 +35,7 @@ Atlas is a Bengaluru 3D explorer with a detailed HSR core and streamed regional 
 | Species, steering, gait and model pool                | `src/features/atlas/engine/living/` → `animals.ts`, `animal-motion.ts`, `quadruped-gait.ts`, `quadrupeds.ts`, `animal-sprite.ts`                                                                   |
 | Seeded vehicles, parked cars and distant views        | `src/features/atlas/engine/living/vehicle-model.ts`, `pipeline/parked.py`, `pipeline/fleet-views.mjs`, `src/features/atlas/engine/living/vehicle-batch.ts`                                         |
 | Passenger bodies, glazing and seating                 | `pipeline/fleet.py`, `pipeline/fleet_parts.py`, `pipeline/car_panels.py`, `src/features/atlas/engine/living/cabin.ts`, `src/features/atlas/engine/living/fleet-shader.ts`                          |
+| City Intelligence grid and local building index       | `pipeline/intelligence.py`, `pipeline/indicators.py`, `pipeline/land_activity.py`, `src/features/atlas/intelligence.ts`, `src/features/atlas/engine/height-field.ts`                               |
 | Simulated construction stages and worker shifts       | `pipeline/construction-sites.json`, `pipeline/worksite.py`, `pipeline/crew.py`, `src/features/atlas/engine/worksites.ts`, `docs/construction.md`                                                   |
 | Vehicle mechanics and nearby lighting                 | `src/features/atlas/engine/living/` → `dynamics.ts`, `chassis.ts`, `steering.ts`, `wheel-rig.ts`, `wipers.ts`, `skyline.ts`, `street-light.ts`, `contact.ts`                                       |
 | Moving shopfronts and hours                           | `pipeline/frontages.py`, `pipeline/street_hardware.py`, `src/features/atlas/engine/` → `roller.ts`, `storefront.ts`, `shop-hours.ts`                                                               |

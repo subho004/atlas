@@ -1,0 +1,32 @@
+Atlas City Intelligence
+
+intelligence.bin and land.bin
+Derived database under ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/
+Map data © OpenStreetMap contributors and Overture Maps Foundation, including
+Microsoft ML Building Footprints and Google Open Buildings. Overture release
+2026-12-16.0. https://docs.overturemaps.org/attribution/
+Metro features adapted from Vonter's OSM-derived bmrcl-gtfs snapshot b5c5a69.
+https://github.com/Vonter/bmrcl-gtfs/tree/b5c5a690bb2a3c9a7eb836119660cfee63e16e13
+Places include CDLA Permissive 2.0 contributions by Meta, Microsoft, DAC,
+Uberall, PinMeTo, OpenTravel and Overture. AllThePlaces contributions are CC0.
+Foursquare OS Places © 2026 Foursquare Labs, Inc.
+Retain the accompanying places/NOTICE.txt, places/apache-2.0.txt and
+places/CDLA-Permissive-2.0.txt notices and licences.
+
+indicators.bin
+Both adapted datasets below are licensed under Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
+(2021) processed by ESA WorldCover consortium. https://esa-worldcover.org/en/data-access
+Atlas sampled the class 10 share for each 128 m display cell.
+
+WorldPop (University of Southampton, University of Louisville, Université de
+Namur) and Center for International Earth Science Information Network (CIESIN),
+Columbia University (2018). Global High Resolution Population Denominators
+Project. Funded by the Bill and Melinda Gates Foundation (OPP1134076).
+https://doi.org/10.5258/SOTON/WP00670
+India 2020 unconstrained population, 1 km aggregation, 22 June 2020.
+https://hub.worldpop.org/geodata/summary?id=31771
+Atlas converted estimated counts to people per square kilometre, sampled at
+display cell centres and rounded to tens.

@@ -2,8 +2,16 @@ import { useEffect, useState } from "react";
 import { Layers, ChevronDown, X } from "lucide-react";
 import { Inspection } from "./location-inspection";
 import { Legend } from "./intelligence-legend";
+import { IntelligenceNotebook } from "./intelligence-notebook";
 import { patch, useAtlas } from "../store";
-import { intel, layers, loadGrid, bandCount, useIntel } from "../intelligence";
+import {
+  intel,
+  layers,
+  loadGrid,
+  bandCount,
+  provenance,
+  useIntel,
+} from "../intelligence";
 import { Neighbourhoods } from "./neighbourhoods";
 
 export function Intelligence() {
@@ -40,7 +48,8 @@ export function Intelligence() {
   return (
     <aside
       aria-label="City intelligence"
-      className="absolute top-20 right-3 z-10 max-h-[65dvh] max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain surface p-1 text-xs max-sm:top-32 max-sm:max-h-[53dvh]"
+      data-expanded={active}
+      className="pointer-events-auto z-10 max-h-[65dvh] max-w-full scroll-pt-28 overflow-y-auto overscroll-contain surface p-1 text-xs max-sm:max-h-[53dvh] max-sm:data-[expanded=false]:absolute max-sm:data-[expanded=false]:-top-15"
     >
       {!active ? (
         <button
@@ -58,29 +67,44 @@ export function Intelligence() {
         </button>
       ) : (
         <>
-          <div className="sticky -top-1 z-10 flex justify-between gap-2 rounded-lg bg-ink">
-            <button
-              className="tool gap-1 px-2 font-semibold"
-              aria-expanded={!fold}
-              onClick={() => setFold(!fold)}
-            >
-              <ChevronDown size={14} />
-              City Intelligence
-            </button>
-            <button
-              className="tool gap-1 px-2 text-sun"
-              onClick={() =>
-                intel({
-                  active: false,
-                  probe: undefined,
-                  grid: undefined,
-                  vehicles: undefined,
-                  heightError: false,
-                })
-              }
-            >
-              Explore <X size={14} />
-            </button>
+          <div className="sticky -top-1 z-10 rounded-lg bg-ink">
+            <div className="flex justify-between gap-2">
+              <button
+                className="tool gap-1 px-2 font-semibold"
+                aria-expanded={!fold}
+                onClick={() => setFold(!fold)}
+              >
+                <ChevronDown size={14} />
+                City Intelligence
+              </button>
+              <button
+                className="tool gap-1 px-2 text-sun"
+                onClick={() =>
+                  intel({
+                    active: false,
+                    probe: undefined,
+                    grid: undefined,
+                    vehicles: undefined,
+                    heightError: false,
+                  })
+                }
+              >
+                Explore <X size={14} />
+              </button>
+            </div>
+            {!fold && grid && !error && (
+              <section
+                aria-label="Map data source"
+                aria-live="polite"
+                className="w-72 max-w-full px-2 pb-1.5 wrap-anywhere"
+              >
+                <strong>
+                  {layers[layer][0]} · {layers[layer][1]}
+                </strong>
+                <p className="text-sun">{provenance(layer)}</p>
+                {traffic && <p>Traffic · simulated</p>}
+              </section>
+            )}
           </div>
           {!fold && (
             <div className="grid w-72 max-w-full gap-3 p-2 wrap-anywhere">
@@ -173,6 +197,7 @@ export function Intelligence() {
                     </select>
                   )}
                   <Inspection />
+                  <IntelligenceNotebook grid={grid} />
                   <Neighbourhoods grid={grid} layer={layer} />
                 </>
               )}

@@ -2,8 +2,16 @@ import { create } from "zustand";
 import { cityBounds } from "./coverage";
 import { yards } from "./construction";
 
-const release = "Overture · 16 Dec 2026 · Bengaluru release";
-const places = "Overture Places · 16 Dec 2026 · indexed POIs";
+const release = {
+  provider: "Overture",
+  date: "16 Dec 2026",
+  scope: "Bengaluru release",
+};
+const places = {
+  provider: "Overture Places",
+  date: "16 Dec 2026",
+  scope: "indexed POIs",
+};
 export const layers = [
   [
     "Building density",
@@ -12,6 +20,7 @@ export const layers = [
     30,
     release,
     "Mapped · mixed confidence. Counts footprint centres. Tile edges can split buildings.",
+    "mapped",
   ],
   [
     "Road hierarchy",
@@ -20,6 +29,7 @@ export const layers = [
     3,
     release,
     "Mixed confidence · highest road class per cell. HSR uses width estimates.",
+    "inferred in HSR",
   ],
   [
     "Mapped green space",
@@ -28,6 +38,7 @@ export const layers = [
     65,
     release,
     "Mapped park and green polygons · partial. May include water.",
+    "partial",
   ],
   [
     "Lakes & water",
@@ -36,6 +47,7 @@ export const layers = [
     65,
     release,
     "Mapped surface share · partial. Water level and seasonal extent unknown.",
+    "partial",
   ],
   [
     "Public amenities",
@@ -44,6 +56,7 @@ export const layers = [
     5,
     places,
     "Partial · education, health and civic listings include private providers.",
+    "partial",
   ],
   [
     "Commercial listings",
@@ -52,14 +65,16 @@ export const layers = [
     15,
     places,
     "Partial · mapped commercial listings, not sales or opening status.",
+    "partial",
   ],
   [
     "Metro stations",
     "stations",
     2,
     3,
-    "OSM via Vonter · 4 Dec 2026 · 83 stations",
+    { provider: "OSM via Vonter", date: "4 Dec 2026", scope: "83 stations" },
     "Mapped subset · Purple, Green and Yellow. No service status.",
+    "subset",
   ],
   [
     "Bus stops",
@@ -68,30 +83,34 @@ export const layers = [
     3,
     places,
     "Low confidence · name-filtered stop pins, not verified service.",
+    "low confidence",
   ],
   [
     "Tree cover",
     "%",
     25,
     65,
-    "ESA WorldCover · 2021 · citywide",
+    { provider: "ESA WorldCover", date: "2021", scope: "citywide" },
     "Estimated tree class share from 10 m imagery. Historical, mixed confidence.",
+    "estimate",
   ],
   [
     "Population density",
     "people/km²",
     5000,
     15000,
-    "WorldPop / CIESIN · 22 Jun 2020 · India",
+    { provider: "WorldPop / CIESIN", date: "22 Jun 2020", scope: "India" },
     "Model estimate · roughly 1 km source cells. Local uncertainty unknown.",
+    "estimate",
   ],
   [
     "Construction demos",
     "demos",
     2,
     3,
-    "Atlas · 20 Dec 2026 · two HSR sites",
+    { provider: "Atlas", date: "20 Dec 2026", scope: "two HSR sites" },
     "Fictional · demonstration sites only. No verified project locations.",
+    "fictional",
   ],
   ...[
     "Residential land",
@@ -110,6 +129,7 @@ export const layers = [
         i === 4
           ? "Partial · land tagged construction. Project identity and present status unknown."
           : "Partial · mapped land use share. Classes may overlap. No zoning information.",
+        "partial",
       ] as const,
   ),
   [
@@ -117,10 +137,15 @@ export const layers = [
     "cells",
     2,
     3,
-    "OSM via Vonter · 4 Dec 2026 · three lines",
+    { provider: "OSM via Vonter", date: "4 Dec 2026", scope: "three lines" },
     "Mapped route cells · schematic coverage only. Track position, elevation and service unverified.",
+    "schematic",
   ],
 ] as const;
+export function provenance(layer: number) {
+  const [, , , , source, , confidence] = layers[layer];
+  return [source.provider, source.date, confidence].join(" · ");
+}
 export type Grid = {
   land: Uint8Array;
   map: Uint8Array;

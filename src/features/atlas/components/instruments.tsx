@@ -1,3 +1,4 @@
+import { Intelligence } from "./intelligence";
 import { MissionsHud } from "./missions-hud";
 import { PlaceDetails } from "./place-details";
 import { RideControls } from "./ride-controls";
@@ -72,7 +73,15 @@ export function Instruments() {
               }
               aria-pressed={thirdPerson}
               title="Switch camera (B)"
-              onClick={() => patch({ thirdPerson: !thirdPerson })}
+              onClick={(event) => {
+                patch({ thirdPerson: !thirdPerson });
+                // Keep keyboard focus on the toggle for subsequent Space/Enter.
+                if (event.detail > 0)
+                  event.currentTarget
+                    .closest("main")
+                    ?.querySelector("canvas")
+                    ?.focus({ preventScroll: true });
+              }}
             >
               <Camera size={17} />
             </button>
@@ -145,7 +154,10 @@ export function Instruments() {
       )}
       <PlaceDetails />
       <MissionsHud />
-      {walk && <RideControls />}
+      <div className="absolute top-30 right-0 flex w-full max-w-80 flex-col items-end gap-2 sm:top-15 sm:max-w-[min(20rem,calc(100%-20.5rem))]">
+        {walk && <RideControls />}
+        <Intelligence />
+      </div>
       <Touch />
       {!walk && <FlightControls />}
       {preferences.showFps && (

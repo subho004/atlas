@@ -39,6 +39,27 @@ button 'View Whitefield'
 ab wait 2200
 ab find role checkbox click --name '3D heights'
 capture population
+ab mouse move 680 430
+ab mouse down
+ab mouse up
+ab wait '[aria-label="Location inspection"]'
+button 'Save observation'
+ab wait '[aria-label="Saved observation"]'
+ab get text '[aria-label="Field notebook"]' | grep -F 'Whitefield'
+ab get text '[aria-label="Map data source"]' | grep -F '22 Jun 2020'
+capture saved
+before=$(ab get text '[aria-label="Location inspection"] strong')
+for hour in 08:35 02:30; do
+ button Environment
+ ab fill 'input[type=time]' "$hour"
+ button Close
+ ab wait '[aria-label="Location inspection"]'
+ ab wait 1400
+ test "$before" = "$(ab get text '[aria-label="Location inspection"] strong')"
+ ab get text '[aria-label="Map data source"]' | grep -F '22 Jun 2020'
+ ab get text '[aria-label="City intelligence"]' | grep -o '[0-9]* active vehicles'
+ ab screenshot "$out/clock-${hour%:*}.png"
+done
 ab find role checkbox click --name '3D heights'
 ab select '[aria-label="Map layer"]' 16
 ab select '[aria-label="Neighbourhood 1"]' 'MG Road'
@@ -59,5 +80,18 @@ ab select '[aria-label="Map layer"]' 8
 capture mobile
 button Explore
 capture explore
+ab set viewport 1360 860
+ab reload
+ab wait --fn '!!document.querySelector("[data-altitude]") && !document.querySelector("[role=status]")'
+button 'City Intelligence'
+ab wait '[aria-label="Saved observation"]'
+button 'Revisit'
+ab wait --fn 'Array.from(document.querySelectorAll("span.font-mono")).some(s => /12\.99[456]/.test(s.innerText) && s.innerText.includes("77.76"))'
+ab get text '[aria-label="Map data source"]' | grep -F '22 Jun 2020'
+ab get text '[aria-label="Location inspection"]' | grep -F 'people/km²'
+capture revisit
+button 'Remove'
+ab wait --fn '!document.querySelector("[aria-label=\"Saved observation\"]")'
+button Explore
 ab console | tail -c 800
 ab errors | tail -c 400

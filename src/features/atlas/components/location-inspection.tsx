@@ -3,13 +3,14 @@ import { coordinates } from "../data";
 import {
   intel,
   useIntel,
+  band,
   cell,
   layers,
   describe,
   reading,
 } from "../intelligence";
 export function Inspection() {
-  const { probe, grid, layer, heights } = useIntel();
+  const { probe, grid, layer, heights, minimum } = useIntel();
   if (!probe || !grid)
     return (
       <p className="text-mist">
@@ -18,6 +19,7 @@ export function Inspection() {
       </p>
     );
   const { x, y, height, flag, id } = probe;
+  const value = reading(grid, cell(x, y), layer);
   return (
     <section
       className="grid gap-1 rounded-lg bg-white/5 p-2"
@@ -34,8 +36,11 @@ export function Inspection() {
         </button>
       </div>
       <strong>
-        {layers[layer][0]} · {describe(layer, reading(grid, cell(x, y), layer))}
+        {layers[layer][0]} · {describe(layer, value)}
       </strong>
+      {value !== undefined && value > 0 && band(layer, value) < minimum && (
+        <span className="text-mist">Hidden by band filter</span>
+      )}
       {heights && (
         <span>
           {height

@@ -31,7 +31,7 @@ export function Legend() {
         </span>
       </div>
       <p className="text-mist">
-        {source}. {notes}{" "}
+        {source.scope}. {notes}{" "}
         <a
           href="/atlas/intelligence-notices.txt"
           target="_blank"

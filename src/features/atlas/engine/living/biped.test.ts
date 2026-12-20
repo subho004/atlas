@@ -90,14 +90,16 @@ it("keeps a curved backward step continuous at the same contact boundaries as fo
 });
 
 it("uses the same contact mechanics for children, adult runners and hiker boots", () => {
-  for (const [kind, speed, scale] of [
+  for (const [kind, speed, scale, articulatedShoe] of [
     ["child", 1.15, 0.65],
     ["senior", 0.88, 0.89],
     ["runner", 3.1, 1.05],
     ["hiker", 5.5, 1],
+    ["hiker", 5.5, 1, true],
   ] as const) {
     const get = supports(2);
-    const boot = kind === "hiker";
+    const player = kind === "hiker";
+    const boot = player && !articulatedShoe;
     for (let n = 0; n < 160; n++) {
       const t = n / 80;
       const a = {
@@ -105,12 +107,18 @@ it("uses the same contact mechanics for children, adult runners and hiker boots"
         kind,
         speed,
         scale,
-        travel: (t * speed) / (boot ? strideGain(speed) : 1),
+        travel: (t * speed) / (player ? strideGain(speed) : 1),
         y: t * speed,
       };
       const step = gait(a, scale * 1.755);
       const anchors = get(1, t, a);
-      const pose = biped(a, anchors, t, false, boot ? hike : undefined);
+      const pose = biped(
+        a,
+        anchors,
+        t,
+        false,
+        player ? { ...hike, articulatedShoe } : undefined,
+      );
       for (const side of [-1, 1]) {
         const world = ankle(pose, side, boot ? 0.093 : 0.091);
         const pitch = (side > 0 ? pose.right : pose.left).pitch;

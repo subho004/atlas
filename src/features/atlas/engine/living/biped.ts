@@ -26,6 +26,7 @@ export type Action = {
   // Unit vector of motion in the horizontal plane of the torso.
   reverse: boolean;
   braking?: boolean;
+  articulatedShoe?: boolean;
   right: number;
   forward: number;
 };
@@ -70,7 +71,8 @@ function target(
   const t = side === 1 ? pose.right : pose.left;
   const state = feet[side === 1 ? 1 : 0];
   const other = feet[side === 1 ? 0 : 1];
-  const hipX = side * (action ? 0.093 : 0.091);
+  const rigid = !!action && !action.articulatedShoe;
+  const hipX = side * (rigid ? 0.093 : 0.091);
   const low = action?.low ?? a.rest ?? 0,
     wet = action?.wet ?? 0,
     jump = action?.jump ?? 0;
@@ -97,14 +99,14 @@ function target(
     s.right - body.shift - hipX * Math.cos(body.roll) * Math.cos(body.yaw);
   const y =
     s.forward +
-    soleOffset(pitch, !!action) +
+    soleOffset(pitch, rigid) +
     side * 0.1 * jump -
     hipX * Math.cos(body.roll) * Math.sin(body.yaw) +
     0.17 * low +
     wet * side * tread * 0.12;
   const z =
     s.ground * grounded +
-    soleHeight(pitch, !!action) +
+    soleHeight(pitch, rigid) +
     grounded * t.lift +
     (0.105 + side * 0.031) * jump +
     0.13 * wet;

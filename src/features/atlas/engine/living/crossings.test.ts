@@ -287,3 +287,13 @@ it("credits a yielding interaction only when both actors are in frame", () => {
   expect(emit).toHaveBeenCalledWith("traffic", { value: "car" });
   expect(emit).toHaveBeenCalledWith("pedestrian", { value: "person" });
 });
+
+it("gives an approaching ambulance early merge priority without overriding a committed car", () => {
+  const taxi = approach(0, 16);
+  const ambulance = approach(1, 16, "ambulance");
+  expect(junctionLimit(taxi, [ambulance], 4)).toBe(0);
+  expect(junctionLimit(ambulance, [taxi], 4)).toBe(4);
+  ambulance.committed = false;
+  taxi.committed = true;
+  expect(junctionLimit(ambulance, [taxi], 4)).toBe(0);
+});

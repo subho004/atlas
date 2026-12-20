@@ -18,6 +18,7 @@ export type Edge = {
   ends: number[];
   length: number;
   headings?: number[];
+  mergeSetback?: number;
 };
 export function segment(edge: Edge, s: number) {
   const { line, ends } = edge;

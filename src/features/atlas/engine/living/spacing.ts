@@ -214,6 +214,24 @@ export function footOffset(a: Rider, edge: Edge) {
   return Math.min(offset, Math.max(0, (edge.width - a.width) / 2 - 0.035));
 }
 
+// Reserve reaction travel before braking. Compare stopping positions
+// using each vehicle's deceleration, including wet roads and heavy loads.
+export function followingSpeed(
+  a: Rider,
+  leader: Rider,
+  gap: number,
+  rain: boolean,
+) {
+  const b = driverLimits(a.kind, rain).decel * 0.78;
+  const tau =
+    (a.length > 5 ? 1.55 : a.width < 1 ? 0.85 : 1.15) +
+    (a.seed % 23) * 0.01 +
+    (rain ? 0.35 : 0);
+  const available =
+    gap + leader.speed ** 2 / (2 * driverLimits(leader.kind, rain).decel);
+  return Math.sqrt((b * tau) ** 2 + 2 * b * available) - b * tau;
+}
+
 // Relative heading distinguishes a lead vehicle from a crossing or merging actor.
 export function safeSpeed(
   a: Rider,
@@ -276,6 +294,21 @@ export function safeSpeed(
     if (!a.motor && other?.motor && other.speed < 0.45) return;
     if (a.motor && other?.motor && c < -0.8 && Math.abs(side) > width + 0.04)
       return;
+    // A shallow merge can put the waiting bonnet inside the winner's
+    // projected buffer. Keep checking actual footprints at every step.
+    if (
+      a.motor &&
+      a.committed &&
+      other?.motor &&
+      !other.committed &&
+      other.waiting > 0.5 &&
+      other.edge !== a.edge &&
+      a.target &&
+      a.target === other.target
+    ) {
+      limit = Math.min(limit, 1.05);
+      return;
+    }
     // The driver already in a curved connector owns its exit. A straight
     // braking envelope can hit a waiting car in the next approach even as
     // the turn takes us away from it. Creep, retaining the swept stop check.
@@ -320,6 +353,15 @@ export function safeSpeed(
     const stop = Math.max(0, gap - buffer);
     if (playerAhead && stop < 0.09) limit = 0;
     const brake = a.motor ? driverLimits(a.kind, rain).decel * 0.78 : 3;
+    if (
+      a.motor &&
+      other?.motor &&
+      c > 0.9 &&
+      conflict &&
+      a.edge === other.edge
+    ) {
+      limit = Math.min(limit, followingSpeed(a, other, stop, rain));
+    }
     const follow = front + stop / (a.motor ? 1.25 : 0.65);
     limit = Math.min(
       limit,

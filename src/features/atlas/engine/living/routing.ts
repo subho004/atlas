@@ -32,6 +32,7 @@ export type Rider = Actor & {
   life: number;
   waiting: number;
   committed: boolean;
+  redGap?: number;
   envelope: number;
   pass?: Pass;
   escapeUntil: number;
@@ -53,7 +54,7 @@ export type Rider = Actor & {
 
 // Short collections are inferred on long, clear stretches. Only use the
 // lateral space that was checked against parked cars and walls in life.py.
-export function collection(a: Rider) {
+export function collection(a: Rider, plan?: Plan) {
   a.pickup = Infinity;
   a.pullout = 0;
   if (
@@ -82,9 +83,20 @@ export function collection(a: Rider) {
     a.kind === "eauto" ||
     a.kind === "taxi" ||
     a.kind === "cab";
-  if (!courier && !hire) return;
+  const parking =
+    plan &&
+    !plan.rush &&
+    (zone === 0 || commercial) &&
+    a.edge.width >= 7 &&
+    a.width < 1 &&
+    ["bike", "scooter", "commuter", "electric", "retro"].includes(a.kind);
+  if (!courier && !hire && !parking) return;
   const seed = a.seed + 709 * a.stops;
-  if (random(seed + 313) > (commercial ? 0.58 : courier ? 0.29 : 0.12)) return;
+  if (
+    random(seed + 313) >
+    (parking ? 0.14 : commercial ? 0.58 : courier ? 0.29 : 0.12)
+  )
+    return;
   const stop = length * (0.43 + 0.28 * random(seed - 7));
   if (stop < a.s + 11 || stop > length - 10) return;
   a.pickup = stop;
@@ -121,7 +133,10 @@ export function collect(a: Rider, plan: Plan, network: Network) {
   if (d < 0.08) {
     a.speed = a.desired = 0;
     a.waiting = 0;
-    a.pause = 2.2 + random(a.seed + a.stops) * 4;
+    a.pause =
+      a.width < 1 && a.kind !== "courier"
+        ? 12 + random(a.seed + a.stops) * 13
+        : 2.2 + random(a.seed + a.stops) * 4;
     a.pickup = Infinity;
     if (a.kind === "courier") {
       const previous = a.goal;
@@ -229,7 +244,7 @@ function advanceEdge(a: Rider, network: Network, plan: Plan) {
   if (a.kind === "delivery" && edge.kind === 3 && target.kind === 3)
     a.goal = destination(plan, a.kind, edge.zone, a.seed + a.stops);
   choose(a, network, plan);
-  if (!a.trip) collection(a);
+  if (!a.trip) collection(a, plan);
   if (a.motor || edge.kind === 2 || a.edge.kind === 2 || a.pass) return;
   if (edge.kind === 3 && target.kind === 3) {
     a.pause = 3 + 9 * random(a.lane + a.stops);

@@ -223,6 +223,7 @@ export function spawn(
     turn: 0,
     waiting: 0,
     committed: false,
+    redGap: Infinity,
     pass: undefined,
     escapeUntil: 0,
     escapeSide: 0,
@@ -236,7 +237,7 @@ export function spawn(
     stops: 0,
   });
   choose(a, network, p);
-  collection(a);
+  collection(a, p);
   return a;
 }
 export function capacity(frame: Frame, p: Plan, zone: number) {
@@ -272,6 +273,8 @@ export function replenish(
   serial: () => number,
   limits: ReturnType<typeof capacity>,
   budget = Infinity,
+  waiting = new Map<Edge, number>(),
+  maySpawn?: (a: Rider) => boolean,
 ) {
   const flight = frame.height > 95;
   const { maxMotor, maxPeople } = limits;
@@ -292,10 +295,10 @@ export function replenish(
   }
   // Stop seeding extra arrivals into queues. Take one snapshot per
   // replenishment so the next wave can use the road as soon as it clears.
-  const waiting = new Map<Edge, number>();
+
   for (const a of actors) {
     insert(a);
-    if (a.motor && a.edge.id >= 0 && a.waiting >= 2 && !a.pause)
+    if (a.motor && a.edge.id >= 0 && a.waiting >= 0.5 && !a.pause)
       waiting.set(a.edge, (waiting.get(a.edge) ?? 0) + 1);
   }
   const next = candidates(net, center, radius, p, generation, flight);
@@ -367,6 +370,7 @@ export function replenish(
     if (
       (a.motor &&
         (!a.target ||
+          (maySpawn && !maySpawn(a)) ||
           net.remaining(minLane(a.width, a.length), c.edge.id) - c.s < 38)) ||
       (frame.walk && clearance(frame, a) < 2.8) ||
       index

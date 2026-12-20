@@ -1,3 +1,4 @@
+import { trafficControl } from "./signals";
 import { districtFlow } from "./district-flow";
 import { giveWay } from "./city-drive";
 import { cornerSpeed, driveRate } from "./dynamics";
@@ -7,8 +8,9 @@ import { animalPace, isAnimal } from "./animals";
 import { localAccess } from "./access";
 import { queued, tryPass } from "./passing";
 import { junctionLimit } from "./junctions";
-import { angle, distance, segment, type Network } from "./network";
+import { angle, distance, segment, type Edge, type Network } from "./network";
 import { capacity, replenish } from "./population";
+import { passParked } from "./kerb";
 import { collect, move, nextBend, reconsider, type Rider } from "./routing";
 import { destination, schedule, zones, type Plan } from "./schedule";
 import { clearance, overlaps, playerBox, safeSpeed, space } from "./spacing";
@@ -33,6 +35,7 @@ function limit(a: Rider, plan: Plan) {
 
 export function simulation(graph: Network, fixtures: readonly number[][] = []) {
   const flow = districtFlow(graph);
+  const { gapAtLight, maySpawn } = trafficControl(graph);
   let overview = false;
   const seats = benches(fixtures);
   const net = localAccess(graph);
@@ -86,6 +89,7 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
     for (const a of active)
       if (a.motor) surplusCars++;
       else surplusPeople++;
+    const retiredQueue = new Map<Edge, number>();
     let departures = 36;
     const seated = seats.length && !reset ? active.filter((a) => a.seated) : [];
     const excess =
@@ -104,7 +108,10 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         (a.x - view.x) * Math.sin(yaw) + (a.y - view.y) * Math.cos(yaw);
       const outside = d > 78 || (ahead < 0.47 * d && d > 12);
       const remote = outside || (turnover > 0 && d > (a.motor ? 64 : 53));
-      const spent = a.exit || a.life > 150 || a.waiting > 10;
+      const spent =
+        a.exit ||
+        a.life > 150 ||
+        (a.waiting > 10 && !Number.isFinite(a.redGap));
       const surplus = a.motor ? surplusCars : surplusPeople;
       const leaving =
         departures > 0 &&
@@ -119,6 +126,8 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         (a.seated && (d > 65 || excess?.has(a))) ||
         (outside && spent)
       ) {
+        if (!reset && a.motor && a.waiting >= 0.5 && !a.pause)
+          retiredQueue.set(a.edge, (retiredQueue.get(a.edge) ?? 0) + 1);
         if (a.motor) surplusCars--;
         else surplusPeople--;
         if (leaving) departures--;
@@ -140,6 +149,8 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         next,
         limits,
         reset || relocated || !turnover ? Infinity : 20,
+        retiredQueue,
+        maySpawn,
       );
     if (seats.length) occupy(seats, view, p, active, pool, next, net);
     lastAnchor = center;
@@ -174,7 +185,17 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
       return true;
     }
     index.clear();
-    for (const a of active) index.insert(a);
+    for (const a of active) {
+      index.insert(a);
+      if (a.motor) {
+        a.redGap = gapAtLight(a, ticks * dt, p.rain);
+        if (a.life === 0 && a !== passenger)
+          a.speed = Math.min(
+            a.speed,
+            Math.sqrt((p.rain ? 3.8 : 5.2) * a.redGap),
+          );
+      }
+    }
     for (const a of active) {
       a.previousTravel = a.travel;
       a.oldX = a.x;
@@ -183,6 +204,7 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
       a.life += dt;
       a.pause = Math.max(0, a.pause - dt);
       const left = a.edge.length - a.s;
+      const offset = a.lateral;
       if (a.exit || (a === passenger && !a.trip)) {
         a.speed = 0;
         continue;
@@ -223,22 +245,20 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
               : pedal < 0
                 ? 0
                 : 0.72 + 0.28 * pedal;
+        const cruise =
+          Math.min(
+            limit(a, p),
+            a === passenger
+              ? Math.sqrt(
+                  ((p.rain ? 2 : 3.2) * 7) / Math.max(0.01, Math.abs(a.turn)),
+                )
+              : Infinity,
+          ) * pace;
         a.desired = safeSpeed(
           a,
           nearby,
           player,
-          junctionLimit(
-            a,
-            nearby,
-            Math.min(
-              limit(a, p),
-              a === passenger
-                ? Math.sqrt(
-                    ((p.rain ? 2 : 3.2) * 7) / Math.max(0.01, Math.abs(a.turn)),
-                  )
-                : Infinity,
-            ) * pace,
-          ),
+          Number.isFinite(a.redGap) ? cruise : junctionLimit(a, nearby, cruise),
           p.rain,
           dt * stride,
         );
@@ -251,6 +271,7 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
           ? 0
           : Math.min(
               a.desired,
+              Math.sqrt((p.rain ? 3.8 : 5.2) * (a.redGap ?? Infinity)),
               Math.sqrt(4.9 * (trip?.remaining ?? Infinity)),
               Math.sqrt(4.9 * Math.max(0, a.pickup - a.s)),
             );
@@ -262,12 +283,14 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
       if (a.pause > 0) continue;
       const edge = a.edge,
         before = a.s;
-      const offset = a.lateral;
+      if (a !== passenger && a.motor) passParked(a, nearby, offset, dt);
       if (a === passenger && view.drive?.room && view.drive.pedal >= 0)
         giveWay(a, nearby, view.drive.room, dt);
       const moved = move(
         a,
-        a.pass ? speed * dt : Math.min(left, speed * dt, stopAt),
+        a.pass
+          ? speed * dt
+          : Math.min(left, speed * dt, stopAt, a.redGap ?? Infinity),
         net,
         p,
         allowed,
@@ -288,7 +311,7 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         }
       }
       if (!moved) {
-        if (a === passenger) a.lateral = offset;
+        if (a.motor) a.lateral = offset;
         a.speed = 0;
         a.braking = a.motor;
       }
@@ -297,7 +320,11 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         a.edge.kind === 1 &&
         (a.alert ?? 0) < 0.1 &&
         animalPace(a.kind, a.life, a.seed) === 0;
-      const held = pedal !== undefined && pedal < 0;
+      // A scheduled signal stop is neither a blocked itinerary nor a
+      // substitute for arrival at the requested kerb.
+      const held =
+        (pedal !== undefined && pedal < 0) ||
+        (a === passenger && Number.isFinite(a.redGap));
       a.waiting = !resting && !held && a.speed < 0.075 ? a.waiting + dt : 0;
       // An occupied kerb can prevent the last vehicle length of travel.
       // Keep the real stop position and never count a brake hold as arrival.
@@ -318,7 +345,9 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
       }
       if (
         a.motor
-          ? a.waiting > 4 && Math.round(a.waiting / dt) % 80 === 0
+          ? !Number.isFinite(a.redGap) &&
+            a.waiting > 4 &&
+            Math.round(a.waiting / dt) % 80 === 0
           : a.waiting >= 2.5 + (a.seed % 12) * 0.1
       ) {
         if (player && !a.motor && queued(a, player, nearby, dt)) continue;

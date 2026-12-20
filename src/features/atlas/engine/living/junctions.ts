@@ -48,8 +48,11 @@ export function turnEnvelope(a: Rider, edge: Edge) {
 
 // Leave room for a turning car's overhang without backing the queue
 // into the upstream junction on a very short block.
-function stopDistance(a: Rider) {
-  const setback = Math.min(2.25, Math.max(0.1, a.edge.length - a.length - 0.5));
+export function stopDistance(a: Rider) {
+  const setback = Math.min(
+    a.edge.mergeSetback ?? 2.25,
+    Math.max(0.1, a.edge.length - a.length - 0.5),
+  );
   return a.edge.length - a.s - a.length * 0.5 - setback;
 }
 
@@ -59,7 +62,9 @@ function priority(a: Rider, stop: number) {
   // The simulation updates riders sequentially. Quantise wait credit
   // so a half-updated tick cannot make both drivers yield to each other.
   return (
-    stop / Math.max(1, a.speed) - (stop < 0.25 ? Math.floor(a.waiting) : 0)
+    stop / Math.max(1, a.speed) -
+    (a.kind === "ambulance" && stop < 8 ? 3 : 0) -
+    (stop < 0.25 ? Math.floor(a.waiting) : 0)
   );
 }
 
@@ -101,7 +106,7 @@ export function junctionLimit(a: Rider, near: Rider[], target: number) {
     !a.motor ||
     !a.target ||
     a.edge.id < 0 ||
-    left > 13 ||
+    left > (a.edge.mergeSetback ? 20 : 13) ||
     !a.link ||
     a.committed
   )
@@ -124,6 +129,7 @@ export function junctionLimit(a: Rider, near: Rider[], target: number) {
         throughExit(a.target, a.length) === b.target.id;
       const ahead = stopDistance(b);
       if (b.edge.id >= 0 && !b.committed) {
+        if (Number.isFinite(b.redGap)) continue;
         const other = priority(b, ahead);
         // Save a complete gap for an older queue after one route
         // reconsideration. Smaller vehicles could otherwise keep taking

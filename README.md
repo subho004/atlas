@@ -74,6 +74,10 @@ Development and production builds copy Cesium into `public/cesium/`. Development
 
 </details>
 
+### Deploy to Cloudflare
+
+Follow the [Workers Free dashboard guide](docs/cloudflare.md) to publish the interactive city with browser-based place search. Run `pnpm build:cloudflare` for a static export in `out/`. Keep the local Next.js server for the standalone place search API.
+
 ## First trip
 
 1. Press **M** and choose **19th Main Road**. Use **V** to switch to walking if you're in flight.

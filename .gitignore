@@ -48,3 +48,5 @@ __pycache__/
 
 # Rebuilt from the versioned place release
 /.atlas/
+/.wrangler/
+/atlas-export-*/

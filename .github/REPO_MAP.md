@@ -1,6 +1,6 @@
 ---
-verified_commit: 479673e
-verified_date: 2026-12-19
+verified_commit: 593f31c
+verified_date: 2026-12-20
 ---
 
 # Atlas repository map
@@ -41,6 +41,7 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 | Matched car and pedestrian captures                   | `docs/realism_benchmark.md`, `docs/visuals/realism/index.html`, `e2e/replay-clock.js`                                                                                                              |
 | Offline data and tile preparation                     | `pipeline/`, `docs/data.md`, `docs/mesh.md`                                                                                                                                                        |
 | Bengaluru business and district identity resolution   | `pipeline/discovery_source.py`, `pipeline/discovery.py`, `data/`, `docs/place_search_audit.md`, `public/atlas/places/`                                                                             |
+| Cloudflare static export and in-browser place search  | `docs/cloudflare.md`, `wrangler.jsonc`, `scripts/build-cloudflare.ts`, `pipeline/static-search.mjs`, `src/features/atlas/search/static.worker.ts`                                                  |
 | Public GET `/api/v1/places` and search relevance      | `src/app/api/v1/places/route.ts`, `src/features/atlas/search/`, `docs/place_search_architecture.md`                                                                                                |
 | Place selection, 3D marker and projected bounds       | `src/features/atlas/components/places.tsx`, `src/features/atlas/engine/place-marker.ts`, `docs/place_search_implementation.md`, `docs/place_search_evaluation.md`                                  |
 | Same-origin map release                               | `public/atlas/`                                                                                                                                                                                    |
@@ -61,7 +62,7 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 
 7. `pipeline/discovery_source.py` reads Overture Places in a separate city crop. `pipeline/discovery.py` joins district sources and produces `data/places.ndjson.gz`. Contributor terms live in `data/README.md`.
 
-8. `pipeline/place-index.mjs` combines the release with `data/place-supplement.json` and materializes `.atlas/places.sqlite` for dev, build and tests. The public Next.js route calls the server-only retrieval layer. In static mode, `search/client.ts` uses `worker-client.ts` → `static.worker.ts` → `static-engine.ts` with lazy versioned files from `static-store.ts`. Both paths use `search/plan.ts` and `rank.ts`. The browser caches successful result pages for 60 seconds.
+8. `pipeline/place-index.mjs` combines the release with `data/place-supplement.json` and materializes `.atlas/places.sqlite` for dev, build and tests. The public Next.js route calls the server-only retrieval layer. In the Cloudflare export, `search/client.ts` uses `worker-client.ts` → `static.worker.ts` → `static-engine.ts` with lazy versioned files from `static-store.ts`. Both paths use `search/plan.ts` and `rank.ts`. The browser caches successful result pages for 60 seconds.
 
 9. `components/places.tsx` and `engine/pick.ts` use the typed search client. `store.ts` keeps selection independent of camera motion. Results inside HSR drive the existing navigation controller and highlight the target in the mini-map and 3D scene.
 
@@ -71,27 +72,28 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 
 Build and verification run locally through `package.json`. This repository has no GitHub Actions workflows.
 
-| Script                     | Purpose                                                                               | Invocation                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `pipeline/discovery.py`    | Reconcile city POIs and named district geometry offline                               | `python pipeline/discovery_source.py && python pipeline/discovery.py` |
-| `pipeline/place-index.mjs` | Stage validated search postings and spatial index                                     | `node pipeline/place-index.mjs` via `package.json`                    |
-| `e2e/place-benchmark.mjs`  | Measure recall, ranking, duplicate rate and HTTP timings                              | `node e2e/place-benchmark.mjs` against port 3130                      |
-| `e2e/place-search.sh`      | Capture Fly, Walk, picking, number mismatch and phone layouts                         | `sh e2e/place-search.sh /tmp/atlas-places-run`                        |
-| `e2e/place-coverage.mjs`   | Verify all original labels through HTTP on port 3130                                  | `node e2e/place-coverage.mjs`                                         |
-| `scripts/stage-cesium.ts`  | Copy the installed engine, assets, workers and licence before development and builds  | `node scripts/stage-cesium.ts` via `package.json`                     |
-| `e2e/missions.sh`          | Check discovery, search and tab recovery with agent-browser                           | `sh e2e/missions.sh`                                                  |
-| `e2e/explore.sh`           | Drive an existing server with agent-browser                                           | `pnpm test:e2e`                                                       |
-| `pipeline/radio.py`        | Render the three original scores with the mesh environment and FFmpeg                 | `python pipeline/radio.py`                                            |
-| `e2e/radio.sh`             | Exercise radio, USB cancellation, geo guide, ride and spatial gain with optional soak | `ATLAS_SOAK=1 sh e2e/radio.sh /tmp/atlas-radio-run`                   |
-| `e2e/visual.sh`            | Capture repeatable views and sample WebGL calls                                       | `sh e2e/visual.sh /tmp/atlas-capture`                                 |
-| `e2e/living.sh`            | Record street population and performance at six locations and four times              | `sh e2e/living.sh /tmp/atlas-life`                                    |
-| `e2e/people.sh`            | Capture contact, expressions, traffic and JS heap on Walk replays                     | `ATLAS_RECORD=1 sh e2e/people.sh /tmp/atlas-people`                   |
-| `e2e/passing.sh`           | Replay opposing walkers at Swabhiman Park                                             | `ATLAS_RECORD=1 sh e2e/passing.sh /tmp/atlas-pass`                    |
-| `e2e/vegetation.sh`        | Check park vegetation in different weather and lighting                               | `sh e2e/vegetation.sh /tmp/atlas-trees`                               |
-| `e2e/motion.sh`            | Record two park dogs and third-person movement                                        | `sh e2e/motion.sh /tmp/atlas-motion`                                  |
-| `e2e/animals.sh`           | Record and measure the cat, goat and cow at two street views                          | `sh e2e/animals.sh /tmp/atlas-animals`                                |
-| `e2e/street.sh`            | Record shutter travel, display light and wet roads                                    | `sh e2e/street.sh /tmp/atlas-shops`                                   |
-| `e2e/steering.sh`          | Capture three junction approaches                                                     | `sh e2e/steering.sh /tmp/atlas-steering`                              |
-| `e2e/realism.sh`           | Record four Walk views, native timings and fixed replay frames                        | `sh e2e/realism.sh /tmp/atlas-walk`                                   |
-| `e2e/realism-report.mjs`   | Validate a capture and export it for comparison                                       | `node e2e/realism-report.mjs /tmp/atlas-walk /tmp/atlas-export`       |
-| `e2e/tour.sh`              | Inspect memory across three circuits with optional `ATLAS_COLLECT=1`                  | `sh e2e/tour.sh`                                                      |
+| Script                        | Purpose                                                                               | Invocation                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `pipeline/discovery.py`       | Reconcile city POIs and named district geometry offline                               | `python pipeline/discovery_source.py && python pipeline/discovery.py` |
+| `scripts/build-cloudflare.ts` | Export the browser app and check Workers Free asset limits                            | `pnpm build:cloudflare`                                               |
+| `pipeline/place-index.mjs`    | Stage validated search postings and spatial index                                     | `node pipeline/place-index.mjs` via `package.json`                    |
+| `e2e/place-benchmark.mjs`     | Measure recall, ranking, duplicate rate and HTTP timings                              | `node e2e/place-benchmark.mjs` against port 3130                      |
+| `e2e/place-search.sh`         | Capture Fly, Walk, picking, number mismatch and phone layouts                         | `sh e2e/place-search.sh /tmp/atlas-places-run`                        |
+| `e2e/place-coverage.mjs`      | Verify all original labels through HTTP on port 3130                                  | `node e2e/place-coverage.mjs`                                         |
+| `scripts/stage-cesium.ts`     | Copy the installed engine, assets, workers and licence before development and builds  | `node scripts/stage-cesium.ts` via `package.json`                     |
+| `e2e/missions.sh`             | Check discovery, search and tab recovery with agent-browser                           | `sh e2e/missions.sh`                                                  |
+| `e2e/explore.sh`              | Drive an existing server with agent-browser                                           | `pnpm test:e2e`                                                       |
+| `pipeline/radio.py`           | Render the three original scores with the mesh environment and FFmpeg                 | `python pipeline/radio.py`                                            |
+| `e2e/radio.sh`                | Exercise radio, USB cancellation, geo guide, ride and spatial gain with optional soak | `ATLAS_SOAK=1 sh e2e/radio.sh /tmp/atlas-radio-run`                   |
+| `e2e/visual.sh`               | Capture repeatable views and sample WebGL calls                                       | `sh e2e/visual.sh /tmp/atlas-capture`                                 |
+| `e2e/living.sh`               | Record street population and performance at six locations and four times              | `sh e2e/living.sh /tmp/atlas-life`                                    |
+| `e2e/people.sh`               | Capture contact, expressions, traffic and JS heap on Walk replays                     | `ATLAS_RECORD=1 sh e2e/people.sh /tmp/atlas-people`                   |
+| `e2e/passing.sh`              | Replay opposing walkers at Swabhiman Park                                             | `ATLAS_RECORD=1 sh e2e/passing.sh /tmp/atlas-pass`                    |
+| `e2e/vegetation.sh`           | Check park vegetation in different weather and lighting                               | `sh e2e/vegetation.sh /tmp/atlas-trees`                               |
+| `e2e/motion.sh`               | Record two park dogs and third-person movement                                        | `sh e2e/motion.sh /tmp/atlas-motion`                                  |
+| `e2e/animals.sh`              | Record and measure the cat, goat and cow at two street views                          | `sh e2e/animals.sh /tmp/atlas-animals`                                |
+| `e2e/street.sh`               | Record shutter travel, display light and wet roads                                    | `sh e2e/street.sh /tmp/atlas-shops`                                   |
+| `e2e/steering.sh`             | Capture three junction approaches                                                     | `sh e2e/steering.sh /tmp/atlas-steering`                              |
+| `e2e/realism.sh`              | Record four Walk views, native timings and fixed replay frames                        | `sh e2e/realism.sh /tmp/atlas-walk`                                   |
+| `e2e/realism-report.mjs`      | Validate a capture and export it for comparison                                       | `node e2e/realism-report.mjs /tmp/atlas-walk /tmp/atlas-export`       |
+| `e2e/tour.sh`                 | Inspect memory across three circuits with optional `ATLAS_COLLECT=1`                  | `sh e2e/tour.sh`                                                      |

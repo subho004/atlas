@@ -1,5 +1,7 @@
 .next
 out
+.wrangler
+atlas-export-*
 build
 coverage
 pnpm-lock.yaml

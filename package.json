@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/stage-cesium.ts && node pipeline/place-index.mjs && next dev",
     "build": "node scripts/stage-cesium.ts && node pipeline/place-index.mjs && next build",
+    "build:cloudflare": "node scripts/stage-cesium.ts && node pipeline/place-index.mjs && node pipeline/static-search.mjs && node scripts/build-cloudflare.ts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -47,7 +48,8 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
   },
   "packageManager": "pnpm@11.20.0"
 }

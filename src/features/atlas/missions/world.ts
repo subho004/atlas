@@ -1,3 +1,4 @@
+import { nearShore } from "./shore";
 import { recommend } from "./discovery";
 import { useAtlas } from "../store";
 import { tours } from "../quick-tours";
@@ -169,11 +170,20 @@ export function discover(signal: AbortSignal, pick: boolean) {
     if (s.panel) return;
     if (s.immersion > 0.25) emit("swim");
     if (distance < 110 && dz < 100) {
-      if (s.walk && !s.ride?.riding && s.immersion < 0.1 && travel > 0.015)
+      if (s.walk && !s.ride?.riding && s.immersion < 0.1 && travel > 0.015) {
+        const tags = [s.thirdPerson ? "third" : "first", s.weather];
+        if (
+          useMissions.getState().active === "city-dawn" &&
+          s.data &&
+          hour(s) === 6 &&
+          nearShore(s.data.water, x, y)
+        )
+          tags.push("dawn-bank");
         emit("walk", {
           amount: travel,
-          tags: [s.thirdPerson ? "third" : "first", s.weather],
+          tags,
         });
+      }
       if (!s.walk && (dz > 0.2 || travel > 0.18))
         emit("fly", {
           amount: altitude,

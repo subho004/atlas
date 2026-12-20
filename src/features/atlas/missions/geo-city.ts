@@ -256,7 +256,15 @@ export const cityRoutes = [
     "Before the city wakes",
     3,
     "Watch the light return on the path by Agara Lake.",
-    [at(lake, night), at(lake, light("06:20")), at(lake, walk(10))],
+    [
+      at(lake, night),
+      at(lake, light("06:20")),
+      at(lake, {
+        text: "Walk 10 m beside the bank during the 06:00 hour",
+        hint: "Stay on the dry trail within 45 m of the water. Look for the simulated reed fringe and compare the wet edge in Monsoon and Winter. Reset to 06:20 if needed.",
+        any: [{ event: "walk", min: 10, value: "dawn-bank" }],
+      }),
+    ],
     "Dawn rambler",
   ),
   city(

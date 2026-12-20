@@ -1,3 +1,4 @@
+import { nearShore } from "./shore";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { indexObstacles } from "../engine/navigation/obstacles";
@@ -102,4 +103,36 @@ it("has several matching footprints inside each restricted building survey", () 
     });
     expect(candidates.length, area.name).toBeGreaterThan(2);
   }
+});
+
+it("accepts the dry Agara landing, not an inland walk, for the dawn route", () => {
+  const streets = indexObstacles({ ...district, trunks });
+  const landing = streets.spawn(314.7, 569.64);
+  expect(streets.surface(landing.x, landing.y).depth).toBeLessThan(0.1);
+  expect(nearShore(district.water, landing.x, landing.y)).toBe(true);
+  expect(nearShore(district.water, 0, 0)).toBe(false);
+  expect(
+    nearShore(
+      [
+        [
+          [0, 0],
+          [200, 0],
+        ],
+      ],
+      100,
+      45,
+    ),
+  ).toBe(true);
+  expect(
+    nearShore(
+      [
+        [
+          [0, 0],
+          [200, 0],
+        ],
+      ],
+      100,
+      46,
+    ),
+  ).toBe(false);
 });

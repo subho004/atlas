@@ -42,7 +42,7 @@ const tags: Partial<Record<Signal, readonly string[]>> = {
   inspect: inspectValues,
   destination: ["map", "shortcut"],
   dropoff: ["map", "shortcut"],
-  walk: ["first", "third", "Rain"],
+  walk: ["first", "third", "Rain", "dawn-bank"],
   fly: ["low", "high", "first", "third", "Rain"],
 };
 function signature(m: Mission) {

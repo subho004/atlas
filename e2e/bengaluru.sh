@@ -21,8 +21,8 @@ visit(){
   y=$5
   lon=$(awk -v x="$x" 'BEGIN{printf "%.5f",77.64+x/108540}')
   ab press m
-  ab wait 'input[aria-label="Search HSR Layout"]'
-  ab fill 'input[aria-label="Search HSR Layout"]' "$q"
+  ab wait 'input[aria-label="Search Bengaluru places"]'
+  ab fill 'input[aria-label="Search Bengaluru places"]' "$q"
   ab wait "[data-place-id=\"$id\"]"
   ab click "[data-place-id=\"$id\"]"
   ab wait --fn "!!document.querySelector('[aria-label=\"Place details\"]') && document.body.innerText.includes('${lon}° E') && !!document.querySelector('[data-altitude=\"270\"]')"

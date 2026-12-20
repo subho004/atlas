@@ -48,7 +48,9 @@ function open() {
   const user = userEvent.setup({
     advanceTimers: (ms) => vi.advanceTimersByTime(ms),
   });
-  const input = screen.getByRole("searchbox", { name: "Search HSR Layout" });
+  const input = screen.getByRole("searchbox", {
+    name: "Search Bengaluru places",
+  });
   return { user, input, go: vi.spyOn(nav, "go") };
 }
 async function settle() {

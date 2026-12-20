@@ -73,7 +73,7 @@ export function Explorer() {
       />
       <div
         ref={root}
-        aria-label="HSR Layout 3D view"
+        aria-label="Bengaluru 3D view"
         className="absolute inset-0"
       />
 

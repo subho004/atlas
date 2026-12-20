@@ -6,7 +6,7 @@ mkdir "$out"
 export AGENT_BROWSER_SESSION="atlas-places-$$"
 ab(){ agent-browser "$@"; }
 button(){ ab find role button click --exact --name "$1"; }
-search(){ ab fill '[aria-label="Search HSR Layout"]' "$1"; }
+search(){ ab fill '[aria-label="Search Bengaluru places"]' "$1"; }
 ready(){ ab wait --fn 'document.querySelector("[data-altitude]") && !document.querySelector("[role=status]")'; }
 trap 'ab close >/dev/null' EXIT
 ab open "${ATLAS_URL:-http://localhost:3130/}"

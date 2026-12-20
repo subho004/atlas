@@ -34,7 +34,7 @@ run(){
  button 'HSR Layout'
  case "$place" in
    'Go Pizza'|'Urban Vault'|'Aston Service Apartments'|'CK Pearl Complex'|'Nandini Milk Shop')
-     ab fill '[aria-label="Search HSR Layout"]' "$place"
+     ab fill '[aria-label="Search Bengaluru places"]' "$place"
      case "$place" in
        'Urban Vault') idref=bb059d73-b763-4ea0-9efc-27eeafb3a673 ;;
        'Go Pizza') idref=8d017045-eecd-4137-9f4f-9f57090528b8 ;;

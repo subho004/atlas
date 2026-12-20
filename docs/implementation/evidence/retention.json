@@ -1,0 +1,538 @@
+{
+  "laps": [
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 37 vehicles \u00b7 19 detailed\n\n1 walking dogs \u00b7 1 seated\n\n0 crossing \u00b7 325 pool slots \u00b7 0.5 ms/tick \u00b7 0.76 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 140,
+      "failed": 0,
+      "glbs": 145,
+      "heap": 161246987,
+      "load": "34 FPS \u00b7 0.7\u00d7 resolution \u00b7 83.3 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 54034416
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 37 vehicles \u00b7 19 detailed\n\n1 at entrances \u00b7 1 browsing \u00b7 1 walking dogs \u00b7 1 seated\n\n1 crossing \u00b7 325 pool slots \u00b7 0.5 ms/tick \u00b7 0.78 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 143,
+      "failed": 0,
+      "glbs": 153,
+      "heap": 172475917,
+      "load": "36 FPS \u00b7 0.7\u00d7 resolution \u00b7 66.6 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 54263060
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 39 vehicles \u00b7 15 detailed\n\n2 talking \u00b7 1 seated\n\n1 crossing \u00b7 325 pool slots \u00b7 0.5 ms/tick \u00b7 0.84 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 151,
+      "failed": 0,
+      "glbs": 167,
+      "heap": 171877258,
+      "load": "40 FPS \u00b7 0.7\u00d7 resolution \u00b7 50.0 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 54854471
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 37 vehicles \u00b7 20 detailed\n\n2 at entrances \u00b7 3 browsing \u00b7 1 walking dogs \u00b7 1 seated\n\n1 crossing \u00b7 325 pool slots \u00b7 0.8 ms/tick \u00b7 0.93 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 154,
+      "failed": 0,
+      "glbs": 175,
+      "heap": 174005905,
+      "load": "38 FPS \u00b7 0.7\u00d7 resolution \u00b7 66.6 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55169153
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 38 vehicles \u00b7 16 detailed\n\n1 walking dogs \u00b7 1 seated\n\n0 crossing \u00b7 325 pool slots \u00b7 0.5 ms/tick \u00b7 0.74 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 157,
+      "failed": 0,
+      "glbs": 184,
+      "heap": 171514615,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.8 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55388876
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 34 vehicles \u00b7 13 detailed\n\n2 talking \u00b7 1 seated\n\n1 crossing \u00b7 325 pool slots \u00b7 0.5 ms/tick \u00b7 0.53 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 157,
+      "failed": 0,
+      "glbs": 190,
+      "heap": 171912926,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55390676
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 37 vehicles \u00b7 16 detailed\n\n1 browsing \u00b7 1 seated\n\n0 crossing \u00b7 325 pool slots \u00b7 0.4 ms/tick \u00b7 0.68 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 157,
+      "failed": 0,
+      "glbs": 199,
+      "heap": 171605524,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.8 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55393376
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 40 vehicles \u00b7 14 detailed\n\n1 at entrances \u00b7 1 seated\n\n0 crossing \u00b7 325 pool slots \u00b7 0.4 ms/tick \u00b7 0.54 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 158,
+      "failed": 0,
+      "glbs": 209,
+      "heap": 172004672,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55467073
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 33 vehicles \u00b7 11 detailed\n\n1 seated\n\n1 crossing \u00b7 325 pool slots \u00b7 0.5 ms/tick \u00b7 0.50 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 159,
+      "failed": 0,
+      "glbs": 216,
+      "heap": 172338576,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55552143
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 33 vehicles \u00b7 15 detailed\n\n4 browsing \u00b7 1 at entrances \u00b7 1 seated\n\n1 crossing \u00b7 325 pool slots \u00b7 0.5 ms/tick \u00b7 0.58 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 159,
+      "failed": 0,
+      "glbs": 224,
+      "heap": 172711682,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55554543
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 41 vehicles \u00b7 14 detailed\n\n2 browsing \u00b7 1 walking dogs \u00b7 2 talking \u00b7 1 seated\n\n1 waiting \u00b7 0 on signal approaches\n\n1 crossing \u00b7 325 pool slots \u00b7 0.6 ms/tick \u00b7 0.61 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 159,
+      "failed": 0,
+      "glbs": 233,
+      "heap": 173178793,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55557243
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 38 vehicles \u00b7 17 detailed\n\n1 walking dogs \u00b7 1 seated\n\n0 crossing \u00b7 325 pool slots \u00b7 0.6 ms/tick \u00b7 0.75 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 159,
+      "failed": 0,
+      "glbs": 241,
+      "heap": 175784236,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55559643
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 28 vehicles \u00b7 11 detailed\n\n1 at entrances \u00b7 1 walking dogs \u00b7 1 seated\n\n1 crossing \u00b7 325 pool slots \u00b7 0.5 ms/tick \u00b7 0.60 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 160,
+      "failed": 0,
+      "glbs": 249,
+      "heap": 170299941,
+      "load": "59 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.8 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55607601
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 36 vehicles \u00b7 16 detailed\n\n2 browsing \u00b7 1 at entrances \u00b7 2 talking \u00b7 1 seated\n\n1 crossing \u00b7 325 pool slots \u00b7 0.6 ms/tick \u00b7 0.58 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 160,
+      "failed": 0,
+      "glbs": 255,
+      "heap": 170210833,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55609401
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 35 vehicles \u00b7 17 detailed\n\n1 at entrances \u00b7 1 seated\n\n1 crossing \u00b7 325 pool slots \u00b7 0.7 ms/tick \u00b7 0.85 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 161,
+      "failed": 0,
+      "glbs": 264,
+      "heap": 171145995,
+      "load": "58 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.8 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55666090
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 34 vehicles \u00b7 20 detailed\n\n4 browsing \u00b7 1 seated\n\n1 waiting \u00b7 0 on signal approaches\n\n1 crossing \u00b7 325 pool slots \u00b7 0.5 ms/tick \u00b7 0.71 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 161,
+      "failed": 0,
+      "glbs": 271,
+      "heap": 173850139,
+      "load": "58 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.8 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55668190
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 34 vehicles \u00b7 15 detailed\n\n2 browsing \u00b7 1 seated\n\n0 crossing \u00b7 325 pool slots \u00b7 0.4 ms/tick \u00b7 0.68 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 161,
+      "failed": 0,
+      "glbs": 278,
+      "heap": 173211020,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55670290
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 37 vehicles \u00b7 15 detailed\n\n1 seated\n\n0 crossing \u00b7 325 pool slots \u00b7 0.4 ms/tick \u00b7 0.65 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 162,
+      "failed": 0,
+      "glbs": 286,
+      "heap": 172831659,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55719932
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 35 vehicles \u00b7 20 detailed\n\n1 browsing \u00b7 1 seated\n\n1 crossing \u00b7 325 pool slots \u00b7 0.6 ms/tick \u00b7 0.81 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 162,
+      "failed": 0,
+      "glbs": 293,
+      "heap": 169146287,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55722032
+    },
+    {
+      "activity": "Midday \u00b7 Shopping\n\n149 pedestrians \u00b7 30 vehicles \u00b7 11 detailed\n\n1 seated\n\n0 crossing \u00b7 325 pool slots \u00b7 0.5 ms/tick \u00b7 0.71 ms/pose",
+      "canvases": 1,
+      "distinctGlbs": 162,
+      "failed": 0,
+      "glbs": 302,
+      "heap": 169337143,
+      "load": "60 FPS \u00b7 0.7\u00d7 resolution \u00b7 16.7 ms p95\n\n47 visible tiles \u00b7 2,286,505 triangles\n\n140 MiB tile cache \u00b7 45.0 MiB visible tile textures",
+      "stops": {
+        "27th Main \u00b7 shopfronts": "12.90992\u00b0 N \u00b7 77.65196\u00b0 E",
+        "Service Road \u00b7 crossing": "12.90587\u00b0 N \u00b7 77.62990\u00b0 E",
+        "Swabhiman Park": "12.91111\u00b0 N \u00b7 77.64040\u00b0 E"
+      },
+      "transferBytes": 55724732
+    }
+  ],
+  "browser": [
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    10
+  ],
+  "resume": ["hidden", "visible"],
+  "attached": {
+    "usage": {
+      "usedSize": 130507860,
+      "totalSize": 139902976,
+      "embedderHeapUsedSize": 5187280,
+      "backingStorageSize": 40079161
+    },
+    "counters": {
+      "documents": 4,
+      "nodes": 4353,
+      "jsEventListeners": 715
+    },
+    "scene": [
+      {
+        "destroyed": false,
+        "attached": true
+      }
+    ],
+    "nodes": {
+      "a": 8,
+      "div": 162,
+      "#text": 629,
+      "img": 6,
+      "dialog": 5,
+      "h2": 5,
+      "svg": 260,
+      "path": 360,
+      "button": 260,
+      "label": 16,
+      "circle": 456,
+      "span": 123,
+      "input": 11,
+      "select": 11,
+      "option": 293,
+      "section": 11,
+      "h3": 5,
+      "image": 3,
+      "polyline": 18,
+      "g": 10,
+      "rect": 3,
+      "optgroup": 9,
+      "small": 3,
+      "p": 7,
+      "fieldset": 1,
+      "legend": 1,
+      "table": 1,
+      "caption": 1,
+      "thead": 1,
+      "tr": 3,
+      "th": 5,
+      "tbody": 1,
+      "td": 4,
+      "time": 4,
+      "canvas": 13,
+      "li": 5
+    },
+    "canvases": [
+      {
+        "width": 0,
+        "height": 1280,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 192,
+        "height": 192,
+        "attached": false
+      },
+      {
+        "width": 192,
+        "height": 192,
+        "attached": false
+      },
+      {
+        "width": 192,
+        "height": 192,
+        "attached": false
+      },
+      {
+        "width": 192,
+        "height": 192,
+        "attached": false
+      },
+      {
+        "width": 192,
+        "height": 192,
+        "attached": false
+      },
+      {
+        "width": 896,
+        "height": 560,
+        "kind": "cesium-widget",
+        "attached": true
+      }
+    ]
+  },
+  "reloaded": {
+    "usage": {
+      "usedSize": 81813292,
+      "totalSize": 86048768,
+      "embedderHeapUsedSize": 2229760,
+      "backingStorageSize": 25087705
+    },
+    "counters": {
+      "documents": 4,
+      "nodes": 373,
+      "jsEventListeners": 424
+    },
+    "scene": [
+      {
+        "destroyed": false,
+        "attached": true
+      }
+    ],
+    "nodes": {
+      "canvas": 13,
+      "div": 10,
+      "a": 3,
+      "#text": 3,
+      "img": 6
+    },
+    "canvases": [
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 896,
+        "height": 560,
+        "kind": "cesium-widget",
+        "attached": true
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 0,
+        "height": 1280,
+        "attached": false
+      },
+      {
+        "width": 352,
+        "height": 352,
+        "attached": false
+      },
+      {
+        "width": 192,
+        "height": 192,
+        "attached": false
+      },
+      {
+        "width": 192,
+        "height": 192,
+        "attached": false
+      },
+      {
+        "width": 192,
+        "height": 192,
+        "attached": false
+      },
+      {
+        "width": 192,
+        "height": 192,
+        "attached": false
+      },
+      {
+        "width": 192,
+        "height": 192,
+        "attached": false
+      }
+    ]
+  }
+}

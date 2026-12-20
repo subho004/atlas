@@ -1,9 +1,10 @@
+import { inDistrict } from "../coverage";
 import { Destination } from "./destination";
 import { expectArrival } from "../missions/arrival";
-import { useContext, useId } from "react";
+import { useContext, useId, useRef, useEffect, useState } from "react";
 import { MapPin, Map } from "lucide-react";
 import type { SearchPlace } from "../search/contracts";
-import { useAtlas, patch } from "../store";
+import { useAtlas, patch, switchMode } from "../store";
 import { PlaceLabel } from "./place-label";
 
 type PlaceResultProps = {
@@ -14,12 +15,39 @@ type PlaceResultProps = {
 export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
   const description = useId();
   const choose = useContext(Destination);
-  function visit() {
+  const district = inDistrict(place.x, place.y);
+  const loading = useRef<AbortController | undefined>(undefined);
+  const [message, setMessage] = useState("");
+  useEffect(() => () => loading.current?.abort(), []);
+  async function visit() {
     if (choose) {
-      if (place.inScene) choose(place);
+      if (place.inScene && district) choose(place);
       return;
     }
-    const { nav } = useAtlas.getState();
+    const { nav, walk, switching } = useAtlas.getState();
+    if (switching) return;
+    if (place.inScene && nav?.destination) {
+      const controller = (loading.current = new AbortController());
+      if (!district) setMessage("Loading terrain…");
+      try {
+        await nav.destination.prepare(place.x, place.y, controller.signal);
+      } catch (error) {
+        if (!controller.signal.aborted)
+          setMessage(
+            error instanceof Error && error.name === "AbortError"
+              ? ""
+              : "Could not load terrain. Select to retry.",
+          );
+        return;
+      }
+      if (controller.signal.aborted || nav !== useAtlas.getState().nav) return;
+      setMessage("");
+    }
+    if (place.inScene && !district && walk) {
+      await switchMode(false);
+      const current = useAtlas.getState();
+      if (current.nav !== nav || current.walk) return;
+    }
     let selection = "";
     if (place.inScene) {
       try {
@@ -45,7 +73,7 @@ export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
       : (place.distance / 1000).toFixed(1) + " km";
   return (
     <button
-      disabled={!!choose && !place.inScene}
+      disabled={!!choose && (!place.inScene || !district)}
       data-place-id={place.id}
       data-hit={nameOnly ? "alternative" : "place"}
       aria-label={place.name}
@@ -58,10 +86,20 @@ export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
         <span className="block text-sm font-semibold">{place.name}</span>
         <span id={description} className="block font-normal">
           <PlaceLabel place={place} />
+          {message && (
+            <span role="status" className="block text-sun">
+              {message}
+            </span>
+          )}
           <span className="sr-only">
             {distance}
             {nameOnly ? ". Name match only. Number unverified." : ""}
           </span>
+          {place.inScene && !district && (
+            <span className="text-sun">
+              {choose ? "Outside ride area" : "Fly to area"}
+            </span>
+          )}
           {!place.inScene && (
             <span className="text-sun">Outside 3D coverage</span>
           )}

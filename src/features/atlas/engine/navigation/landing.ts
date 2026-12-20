@@ -19,7 +19,7 @@ export function nearest(
 }
 
 type Segment = { a: number[]; b: number[]; radius: number };
-const inside = (x: number, y: number) =>
+const district = (x: number, y: number) =>
   Math.max(Math.abs(x), Math.abs(y)) < 2046;
 
 // Run only on a teleport or descent. Keep short footpaths centred. A street
@@ -30,6 +30,7 @@ export function landing(
   roads: District["roads"],
   blocked: (x: number, y: number) => boolean,
   search = 12,
+  inside = district,
 ) {
   const p = { x: 0, y: 0 };
   let anchor: Point | undefined,
@@ -101,7 +102,36 @@ export function landing(
           consider(px - v * r, py + u * r);
     }
   }
-  if (!best && search < 48) return landing(x, y, roads, blocked, search * 2);
+  if (!best && search < 48)
+    return landing(x, y, roads, blocked, search * 2, inside);
   if (!best) throw new Error("No clear verge found");
   return best;
+}
+
+// A search pin can sit inside a building. Look along an open sightline
+// from the verge when the incoming flight direction faces a wall.
+export function streetHeading(
+  p: Point,
+  heading: number,
+  blocked: (x: number, y: number) => boolean,
+) {
+  let best = heading,
+    longest = 0;
+  for (const turn of [
+    0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180,
+  ]) {
+    const angle = ((heading + turn) * Math.PI) / 180;
+    let d = 0.5;
+    while (
+      d <= 10 &&
+      !blocked(p.x + Math.sin(angle) * d, p.y + Math.cos(angle) * d)
+    )
+      d += 0.5;
+    if (d > longest) {
+      best = heading + turn;
+      longest = d;
+    }
+    if (longest > 10) break;
+  }
+  return (best + 360) % 360;
 }

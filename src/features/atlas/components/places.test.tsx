@@ -158,6 +158,21 @@ it("supports map discovery without moving and keeps direct travel as the default
   await user.keyboard("{Enter}");
   expect(go).toHaveBeenCalledWith(0, 0);
 });
+it("switches to flight before visiting a regional result on foot", async () => {
+  const regional = { ...vault, x: 4500 };
+  lookup.mockResolvedValue({ ...page, items: [regional] });
+  const { user, input, go } = open();
+  const nav = useAtlas.getState().nav!;
+  const mode = vi.spyOn(nav, "mode");
+  act(() => useAtlas.setState({ walk: true }));
+  await user.type(input, "Urban Vault");
+  await settle();
+  expect(screen.getByText("Fly to area")).toBeVisible();
+  await user.keyboard("{Enter}");
+  expect(mode).toHaveBeenCalledWith(false);
+  expect(useAtlas.getState().walk).toBe(false);
+  expect(go).toHaveBeenCalledWith(regional.x, regional.y, 0, 0, true);
+});
 it("shows outside coverage details without clamping the camera", async () => {
   const outside = { ...vault, x: 3400, inScene: false };
   lookup.mockResolvedValue({ ...page, items: [outside] });

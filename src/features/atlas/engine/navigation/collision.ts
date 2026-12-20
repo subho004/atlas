@@ -68,6 +68,7 @@ export async function createCollision(
     destroy() {
       world?.free();
       world = undefined;
+      originX = originY = Infinity;
     },
   };
 }

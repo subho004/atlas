@@ -172,7 +172,7 @@ class Tile:
     def save(self, path, texture=WINDOWS):
         extent = max((abs(n - c) for batch in [self.plain,self.walls]
                       for p in batch.points for n,c in zip(p,self.center)),default=0)
-        self.step = .01 if extent <= 327 else .02
+        self.step = .01 if extent <= 327 else .02 if extent <= 654 else .04
         primitives = [self.primitive(m) for m in (self.plain,self.walls) if m.indices]
         if not primitives:
             return None

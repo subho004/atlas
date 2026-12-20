@@ -138,7 +138,8 @@ export function surfaces(C: Library, frame: Matrix4) {
    float glass=hasAtlas ? step(base.r+0.012,base.b)*step(base.g,base.b+.02) : 0.;
    bool portal=length(vec2(dFdx(sheet.y),dFdy(sheet.y)))>
       .09*length(vec2(dFdx(v_location.z),dFdy(v_location.z)));
-   vec3 street=texture(u_street,xy/4096.+.5).rgb;
+   bool district=max(abs(xy.x),abs(xy.y))<=2048.;
+   vec3 street=district?texture(u_street,xy/4096.+.5).rgb:vec3(.86,0.,0.);
    if(grass+dirt>0.){
      vec3 lawn=texture(u_ground,xy/8.).rgb;
      vec3 patches=texture(u_ground,xy/73.).rgb;
@@ -216,11 +217,11 @@ export function surfaces(C: Library, frame: Matrix4) {
    if(relief>0. && closeup>0.){
      material.normalEC=normalize(n-closeup*slope/max(1.,length(slope)*3.));
    }
-   if(grass+dirt+asphalt+pavement+paint>0.){
+   if(district && grass+dirt+asphalt+pavement+paint>0.){
      float occlusion=texture(u_shade,xy/4096.+.5).r;
      base*=.16+.84*occlusion;
    }
-   if (grass+pavement+asphalt+paint>0. && d<54. && u_night<.1 && u_wet<.3){
+   if (district && grass+pavement+asphalt+paint>0. && d<54. && u_night<.1 && u_wet<.3){
      // Opaque tile casters have solid silhouettes. Approximate transmitted
      // light beneath foliage using projections at two crown heights.
      vec3 sun=u_enu*czm_inverseViewRotation*czm_sunDirectionEC;
@@ -257,13 +258,13 @@ export function surfaces(C: Library, frame: Matrix4) {
      // rough film reflects the diffuse sky between the individual stones.
      vec4 hit=vec4(0.);
      float fresnel=film*pow(1.-min(1.,incidence),2.);
-     if(fresnel>.025 && u_trace>.5){
+     if(district && fresnel>.025 && u_trace>.5){
         hit=reflectedDistrict(u_silhouette,streetPosition,ray,1.-u_night,18.+28.*puddle);
         hit.a*=smoothstep(.025,.061,fresnel);
      }
      vec3 sky=mix(vec3(.19,.235,.27),vec3(.011,.02,.046),u_night);
      vec3 image=mix(sky,hit.rgb,hit.a);
-     float lampTrail=texture(u_street,(xy+ray.xy*6.)/4096.+.5).g;
+     float lampTrail=district?texture(u_street,(xy+ray.xy*6.)/4096.+.5).g:0.;
      image+=lampTrail*u_night*vec3(.96,.54,.18);
      material.emissive+=image*fresnel;
      base*=1.-.34*u_wet;

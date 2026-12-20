@@ -1,3 +1,4 @@
+import { clampNorth } from "../../coverage";
 import { describe, it, expect } from "vitest";
 import { createNavigation, defaultMovement } from "./index";
 import { indexObstacles } from "./obstacles";
@@ -146,6 +147,21 @@ describe("exploration", () => {
       nav.destroy();
     }
   });
+  it("flies beyond the district and only lands after returning", async () => {
+    const nav = createNavigation(document.createElement("canvas"), data);
+    try {
+      nav.go(4500, 3200, 0, 0, true);
+      await expect(nav.mode(true)).rejects.toThrow(/district/);
+      for (let i = 0; i < 15; i++) nav.update(0.1);
+      expect(nav.update(0)).toMatchObject({ x: 4500, y: 2860 });
+      expect(() => nav.go(50000, 0)).toThrow();
+      nav.go(0, 0);
+      await nav.mode(true);
+      expect(() => nav.go(4500, 3200)).toThrow();
+    } finally {
+      nav.destroy();
+    }
+  });
   it("clamps flight, ignores typing and releases keyboard input on blur", () => {
     const nav = createNavigation(document.createElement("canvas"), data);
     try {
@@ -159,8 +175,8 @@ describe("exploration", () => {
       field.remove();
       expect(nav.update(0.1).y).toBe(0);
       window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyW" }));
-      for (let i = 0; i < 200; i++) nav.update(0.1);
-      expect(nav.update(0.1).y).toBe(2046);
+      for (let i = 0; i < 2000; i++) nav.update(0.1);
+      expect(nav.update(0.1).y).toBe(clampNorth(Infinity));
       window.dispatchEvent(new Event("blur"));
       expect(nav.update(0.1).blocked).toBe(false);
     } finally {

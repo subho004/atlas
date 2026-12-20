@@ -67,10 +67,10 @@ ab screenshot "$out/partial.png"
 search 'Whitefield Railway Station'
 ab wait '[data-place-id="f427713e-4008-40f3-8817-58530ef7146f"]'
 ab press Enter
-ab wait --fn 'document.body.innerText.includes("Outside 3D coverage")'
+ab wait --fn 'document.body.innerText.includes("Regional view") && document.querySelector("header").innerText.includes("Bengaluru")'
 ab screenshot "$out/city.png"
 button 'Dismiss place'
-button 'HSR Layout'
+button 'Bengaluru'
 button 'Find places on map'
 button 'Find places near this point'
 ab wait 'button[data-hit="place"]'

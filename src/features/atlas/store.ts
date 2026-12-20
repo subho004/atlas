@@ -98,9 +98,12 @@ export async function switchMode(walk: boolean) {
   try {
     await nav.mode(walk);
     patch({ walk });
-  } catch {
+  } catch (error) {
     patch({
-      selection: "Walking unavailable. Retry after checking your connection.",
+      selection:
+        error instanceof RangeError
+          ? "No clear landing nearby. Fly closer to a mapped street and try again."
+          : "Walking unavailable. Retry after checking your connection.",
     });
   } finally {
     patch({ switching: false });

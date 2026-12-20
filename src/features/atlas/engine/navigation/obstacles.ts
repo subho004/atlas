@@ -3,6 +3,7 @@ import { envelope, type Deck } from "./viaduct";
 import { waterLevel } from "../hydrology";
 import { ground } from "../terrain";
 export type District = {
+  inside?: (x: number, y: number) => boolean;
   fixtures?: [number, number, number, number, number, number][];
   trunks: number[][];
   poles?: number[][];
@@ -215,6 +216,8 @@ export function indexObstacles(data: District) {
       y,
       data.roads,
       (px, py) => obstructed(px, py, 0.6) || !!occupied?.({ x: px, y: py }),
+      12,
+      data.inside,
     );
   }
   function approach(x: number, y: number) {

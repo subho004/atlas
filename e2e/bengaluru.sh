@@ -1,0 +1,51 @@
+#!/bin/sh
+# Sample fixed search pins, camera endpoints and real streamed terrain.
+set -eu
+out="${1:?Supply a fresh output directory}"
+mkdir "$out"
+export AGENT_BROWSER_SESSION="atlas-bengaluru-$$"
+ab(){ agent-browser "$@"; }
+trap 'ab close >/dev/null' EXIT
+ab open "${ATLAS_URL:-http://localhost:3130/}"
+ab set viewport 1280 800
+ab reload
+ab wait --fn '!!document.querySelector("[data-altitude]") && !document.querySelector("[role=status]")'
+ab eval 'performance.setResourceTimingBufferSize(5000)'
+ab eval "$(cat e2e/frame-sample.js)" > "$out/start.json"
+ab screenshot "$out/start.png"
+visit(){
+  name=$1
+  id=$2
+  q=$3
+  x=$4
+  y=$5
+  lon=$(awk -v x="$x" 'BEGIN{printf "%.5f",77.64+x/108540}')
+  ab press m
+  ab wait 'input[aria-label="Search HSR Layout"]'
+  ab fill 'input[aria-label="Search HSR Layout"]' "$q"
+  ab wait "[data-place-id=\"$id\"]"
+  ab click "[data-place-id=\"$id\"]"
+  ab wait --fn "!!document.querySelector('[aria-label=\"Place details\"]') && document.body.innerText.includes('${lon}° E') && !!document.querySelector('[data-altitude=\"270\"]')"
+  if [ "$name" != hsr ]; then
+    key=$(awk -v x="$x" -v y="$y" 'function f(x){return int(x)-(x<int(x))} BEGIN{print f(x/2048) "_" f(y/2048)}')
+    ab wait --fn "performance.getEntriesByType('resource').some(r=>r.name.endsWith('/regions/$key-urban.glb') && r.responseStatus===200)"
+  fi
+  ab eval "$(cat e2e/frame-sample.js)" > "$out/$name.json"
+  ab screenshot "$out/$name.png"
+  ab find role button click --exact --name 'Dismiss place'
+}
+visit btm 4dae8b87-9248-4103-afcc-d3941abe9003 'BTM Layout Metro Station' -3445.93 186.32
+visit koramangala 5a13dd5d-8910-42a8-95e5-d2e79f57b346 'Nexus Mall Koramangala' -3113.78 2168.85
+visit indiranagar 5f961554-819f-4008-a799-0a1763fa45b8 'Indiranagar metro station' 1085.28 6088.67
+visit mgroad a3069584-248f-4992-86f6-07d5a1ccedc1 'MG Road Metro Station' -3586.24 6679.83
+visit cubbon 612fde1b-3fd5-43d5-a262-db67fafc7092 'Cubbon Park' -4854.25 6864.35
+visit malleshwaram 326d93fd-4e9e-45da-b9d2-58f14fcfbbb3 'Malleshwaram' -8040.8 9600.7
+visit hebbal 8547adc0-e4c5-4923-8e0a-da5bd7409973 'Hebbal Flyover' -5396.9 14140.26
+visit yelahanka 6d94c859-6a53-4ecd-89c9-6ce0898a3bcd 'Yelahanka Lake' -4522.5 22005.07
+visit whitefield f427713e-4008-40f3-8817-58530ef7146f 'Whitefield Railway Station' 13178.01 9036.34
+visit electronics 24d8debb-c25a-4bc5-bdd4-209c4b24c00a 'Electronic City Park' 4325.52 -7257.77
+visit hsr cityinfo-8d4ig27 'Urban Vault 468' 1046.22 -402.62
+ab errors > "$out/errors.txt"
+ab console > "$out/console.txt"
+test ! -s "$out/errors.txt"
+ab eval 'if(performance.getEntriesByType("resource").some(r=>r.responseStatus>=400))throw Error("Resource failure")'

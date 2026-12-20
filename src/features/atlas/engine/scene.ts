@@ -12,10 +12,11 @@ import { climate } from "../climate";
 import { loadDistrict } from "../data";
 import { patch, useAtlas } from "../store";
 import { environment, type Library } from "./environment";
+import { loadWalkCell } from "./navigation/regional-walk";
 import { createNavigation } from "./navigation";
 import { vehicleCamera } from "./navigation/ride";
 import { governor } from "./quality";
-import { ground } from "./terrain";
+import { attachTerrain, ground } from "./terrain";
 
 export function start(element: HTMLElement, C: Library) {
   const controller = new AbortController();
@@ -62,45 +63,65 @@ export function start(element: HTMLElement, C: Library) {
     fail();
   });
   async function mount() {
-    const [data, deck] = await Promise.all([
+    const [data, deck, heights] = await Promise.all([
       loadDistrict(signal),
       viaduct(signal),
+      fetch("/atlas/regional-height.bin", { signal }).then((r) => {
+        if (!r.ok) throw Error("Missing elevation");
+        return r.arrayBuffer();
+      }),
     ]);
     if (signal.aborted) return;
+    attachTerrain(data.ground, heights);
     patch({ data, status: "Preparing city tiles" });
     const env = environment(C, widget, frame, data);
     release = () => env.shader.destroy();
-    const tiles = await C.Cesium3DTileset.fromUrl("/atlas/tiles/tileset.json", {
+    const options = {
       modelMatrix: frame,
       shadows: C.ShadowMode.ENABLED,
       dynamicScreenSpaceError: true,
       dynamicScreenSpaceErrorDensity: 0.0016,
       dynamicScreenSpaceErrorFactor: 16,
       maximumScreenSpaceError: 12,
-      cacheBytes: 128 * 1048576,
-      maximumCacheOverflowBytes: 32 * 1048576,
-    });
+      cacheBytes: 64 * 1048576,
+      maximumCacheOverflowBytes: 16 * 1048576,
+    };
+    const tiles = await C.Cesium3DTileset.fromUrl(
+      "/atlas/tiles/tileset.json",
+      options,
+    );
     if (signal.aborted) {
       tiles.destroy();
       return;
     }
-    tiles.customShader = env.shader;
-    const skylight = new C.Cartesian2();
     scene.primitives.add(tiles);
+    const region = await C.Cesium3DTileset.fromUrl(
+      "/atlas/regions/tileset.json",
+      options,
+    );
+    if (signal.aborted) {
+      region.destroy();
+      return;
+    }
+    tiles.customShader = region.customShader = env.shader;
+    const skylight = new C.Cartesian2();
+    scene.primitives.add(region);
     let tileError = false;
-    tiles.tileFailed.addEventListener(() => {
-      if (!initialized && !tileError) {
-        tileError = true;
-        clearTimeout(watchdog);
-        watchdog = window.setTimeout(fail, 5000);
-      }
-      if (initialized)
-        patch({
-          selection: "Some city tiles could not load. Reload to retry.",
-        });
-    });
+    for (const layer of [tiles, region])
+      layer.tileFailed.addEventListener(() => {
+        if (!initialized && !tileError) {
+          tileError = true;
+          clearTimeout(watchdog);
+          watchdog = window.setTimeout(fail, 5000);
+        }
+        if (initialized)
+          patch({
+            selection: "Some city tiles could not load. Reload to retry.",
+          });
+      });
     const stats = createTelemetry();
     let visible = false;
+    region.tileVisible.addEventListener(stats.visible);
     tiles.tileVisible.addEventListener(
       (tile: import("cesium").Cesium3DTile) => {
         stats.visible(tile);
@@ -144,6 +165,7 @@ export function start(element: HTMLElement, C: Library) {
               : current.thirdPerson,
         });
       },
+      loadWalkCell,
     );
     const follow = pilot(C, scene, frame, signal, nav, true);
     const chase = pilot(C, scene, frame, signal, nav);
@@ -262,6 +284,7 @@ export function start(element: HTMLElement, C: Library) {
           (0.025 + 0.975 * daylight) * (state.weather === "Rain" ? 0.58 : 1),
           skylight,
         );
+      region.imageBasedLighting.imageBasedLightingFactor = skylight;
       const height = z - ground(data.ground, x, y);
       life.render(
         traffic,
@@ -338,14 +361,23 @@ export function start(element: HTMLElement, C: Library) {
             3700000 / Math.max(1, canvas.clientWidth * canvas.clientHeight),
           ),
         );
-        tiles.maximumScreenSpaceError = quality.error;
-        tiles.cacheBytes = quality.bytes;
+        tiles.maximumScreenSpaceError = region.maximumScreenSpaceError =
+          quality.error;
+        const share = Math.max(
+          0.15,
+          Math.min(0.85, (3000 - Math.max(Math.abs(x), Math.abs(y))) / 2000),
+        );
+        tiles.cacheBytes = Math.round(quality.bytes * share);
+        region.cacheBytes = quality.bytes - tiles.cacheBytes;
         patch({
           fps,
           telemetry,
 
           scale: widget.resolutionScale,
-          memory: Math.round(tiles.totalMemoryUsageInBytes / 1048576),
+          memory: Math.round(
+            (region.totalMemoryUsageInBytes + tiles.totalMemoryUsageInBytes) /
+              1048576,
+          ),
         });
         start = timestamp;
         count = 0;

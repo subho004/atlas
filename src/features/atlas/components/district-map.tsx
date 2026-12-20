@@ -1,3 +1,4 @@
+import { cityBounds, clampEast, clampNorth, inDistrict } from "../coverage";
 import { Destination } from "./destination";
 import { RideLine } from "./ride-line";
 import { missions } from "../missions/catalogue";
@@ -13,11 +14,23 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
   const { x, y, heading, data, nav, selectedPlace, ride } = useAtlas();
   const choose = useContext(Destination);
   const [district, setDistrict] = useState(false);
+  const away = !inDistrict(x, y);
+  const [overview, setOverview] = useState(away);
+  const regional = !choose && (large ? overview : away);
+  const { west, east, south, north } = cityBounds;
   const nearby = choose && !district;
-  const span = nearby ? 600 : large ? 4096 : 1300;
-  const scale = nearby ? 0.22 : large ? 1.6 : 1;
-  const cx = large && !nearby ? 0 : x,
-    cy = large && !nearby ? 0 : y;
+  const span = regional
+    ? large
+      ? east - west
+      : 3200
+    : nearby
+      ? 600
+      : large
+        ? 4096
+        : 1300;
+  const scale = regional ? (large ? 13 : 2) : nearby ? 0.22 : large ? 1.6 : 1;
+  const cx = large && !nearby ? (regional ? (west + east) / 2 : 0) : x,
+    cy = large && !nearby ? (regional ? (north + south) / 2 : 0) : y;
   const stops =
     nearby && !onExplore
       ? ride?.options?.filter(
@@ -29,7 +42,7 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
       missions.find((m) => m.id === state.active)?.steps[state.step]?.target,
   );
   const layers = useMemo(() => {
-    if (!data) return;
+    if (!data || regional) return;
     const path = (line: number[][]) =>
       "M" +
       line.map(([a, b]) => Math.round(a) + " " + Math.round(-b)).join("L");
@@ -54,9 +67,21 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
         />
       </>
     );
-  }, [data]);
+  }, [data, regional]);
+
   return (
     <>
+      {large && !choose && (
+        <div className="flex items-center justify-between text-xs text-mist">
+          <span>{regional ? "Bengaluru · 39 km" : "HSR Layout · 4.1 km"}</span>
+          <button
+            className="tool px-2 text-sun"
+            onClick={() => setOverview(!overview)}
+          >
+            {regional ? "Show HSR Layout" : "Show Bengaluru"}
+          </button>
+        </div>
+      )}
       {choose && (
         <div className="flex items-center justify-between text-xs">
           <span className="text-mist">
@@ -91,14 +116,16 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
             return;
           }
           const b = e.currentTarget.getBoundingClientRect();
-          const east =
+          const rawEast =
             e.detail && b.width
               ? cx + span * ((e.clientX - b.left) / b.width - 0.5)
               : cx;
-          const north =
+          const rawNorth =
             e.detail && b.height
               ? cy + span * (0.5 - (e.clientY - b.top) / b.height)
               : cy;
+          const east = clampEast(rawEast),
+            north = clampNorth(rawNorth);
           if (onExplore) return onExplore(east, north);
           if (choose) {
             const stop =
@@ -122,6 +149,26 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
           className="size-full"
           viewBox={`${cx - span / 2} ${-cy - span / 2} ${span} ${span}`}
         >
+          {regional && (
+            <>
+              <image
+                href="/atlas/regional-map.png"
+                x={west}
+                y={-north}
+                width={east - west}
+                height={north - south}
+                preserveAspectRatio="none"
+              />
+              <rect
+                x={-2048}
+                y={-2048}
+                width={4096}
+                height={4096}
+                className="fill-none stroke-sun"
+                strokeWidth={large ? 100 : 10}
+              />
+            </>
+          )}
           {layers}
           <RideLine scale={nearby ? 0.155 : 1} />
           {stops?.map((p) => (

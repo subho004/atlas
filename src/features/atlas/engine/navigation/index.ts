@@ -1,3 +1,4 @@
+import { walkWindow } from "./walk-window";
 import { streetHeading } from "./landing";
 import { destinationLoader } from "../region-request";
 import type { loadWalkCell } from "./regional-walk";
@@ -64,13 +65,13 @@ export function createNavigation(
   const destination = loadRegion ? destinationLoader() : undefined;
   const home = indexObstacles(data);
   let obstacles = home;
-  let area: District["inside"];
+  const windowCells = loadRegion
+    ? walkWindow(home, data.ground, loadRegion, () => collision?.destroy())
+    : undefined;
   let loading: AbortController | undefined;
   function returnHome() {
-    if (!area) return;
-    collision?.destroy();
+    windowCells?.clear();
     obstacles = home;
-    area = undefined;
   }
   const walker = createWalker(
     (x, y) => ground(data.ground, x, y),
@@ -95,7 +96,7 @@ export function createNavigation(
   const ride = createRide(
     obstacles,
     () => {
-      if (area || !walk || flight || destroyed) return;
+      if (obstacles !== home || !walk || flight || destroyed) return;
       const state = walker.state(ground(data.ground, pose.x, pose.y));
       if (!state.immersion && !state.airborne) return pose;
     },
@@ -210,14 +211,14 @@ export function createNavigation(
       }
       const physics = await createCollision({
         ...home,
-        nearby: (a, b) => obstacles.nearby(a, b),
+        nearby: (a, b) => windowCells?.nearby(a, b) ?? home.nearby(a, b),
       });
       if (destroyed || request !== id) {
         physics.destroy();
         return;
       }
       obstacles = nextIndex;
-      area = cell?.inside;
+      windowCells?.enter(point, nextIndex);
       collision = physics;
       const heading = cell
         ? streetHeading(
@@ -241,8 +242,8 @@ export function createNavigation(
   function goAbove() {
     const { east, north } = direction(pose.heading);
     transition({
-      x: (area ? clampEast : bound)(pose.x - east * 340),
-      y: (area ? clampNorth : bound)(pose.y - north * 340),
+      x: (obstacles !== home ? clampEast : bound)(pose.x - east * 340),
+      y: (obstacles !== home ? clampNorth : bound)(pose.y - north * 340),
       heading: pose.heading,
       pitch: -38,
       altitude: 270,
@@ -263,6 +264,7 @@ export function createNavigation(
         dy *= pace;
       }
     }
+    if (walk) windowCells?.stream(pose.x, pose.y);
     const p = collision?.sweep(pose.x, pose.y, dx, dy) ?? {
       x: pose.x + dx,
       y: pose.y + dy,
@@ -272,12 +274,16 @@ export function createNavigation(
       blocked = true;
       return;
     }
-    if (walk && area && !area(p.x, p.y)) {
-      blocked = true;
-      return;
+    if (walk && windowCells) {
+      const next = windowCells.destination(p.x, p.y);
+      if (!next) {
+        blocked = true;
+        return;
+      }
+      obstacles = next;
     }
-    const nextX = walk && !area ? bound(p.x) : clampEast(p.x);
-    const nextY = walk && !area ? bound(p.y) : clampNorth(p.y);
+    const nextX = walk && !windowCells ? bound(p.x) : clampEast(p.x);
+    const nextY = walk && !windowCells ? bound(p.y) : clampNorth(p.y);
     if (!inCoverage(nextX, nextY)) {
       blocked = true;
       return;
@@ -443,6 +449,7 @@ export function createNavigation(
   function destroy() {
     destination?.cancel();
     destroyed = true;
+    windowCells?.clear();
     loading?.abort();
     collision?.destroy();
     collision = undefined;

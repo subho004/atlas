@@ -52,6 +52,7 @@ export async function loadWalkCell(
     ground,
     water,
     trunks,
+    regionalWater: true,
     inside: bounds.inside,
     buildings: buildings.map(([height, ring]) => ({ height, ring })),
     roads: roads.map(([width, line]) => ({ width, line })),

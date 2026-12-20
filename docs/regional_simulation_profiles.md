@@ -39,3 +39,5 @@ Four fixture tests check directed travel, neighbour connectivity, clearance, mod
 The region loader retains HSR and at most one current regional simulation. It waits 150 ms in a cell, aborts stale fetches and compilation, clears old models during the switch and retries failures after 20 seconds. Each graph is gzip compressed and checked against a 1,360 m half-width centred on the owning cell. The HSR validator keeps its original limits. Re-entering a cell recreates its population. Individual actors do not persist across the city. Flight near an edge can reveal a gap outside the neighbouring buffer.
 
 In the 1280 × 800 BTM walk check, the morning sample contained 148 pedestrians and 67 vehicles, nine detailed actors and 269 allocated slots. The dashboard reported 0.4 ms per tick and 0.41 ms per pose. These are local samples, not guarantees.
+
+Walking across a grid boundary preserves player movement. The collision window includes neighbouring cells while the active street simulation switches graphs. Individual pedestrians and vehicles can still change at this point. The buffers reduce visible gaps without preserving actor identity.

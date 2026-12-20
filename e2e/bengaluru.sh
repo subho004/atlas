@@ -34,7 +34,21 @@ visit(){
   ab screenshot "$out/$name.png"
   ab find role button click --exact --name 'Dismiss place'
 }
-if [ "${OUTSKIRTS:-0}" = 1 ]; then
+if [ "${WALK_SEAM:-0}" = 1 ]; then
+  visit pulse 08c805a0-25c7-458f-adc3-b6457917c7d7 'Pulse Axis Healthcare' -10371 4087.04
+  ab find role button click --exact --name Walk
+  ab wait --fn 'document.body.innerText.includes("1.7 m")'
+  ab find role button click --exact --name 'Face north'
+  ab screenshot "$out/before.png"
+  ab keydown w
+  ab wait 12800
+  ab keyup w
+  ab wait --fn 'performance.getEntriesByType("resource").some(r=>r.name.endsWith("/obstacles/-6_2.bin") && r.responseStatus===200)'
+  ab wait --fn 'document.body.innerText.includes("1.7 m") && Number(document.body.innerText.match(/([0-9.]+)° N/)?.[1])>12.95202 && performance.getEntriesByType("resource").some(r=>r.name.endsWith("/region-life/-6_2.bin") && r.responseStatus===200)'
+  ab screenshot "$out/after.png"
+  ab find role button click --exact --name Fly
+  ab wait --fn 'document.querySelector("[data-altitude]")?.dataset.altitude==="270"'
+elif [ "${OUTSKIRTS:-0}" = 1 ]; then
 visit sarjapur geonames-1257161 'Sarjapur' 15908.71 -6101.8
 visit nelamangala geonames-1261539 'Nelamangala' -26739.91 20444.06
 visit nandigunda geonames-1261958 'Nandigunda' 678.37 46973.32

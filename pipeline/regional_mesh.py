@@ -15,6 +15,7 @@ from mesh_city import WALLS, ROOFS
 from mesh_glb import Tile
 from regional_source import CELLS, GRID, STEP
 from regional_green import planting
+from park_canopy import PILOT, add_canopy, drape, terrain_faces
 from rooftops import rooftop
 from regional_terrain import sample, SHAPE, SOUTH, WEST
 
@@ -63,7 +64,7 @@ def roofs(tile, ground, buildings):
                            ao=(.55,.55,1,1))
 
 
-def roads(tile, ground, paths):
+def roads(tile, ground, paths, grid=None):
     for width, line, kind in paths:
         for (x,y),(u,v) in zip(line,line[1:]):
             length=hypot(u-x,v-y)
@@ -71,6 +72,11 @@ def roads(tile, ground, paths):
                 continue
             dx,dy=(u-x)/length,(v-y)/length
             a,b=-dy*width/2,dx*width/2
+            if grid is not None and width<4:
+                ends = [(x-.2*dx,y-.2*dy),(u+.2*dx,v+.2*dy)]
+                poly = geo.LineString(ends).buffer(width/2, cap_style="flat")
+                drape(tile,ground,grid,poly,(193,180,159),.10)
+                continue
             n=ceil(length/8)
             vertices,indices=[],[]
             for i in range(n+1):
@@ -122,13 +128,20 @@ def render(args):
                 'scrub':(138,140,89),'wetland':(103,134,107)}
         for kind,ring in layers['fields']:
             surface(base,ground,[ring],colors[kind],.05)
-    surface(base,ground,layers['green'],(137,149,95),.09)
+    grid=terrain_faces(x,y) if (i,j) in PILOT else None
+    if grid is None:
+        surface(base,ground,layers['green'],(137,149,95),.09)
+    else:
+        for ring in layers['green']:
+            drape(base,ground,grid,geo.Polygon(ring),(137,149,95),.04)
     surface(base,ground,layers['water'],(66,108,113),.14)
     roads(base,ground,(row for row in layers['roads'] if row[0]>=9))
-    roads(detail,ground,(row for row in layers['roads'] if row[0]<9))
+    roads(detail,ground,(row for row in layers['roads'] if row[0]<9),grid)
     roofs(base,ground,(row for row in layers['buildings'] if row[0]>=21))
     roofs(detail,ground,(row for row in layers['buildings'] if row[0]<21))
     trees=planting(detail,ground,layers,x,y)
+    if (i,j) in PILOT:
+        add_canopy(detail,ground,layers,trees,x,y)
     obstacles={key:layers[key] for key in ('buildings','roads','water')}
     obstacles['trunks']=trees
     encoded=json.dumps(obstacles,separators=(',',':'),allow_nan=False).encode()
@@ -157,9 +170,17 @@ def build(source,workers):
     (ROOT/'obstacles').mkdir(exist_ok=True)
     digest=sha256((CELLS.parent/'heights.raw').read_bytes()+b''.join(Path(__file__).with_name(f).read_bytes()
                   for f in ('regional_mesh.py','regional_green.py','mesh_glb.py','mesh_city.py','arbor.py','regional_terrain.py','rooftops.py'))).digest()
-    args=[(i,j,source,digest) for i,j in sorted(GRID)]
+    from regional_cover import PATH, DIGEST
+    if not PATH.is_file() or sha256(PATH.read_bytes()).hexdigest()!=DIGEST:
+        raise ValueError("Build regional_cover.py first for the verified WorldCover subset")
+    parks=sha256(digest+Path(__file__).with_name('park_canopy.py').read_bytes()+DIGEST.encode()).digest()
+    args=[(i,j,source,parks if (i,j) in PILOT else digest) for i,j in sorted(GRID)]
     with ProcessPoolExecutor(workers) as pool:
         records=list(pool.map(render,args))
+    write_index(records)
+
+
+def write_index(records):
     nodes=[r['node'] for r in records]
     groups={}
     for record in records:

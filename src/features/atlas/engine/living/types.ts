@@ -37,6 +37,7 @@ export type Frame = Point & {
   footBlocked?: (x: number, y: number, radius: number) => boolean;
   ms: number;
   profile: Profile;
+  season?: import("../../climate").Season;
   rain: boolean;
   density: number;
   compact: boolean;

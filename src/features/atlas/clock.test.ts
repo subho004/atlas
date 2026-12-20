@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { ist } from "./climate";
-import { atRate, clockTime, lastInstant } from "./clock";
+import { atRate, browserTime, clockTime, lastInstant } from "./clock";
 
 const midnight = Date.parse("2026-12-31T23:59:00+05:30");
 it("uses wall time only when live, retaining the instant through pause and speed changes", () => {
@@ -19,4 +19,11 @@ it("bounds the clock at the last supported local date even after a long frame", 
   const clock = atRate(null, 600, 0, lastInstant - 1);
   expect(clockTime(clock, 20000, 0)).toBe(lastInstant);
   expect(ist(lastInstant)).toBe("2100-12-31T23:59");
+});
+
+it("maps browser civil time to the same Bengaluru hour across day boundaries", () => {
+  const utc = Date.parse("2026-12-31T23:40Z");
+  expect(ist(browserTime(utc, -60))).toBe("2027-01-01T00:40");
+  expect(ist(browserTime(utc, 480))).toBe("2026-12-31T15:40");
+  expect(browserTime(utc, -330)).toBe(utc);
 });

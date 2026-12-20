@@ -125,7 +125,13 @@ export const finishes = `
       ${interior}
       base=mix(base,inside,glass*visibility*(.49+.51*closeup));
       float tenancy=.5+.5*cos(unitId*.823+dot(address,vec2(2.213,1.627)));
-      float lit=step(.47,tenancy)*transmission*visibility;
+      // Stable household schedules. Night spans midnight without a discontinuity.
+      float bedtime=21.+3.65*room;
+      float wake=4.5+2.8*fract(tenancy*17.);
+      float nightHour=mod(u_hour+12.,24.)+12.;
+      float asleep=smoothstep(bedtime,bedtime+.3,nightHour)
+                   *(1.-smoothstep(24.+wake,24.25+wake,nightHour));
+      float lit=step(.47,tenancy)*transmission*visibility*mix(1.,step(.987,tenancy),asleep);
       vec3 lampTint=mix(vec3(.92,.48,.16),vec3(.55,.67,.78),step(.89,tenancy));
       roomLight=lampTint*roomShade*lit*(.48+.53*room)*(1.-(.59-.26*fold)*drape-(.38-.19*slat)*blind);
       material.roughness=mix(material.roughness,.18,glass);

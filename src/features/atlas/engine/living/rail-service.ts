@@ -1,3 +1,4 @@
+import { isHoliday } from "./holidays";
 import { timetable } from "./rail-timetable";
 import type { Profile } from "./types";
 
@@ -10,29 +11,6 @@ export const stopInterval = 130;
 const firstStop = [630, 1230] as const;
 export type Direction = 0 | 1;
 
-function dates(year: number, days: number[]) {
-  return days.map(
-    (day) => Date.UTC(year, Math.floor(day / 100) - 1, day % 100) - istOffset,
-  );
-}
-
-const holidays = new Set([
-  ...dates(
-    2026,
-    [
-      115, 126, 319, 321, 331, 403, 414, 420, 501, 528, 626, 815, 826, 914,
-      1002, 1020, 1021, 1110, 1127, 1225,
-    ],
-  ),
-  ...dates(
-    2027,
-    [
-      115, 126, 306, 310, 326, 407, 414, 501, 517, 616, 904, 929, 1002, 1015,
-      1028, 1030, 1101, 1116,
-    ],
-  ),
-]);
-
 export function railTime(ms: number) {
   return new Date(ms + istOffset).toISOString().slice(11, 19);
 }
@@ -40,7 +18,7 @@ export function railTime(ms: number) {
 function schedule(origin: number, profile: Profile) {
   if (origin === firstDay) return timetable.Opening;
   const day = new Date(origin + istOffset).getUTCDay();
-  if (profile === "Holiday" || (profile === "Calendar" && holidays.has(origin)))
+  if (profile === "Holiday" || (profile === "Calendar" && isHoliday(origin)))
     return timetable.Saturday;
   if (profile !== "Weekday") {
     if (day === 0) return timetable.Sunday;

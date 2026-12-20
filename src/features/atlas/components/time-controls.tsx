@@ -1,5 +1,5 @@
 import { solarBearing } from "../engine/solar";
-import { atRate, rates } from "../clock";
+import { atRate, browserTime, rates } from "../clock";
 import { changeTime, climate, ist } from "../climate";
 import { patch, useConditions } from "../store";
 
@@ -8,13 +8,12 @@ export function TimeControls() {
   const [date, time] = ist(s.now).split("T");
   function seek(ms: number | null, reset: boolean) {
     if (ms === null && !s.clock) return;
-    const now = ms ?? Date.now();
-    patch((state) => ({
+    const now = ms ?? browserTime();
+    patch({
       now,
       clock: ms === null ? null : { instant: ms, started: 0, rate: 0 },
-      replay: state.ride?.riding ? state.replay : state.replay + 1,
       ...(reset ? climate(now) : {}),
-    }));
+    });
   }
   function set(value: string, reset = false) {
     const ms = changeTime(value);
@@ -88,7 +87,7 @@ export function TimeControls() {
                 s.clock,
                 rate,
                 performance.now(),
-                Date.now(),
+                browserTime(),
               );
               patch({ clock, now: clock.instant });
             }}

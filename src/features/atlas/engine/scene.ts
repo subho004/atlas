@@ -1,5 +1,5 @@
 import { discover } from "../missions/world";
-import { clockTime, lastInstant } from "../clock";
+import { browserTime, clockTime, lastInstant } from "../clock";
 import { cityLife } from "./living";
 import { viaduct } from "./navigation/viaduct";
 import { createTelemetry } from "./telemetry";
@@ -22,7 +22,7 @@ import { attachTerrain, ground } from "./terrain";
 export function start(element: HTMLElement, C: Library) {
   const controller = new AbortController();
   const { signal } = controller;
-  const now = Date.now();
+  const now = browserTime();
   patch({ ...climate(now), now, preferences: readPreferences() });
   C.CreditDisplay.cesiumCredit = new C.Credit("");
   const widget = new C.CesiumWidget(element, {
@@ -210,7 +210,11 @@ export function start(element: HTMLElement, C: Library) {
       }
       last = timestamp;
       const state = useAtlas.getState();
-      const ms = clockTime(state.clock, timestamp, Date.now());
+      const ms = clockTime(
+        state.clock,
+        timestamp,
+        state.clock ? 0 : browserTime(),
+      );
       nav.configure(state.preferences);
       nav.chase(state.thirdPerson);
       nav.weather(state.water, state.wind);
@@ -232,6 +236,7 @@ export function start(element: HTMLElement, C: Library) {
         footBlocked: nav.footBlocked,
         ms,
         profile: state.preferences.profile,
+        season: state.season,
         rain: state.weather === "Rain",
         density: state.preferences.density,
         compact: narrow.matches,

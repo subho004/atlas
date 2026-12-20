@@ -122,3 +122,14 @@ it("explains why there are no departures before passenger service began", () => 
   expect(screen.getByText(/Passenger service began/)).toBeVisible();
   expect(screen.queryByRole("table", { name: /Yellow Line/i })).toBeNull();
 });
+
+it("seeks across day periods without requesting a population replay", async () => {
+  const user = userEvent.setup();
+  useAtlas.setState({ now: Date.parse("2026-12-18T08:35+05:30") });
+  const replay = useAtlas.getState().replay;
+  render(<ConditionsPanel />);
+  await user.tripleClick(screen.getByLabelText("Time"));
+  await user.paste("02:15");
+  expect(screen.getByLabelText("Time")).toHaveValue("02:15");
+  expect(useAtlas.getState().replay).toBe(replay);
+});

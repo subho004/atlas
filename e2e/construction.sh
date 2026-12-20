@@ -66,6 +66,9 @@ capture Completed handover
 ab set viewport 390 844
 ab wait 900
 ab screenshot "$out/phone.png"
+ab set viewport 1280 800
+clock 2026-12-18
+capture Foundation return
 ab errors >"$out/errors"
 ab console >"$out/console"
 test ! -s "$out/errors"

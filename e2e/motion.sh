@@ -26,7 +26,7 @@ ab fill 'input[type=time]' 13:45
 button Close
 button Walk
 ab wait --fn 'document.body.innerText.includes("1.7 m")'
-button 'HSR Layout'
+button 'Bengaluru'
 button 'Swabhiman Park'
 ab wait --fn 'document.body.innerText.includes("12.91111") && !document.querySelector("[role=status]")'
 ab wait --fn 'performance.getEntriesByType("resource").some(r=>r.name.endsWith("/atlas/canine.glb") && r.responseStatus===200)'
@@ -40,7 +40,7 @@ for size in small large; do
   ab mouse move 932 477
   ab mouse up
  else
-  button 'HSR Layout'
+  button 'Bengaluru'
   button 'Swabhiman Park'
   ab wait --fn 'document.body.innerText.includes("12.91111") && !document.querySelector("[role=status]")'
   ab mouse move 750 390
@@ -60,7 +60,7 @@ done
 button Settings
 button 'Restore defaults'
 button Close
-button 'HSR Layout'
+button 'Bengaluru'
 button 'Service Road · crossing'
 ab wait --fn 'document.body.innerText.includes("12.90587") && !document.querySelector("[role=status]")'
 button 'Third-person walking'

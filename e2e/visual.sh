@@ -6,7 +6,7 @@ mkdir -p "$out"
 trap 'agent-browser console > "$out/console.txt"; agent-browser errors > "$out/errors.txt"; agent-browser close >/dev/null' EXIT
 ab(){ agent-browser "$@"; }
 button(){ ab find role button click --exact --name "$1"; }
-place(){ button 'HSR Layout'; button "$1"; }
+place(){ button 'Bengaluru'; button "$1"; }
 climate(){
  button Environment
  ab fill 'input[type=time]' "$1"

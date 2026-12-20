@@ -24,7 +24,7 @@ button Close
 button Walk
 ab wait --fn 'document.body.innerText.includes("1.7 m")'
 shoot(){
- button 'HSR Layout'
+ button 'Bengaluru'
  button "$1"
  ab wait 1700
  button Environment
@@ -64,7 +64,7 @@ shoot '27th Main · shopfronts' 08:35 fruit
 shoot 'Outer Ring Road · buses' 08:35 bus
 shoot 'Service Road · crossing' 12:30 cross
 if [ "${ATLAS_RECORD:-0}" = 1 ]; then
- button 'HSR Layout'
+ button 'Bengaluru'
  button '17th Cross Road'
  ab wait 1800
  button Environment

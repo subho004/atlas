@@ -68,7 +68,7 @@ ab wait 600
 ab eval 'if(audioSample().count!==1)throw Error("Overlapping stations")'
 btn Walk
 ab wait --fn 'document.body.innerText.includes("1.7 m")'
-btn 'HSR Layout'
+btn 'Bengaluru'
 btn 'Outer Ring Road · buses'
 ab wait 1800
 btn Environment

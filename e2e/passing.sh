@@ -22,7 +22,7 @@ ab select 'dialog label.flex select:not([aria-label])' High
 button Close
 button Walk
 ab wait --fn 'document.body.innerText.includes("1.7 m")'
-button 'HSR Layout'
+button 'Bengaluru'
 button 'Swabhiman Park'
 ab wait 1700
 button 'Third-person walking'

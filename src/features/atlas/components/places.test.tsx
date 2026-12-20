@@ -364,3 +364,51 @@ it("keeps regional choices unavailable to local cars and ignores an auto route t
   expect(screen.getByRole("alert")).toHaveTextContent("Ride ended");
   expect(useAtlas.getState().panel).toBe("Places");
 });
+
+it("opens regions independently and preserves the detailed HSR destination", async () => {
+  const { user, go, input } = open();
+  expect(screen.queryByRole("button", { name: "HSR Layout" })).toBeNull();
+  input.focus();
+  await user.keyboard("{ArrowDown}{Enter}");
+  expect(button("South Bengaluru")).toHaveAttribute("aria-expanded", "true");
+  await user.click(button("East Bengaluru"));
+  expect(button("Whitefield")).toBeVisible();
+  await user.click(button("East Bengaluru"));
+  await user.click(button("HSR Layout"));
+  expect(go).toHaveBeenCalledWith(-275.44, -139.24, 0, 0, true);
+});
+
+it("uses a regional overview instead of the neighbourhood camera", async () => {
+  const { user, go } = open();
+  const scenic = vi.spyOn(useAtlas.getState().nav!, "scenic");
+  await user.click(button("View North Bengaluru"));
+  expect(go).not.toHaveBeenCalled();
+  expect(scenic).toHaveBeenCalledWith(
+    expect.objectContaining({ altitude: 1300, pitch: -85 }),
+  );
+  expect(button("North Bengaluru")).toHaveAttribute("aria-current", "location");
+});
+
+it("finds neighbourhoods and loads local places only on request", async () => {
+  lookup.mockResolvedValue(page);
+  const { user, input } = open();
+  await user.type(input, "white field");
+  expect(button("Whitefield")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "South Bengaluru" })).toBeNull();
+  await user.click(button("Places near Whitefield"));
+  await settle();
+  expect(lookup).toHaveBeenCalledWith(
+    expect.objectContaining({ scope: "nearby", x: 13178.01, y: 9036.34 }),
+    expect.anything(),
+  );
+});
+
+it("keeps Enter on the top search result when a region also matches", async () => {
+  lookup.mockResolvedValue(page);
+  const { user, input, go } = open();
+  await user.type(input, "East Bengaluru");
+  await settle();
+  expect(button("East Bengaluru")).toBeVisible();
+  await user.keyboard("{Enter}");
+  expect(go).toHaveBeenCalledWith(vault.x, vault.y, 0, 0, true);
+});

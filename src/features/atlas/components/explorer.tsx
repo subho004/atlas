@@ -1,7 +1,5 @@
 "use client";
 
-import { inDistrict } from "../coverage";
-
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -35,8 +33,7 @@ export function Explorer() {
   const [ready, setReady] = useState(false);
   useShortcuts();
   const {
-    x,
-    y,
+    selectedPlace,
     walk,
     thirdPerson,
     switching,
@@ -121,7 +118,11 @@ export function Explorer() {
                 title="Map & places (M)"
                 onClick={() => patch({ panel: "Places" })}
               >
-                {inDistrict(x, y) ? "HSR Layout" : "Bengaluru"}
+                <span className="max-w-28 truncate sm:max-w-32 lg:max-w-52">
+                  {selectedPlace?.id.startsWith("area:")
+                    ? selectedPlace.name
+                    : "Bengaluru"}
+                </span>
                 <ChevronDown size={14} className="text-mist" />
               </button>
             </div>

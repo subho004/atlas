@@ -31,7 +31,7 @@ run(){
  button Close
  button Walk
  ab wait --fn 'document.body.innerText.includes("1.7 m")'
- button 'HSR Layout'
+ button 'Bengaluru'
  case "$place" in
    'Go Pizza'|'Urban Vault'|'Aston Service Apartments'|'CK Pearl Complex'|'Nandini Milk Shop')
      ab fill '[aria-label="Search Bengaluru places"]' "$place"

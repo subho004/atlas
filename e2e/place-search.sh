@@ -13,7 +13,7 @@ ab open "${ATLAS_URL:-http://localhost:3130/}"
 ab set viewport 1280 800
 ab reload
 ready
-button 'HSR Layout'
+button 'Bengaluru'
 for query in 'Urban Vault 468' 'UrbanVault-468' 'urbanvault468'; do
   search "$query"
   ab wait '[data-place-id="cityinfo-8d4ig27"]'
@@ -23,7 +23,7 @@ ab press Enter
 ab wait --fn 'document.querySelector(`[aria-label="Place details"]`)?.innerText.includes("Urban Vault 468")'
 ab screenshot "$out/468.png"
 button 'Dismiss place'
-button 'HSR Layout'
+button 'Bengaluru'
 for query in 'Urban Vault 99999' 'UrbanVault-99999' 'urbanvault99999'; do
   search "$query"
   ab wait 'button[data-hit="alternative"]'
@@ -42,7 +42,7 @@ ab mouse down
 ab mouse up
 ab wait --fn 'document.body.innerText.includes("1515, 19th Main Rd")'
 ab screenshot "$out/picked.png"
-button 'HSR Layout'
+button 'Bengaluru'
 ab select 'dialog select' view
 search 'urban vault'
 ab wait '[data-place-id="4503b63c-2754-4f22-a966-e1bc4667061b"]'
@@ -50,7 +50,7 @@ ab screenshot "$out/view.png"
 button Close
 button Walk
 ab wait --fn 'document.body.innerText.includes("1.7 m")'
-button 'HSR Layout'
+button 'Bengaluru'
 search 'Nandni Milk Shop'
 ab wait '[data-place-id="5713f944-3072-4c47-8def-280c9a4db1d5"]'
 ab click '[data-place-id="5713f944-3072-4c47-8def-280c9a4db1d5"]'
@@ -60,7 +60,7 @@ ab screenshot "$out/walk.png"
 ab set viewport 390 844
 ab reload
 ready
-button 'HSR Layout'
+button 'Bengaluru'
 search 'HSR layout bda comp'
 ab wait '[data-place-id="geometry-bb7a8cbd11f5bf2aaa196ec0"]'
 ab screenshot "$out/partial.png"

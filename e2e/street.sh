@@ -7,7 +7,7 @@ mkdir "$out"
 export AGENT_BROWSER_SESSION="street-mechanics-$$"
 ab(){ agent-browser "$@"; }
 button(){ ab find role button click --exact --name "$1"; }
-place(){ button 'HSR Layout'; button "$1"; }
+place(){ button 'Bengaluru'; button "$1"; }
 clock(){ ab fill 'input[type=time]' "$1"; }
 snap(){ ab screenshot "$out/$1.png"; }
 trap 'ab close >/dev/null' EXIT

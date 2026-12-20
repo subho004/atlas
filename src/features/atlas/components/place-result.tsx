@@ -11,8 +11,14 @@ type PlaceResultProps = {
   place: SearchPlace;
   nameOnly: boolean;
   query?: string;
+  area?: "region" | "neighbourhood";
 };
-export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
+export function PlaceResult({
+  place,
+  nameOnly,
+  query,
+  area,
+}: PlaceResultProps) {
   const description = useId();
   const choose = useContext(Destination);
   const auto = useAtlas((s) => s.ride?.vehicle === "auto");
@@ -44,13 +50,21 @@ export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
       if (controller.signal.aborted || nav !== useAtlas.getState().nav) return;
       setMessage("");
     }
-    if (place.inScene && !district && walk) {
+    if (place.inScene && (!district || area === "region") && walk) {
       await switchMode(false);
       const current = useAtlas.getState();
       if (current.nav !== nav || current.walk) return;
     }
     let selection = "";
-    if (place.inScene) {
+    if (area === "region") {
+      nav?.scenic({
+        x: place.x,
+        y: place.y,
+        heading: 0,
+        pitch: -85,
+        altitude: 1300,
+      });
+    } else if (place.inScene) {
       try {
         const end = nav?.go(place.x, place.y, 0, 0, true);
         if (end && query?.trim() && !nameOnly) expectArrival(place, end, query);
@@ -66,6 +80,34 @@ export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
         : place,
       lastPlace: place.name,
     });
+  }
+  const active = useAtlas((s) => s.selectedPlace?.id === place.id);
+  if (area) {
+    const overview = area === "region";
+    return (
+      <button
+        data-area={place.id}
+        aria-current={active ? "location" : undefined}
+        aria-label={overview ? "View " + place.name : place.name}
+        title={place.address}
+        className={`tool scroll-mt-16 px-2 text-left aria-current:text-sun ${overview ? "shrink-0" : "min-w-0 grow justify-start"}`}
+        onClick={visit}
+      >
+        {overview ? (
+          <Map size={15} aria-hidden className="text-sun" />
+        ) : (
+          <MapPin size={14} aria-hidden className="shrink-0 text-mist" />
+        )}
+        <span className="min-w-0">
+          {overview ? <span className="text-sun">View</span> : place.name}
+          {message && (
+            <span role="status" className="block text-sun">
+              {message}
+            </span>
+          )}
+        </span>
+      </button>
+    );
   }
   const Icon = place.inScene ? MapPin : Map;
   const distance =

@@ -123,7 +123,7 @@ Follow the [Workers Free dashboard guide](docs/cloudflare.md) to publish the int
 <summary>Settings, sunlight and performance</summary>
 
 - **Settings** (P) saves walking speed, flight speed, sprint multiplier, look sensitivity, vertical inversion, walking field of view, crosshair, minimap and FPS preferences locally. Press ? for the control list, V to switch modes, M for the map, T for weather, R to centre or H to hide and restore the interface.
-- **Environment** starts at the browser's current instant displayed in Bengaluru time. Date and time edits freeze the clock. Season presets change wind and weather independently of the astronomical date. Try June 21 at 12:22 IST, then December 21. The sun changes sides at noon. The quality control reports FPS, frame time, visible tiles and triangles, estimated texture bytes, cache memory and resolution scale.
+- **Environment** uses the browser's local date and wall time as the [simulated Bengaluru clock](docs/day_cycle.md). Date and time edits freeze the clock. Season presets change wind and weather independently of the astronomical date. Try June 21 at 12:22 IST, then December 21. The sun changes sides at noon. The quality control reports FPS, frame time, visible tiles and triangles, estimated texture bytes, cache memory and resolution scale.
 
 </details>
 

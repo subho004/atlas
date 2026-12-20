@@ -1,3 +1,4 @@
+import { roofFinish } from "./roof-finish";
 import { interior, interiorFunctions } from "./interior";
 import { storefront, storefrontFunctions } from "./storefront";
 
@@ -7,6 +8,7 @@ export const frontageFunctions = interiorFunctions + storefrontFunctions;
 // Recover UV scale from local height so the ground-floor finishes stay aligned
 // across different storey heights, headings and camera positions.
 export const finishes = `
+  ${roofFinish}
   if (hasAtlas && sheet.y<6. && d<180.) {
     float visibility=1.-smoothstep(95.,180.,d);
     vec2 bay=fract(sheet*8.);

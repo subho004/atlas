@@ -1,10 +1,17 @@
 # Atlas radio licensing matrix
 
-Reviewed 19 December 2026 for distribution of a potentially commercial, browser-based 3D application. **Four tracks and one procedural soundscape are approved for this build. No live station is approved.** The station names in Atlas identify local presets.
+Reviewed 20 December 2026 for distribution of a potentially commercial, browser-based 3D application. **39 tracks and one procedural soundscape are approved for this build. No live station is approved.** The station names in Atlas identify local presets.
 
 The [catalogue](../src/features/atlas/radio/catalogue.json) records each decision. `verification` covers the documented basis for including that item. `technical` covers playback checks only. Availability, a successful CORS request and a directory entry carry no weight in the rights decision. This review cannot establish rights that a source does not control.
 
 ## Included audio
+
+[Per-track credits and changes](../public/radio/provenance.txt) accompany the machine-readable catalogue. The 36 third-party recordings retain their own terms. Atlas originals and interface art remain subject to the repository’s noncommercial licence for downstream users. A commercial permission flag on an original describes use by the project rights holders.
+
+- 22 Kevin MacLeod recordings under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) permit commercial use, adaptation and redistribution. Keep creator, title, source, licence and changes in distributed builds and with footage. Easy Lemon is unchanged on disk. The other 21 were level adjusted and converted.
+- 14 HoliznaCC0 recordings under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) allow reuse, including modification and redistribution, without mandatory credit. Credits remain available for provenance. CC0 provides no warranty about other rights.
+
+### Original release inventory
 
 | ID and work                                                                                                        | Commercial and in-app basis                                                                                                                                                                                                                                                                                                                                  | Delivery, territory and credits                                                                                                                                                                                                                                                                                                                          |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

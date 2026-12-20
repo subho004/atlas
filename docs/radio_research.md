@@ -2,9 +2,17 @@
 
 Reviewed 19 December 2026 for a browser-based 3D application that may be used commercially, including in India.
 
-**Atlas serves four reviewed recordings and generates city ambience locally.** The browser decodes the tracks and a shared Web Audio graph mixes them. None of the live stations reviewed met all release criteria. Users can choose a file or supply a stream separately, subject to their own permissions.
+**Atlas serves 39 reviewed recordings and generates city ambience locally.** The browser decodes the tracks and a shared Web Audio graph mixes them. None of the live stations reviewed met all release criteria. Users can choose a file or supply a stream separately, subject to their own permissions.
 
 The [licensing matrix](radio_licensing_matrix.md) records source-specific decisions. The [catalogue](../src/features/atlas/radio/catalogue.json) identifies the actual recordings. [Implementation results](radio_implementation.md) cover what ran in a browser. A working connection provides evidence about transport only.
+
+## Playlist review, 20 December 2026
+
+The [track manifest](../src/features/atlas/radio/catalogue.json) records the individual publisher links. For Incompetech, match the exact ISRC and creator credit on each work page, for example [Dhaka](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400003). For Free Music Archive, check each HoliznaCC0 recording’s dedicated licence link, for example [Machines With Feelings](https://freemusicarchive.org/music/holiznacc0/waves-of-nostalgia-2/machines-with-feelings/). An artist name or search filter alone provides insufficient evidence.
+
+[Openverse](https://openverse.org/) was a discovery option. No OpenGameArt item was admitted because individual evidence could not be confirmed during review. [Pixabay’s standalone distribution restriction](https://pixabay.com/service/license-summary/) is a poor fit for a public directory of extractable MP3s. See the matrix for Archive and service-specific exclusions. The interface draws its own station art from stable IDs.
+
+The 35 additions were decoded and prepared with FFmpeg loudnorm targets of −16 LUFS, −1.5 dBTP and 11 LU range, then encoded as 44.1 kHz MP3 at 160 kb/s without embedded art. DreamScape and Rain _ Sleep _ Meditation use five-minute excerpts with a six-second fade. The manifest records both source and shipped hashes for these additions. The original four files remain unchanged.
 
 ## Discovery and rights
 
@@ -51,7 +59,7 @@ Package versions, licences and unpacked sizes came from `pnpm view` against npm 
 
 ### Memory and spatial processing
 
-The four MP3 files total 9,668,057 bytes on disk. A single 96-second stereo recording decoded to [32-bit float PCM](https://developer.mozilla.org/en-US/docs/Web/API/AudioBuffer) at 44.1 kHz requires about 32.3 MiB (`96 × 44,100 × 2 × 4`). Media elements avoid retaining a complete decoded catalogue in application-managed buffers. Browser decoder and network memory still vary. The two generated ambience buffers total about 1.43 MiB of sample data (`(11 × 12,000 × 2 + 7 × 16,000) × 4`).
+The 39 MP3 files total 153,693,649 bytes on disk. A single 96-second stereo recording decoded to [32-bit float PCM](https://developer.mozilla.org/en-US/docs/Web/API/AudioBuffer) at 44.1 kHz requires about 32.3 MiB (`96 × 44,100 × 2 × 4`). Media elements avoid retaining a complete decoded catalogue in application-managed buffers. Browser decoder and network memory still vary. The two generated ambience buffers total about 1.43 MiB of sample data (`(11 × 12,000 × 2 + 7 × 16,000) × 4`).
 
 One selected vehicle supplies relative distance and direction. A [stereo panner](https://developer.mozilla.org/en-US/docs/Web/API/StereoPannerNode), low-pass filter and gain simulate the departing radio. [Audio parameter ramps](https://developer.mozilla.org/en-US/docs/Web/API/AudioParam/setTargetAtTime) smooth changes between world updates. This approach avoids separate audio sources for every simulated car. It approximates direction and muffling without modelling building occlusion or reflections.
 

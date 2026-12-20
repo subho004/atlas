@@ -19,6 +19,10 @@ export const viewpoints = yards.map(({ name, x, y }) => ({
 export const perimeter = yards.map(({ x, y }) => ({
   ring: [
     [x - 20, y],
+    [x + 9, y],
+    [x + 9, y - 2.7],
+    [x + 15, y - 2.7],
+    [x + 15, y],
     [x + 20, y],
     [x + 20, y + 34],
     [x - 20, y + 34],
@@ -33,12 +37,13 @@ export function shift(site: Yard, ms: number) {
   const phase = Math.min(3, Math.max(0, Math.floor(days / 90)));
   const hour = local.getUTCHours();
   const working =
+    days >= 0 &&
     phase < 3 &&
     hour >= 8 &&
     hour < 18 &&
     hour !== 13 &&
     local.getUTCDay() !== 0;
-  return { phase, working };
+  return { phase, working, preview: days < 0 };
 }
 function ease(t: number, start: number, end: number) {
   const f = Math.max(0, Math.min(1, (t - start) / (end - start)));

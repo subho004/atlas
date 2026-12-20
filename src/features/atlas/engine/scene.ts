@@ -1,3 +1,5 @@
+import { worksites } from "./worksites";
+import { perimeter } from "../construction";
 import { discover } from "../missions/world";
 import { browserTime, clockTime, lastInstant } from "../clock";
 import { cityLife } from "./living";
@@ -146,7 +148,7 @@ export function start(element: HTMLElement, C: Library) {
     const roofs = roofLayer(C, scene, frame, data, tiles, region);
     const nav = createNavigation(
       canvas,
-      { ...data, deck },
+      { ...data, buildings: [...data.buildings, ...perimeter], deck },
       {
         x: -726,
         y: -399,
@@ -177,6 +179,7 @@ export function start(element: HTMLElement, C: Library) {
     picking(C, scene, frame, data, signal);
     highlight(C, scene, frame, data, signal);
     const bounds = viewport(C, scene, frame);
+    const construction = worksites(C, scene, frame, signal);
     const leaves = foliage(C, scene, frame, data, nav.occupied);
     patch({ nav, ride: nav.ride.snapshot() });
     const sampleDiscovery = discover(signal, scene.pickPositionSupported);
@@ -332,6 +335,16 @@ export function start(element: HTMLElement, C: Library) {
         compactGrass ? "Eco" : state.quality,
         state.weather,
       );
+      const worksite = construction(
+        {
+          ...activity,
+          heading: view.heading,
+          pitch: view.pitch,
+          stable: !motion.transitioning && !motion.drive,
+        },
+        daylight,
+        timestamp,
+      );
       widget.resize();
       stats.begin(elapsed);
       widget.render();
@@ -353,6 +366,7 @@ export function start(element: HTMLElement, C: Library) {
         patch({
           x,
           y,
+          worksite,
           heading: view.heading,
           viewBounds: bounds(
             view.x,

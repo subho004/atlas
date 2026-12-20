@@ -32,6 +32,7 @@ type Atlas = Conditions & {
     | "Sources"
     | "Missions"
     | null;
+  worksite?: string;
   lastPlace?: string;
   selectedPlace?: SearchPlace;
   viewBounds?: [number, number, number, number];

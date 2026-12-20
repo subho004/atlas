@@ -54,6 +54,28 @@ export function Panel({ title }: { title: string }) {
       {title === "Sources" && (
         <div className="grid gap-4 leading-relaxed">
           <p>HSR Layout · Bengaluru, India</p>
+          <details>
+            <summary className="cursor-pointer text-sun">
+              Construction demos and real projects
+            </summary>
+            <p>
+              East and North are fictional sites. Their 90-day construction
+              stages and work shifts are simulated. In Environment try 18
+              December 2026, Clear, 10:00 and 1×.
+            </p>
+            <p>
+              Separate public records from{" "}
+              <a
+                className="text-sun underline"
+                href="https://kride.in/awarded-tender/"
+              >
+                K-RIDE
+              </a>{" "}
+              cover station works on Bengaluru Suburban Rail packages C2B and
+              C4B in March and April 2025. These awards establish project scope
+              only. Atlas does not depict live progress on those contracts.
+            </p>
+          </details>
           <p>
             Rendered with{" "}
             <a className="text-sun underline" href="/cesium/LICENSE.md">

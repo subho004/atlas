@@ -5,8 +5,8 @@ it("advances the two pilot sites independently on civil dates", () => {
   const at = (date: string) =>
     yards.map((site) => shift(site, Date.parse(date + "+05:30")));
   expect(at("2026-12-18T10:00")).toEqual([
-    { phase: 1, working: true },
-    { phase: 0, working: true },
+    { phase: 1, working: true, preview: false },
+    { phase: 0, working: true, preview: false },
   ]);
   for (const when of [
     "2026-12-18T13:30",

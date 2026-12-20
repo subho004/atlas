@@ -1,5 +1,5 @@
 ---
-verified_commit: 5617d81
+verified_commit: fd6b9a6
 verified_date: 2026-12-20
 ---
 
@@ -35,6 +35,7 @@ Atlas is a Bengaluru 3D explorer with a detailed HSR core and streamed regional 
 | Species, steering, gait and model pool                | `src/features/atlas/engine/living/` → `animals.ts`, `animal-motion.ts`, `quadruped-gait.ts`, `quadrupeds.ts`, `animal-sprite.ts`                                                                   |
 | Seeded vehicles, parked cars and distant views        | `src/features/atlas/engine/living/vehicle-model.ts`, `pipeline/parked.py`, `pipeline/fleet-views.mjs`, `src/features/atlas/engine/living/vehicle-batch.ts`                                         |
 | Passenger bodies, glazing and seating                 | `pipeline/fleet.py`, `pipeline/fleet_parts.py`, `pipeline/car_panels.py`, `src/features/atlas/engine/living/cabin.ts`, `src/features/atlas/engine/living/fleet-shader.ts`                          |
+| Simulated construction stages and worker shifts       | `pipeline/construction-sites.json`, `pipeline/worksite.py`, `pipeline/crew.py`, `src/features/atlas/engine/worksites.ts`, `docs/construction.md`                                                   |
 | Vehicle mechanics and nearby lighting                 | `src/features/atlas/engine/living/` → `dynamics.ts`, `chassis.ts`, `steering.ts`, `wheel-rig.ts`, `wipers.ts`, `skyline.ts`, `street-light.ts`, `contact.ts`                                       |
 | Moving shopfronts and hours                           | `pipeline/frontages.py`, `pipeline/street_hardware.py`, `src/features/atlas/engine/` → `roller.ts`, `storefront.ts`, `shop-hours.ts`                                                               |
 | Living world anatomy and motion                       | `docs/living_world_anatomy.md`, `docs/character_animation_architecture.md`, `docs/entity_interaction_system.md`, `docs/vehicle_physics_architecture.md`, `docs/living_world_asset_catalogue.md`    |
@@ -100,6 +101,7 @@ Build and verification run locally through `package.json`. This repository has n
 | `e2e/living.sh`               | Record street population and performance at six locations and four times              | `sh e2e/living.sh /tmp/atlas-life`                                    |
 | `e2e/people.sh`               | Capture contact, expressions, traffic and JS heap on Walk replays                     | `ATLAS_RECORD=1 sh e2e/people.sh /tmp/atlas-people`                   |
 | `e2e/passing.sh`              | Replay opposing walkers at Swabhiman Park                                             | `ATLAS_RECORD=1 sh e2e/passing.sh /tmp/atlas-pass`                    |
+| `e2e/construction.sh`         | Check demo sites, shifts and the two-view survey                                      | `sh e2e/construction.sh /tmp/atlas-worksite`                          |
 | `e2e/vegetation.sh`           | Check park vegetation in different weather and lighting                               | `sh e2e/vegetation.sh /tmp/atlas-trees`                               |
 | `e2e/motion.sh`               | Record two park dogs and third-person movement                                        | `sh e2e/motion.sh /tmp/atlas-motion`                                  |
 | `e2e/animals.sh`              | Record and measure the cat, goat and cow at two street views                          | `sh e2e/animals.sh /tmp/atlas-animals`                                |

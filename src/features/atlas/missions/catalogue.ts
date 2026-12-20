@@ -1,3 +1,4 @@
+import { define } from "./define";
 import { regional } from "./regional";
 import { geography } from "./geography";
 import { street } from "./street";
@@ -479,4 +480,24 @@ export const missions: Mission[] = [
   ...street,
   ...journeys,
   ...regional,
+  define(
+    "site-survey",
+    "From crane to kerb",
+    "City",
+    3,
+    "Survey a fictional building project from two heights.",
+    [
+      {
+        text: "Frame a simulated site in Fly",
+        any: [{ event: "worksite", value: "aerial" }],
+        hint: "In Fly, open Bengaluru and choose Construction demo · East. Try 18 Dec 2026 at 10:00 for the concrete frame.",
+      },
+      {
+        text: "Look towards the building from the street",
+        any: [{ event: "worksite", value: "street" }],
+        hint: "Switch to Walk and choose Construction demo · East again. Stay outside the barriers.",
+      },
+    ],
+    "Site observer",
+  ),
 ];

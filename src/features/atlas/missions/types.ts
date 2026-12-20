@@ -18,6 +18,7 @@ export const features = {
 } as const;
 export type Feature = keyof typeof features;
 export const signals = {
+  worksite: "parks",
   streetPerson: "life",
   streetMotor: "traffic",
   streetAnimal: "animals",

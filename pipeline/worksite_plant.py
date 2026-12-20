@@ -26,6 +26,9 @@ def crane(node):
                 rod(q,YELLOW,(x,.65*s,.08),(i+.5,0,1.27),.047,5)
         for x in (-5, 10, 13.5):
             rod(q,DARK,(0,s*.08,4.44),(x,s*.08,1.26),.027,5)
+    # Underslung runway with flanges below the truss cross ties.
+    box(q,STEEL,(7.5,0,.025),(11,.27,.05))
+    box(q,DARK,(7.5,0,.105),(11,.06,.155))
     box(q,YELLOW,(4,0,1.27),(20,.13,.14))
     for i in range(5):
         box(q,CONCRETE,(-5.73+i*.45,0,-.6),(.43,1.56,2.15))

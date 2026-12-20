@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { it, expect, afterEach } from "vitest";
 import { ConditionsPanel } from "./conditions";
@@ -159,4 +159,25 @@ it("reports stopped traffic separately from the signal subset", () => {
   expect(screen.getByLabelText("Local activity")).toHaveTextContent(
     "2 at bus stops",
   );
+});
+
+it("offers dated stage replays only near a simulated yard and keeps manual rain", async () => {
+  const user = userEvent.setup();
+  render(<ConditionsPanel />);
+  expect(screen.queryByRole("group", { name: /Construction demo/ })).toBeNull();
+  act(() =>
+    useAtlas.setState({
+      worksite: "Off shift",
+      x: 1780,
+      y: -831,
+      weather: "Rain",
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: /Concrete frame/ }));
+  expect(screen.getByLabelText("Weather")).toHaveValue("Rain");
+  expect(screen.getByRole("button", { name: "1×" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(screen.getByLabelText("Time of day")).toHaveValue("600");
 });

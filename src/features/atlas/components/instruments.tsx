@@ -23,6 +23,7 @@ import { Touch } from "./touch";
 
 export function Instruments() {
   const {
+    worksite,
     ride,
     heading,
     altitude,
@@ -40,6 +41,14 @@ export function Instruments() {
   const [lat, lon] = coordinates(x, y);
   return (
     <div className="pointer-events-none absolute inset-hud text-xs">
+      {worksite && (
+        <div
+          aria-label="Simulated construction"
+          className="absolute bottom-20 left-1/2 -translate-x-1/2 surface rounded-lg px-3 py-1 text-center text-xs whitespace-nowrap max-sm:bottom-44"
+        >
+          <span className="text-sun">Simulation</span> · {worksite}
+        </div>
+      )}
       <div className="pointer-events-auto absolute right-0 bottom-28 flex flex-col items-center gap-2 sm:bottom-1/2 sm:translate-y-1/2 [@media(max-height:480px)]:bottom-28 [@media(max-height:480px)]:translate-y-0 [@media(max-height:480px)]:flex-row">
         <button
           aria-label="Face north"

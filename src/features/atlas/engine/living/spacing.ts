@@ -209,6 +209,8 @@ function clearTurn(a: Rider, b: Rider) {
 
 // Keep the same shoulder when returning from a pass as in ordinary traffic.
 export function footOffset(a: Rider, edge: Edge) {
+  if (a.visit && edge === a.edge && edge.kind === 1)
+    return Math.min(0.64, Math.max(0, (edge.width - a.width) * 0.5 - 0.05));
   if (a.abreast && edge === a.edge && edge.width >= 1.72) return -0.39;
   const offset = edge.kind === 3 || edge.width < 1.18 ? 0.09 : 0.272;
   return Math.min(offset, Math.max(0, (edge.width - a.width) / 2 - 0.035));
@@ -374,7 +376,44 @@ export function safeSpeed(
   if (player && !a.pass) yieldTo(player);
   for (const b of others) yieldTo(b, b);
   if (limit < zebraLimit) a.yieldingTo = undefined;
-  if (!a.motor && !escaping && !a.pass)
-    a.lateral += (footOffset(a, a.edge) - a.lateral) * (1 - Math.exp(-dt * 6));
+  if (!a.motor && !escaping && !a.pass) {
+    let shoulder = footOffset(a, a.edge);
+    if (
+      !a.visit &&
+      a.edge.kind === 1 &&
+      a.edge.width >= 1.2 &&
+      !isAnimal(a.kind) &&
+      a.edge.length - a.s > 1.4
+    ) {
+      // Step around a waiting walker only on their own clear footway.
+      // Opposing traffic keeps priority. move() checks the actual step.
+      let obstacle = false,
+        opposed = false;
+      for (const b of others) {
+        const dx = b.x - a.x,
+          dy = b.y - a.y;
+        if (dx * dx + dy * dy > 16) continue;
+        if (
+          b.edge === a.edge &&
+          b.visit?.stay === 0 &&
+          b.s - a.s > -0.8 &&
+          b.s - a.s < 2.8
+        )
+          obstacle = true;
+        else if (
+          !b.motor &&
+          Math.cos(b.yaw - a.yaw) < -0.6 &&
+          Math.abs(dx * u + dy * v) < 1.25
+        )
+          opposed = true;
+      }
+      if (obstacle && !opposed)
+        shoulder = -Math.min(0.38, (a.edge.width - a.width) * 0.5 - 0.04);
+    }
+    a.lateral += Math.max(
+      -dt * 0.86,
+      Math.min(dt * 0.86, (shoulder - a.lateral) * (1 - Math.exp(-dt * 6))),
+    );
+  }
   return limit;
 }

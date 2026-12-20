@@ -1,5 +1,6 @@
 import { isAnimal, animalPace } from "./animals";
 import type { Rider } from "./routing";
+import { distance } from "./network";
 import { random, type Plan } from "./schedule";
 import type { Point } from "./types";
 
@@ -173,6 +174,48 @@ export function respond(
     a.edge.length - a.s > 1.5
   )
     rest = 1;
+  const visit =
+    a.visit?.stay === 0 && !crossing && a.speed < 0.2 ? a.visit : undefined;
+  const activity = visit?.activity;
+  const elapsed = visit ? visit.until - a.life : 0;
+  let hailing = false;
+  if (visit && interest < 0.48) {
+    if (visit.partner) {
+      focus = others.find((b) => b.id === visit.partner);
+      speech =
+        focus && a.id < visit.partner === (Math.floor(elapsed / 1.75) % 2 === 0)
+          ? 1
+          : 0;
+    } else if (activity === "auto" || activity === "bus") {
+      focus =
+        others.find(
+          (b) =>
+            b.motor &&
+            (activity === "auto"
+              ? b.kind === "auto" || b.kind === "eauto"
+              : b.kind === "bus" || b.kind === "ebus") &&
+            distance(a, b) < 11,
+        ) ?? visit.focus;
+      hailing = activity === "auto" && !!focus;
+    } else focus = visit.focus;
+    if (activity === "photo") checking = 1;
+    else if (
+      activity === "shop" ||
+      activity === "metro" ||
+      activity === "rail" ||
+      activity === "bus"
+    )
+      checking =
+        elapsed > 1 && Math.sin(elapsed * 0.93 + a.seed) > 0.15 ? 1 : 0;
+  }
+  a.cameraLift = ease(a.cameraLift, activity === "photo" ? checking : 0, 4, dt);
+  a.stretch = ease(
+    a.stretch,
+    activity === "stretch" ? 0.8 + 0.18 * Math.sin(elapsed * 1.7) : 0,
+    3,
+    dt,
+  );
+  a.hail = ease(a.hail, hailing && elapsed > 1 ? 1 : 0, 5, dt);
   let look = 0;
   if (focus) {
     const dx = focus.x - a.x,

@@ -1,3 +1,4 @@
+import { outing, walkTogether } from "./outings";
 import { trafficControl } from "./signals";
 import { districtFlow } from "./district-flow";
 import { giveWay } from "./city-drive";
@@ -227,19 +228,40 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
       }
       const pedal = view.drive?.id === a.id ? view.drive.pedal : undefined;
       if (ticks === 1 || (ticks + a.seed) % stride === 0) {
-        if (player && a.pause === 0) tryPass(a, view, nearby);
+        const visitSpeed =
+          !a.motor && (d2 < 70 ** 2 || a.visit)
+            ? outing(
+                a,
+                nearby,
+                p,
+                d2 < 70 ** 2 &&
+                  (!player || d2 > 5.5 ** 2) &&
+                  (ticks + a.seed) % 10 === 0,
+              )
+            : Infinity;
+        if (player && a.pause === 0 && visitSpeed !== 0)
+          tryPass(a, view, nearby);
         a.turn = nextBend(a);
         if (a === passenger && a.trip) {
           const next = a.trip.path[segment(a.edge, a.s)];
           a.edge.width = (next as Point & { width?: number })?.width ?? 6;
         }
         if (!a.motor && d2 >= 85 ** 2) {
-          a.alert = a.attention = a.talk = a.checking = a.rest = 0;
+          a.cameraLift =
+            a.stretch =
+            a.hail =
+            a.alert =
+            a.attention =
+            a.talk =
+            a.checking =
+            a.rest =
+              0;
           a.abreast = false;
         }
         const pace =
           !a.motor && d2 < 85 ** 2
-            ? respond(a, nearby, player, p, dt * stride)
+            ? respond(a, nearby, player, p, dt * stride) *
+              walkTogether(a, nearby)
             : pedal === undefined
               ? 1
               : pedal < 0
@@ -258,7 +280,12 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
           a,
           nearby,
           player,
-          Number.isFinite(a.redGap) ? cruise : junctionLimit(a, nearby, cruise),
+          Math.min(
+            visitSpeed,
+            Number.isFinite(a.redGap)
+              ? cruise
+              : junctionLimit(a, nearby, cruise),
+          ),
           p.rain,
           dt * stride,
         );
@@ -323,6 +350,7 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
       // A scheduled signal stop is neither a blocked itinerary nor a
       // substitute for arrival at the requested kerb.
       const held =
+        a.visit?.stay === 0 ||
         (pedal !== undefined && pedal < 0) ||
         (a === passenger && Number.isFinite(a.redGap));
       a.waiting = !resting && !held && a.speed < 0.075 ? a.waiting + dt : 0;

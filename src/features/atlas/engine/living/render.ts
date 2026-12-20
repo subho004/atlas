@@ -160,6 +160,9 @@ export function renderer(
       p.talk = a.talk;
       p.rest = a.rest;
       p.checking = a.checking;
+      p.hail = a.hail;
+      p.stretch = a.stretch;
+      p.cameraLift = a.cameraLift;
       p.alert = a.alert;
       // Head and shoulders anticipate the next path without snapping at a node.
       const elapsed = seconds - p.last;

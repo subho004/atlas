@@ -1,3 +1,4 @@
+import { destinationOn, visitingTime } from "./destinations";
 import { followTrip, type Trip } from "./trip";
 import { followPass, type Pass } from "./passing";
 import { animalPosition, steerAnimal } from "./animal-motion";
@@ -17,6 +18,12 @@ import { destination, hash, random, type Plan } from "./schedule";
 export type Rider = Actor & {
   trip?: Trip;
   offDuty?: boolean;
+  visit?: import("./outings").Visit;
+  considered?: Edge;
+  period?: number;
+  resume?: number;
+  walkMate?: number;
+  recent?: number[];
   edge: Edge;
   s: number;
   motor: boolean;
@@ -172,7 +179,21 @@ export function choose(a: Rider, network: Network, plan: Plan) {
       continue;
     const shop =
       b.kind === 3 && (a.kind === "shopper" || a.goal === 1 || a.goal === 6);
+    const stop =
+      !a.motor &&
+      !isAnimal(a.kind) &&
+      a.kind !== "runner" &&
+      b.kind === 1 &&
+      (a.kind === "office" || a.kind === "student" || a.goal === 2)
+        ? destinationOn(b)
+        : undefined;
     const score =
+      (stop && stop.purpose !== "photo" && visitingTime(plan, stop.purpose)
+        ? plan.rush
+          ? 1.25
+          : 0.58
+        : 0) -
+      (a.recent?.includes(id) ? 1.4 : 0) +
       random(a.lane + id * 31 + a.stops * 713) +
       (a.motor
         ? Math.min(2.6, network.remaining(minLane(a.width, a.length), id) / 94)
@@ -237,6 +258,11 @@ function advanceEdge(a: Rider, network: Network, plan: Plan) {
       a.edge = link;
       return;
     }
+  }
+  if (!a.motor && !isAnimal(a.kind)) {
+    const recent = (a.recent ??= []);
+    recent.push(a.edge.id < 0 ? a.last : a.edge.id);
+    if (recent.length > 5) recent.shift();
   }
   a.edge = target;
   a.committed = a.committed && throughExit(target, a.length) !== undefined;

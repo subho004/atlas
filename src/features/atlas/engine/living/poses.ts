@@ -45,6 +45,9 @@ type Signals = {
   attention?: number;
   talk?: number;
   checking?: number;
+  hail?: number;
+  stretch?: number;
+  cameraLift?: number;
   rest?: number;
 };
 
@@ -169,6 +172,9 @@ export function humanPoses(C: Library, frame: Matrix4) {
       : Math.max(0, Math.sin(time * 0.87) * Math.sin(time * 0.43));
     const checking =
       shader && !reduced && !options.carry ? (a.checking ?? 0) : 0;
+    const camera = Math.min(checking, a.cameraLift ?? 0);
+    const stretch = reduced ? 0 : (a.stretch ?? 0);
+    const hail = reduced ? 0 : (a.hail ?? 0);
     const talk = a.talk ?? 0;
     const face = faceMotion(
       time,
@@ -177,7 +183,7 @@ export function humanPoses(C: Library, frame: Matrix4) {
       glance,
       a.attention ?? 0,
       talk,
-      checking,
+      checking - camera,
       reduced,
     );
     shader?.setUniform("u_blink", face.blink);
@@ -253,11 +259,22 @@ export function humanPoses(C: Library, frame: Matrix4) {
         s,
         a.seed,
         !!options.carry && s === 1,
-        !!partner && !reduced,
+        (!!partner || talk > 0.05) && !reduced,
         action,
       );
       const check = s === 1 ? checking : 0;
       const grip = phoneGrip(arm, check);
+      // Shift the same handset from reading height to the sightline.
+      if (s === 1) {
+        grip.shoulder += 0.95 * camera;
+        grip.elbow -= 0.71 * camera;
+      }
+      if (s === (options.carry ? -1 : 1)) {
+        grip.shoulder += 1.65 * hail;
+        grip.elbow += 0.44 * hail;
+      }
+      grip.shoulder += stretch * (1.94 + 0.12 * s);
+      grip.elbow += 0.36 * stretch;
       // Turn the palms down onto the thighs. Release the gesturing
       // hand during a conversation and keep the handset unconstrained.
       const lap = a.seated ? (1 - check) * (s === 1 ? 1 - talk * 0.8 : 1) : 0;

@@ -15,6 +15,9 @@ export type Actor = {
   attention?: number;
   talk?: number;
   checking?: number;
+  cameraLift?: number;
+  stretch?: number;
+  hail?: number;
   rest?: number;
   alert?: number;
   seated?: boolean;
@@ -51,6 +54,7 @@ export type Counts = {
   crossings: number;
   queued: number;
   atSignal: number;
+  activities?: string;
   pool: number;
   phase: string;
   district: string;

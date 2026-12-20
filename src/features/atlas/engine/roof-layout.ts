@@ -6,6 +6,11 @@ import { services } from "./roof-services";
 
 import hints from "./roof-profiles.json";
 const profiles: Record<string, string> = hints;
+export function buildingUseHint(ring: number[][]) {
+  return profiles[
+    Math.round(ring[0][0] * 100) + "," + Math.round(ring[0][1] * 100)
+  ];
+}
 
 type Site = {
   x: number;
@@ -115,8 +120,7 @@ export function layout(ring: number[][], height: number, hsr: boolean) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
     return state / 4294967296;
   }
-  const use =
-    profiles[Math.round(ring[0][0] * 100) + "," + Math.round(ring[0][1] * 100)];
+  const use = buildingUseHint(ring);
   const campus = use === "institution";
   const large = area > 460 || campus,
     tower = height >= 24,

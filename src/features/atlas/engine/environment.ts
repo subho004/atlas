@@ -205,6 +205,7 @@ export function environment(
     scene.shadowMap.darkness = 0.48 + 0.35 * cloud;
     scene.shadowMap.softShadows = state.quality !== "Eco";
     shader.setUniform("u_wind", reduced.matches ? 0 : state.wind * 1.3);
+    shader.setUniform("u_rain", Number(state.weather === "Rain"));
     shader.setUniform(
       "u_fog",
       0.00013 + cloud * 0.00062 + (state.weather === "Haze" ? 0.00046 : 0),

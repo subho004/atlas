@@ -1,4 +1,5 @@
 import { cellSize } from "../coverage";
+import { buildingUseHint } from "./roof-layout";
 import type { District } from "./navigation/obstacles";
 import { nearest } from "./navigation/landing";
 import { occupied, seed, size, type Site } from "./street-detail-sites";
@@ -93,7 +94,12 @@ function frontage(
     w = len / n;
   const floors = Math.max(1, Math.round(height / 3)),
     h = height / floors;
-  const style = seed(x, y);
+  const style = seed(ring[0][0], ring[0][1]);
+  const hint = buildingUseHint(ring);
+  const works = hint === "industry";
+  const office =
+    hint === "office" || (!hint && height >= 19 && len >= 16 && style % 5 < 3);
+  const campus = hint === "institution";
   const shade = stucco[style % stucco.length];
   const centre = Math.floor(
     ((i * size + size / 2 - x) * dx) / w + ((j * size + size / 2 - y) * dy) / w,
@@ -111,13 +117,16 @@ function frontage(
       occupied(site, a + dy * 0.65, b - dx * 0.65)
     )
       continue;
-    let gap = Infinity;
+    let gap = Infinity,
+      roadWidth = 0;
     const p = { x: 0, y: 0 };
     for (const road of site.axes) {
       nearest(a, b, road.a, road.b, p);
       const d = Math.hypot(p.x - a, p.y - b);
-      if ((p.x - a) * dy - (p.y - b) * dx > d * 0.55)
-        gap = Math.min(gap, d - road.r);
+      if ((p.x - a) * dy - (p.y - b) * dx > d * 0.55 && d - road.r < gap) {
+        gap = d - road.r;
+        roadWidth = 2 * road.r;
+      }
     }
     if (gap > 22 || gap < -0.15) continue;
     const box: Box = (t, o, width, depth, top, r, c) =>
@@ -174,9 +183,53 @@ function frontage(
       box(0, 0.08, w, 0.38, roof + 0.28, 0.39, style % 2 ? shade : fascia);
       box(0, 0.14, w, 0.53, roof + 0.34, 0.089, shade);
     }
-    const shop = style % 4 === 1 && gap < 8;
-    if (gap > 0.8 && (bay === style % n || shop)) {
-      door(box, floor, w, shop ? 0 : style, eco);
+    const shop =
+      !hint &&
+      !office &&
+      roadWidth >= 6 &&
+      gap < 8 &&
+      len >= 5 &&
+      style % 5 < (roadWidth >= 9 ? 3 : 1);
+    const entry = bay === Math.floor(n / 2);
+    const publicFace = office || campus;
+    if (gap > 0.55 && (publicFace || (shop && (bay + style) % 3 !== 0))) {
+      const lintel = Math.min(floor + 2.55, roof - 0.1);
+      const metal = campus ? 0x756452 : 0x373f45;
+      const glass = [0x415660, 0x475b60, 0x3b4d59, 0x51595b][(style + bay) % 4];
+      const bottom = floor + (entry ? 0.04 : campus ? 0.77 : 0.29);
+      box(0, 0.049, w - 0.14, 0.11, lintel, lintel - bottom, glass);
+      box(0, 0.138, 0.058, 0.074, lintel, lintel - bottom, metal);
+      box(0, 0.11, w, 0.12, lintel - 0.38, 0.059, metal);
+      box(
+        0,
+        0.28,
+        w,
+        0.65,
+        lintel + 0.15,
+        0.17,
+        shop ? cloth[style % cloth.length] : shade,
+      );
+      if (!eco) {
+        for (const sign of [-1, 1]) {
+          box(
+            sign * (w * 0.5 - 0.065),
+            0.1,
+            0.13,
+            0.24,
+            lintel,
+            lintel - floor,
+            metal,
+          );
+          if (entry)
+            box(sign * 0.105, 0.19, 0.035, 0.07, floor + 1.34, 0.53, 0xb2ada3);
+        }
+        if (!entry) box(0, 0.1, w - 0.19, 0.24, bottom, bottom - floor, shade);
+      }
+    } else if (
+      gap > 0.8 &&
+      (bay === style % n || shop || (works && bay % 3 === 1))
+    ) {
+      door(box, floor, w, shop || works ? 0 : style, eco);
       const color = shop ? cloth[style % cloth.length] : shade;
       box(0, 0.44, w - 0.07, 0.97, floor + 2.57, 0.11, color);
       box(0, 0.91, w - 0.07, 0.058, floor + 2.47, 0.18, color);
@@ -199,7 +252,12 @@ function frontage(
     for (let f = 1; f < Math.min(floors, eco ? 3 : 6); f++) {
       const z = roof - (floors - f) * h;
       if (z < floor + 2.6) continue;
-      if (gap > 1.15 && bay % 3 === style % 3 && style % 5 !== 0)
+      if (publicFace || works) {
+        if (!eco || f === 1)
+          box(0, 0.11, w, 0.3, z + 0.14, 0.22, works ? 0x746d66 : shade);
+        if (!eco && office && f < 4)
+          box(w * 0.47, 0.16, 0.095, 0.33, z + h, h, 0x777a7a);
+      } else if (gap > 1.15 && bay % 3 === style % 3 && style % 5 !== 0)
         balcony(box, z, w * 0.94, shade, eco);
       else if (style % 4 === 1 && f === 1)
         box(0, 0.062, w, 0.145, z, 0.18, shade);

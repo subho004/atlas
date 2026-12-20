@@ -163,3 +163,52 @@ it("requires the selected POI, an actual boarded auto journey and a separate fin
   emit("visit", { x: -4854, y: 6864 });
   expect(state().completed).toEqual([id]);
 });
+
+it("keeps assisted visits distinct from a walk on replay and across reload", async () => {
+  const id = await addMission(draft, signal);
+  await startCustom(id, signal);
+  emit("relocate", { value: "jump" });
+  emit("visit", draft.stops[0]);
+  stop();
+  stop = track();
+  await vi.waitFor(() => expect(state().verifying).toBe(false));
+  expect(state().travel).toBe("Assisted");
+  emit("walk", { amount: 2 });
+  emit("visit", draft.stops[1]);
+  emit("weather", { value: "Rain", ...draft.stops[1] });
+  expect(state().history[0]).toMatchObject({
+    action: "Completed",
+    travel: "Assisted",
+  });
+  await startCustom(id, signal);
+  emit("visit", draft.stops[0]);
+  emit("walk", { amount: 5 });
+  emit("visit", draft.stops[1]);
+  emit("weather", { value: "Clear", ...draft.stops[1] });
+  stop();
+  stop = track();
+  expect(state().history[0]).toMatchObject({
+    action: "Replayed",
+    travel: "Continuous walk",
+  });
+  expect(state().history[2].travel).toBe("Assisted");
+  expect(state().completed).toEqual([id]);
+});
+
+it("never labels an interrupted or mixed journey as a continuous walk", async () => {
+  const id = await addMission(draft, signal);
+  await startCustom(id, signal);
+  emit("visit", draft.stops[0]);
+  emit("walk", { amount: 2 });
+  emit("board", { value: "auto" });
+  emit("walk", { amount: 2 });
+  expect(state().travel).toBe("Mixed travel");
+  const saved = JSON.parse(sessionStorage.getItem("atlas.discovery") ?? "{}");
+  delete saved.travel; // pre-attribution session
+  sessionStorage.setItem("atlas.discovery", JSON.stringify(saved));
+  stop();
+  stop = track();
+  await vi.waitFor(() => expect(state().verifying).toBe(false));
+  emit("walk", { amount: 2 });
+  expect(state()).toMatchObject({ active: id, step: 1, travel: "Resumed" });
+});

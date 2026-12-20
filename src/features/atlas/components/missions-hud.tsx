@@ -1,5 +1,6 @@
 import { ArrowUp, Check, Flag, Lightbulb, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { MissionTravel } from "./mission-travel";
 import { MissionTimer } from "./mission-timer";
 import { isCustom, registry } from "../missions/session";
 import {
@@ -13,12 +14,24 @@ import { patch, useAtlas } from "../store";
 export function MissionsHud() {
   const state = useMissions();
   const { active, step, suggestion, notice } = state;
-  const { x, y, heading, status, panel, ride, selectedPlace, immersion } =
-    useAtlas();
+  const {
+    x,
+    y,
+    heading,
+    status,
+    panel,
+    ride,
+    selectedPlace,
+    immersion,
+    walk,
+    switching,
+  } = useAtlas();
   const [hint, setHint] = useState("");
   const mission = registry.get(active ?? suggestion ?? "");
   const objective = mission?.steps[step];
   const target = objective?.target;
+  const camera = objective?.any.some((r) => r.event === "camera");
+  const pendingCamera = camera && (switching || ride?.riding);
   const distance = target && Math.hypot(target.x - x, target.y - y);
   const key = mission?.id + "-" + step;
   const travel = objective?.any.find(
@@ -40,7 +53,9 @@ export function MissionsHud() {
     <div
       data-busy={Boolean(selectedPlace)}
       data-swim={immersion > 0}
-      data-riding={ride?.riding}
+      data-riding={walk}
+      data-mission-active={active}
+      data-objective-ready={!!active && !state.verifying && !pendingCamera}
       className="pointer-events-auto absolute top-32 left-1/2 w-max max-w-[calc(100%-7rem)] -translate-x-1/2 surface text-xs max-lg:group-has-[[data-radio-open]]/world:hidden max-lg:data-[busy=true]:hidden max-sm:group-has-[[data-active=true]]/world:top-60 max-sm:data-[riding=true]:top-46 sm:top-14 sm:max-w-64 sm:data-[swim=true]:top-26 sm:max-lg:group-has-[[data-active=true]]/world:top-30 sm:max-lg:data-[riding=true]:top-30 lg:max-w-80 [@media(max-height:480px)]:hidden"
     >
       {notice ? (
@@ -93,7 +108,11 @@ export function MissionsHud() {
                 </span>
                 <span aria-live="polite">
                   {objective.optional && "Optional · "}
-                  {objective.text}
+                  {pendingCamera
+                    ? ride?.riding
+                      ? "Exit the vehicle to switch perspective"
+                      : "Waiting for camera…"
+                    : objective.text}
                 </span>
               </button>
               {objective.hint && (
@@ -107,6 +126,9 @@ export function MissionsHud() {
                 </button>
               )}
             </div>
+            {state.travel && state.travel !== "Visits only" && (
+              <p className="text-mist">This run · {state.travel}</p>
+            )}
             {state.deadline && <MissionTimer deadline={state.deadline} />}
             {state.verifying ? (
               <p>Checking saved places…</p>
@@ -115,26 +137,7 @@ export function MissionsHud() {
               isCustom(mission.id) &&
               (objective.any.some((r) => r.event === "visit") ||
                 (distance ?? 0) > target.radius) &&
-              !ride?.riding && (
-                <button
-                  className="tool px-2 text-sun"
-                  onClick={() => {
-                    const { walk, nav } = useAtlas.getState();
-                    patch({ selectedPlace: undefined, selection: "" });
-                    if (walk) nav?.go(target.x, target.y, 0);
-                    else
-                      nav?.scenic({
-                        x: target.x,
-                        y: target.y - 25,
-                        altitude: 60,
-                        heading: 0,
-                        pitch: -67,
-                      });
-                  }}
-                >
-                  Go to stop
-                </button>
-              )
+              !ride?.riding && <MissionTravel key={key} target={target} />
             )}
             {travel?.min && (
               <p className="mt-1.5 text-mist tabular-nums">

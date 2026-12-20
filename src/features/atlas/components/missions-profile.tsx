@@ -42,7 +42,10 @@ export function MissionsProfile() {
                 className="flex justify-between gap-2"
               >
                 <span>{registry.get(entry.id)?.title}</span>
-                <span className="text-mist">{entry.action}</span>
+                <span className="text-right text-mist">
+                  {entry.action}
+                  {entry.travel && " · " + entry.travel}
+                </span>
               </li>
             ))}
           </ol>

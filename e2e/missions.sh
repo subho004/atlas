@@ -9,11 +9,18 @@ doneWith(){ ab wait --fn "JSON.parse(sessionStorage.getItem('atlas.discovery')||
 open(){ ab open "${ATLAS_URL:-http://localhost:3130/}"; ready; }
 trap 'ab close >/dev/null' EXIT
 open
-ab press n
-button 'Start A change of perspective'
-ab wait --fn '!document.querySelector("dialog[open]")'
-ab press b
-doneWith lens
+# Observe readiness at the keydown itself without giving the dialog a grace delay.
+ab eval 'document.addEventListener("keydown",e=>{if(e.key==="b")document.body.dataset.lensReady=String(!!document.querySelector("[data-mission-active=lens][data-objective-ready=true]"))},true)'
+i=0
+while [ "$i" -lt "${ATLAS_LENS_REPEATS:-1}" ]; do
+ ab press n
+ if [ "$i" = 0 ]; then button 'Start A change of perspective'; else button 'Replay A change of perspective'; fi
+ if [ $((i%2)) = 1 ]; then ab wait 1100; fi
+ ab press b
+ ab eval '(()=>{const p=JSON.parse(sessionStorage.getItem("atlas.discovery")||"{}");if(document.body.dataset.lensReady!=="true"||p.active||p.completed?.length!==1||p.completed[0]!=="lens"||p.history[1]?.action!=="Started"||!["Completed","Replayed"].includes(p.history[0]?.action))throw Error("Camera goal unavailable or credited incorrectly");document.body.dataset.lensReady=""})()'
+ i=$((i+1))
+ echo "Lens activation $i passed"
+done
 ab press n
 button 'Start A name on the map'
 ab wait --fn '!document.querySelector("dialog[open]")'

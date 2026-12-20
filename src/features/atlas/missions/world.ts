@@ -58,6 +58,7 @@ function hour(s: World) {
   return Number(ist(s.now).slice(11, 13));
 }
 function environment(s: World, old: World) {
+  if (s.walk !== old.walk) emit("relocate", { value: "mode" });
   if (
     s.thirdPerson !== old.thirdPerson &&
     !s.switching &&

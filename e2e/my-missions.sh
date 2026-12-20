@@ -13,6 +13,44 @@ ab open "${ATLAS_URL:-http://localhost:3130/}"
 ab set viewport 1360 860
 ab reload
 ready
+if [ "${ATLAS_ROUTE_REPLAY:-0}" = 1 ]; then
+ # At the 27th Main walk viewpoint, the second stop begins just outside 90 m.
+ cat > "$out/walk.json" <<'ROUTE'
+{"version":1,"mission":{"title":"Main Road walk","description":"","difficulty":"Easy","limit":0,"stops":[
+ {"id":"67e171d1-b98b-44d5-982a-32459e1bb06d","name":"Houzlook","query":"Houzlook","x":1184.21,"y":-1135.23,"action":"visit","instructions":""},
+ {"id":"793365f8-f12f-4b19-bd0a-6d0c16d5aad8","name":"Krypton Fitness Club, HSR Layout","query":"Krypton Fitness Club","x":1213.48,"y":-1054.4,"action":"visit","instructions":""}
+]}}
+ROUTE
+ button Walk
+ ab wait --fn 'document.body.innerText.includes("1.7 m")'
+ for action in Start Replay; do
+  ab press m
+  button '27th Main Road'
+  ab wait 750
+  ab press n
+  button 'My missions'
+  if [ "$action" = Start ]; then ab upload 'input[type=file]' "$out/walk.json"; fi
+  ab wait "[aria-label=\"$action Main Road walk\"]"
+  button "$action Main Road walk"
+  progress 'step===1'
+  if [ "$action" = Start ]; then
+   ab keydown w
+   ab wait 3000
+   ab keyup w
+   progress 'history[0]?.travel==="Continuous walk"'
+  else
+   button 'Go to stop'
+   progress 'history[0]?.travel==="Assisted"'
+  fi
+ done
+ ab press n
+ button 'Discovery profile'
+ ab find text "Recent mission history" click --exact
+ ab wait --fn 'document.body.innerText.includes("Completed · Continuous walk") && document.body.innerText.includes("Replayed · Assisted")'
+ ab screenshot "$out/replay.png"
+ test -z "$(ab errors)"
+ exit 0
+fi
 ab press n
 button 'My missions'
 button 'Create mission'
@@ -30,12 +68,17 @@ ab screenshot "$out/builder.png"
 button 'Save mission'
 ab wait '[aria-label="Start Garden to office"]'
 button 'Start Garden to office'
+ab wait '[data-objective-ready=true]'
+button Walk
+ab wait --fn 'document.body.innerText.includes("1.7 m")'
 ab wait --fn 'Array.from(document.querySelectorAll("button")).some(b=>b.innerText==="Go to stop")'
 button 'Go to stop'
 progress 'step===1'
+progress 'travel==="Assisted"'
 ab reload
 ready
 progress 'step===1'
+progress 'travel==="Assisted"'
 ab wait --fn 'Array.from(document.querySelectorAll("button")).some(b=>b.innerText==="Go to stop")'
 button 'Go to stop'
 progress 'step===2'
@@ -45,7 +88,12 @@ ab select 'dialog label.grid select:not([aria-label])' Rain
 button Close
 progress 'completed?.[0]?.startsWith("local-")'
 ab screenshot "$out/complete.png"
+progress 'history[0]?.travel==="Assisted"'
 ab press n
+button 'Discovery profile'
+ab find text "Recent mission history" click --exact
+ab wait --fn 'document.body.innerText.includes("Completed · Assisted")'
+ab screenshot "$out/history.png"
 button 'My missions'
 ab wait '[aria-label="Replay Garden to office"]'
 ab download '[aria-label="Saved missions"] article + div button:first-child' "$out/route.json"

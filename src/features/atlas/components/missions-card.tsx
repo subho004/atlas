@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { patch } from "../store";
 import { entry } from "../missions/library";
 import { area, missionKind } from "../missions/discovery";
 import {
@@ -52,7 +53,15 @@ export function MissionsCard({
         setBusy(false);
       }
     } else startMission(m.id);
-    if (useMissions.getState().active === m.id) dialog?.close();
+    if (dialog && useMissions.getState().active === m.id) {
+      // The native close event is queued. Restore shortcut ownership now.
+      dialog.close();
+      patch({ panel: null });
+      dialog
+        .closest("main")
+        ?.querySelector("canvas")
+        ?.focus({ preventScroll: true });
+    }
   };
   const action = active ? (
     <button className="tool px-2 text-mist" onClick={() => abandonMission()}>

@@ -13,6 +13,7 @@ export type Evidence = Readonly<
 const listeners = new Set<(signal: Evidence) => void>();
 let sequence = 0;
 export const options: Partial<Record<Signal, string[]>> = {
+  relocate: ["jump", "mode"],
   worksite: ["aerial", "street"],
   streetPerson:
     "casual delivery kurta office runner senior shopper student seated walking group talk checking paused brisk".split(

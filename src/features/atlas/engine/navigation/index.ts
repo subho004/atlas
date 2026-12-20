@@ -1,3 +1,4 @@
+import { emit } from "../../missions/events";
 import { walkWindow } from "./walk-window";
 import { streetHeading } from "./landing";
 import { destinationLoader } from "../region-request";
@@ -174,6 +175,7 @@ export function createNavigation(
         heading = Math.atan2(x - point.x, y - point.y) / rad;
       pose = { ...point, heading: wrap(heading), pitch, altitude: 1.7 };
       flight = undefined;
+      emit("relocate", { value: "jump" });
       return point;
     }
     if (faceTarget && y < -1700) heading = 180;
@@ -195,9 +197,10 @@ export function createNavigation(
         ) / rad,
       altitude: 270,
     });
+    emit("relocate", { value: "jump" });
     return { x: px, y: py };
   }
-  async function mode(next: boolean, lake?: Point) {
+  async function mode(next: boolean, lake?: Point, target?: Point) {
     loading?.abort();
     loading = undefined;
     const id = ++request;
@@ -209,10 +212,13 @@ export function createNavigation(
         const { east, north } = direction(aim.heading);
         const distance =
           aim.altitude / Math.tan(Math.max(20, -aim.pitch) * rad);
-        let x = clampEast(aim.x + distance * east),
-          y = clampNorth(aim.y + distance * north);
+        if (target && !inCoverage(target.x, target.y))
+          throw new RangeError("Outside coverage");
+        const focus = target ?? aim;
+        let x = target?.x ?? clampEast(aim.x + distance * east),
+          y = target?.y ?? clampNorth(aim.y + distance * north);
         let cell: District | undefined;
-        if (!lake && !inDistrict(aim.x, aim.y)) {
+        if (!lake && !inDistrict(focus.x, focus.y)) {
           if (!loadRegion)
             throw new RangeError("Walking requires district coverage");
           if (inDistrict(x, y)) {
@@ -421,6 +427,7 @@ export function createNavigation(
     orbit = 0;
     pose = { x, y, heading: wrap(heading), pitch: 0, altitude: 1.7 };
     walker.enter(level);
+    emit("relocate", { value: "jump" });
   }
   function update(dtSeconds: number) {
     const dt = clamp(dtSeconds, 0, 0.1);
@@ -490,11 +497,13 @@ export function createNavigation(
     destination,
     go,
     scenic(target: Pose) {
-      if (!walk) transition(target);
+      if (walk) return;
+      transition(target);
+      emit("relocate", { value: "jump" });
     },
     swim,
     weather: walker.weather,
-    mode: (next: boolean) => mode(next),
+    mode: (next: boolean, target?: Point) => mode(next, undefined, target),
     update,
     zoom,
     chase(on: boolean) {

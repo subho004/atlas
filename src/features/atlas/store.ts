@@ -92,12 +92,16 @@ export const useAtlas = create<Atlas>(() => ({
   selection: "",
 }));
 export const patch = useAtlas.setState;
-export async function switchMode(walk: boolean) {
+export async function switchMode(
+  walk: boolean,
+  target?: { x: number; y: number },
+) {
   const { nav, switching } = useAtlas.getState();
   if (!nav || switching) return;
   patch({ switching: true, panel: null, selection: "" });
   try {
-    await nav.mode(walk);
+    if (target) await nav.mode(walk, target);
+    else await nav.mode(walk);
     patch({ walk });
   } catch (error) {
     patch({

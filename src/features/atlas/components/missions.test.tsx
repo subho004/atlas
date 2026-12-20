@@ -71,3 +71,43 @@ it("filters the unlocked catalogue by activity, query, category and nearby locat
   await user.selectOptions(list, "radio");
   expect(screen.getByText("Two frequencies")).toBeVisible();
 });
+
+it("makes camera input available immediately after starting from the dialog", async () => {
+  const user = userEvent.setup();
+  useAtlas.setState({ panel: "Missions" });
+  render(
+    <main>
+      <canvas tabIndex={-1} />
+      <dialog open>
+        <Missions />
+      </dialog>
+    </main>,
+  );
+  const dialog = screen.getByRole("dialog");
+  // Match the native close step without delivering the queued close event yet.
+  Object.assign(dialog, { close: () => dialog.removeAttribute("open") });
+  await user.click(
+    screen.getByRole("button", { name: "Start A change of perspective" }),
+  );
+  expect(useAtlas.getState().panel).toBeNull();
+  expect(document.querySelector("canvas")).toHaveFocus();
+});
+
+it("shows the run's travel method beside its completion in discovery history", async () => {
+  const user = userEvent.setup();
+  useMissions.setState({
+    history: [{ id: "steps", action: "Completed", travel: "Assisted" }],
+  });
+  render(<Missions />);
+  await user.click(screen.getByRole("button", { name: "Discovery profile" }));
+  await user.click(screen.getByText("Recent mission history"));
+  expect(screen.getByText(/Completed · Assisted/)).toBeVisible();
+});
+
+it("keeps a camera objective pending until mode switching finishes", () => {
+  useAtlas.setState({ switching: true });
+  useMissions.setState({ active: "lens" });
+  render(<MissionsHud />);
+  expect(screen.getByText("Waiting for camera…")).toBeVisible();
+  expect(screen.queryByText(/Switch between first/)).toBeNull();
+});

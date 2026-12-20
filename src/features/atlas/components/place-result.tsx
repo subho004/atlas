@@ -129,6 +129,17 @@ export function PlaceResult({
         <span className="block text-sm font-semibold">{place.name}</span>
         <span id={description} className="block font-normal">
           <PlaceLabel place={place} />
+          {query &&
+            place.reason &&
+            !["Exact name", "Normalized name"].includes(place.reason) &&
+            !nameOnly && (
+              <span className="mt-0.5 block text-xs text-sun">
+                {place.reason.startsWith("Alternate name") &&
+                place.aliases.length
+                  ? "Also known as " + place.aliases.join(" · ")
+                  : "Match · " + place.reason}
+              </span>
+            )}
           {message && (
             <span role="status" className="block text-sun">
               {message}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordsTravel, travelLabel } from "./travel";
 import { missions } from "./catalogue";
 import { features, type Mission } from "./types";
 
@@ -12,6 +13,7 @@ const ids = z
   .refine((a) => new Set(a).size === a.length);
 const schema = z.object({
   version: z.literal(version),
+  travel: travelLabel.optional(),
   deadline: z.number().int().positive().optional(),
   active: z.string().optional(),
   step: z.int().nonnegative(),
@@ -21,6 +23,7 @@ const schema = z.object({
     .array(
       z.object({
         id: z.string().max(100),
+        travel: travelLabel.optional(),
         action: z.enum([
           "Started",
           "Completed",
@@ -111,10 +114,16 @@ export function readProgress(): Progress {
     }
     if (!prior.length && !s.active) s.retired = 0;
     s.completed = prior;
-    if (!s.active) return { ...s, step: 0, metres: 0 };
+    if (!s.active) return { ...s, travel: undefined, step: 0, metres: 0 };
     const m = registry.get(s.active);
     if (!m || !eligible(m, s) || !m.steps[s.step])
-      return { ...s, active: undefined, step: 0, metres: 0 };
+      return { ...s, active: undefined, travel: undefined, step: 0, metres: 0 };
+    // Reload resets the world position, even when the same step is recovered.
+    s.travel = recordsTravel(m)
+      ? s.travel === "Assisted"
+        ? "Assisted"
+        : "Resumed"
+      : undefined;
     if (s.objective && s.objective !== signature(m, s.step)) {
       s.step = 0;
       s.metres = 0;
@@ -151,6 +160,7 @@ export function saveProgress(s: Progress) {
       key,
       JSON.stringify({
         history: s.history,
+        travel: active ? s.travel : undefined,
         retired: s.retired,
         objective: active ? signature(registry.get(active)!, step) : undefined,
         version,

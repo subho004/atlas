@@ -1,3 +1,4 @@
+import { PlaceDetails } from "./place-details";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
@@ -254,10 +255,21 @@ it("routes the boarded vehicle from quick destinations, map or search without re
       exit: vi.fn(),
       brake: vi.fn(),
       release: vi.fn(),
+      destination: {
+        name: "Stanza Living Bilbao House",
+        x: 2,
+        y: 3,
+        arrived: false,
+        line: [[1, 2]],
+        remaining: 114,
+        offset: 32,
+      },
       suggested: { x: 60, y: 5, name: "Stop" },
     },
   });
   const { user, go, input } = open();
+  expect(screen.getByText("Stanza Living Bilbao House")).toBeVisible();
+  expect(screen.getByText(/114 m by road/)).toHaveTextContent("32 m on foot");
   await user.click(button("Short ride"));
   expect(routeTo).toHaveBeenCalledWith(60, 5, "Stop");
   expect(screen.getByRole("alert")).toHaveTextContent("No connecting road");
@@ -269,9 +281,13 @@ it("routes the boarded vehicle from quick destinations, map or search without re
   await user.click(button("Show whole district"));
   await user.click(button("Set destination on map"));
   expect(routeTo).toHaveBeenCalledWith(0, 0, "Map pin");
-  lookup.mockResolvedValueOnce(page);
+  lookup.mockResolvedValueOnce({
+    ...page,
+    items: [{ ...vault, reason: "Alternate name" }],
+  });
   await user.type(input, "urban");
   await settle();
+  expect(button(vault.name)).toHaveAccessibleDescription(/Alternate name/);
   routeTo.mockImplementationOnce(() => "");
   await user.click(button(vault.name));
   expect(routeTo).toHaveBeenCalledWith(vault.x, vault.y, vault.name);
@@ -411,4 +427,23 @@ it("keeps Enter on the top search result when a region also matches", async () =
   expect(button("East Bengaluru")).toBeVisible();
   await user.keyboard("{Enter}");
   expect(go).toHaveBeenCalledWith(vault.x, vault.y, 0, 0, true);
+});
+it("lands on the regional pin even if its camera is inside HSR", async () => {
+  const { user } = open();
+  const pin = { ...vault, x: 0, y: 2300 };
+  const mode = vi.spyOn(useAtlas.getState().nav!, "mode").mockResolvedValue();
+  act(() => useAtlas.setState({ selectedPlace: pin, panel: null }));
+  render(<PlaceDetails />);
+  await user.click(button("Walk near mapped roads"));
+  expect(mode).toHaveBeenCalledWith(true, pin);
+});
+it("includes the alternate names behind an alias result", async () => {
+  lookup.mockResolvedValue({
+    items: [{ ...vault, reason: "Alternate name", aliases: ["UrbanVault"] }],
+    next: null,
+  });
+  const { user, input } = open();
+  await user.type(input, "urbanvault");
+  await settle();
+  expect(screen.getByText("Also known as UrbanVault")).toBeVisible();
 });

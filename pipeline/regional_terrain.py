@@ -10,7 +10,7 @@ from scipy.ndimage import gaussian_filter, grey_opening, map_coordinates
 from sources import CACHE, DEM_URL
 from regional_source import ROOT
 
-WEST, SOUTH, EAST, NORTH = -11*2048, -6*2048, 8*2048, 12*2048
+WEST, SOUTH, EAST, NORTH = -16*2048, -12*2048, 16*2048, 24*2048
 STEP = 32
 SHAPE = ((NORTH-SOUTH)//STEP+1, (EAST-WEST)//STEP+1)
 
@@ -34,7 +34,10 @@ def terrain(bounds=(WEST, SOUTH, EAST, NORTH)):
     delta = np.maximum(abs(x),abs(y))-2048
     edge = np.array(district)[(y//STEP+64).clip(0,128),(x//STEP+64).clip(0,128)]
     blend = np.clip(delta/160, 0, 1)
-    return np.rint(100*(edge+(grid-edge)*blend)).astype('<i2')
+    scaled = np.rint(50*(edge+(grid-edge)*blend))
+    if abs(scaled).max()>32767:
+        raise ValueError(f'Height overflow {scaled.min()} to {scaled.max()}')
+    return scaled.astype('<i2')
 
 
 def sample(grid,x,y):
@@ -42,7 +45,7 @@ def sample(grid,x,y):
     i,j = max(0,min(int(u),grid.shape[1]-2)), max(0,min(int(v),grid.shape[0]-2))
     a,b = min(1,max(0,u-i)), min(1,max(0,v-j))
     return (int(grid[j,i])*(1-max(a,b)) + int(grid[j+1,i+1])*min(a,b) +
-            int(grid[j+(b>a),i+(a>b)])*abs(a-b))/100
+            int(grid[j+(b>a),i+(a>b)])*abs(a-b))/50
 
 
 if __name__ == "__main__":

@@ -15,11 +15,11 @@ from prepare import WIDTHS, height
 from sources import CACHE, RELEASE, download_footer, fetch, intersects, spans
 
 ROOT = Path.home() / ".cache/atlas/regional-v1"
-RAW = ROOT / "raw"
+RAW = ROOT / "fringe"
 CELLS = ROOT / "cells"
 STEP = 2048
-AREA = (77.64-11*STEP/108540, 12.915-6*STEP/110640,
-        77.64+8*STEP/108540, 12.915+12*STEP/110640)
+AREA = (77.64-16*STEP/108540, 12.915-12*STEP/110640,
+        77.64+16*STEP/108540, 12.915+24*STEP/110640)
 LAYERS = ("transportation/segment", "buildings/building",
           "base/water", "base/land_use", "base/land")
 
@@ -135,9 +135,10 @@ def download():
         list(pool.map(stage, LAYERS))
 
 
+FIELDS = {"orchard", "farmland", "grassland", "scrub", "wetland"}
 GREEN = {"park", "garden", "playground", "grass", "wood", "forest", "recreation_ground"}
 EXCLUDE = {"is_abandoned", "is_under_construction", "is_tunnel"}
-GRID = {(x,y) for x in range(-11,8) for y in range(-6,12)
+GRID = {(x,y) for x in range(-16,16) for y in range(-12,24)
         if x not in (-1,0) or y not in (-1,0)}
 
 
@@ -255,11 +256,14 @@ def cell(sources, x, y):
     w,s,e,n = box
     result = dict(buildings=[],roads=[],roadAccess=[],green=[],water=[],
                   heights=dict(prior=0,levels=0,source=0))
+    outer = not (-11<=x<8 and -6<=y<12)
+    if outer:
+        result["fields"] = []
     for kind,table,b in sources:
         mask = (b[:,0]<e+0.02)&(b[:,1]<n+0.02)&(b[:,2]>=w-0.02)&(b[:,3]>=s-0.02)
         rows = table.take(np.flatnonzero(mask)).to_pylist()
         if kind in ("land","land_use"):
-            rows = [r for r in rows if (r["class"] or r["subtype"]) in GREEN]
+            rows = [r for r in rows if (r["class"] or r["subtype"]) in (GREEN | FIELDS if outer else GREEN)]
         if kind=="segment":
             rows = [r for r in rows if r["subtype"]=="road" and
                     not any(EXCLUDE.intersection(flag["values"]) for flag in r.get("road_flags") or [])]
@@ -277,7 +281,11 @@ def cell(sources, x, y):
             elif kind=="water" and area>=30:
                 result["water"].append(coords)
             elif kind in ("land_use","land"):
-                result["green"].append(coords)
+                tag = row["class"] or row["subtype"]
+                if tag in FIELDS:
+                    result["fields"].append([tag,coords])
+                else:
+                    result["green"].append(coords)
     return result
 
 
@@ -287,8 +295,19 @@ def generate(indices,preview=False,corridor=False):
     sources = list(load(preview,corridor))
     if not any(kind=="segment" for kind,_,_ in sources):
         raise ValueError("No segment extract found")
-    for x,y in indices:
-        data = cell(sources,x,y)
+    region = None
+    for x,y in sorted(indices,key=lambda p:(p[0]//4,p[1]//4)):
+        block = (x//4,y//4)
+        if region != block:
+            region = block
+            w,s = (v*4*STEP for v in block)
+            local = []
+            for kind,table,b in sources:
+                ids = np.flatnonzero((b[:,0]<w+4*STEP+.02)&(b[:,1]<s+4*STEP+.02)&
+                                     (b[:,2]>=w-.02)&(b[:,3]>=s-.02))
+                if ids.size:
+                    local.append((kind,table.take(ids),b[ids]))
+        data = cell(local,x,y)
         out = dest / f"{x}_{y}.json"
         temp = out.with_suffix(".tmp")
         temp.write_text(json.dumps(data,separators=(",",":"),allow_nan=False))
@@ -302,6 +321,7 @@ if __name__=="__main__":
     mode.add_argument("--preview",action="store_true",help="Partial HSR row groups only")
     mode.add_argument("--corridor",action="store_true",help="Regional roads, partial buildings and surfaces")
     cli.add_argument("--cell",action="append",nargs=2,type=int)
+    cli.add_argument("--outskirts",action="store_true")
     args = cli.parse_args()
     if args.corridor:
         RAW.mkdir(exist_ok=True,parents=True)
@@ -309,4 +329,6 @@ if __name__=="__main__":
     elif not args.preview:
         download()
     order = sorted(GRID,key=lambda p: ((p[0]+1)**2+(p[1]-1)**2,p))
+    if args.outskirts:
+        order = [(x,y) for x,y in order if not (-11<=x<8 and -6<=y<12)]
     generate(args.cell or order,args.preview,args.corridor)

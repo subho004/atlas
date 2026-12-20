@@ -1,6 +1,6 @@
 # Regional streaming
 
-The physical hierarchy uses the existing [metric projection](data.md). A 2,048 m cell key joins terrain, geometry, routes and activity. Signed indices use floor division with east and north edges exclusive. The central four cells are reserved for HSR. The urban processing envelope spans columns −11 through 7 and rows −6 through 11. This is a data crop, never a municipal or neighbourhood boundary.
+The physical hierarchy uses the existing [metric projection](data.md). A 2,048 m cell key joins terrain, geometry, routes and activity. Signed indices use floor division with east and north edges exclusive. The central four cells are reserved for HSR. The urban processing envelope spans columns −16 through 15 and rows −12 through 23. This is a data crop, never a municipal or neighbourhood boundary.
 
 The logical hierarchy groups metropolitan releases, activity corridors, named localities, blocks and individual source records. Locality names in the search release describe POIs. They do not establish polygons. A locality can overlap several cells and a cell can contain several localities. Do not infer legal boundaries from grid keys or label points.
 
@@ -25,6 +25,8 @@ node pipeline/mesh-compress.mjs --regions
 python -m unittest discover -s pipeline -p 'regional_*test.py'
 ```
 
-The two Cesium tilesets share a local frame and material shader. Regional traversal descends through 4 by 4 clusters to additive base and detail GLBs. Meshopt compression and a shared atlas reduce transfer. The terrain grid stores signed centimetres relative to HSR. Navigation samples the same diagonal as the terrain mesh. At regional Walk entry only the requested cell's gzip obstacle file is decoded and indexed. A two metre inset keeps the capsule inside validated space. Switch to Fly to cross a cell boundary. Where a flight would face a wall, the landing checks alternate headings for ten metres of sightline.
+The two Cesium tilesets share a local frame and material shader. Regional traversal descends through 4 by 4 clusters to additive base and detail GLBs. Meshopt compression and a shared atlas reduce transfer. The terrain grid stores signed two-centimetre units relative to HSR. Navigation samples the same diagonal as the terrain mesh. At regional Walk entry only the requested cell's gzip obstacle file is decoded and indexed. A two metre inset keeps the capsule inside validated space. Switch to Fly to cross a cell boundary. Where a flight would face a wall, the landing checks alternate headings for ten metres of sightline.
 
 The regional map uses the same metre bounds as navigation. Search uses a camera-local candidate pass followed by city expansion, independent of loaded geometry. See the [road audit](road_connectivity_audit.md) for why the district auto network remains isolated.
+
+The inner release occupied columns −11 through 7 and rows −6 through 11. The next 810 cells add farm, orchard, grassland, wetland and scrub polygons. Run the commands above for a full rebuild. The incremental --outskirts option on the source compiler assumes unchanged inner data. On the life compiler it includes the former perimeter to refresh the neighbour buffers. All 1,148 regional cells now use the same field. Graph demand on residential roads scales with the total directed lane length in the buffered cell, with a lower bound for sparse lanes. Arterials and identified POIs retain their demand profiles.

@@ -13,14 +13,17 @@ it("matches the district seam and samples independent elevations beyond it", () 
   attachTerrain(grid, bytes);
   for (let p = -2048; p <= 2048; p += 16)
     for (const sign of [-1, 1]) {
-      expect(ground(grid, 2048.001 * sign, p)).toBeCloseTo(
-        ground(grid, 2048 * sign, p),
-        2,
-      );
-      expect(ground(grid, p, 2048.001 * sign)).toBeCloseTo(
-        ground(grid, p, 2048 * sign),
-        2,
-      );
+      // Half a two-centimetre quantisation step plus one millimetre of travel.
+      expect(
+        Math.abs(
+          ground(grid, 2048.001 * sign, p) - ground(grid, 2048 * sign, p),
+        ),
+      ).toBeLessThan(0.011);
+      expect(
+        Math.abs(
+          ground(grid, p, 2048.001 * sign) - ground(grid, p, 2048 * sign),
+        ),
+      ).toBeLessThan(0.011);
     }
   expect(ground(grid, 13000, 9100)).not.toEqual(ground(grid, 2048, 2048));
   expect(Number.isFinite(ground(grid, -22528, 24576))).toBe(true);

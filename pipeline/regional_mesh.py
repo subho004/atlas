@@ -27,7 +27,7 @@ def terrain(tile, field, x, y):
     for j in range(65):
         for i in range(65):
             u,v = x+i*32,y+j*32
-            positions.append((u,v,field[(v-SOUTH)//32,(u-WEST)//32]/100))
+            positions.append((u,v,field[(v-SOUTH)//32,(u-WEST)//32]/50))
             if i and j:
                 k = j*65+i
                 triangles.extend((k-66,k-65,k,k-66,k,k-1))
@@ -117,6 +117,11 @@ def render(args):
     layers=json.loads(data)
     base,detail=[Tile(x+1024,y+1024) for _ in range(2)]
     terrain(base,field,x,y)
+    if 'fields' in layers:
+        colors={'farmland':(154,150,99),'orchard':(128,144,80),'grassland':(154,160,99),
+                'scrub':(138,140,89),'wetland':(103,134,107)}
+        for kind,ring in layers['fields']:
+            surface(base,ground,[ring],colors[kind],.05)
     surface(base,ground,layers['green'],(137,149,95),.09)
     surface(base,ground,layers['water'],(66,108,113),.14)
     roads(base,ground,(row for row in layers['roads'] if row[0]>=9))
@@ -135,6 +140,8 @@ def render(args):
         files.append(child['content']['uri'])
         node.update(children=[child],geometricError=24,boundingVolume=union([node,child]))
     counts={k:len(layers[k]) for k in ('buildings','roads','green','water')}
+    if 'fields' in layers:
+        counts['fields']=len(layers['fields'])
     counts['planting']=len(trees)
     counts['heights']=layers['heights']
     counts['triangles']=sum(len(m.indices)//3 for m in (base.plain,base.walls,detail.plain,detail.walls))

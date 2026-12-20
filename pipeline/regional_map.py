@@ -26,6 +26,8 @@ def draw_map(source):
                            width=3 if width>=9 else 2 if width>=7 else 1)
     for i,j in sorted(GRID):
         cell=json.loads((source/f'{i}_{j}.json').read_bytes())
+        for kind,ring in cell.get('fields',[]):
+            brush.polygon(path(ring),fill="#374433" if kind=="farmland" else "#344b3f")
         draw(cell['green'],cell['water'],cell['roads'])
     data=json.loads((ROOT/'data.json').read_bytes())
     draw(data['parks'],data['water'],[(r['width'],r['line']) for r in data['roads']])

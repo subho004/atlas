@@ -90,7 +90,18 @@ export function Panel({ title }: { title: string }) {
             </a>
           </p>
           <p>
-            Place discovery uses Overture Places, including Meta, Microsoft,
+            Settlement and airport coordinates adapted from{" "}
+            <a className="text-sun underline" href="https://www.geonames.org/">
+              GeoNames
+            </a>{" "}
+            (
+            <a
+              className="text-sun underline"
+              href="https://creativecommons.org/licenses/by/4.0/"
+            >
+              CC BY 4.0
+            </a>
+            ). Place discovery uses Overture Places, including Meta, Microsoft,
             DAC, Uberall, PinMeTo and OpenTravel ({" "}
             <a
               className="text-sun underline"

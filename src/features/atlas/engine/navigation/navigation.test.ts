@@ -175,7 +175,7 @@ describe("exploration", () => {
       field.remove();
       expect(nav.update(0.1).y).toBe(0);
       window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyW" }));
-      for (let i = 0; i < 2000; i++) nav.update(0.1);
+      for (let i = 0; i < 5000; i++) nav.update(0.1);
       expect(nav.update(0.1).y).toBe(clampNorth(Infinity));
       window.dispatchEvent(new Event("blur"));
       expect(nav.update(0.1).blocked).toBe(false);

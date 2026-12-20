@@ -34,6 +34,17 @@ visit(){
   ab screenshot "$out/$name.png"
   ab find role button click --exact --name 'Dismiss place'
 }
+if [ "${OUTSKIRTS:-0}" = 1 ]; then
+visit sarjapur geonames-1257161 'Sarjapur' 15908.71 -6101.8
+visit nelamangala geonames-1261539 'Nelamangala' -26739.91 20444.06
+visit nandigunda geonames-1261958 'Nandigunda' 678.37 46973.32
+visit hoskote geonames-1269936 'Hoskote' 17164.52 17226.65
+visit doddaballapura geonames-1272473 'Doddaballapura' -11096.04 41990.09
+visit devanahalli geonames-1273123 'Devanahalli' 7796.43 36682.69
+visit attibele geonames-1278181 'Attibele' 14391.32 -15147.72
+visit anekal geonames-1278609 'Anekal' 6031.57 -22559.5
+visit kempegowda geonames-7303386 'Kempegowda International Airport' 7466.47 31610.95
+else
 visit btm 4dae8b87-9248-4103-afcc-d3941abe9003 'BTM Layout Metro Station' -3445.93 186.32
 visit koramangala 5a13dd5d-8910-42a8-95e5-d2e79f57b346 'Nexus Mall Koramangala' -3113.78 2168.85
 visit indiranagar 5f961554-819f-4008-a799-0a1763fa45b8 'Indiranagar metro station' 1085.28 6088.67
@@ -44,6 +55,7 @@ visit hebbal 8547adc0-e4c5-4923-8e0a-da5bd7409973 'Hebbal Flyover' -5396.9 14140
 visit yelahanka 6d94c859-6a53-4ecd-89c9-6ce0898a3bcd 'Yelahanka Lake' -4522.5 22005.07
 visit whitefield f427713e-4008-40f3-8817-58530ef7146f 'Whitefield Railway Station' 13178.01 9036.34
 visit electronics ec800a20-975f-4d78-ae5f-72240209eb23 'Electronic City Park' 3117.29 -8190.24
+fi
 visit hsr cityinfo-8d4ig27 'Urban Vault 468' 1046.22 -402.62
 ab errors > "$out/errors.txt"
 ab console > "$out/console.txt"

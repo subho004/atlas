@@ -30,7 +30,7 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
           key={r.source}
           fill="none"
           stroke={lines[r.line]}
-          strokeWidth={220}
+          strokeWidth={300}
           points={r.points.map(([a, b]) => a + "," + -b).join(" ")}
         />
       )),
@@ -40,7 +40,7 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
   const nearby = choose && !district;
   const span = regional
     ? large
-      ? east - west
+      ? Math.max(east - west, north - south)
       : 3200
     : nearby
       ? 600
@@ -92,7 +92,7 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
     <>
       {large && !choose && (
         <div className="flex items-center justify-between text-xs text-mist">
-          <span>{regional ? "Bengaluru · 39 km" : "HSR Layout · 4.1 km"}</span>
+          <span>{regional ? "Bengaluru · 74 km" : "HSR Layout · 4.1 km"}</span>
           <button
             className="tool px-2 text-sun"
             onClick={() => setOverview(!overview)}
@@ -185,7 +185,7 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
                   key={s.code}
                   cx={s.x}
                   cy={-s.y}
-                  r={s.code === code ? 530 : s.lines.length > 1 ? 345 : 186}
+                  r={s.code === code ? 690 : s.lines.length > 1 ? 345 : 265}
                   fill={s.code === code ? "white" : lines[s.lines[0]]}
                   stroke="black"
                   strokeWidth={78}

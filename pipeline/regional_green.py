@@ -32,6 +32,19 @@ def planting(tile,ground,data,x,y):
             u,v=rng.uniform(w,e),rng.uniform(s,n)
             if geo.contains_xy(poly,u,v):
                 sites.append((u,v))
+    for kind,ring in data.get('fields',[]):
+        if kind!='orchard':
+            continue
+        poly=geo.Polygon(ring)
+        if not poly.is_valid:
+            continue
+        geo.prepare(poly)
+        w,s,e,n=poly.bounds
+        stride=max(10,int(((e-w)*(n-s)/1200)**.5))
+        for u in range(int(w)+4,int(e),stride):
+            for v in range(int(s)+4,int(n),stride):
+                if geo.contains_xy(poly,u,v):
+                    sites.append((u+rng.uniform(-1,1),v+rng.uniform(-1,1)))
     if not sites:
         return []
     rng.shuffle(sites)

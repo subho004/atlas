@@ -25,8 +25,8 @@ class RegionalSourceTest(unittest.TestCase):
         self.assertEqual([signed_area(coords) for _,coords,_ in rings],[9,9])
 
     def test_reserved_hsr_cells_are_excluded(self):
-        self.assertEqual(len(GRID), 338)
-        for index in [(-1,-1), (-1,0), (0,-1), (0,0), (-12,1), (8,0)]:
+        self.assertEqual(len(GRID), 1148)
+        for index in [(-1,-1), (-1,0), (0,-1), (0,0), (-17,1), (16,0)]:
             with self.assertRaises(ValueError):
                 cell([], *index)
 

@@ -1,15 +1,15 @@
 # Regional motor road connectivity
 
-The offline graph connects 642 of 647 adjacent cell pairs through shared motor endpoints. Only **5 of 12 directions** between the six sampled place pairs work when both ends use the closest motor endpoint. Selecting endpoints on the largest strongly connected component gives paths for all 12 directions, with offsets of up to 180.7 m. That offset can hide a barrier. These results measure the potential for cross-region routing. They do not validate door-to-door travel or represent successful in-game auto journeys.
+The offline graph connects 2,140 of 2,236 adjacent cell pairs through shared motor endpoints. Only **5 of 12 directions** between the six sampled place pairs work when both ends use the closest motor endpoint. Selecting endpoints on the largest strongly connected component gives paths for all 12 directions, with offsets of up to 180.7 m. That offset can hide a barrier. These results measure the potential for cross-region routing. They do not validate door-to-door travel or represent successful in-game auto journeys.
 
 ## Reproduce
 
-Use the Python environment and data credits in [the data guide](data.md). Stage the [search release](../data/README.md) for the fixed place IDs. For the corridor build, first stage the district row groups with `python pipeline/sources.py`.
+Use the Python environment and data credits in [the data guide](data.md). Stage the [search release](../data/README.md) for the fixed place IDs. Use the full regional source cache.
 
 ```sh
 node pipeline/place-index.mjs
-python pipeline/regional_source.py --corridor
-python pipeline/regional_routes.py --source "$HOME/.cache/atlas/regional-v1/corridor"
+python pipeline/regional_source.py
+python pipeline/regional_routes.py
 python -m unittest discover -s pipeline -p 'regional_*test.py'
 ```
 
@@ -30,7 +30,7 @@ Distances are kilometres along road centrelines. Each pair of distances shows fo
 
 ## Interpretation and next checks
 
-- The [pinned Overture source](../pipeline/regional_source.py) provides 373,477 raw segments intersecting the crop, including non-road modes. The audit reads 338 regional cells and restores the four reserved HSR cells from this extract in memory. It never writes over HSR. The geometric graph is independent of the live simulation's filtered lanes.
+- The [pinned Overture source](../pipeline/regional_source.py) provides the road segments. The audit reads 1,148 regional cells and restores the four reserved HSR cells from this extract in memory. It never writes over HSR. The geometric graph is independent of the live simulation's filtered lanes.
 - The audit joins only endpoints matching exactly at the exported centimetre precision. Paths that merely cross do not connect. It applies motor class filters and directed access bits. Partial deny rules conservatively exclude the restricted direction for the entire segment. Abandoned, construction, tunnel, bridge and explicit level-rule links are excluded. The graph omits turn restrictions, connector IDs, private gate verification, lane clearance and real-time closures.
-- Dijkstra uses 307,210 vertices and 672,663 directed arcs. The largest strongly connected component contains 221,251 vertices. Constraining both anchors to it guarantees connectivity by definition. The measured offsets and detours show where that compromise is costly. Reject inaccessible drop-offs until an actual walkable last leg has been verified.
-- 13,314 endpoints are shared across cells. Five adjacent pairs lack a shared motor endpoint. Check the original road, water and grade-separation records at `(-8,-4) ↔ (-8,-3)`, `(-6,-5) ↔ (-6,-4)`, `(-6,-4) ↔ (-5,-4)`, `(6,4) ↔ (7,4)` and `(6,9) ↔ (7,9)` before treating those as missing links. The existence of a shared endpoint alone does not prove that both directions are legal.
+- Dijkstra uses 449,656 vertices and 983,808 directed arcs. The largest strongly connected component contains 347,612 vertices. Constraining both anchors to it guarantees connectivity by definition. The measured offsets and detours show where that compromise is costly. Reject inaccessible drop-offs until an actual walkable last leg has been verified.
+- 22,934 endpoints are shared across cells. Ninety-six adjacent pairs lack a shared motor endpoint. Check the original road, water and grade-separation records at `(-8,-4) ↔ (-8,-3)`, `(-6,-5) ↔ (-6,-4)`, `(-6,-4) ↔ (-5,-4)`, `(6,4) ↔ (7,4)` and `(6,9) ↔ (7,9)` before treating those as missing links. The existence of a shared endpoint alone does not prove that both directions are legal.

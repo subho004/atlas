@@ -20,7 +20,7 @@ function sample(values: Int16Array, x: number, y: number) {
     (values[k] * (1 - Math.max(a, b)) +
       values[k + columns + 1] * Math.min(a, b) +
       values[k + (a > b ? 1 : columns)] * Math.abs(a - b)) /
-    100
+    50
   );
 }
 

@@ -7,7 +7,7 @@ from mesh_glb import Tile
 class Tests(unittest.TestCase):
     def test_winding_and_metric_edges(self):
         f=np.zeros(SHAPE,dtype='int16')
-        f[1,1]=100
+        f[1,1]=50
         self.assertAlmostEqual(sample(f,WEST+16,SOUTH+16),.5)
         a,b=Tile(0,0),Tile(0,0)
         terrain(a,f,WEST,SOUTH)

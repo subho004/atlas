@@ -66,3 +66,11 @@ it("debounces flyovers, drops late arrivals and keeps home available", async () 
   app.abort();
   expect(load.mock.calls[1][2].aborted).toBe(true);
 });
+it("reduces incidental demand on sparse regional streets while preserving district density", async () => {
+  const graph = await prepareNetwork(regional, new AbortController().signal, {
+    x: -3072,
+    y: 1024,
+  });
+  expect(graph.settlement).toBeCloseTo(0.22);
+  expect(network(input).settlement).toBe(1);
+});

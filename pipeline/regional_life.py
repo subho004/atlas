@@ -161,10 +161,13 @@ if __name__ == "__main__":
     area.add_argument("--bounds", type=int, nargs=4, default=(-3, -1, 1, 4))
     area.add_argument("--all", action="store_true")
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--outskirts",action="store_true",help="Include the previous perimeter to refresh neighbour halos")
     args = parser.parse_args()
-    west, south, east, north = (-11, -6, 7, 11) if args.all else args.bounds
+    west, south, east, north = (-16, -12, 15, 23) if args.all or args.outskirts else args.bounds
     keys = [(x, y) for x, y in product(range(west, east+1), range(south, north+1))
             if not (-1 <= x <= 0 and -1 <= y <= 0) and (CELLS/f"{x}_{y}.json").exists()]
+    if args.outskirts:
+        keys = [(x,y) for x,y in keys if not (-10<=x<7 and -5<=y<11)]
     if not keys:
         parser.error("No regional source cells in bounds")
     keys.sort(key=lambda a:(a[0]**2+a[1]**2,a))

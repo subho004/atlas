@@ -186,7 +186,13 @@ function* compile(input: unknown, center?: Point) {
       }
     return ids;
   }
-  return { edges, nearby, remaining: continuation(edges) };
+  // Use mapped road length per buffered cell to thin incidental foot
+  // traffic on rural verges. Keep arterial traffic and POI demand intact.
+  let metres = 0;
+  if (center)
+    for (const edge of edges) if (edge.kind === 0) metres += edge.length;
+  const settlement = center ? Math.max(0.22, Math.min(1, metres / 60000)) : 1;
+  return { edges, nearby, remaining: continuation(edges), settlement };
 }
 export type Network = ReturnType<typeof network>;
 

@@ -48,6 +48,8 @@ export function candidates(
     const salt = hash(plan.salt + generation * 1693 + id * 7919);
     let density = demand(plan, edge.zone, motor);
     const corridor = motor && edge.width >= 7 && network.remaining(7, id) > 235;
+    if (edge.zone === 0 && !corridor)
+      density *= motor ? Math.sqrt(network.settlement) : network.settlement;
     if (corridor) density *= plan.rush ? 1.6 : 1.32;
     if (flight) density *= motor ? 0.58 : 0.17;
     const count = Math.min(

@@ -114,13 +114,17 @@ function kindFor(
     // Many café approaches are tagged residential up to the entrance spur.
     const dining =
       !c.group &&
-      p.shops &&
+      p.dining &&
       e.next.some((id) => {
         const next = network.edges[id];
         return next.kind === 3 && next.zone === 6;
       });
     const kind = person(p, e.zone, seed, dining);
-    return c.group && (kind === "runner" || kind === "delivery")
+    return c.group &&
+      (kind === "runner" ||
+        kind === "delivery" ||
+        kind === "milk" ||
+        kind === "newspaper")
       ? "casual"
       : kind;
   }
@@ -225,6 +229,7 @@ export function spawn(
     envelope: width * 0.5,
     lateral: 0,
     exit: false,
+    offDuty: false,
     life: 0,
     pause: 0,
     last: -1,
@@ -233,6 +238,26 @@ export function spawn(
   choose(a, network, p);
   collection(a);
   return a;
+}
+export function capacity(frame: Frame, p: Plan, zone: number) {
+  const flight = frame.height > 95;
+  const scale =
+    (frame.eco ? 0.48 : frame.compact ? 0.7 : 1) *
+    Math.min(1.3, Math.sqrt(p.density));
+  // Pool ceilings follow the local catchment as well as the network-wide
+  // rush. Saturated markets should still empty out after closing.
+  const cap = (motor: boolean) => {
+    const base = motor ? p.flow.cars : p.flow.walk;
+    const local = demand(p, zone, motor) / Math.max(0.01, p.density);
+    const peak = motor ? 0.94 : 0.87;
+    return Math.min(1, (0.72 * base + 0.28 * local) / peak);
+  };
+  return {
+    maxMotor: Math.round((flight ? 255 : 95) * scale * cap(true)),
+    maxPeople: Math.round(
+      (flight ? 120 : 152) * scale * cap(false) * (p.rain ? 0.62 : 1),
+    ),
+  };
 }
 export function replenish(
   actors: Rider[],
@@ -245,17 +270,11 @@ export function replenish(
   initial: boolean,
   generation: number,
   serial: () => number,
+  limits: ReturnType<typeof capacity>,
+  budget = Infinity,
 ) {
   const flight = frame.height > 95;
-  const scale =
-    (frame.eco ? 0.48 : frame.compact ? 0.7 : 1) *
-    Math.min(1.3, Math.sqrt(p.density));
-  const factor =
-    p.phase === 0 ? 0.14 : p.phase === 1 ? 0.55 : p.phase === 6 ? 0.48 : 1;
-  const maxMotor = Math.round((flight ? 255 : 95) * scale * factor),
-    maxPeople = Math.round(
-      (flight ? 120 : 152) * scale * factor * (p.rain ? 0.62 : 1),
-    );
+  const { maxMotor, maxPeople } = limits;
   const index = space();
   let animals = 0;
   const counts = { cat: 0, dog: 0, cow: 0, goat: 0 };
@@ -280,9 +299,16 @@ export function replenish(
       waiting.set(a.edge, (waiting.get(a.edge) ?? 0) + 1);
   }
   const next = candidates(net, center, radius, p, generation, flight);
+  let cars = budget,
+    walkers = budget;
   const neighbors: Rider[] = [];
   for (const c of next) {
-    if (c.edge.kind === 0 ? motors >= maxMotor : people >= maxPeople) continue;
+    if (
+      c.edge.kind === 0
+        ? motors >= maxMotor || cars <= 0
+        : people >= maxPeople || walkers <= 0
+    )
+      continue;
     if ((waiting.get(c.edge) ?? 0) >= 3) continue;
     if (!initial && c.d < Math.min(65, radius * 0.47)) {
       const pos = at(c.edge, c.s);
@@ -354,6 +380,9 @@ export function replenish(
     }
     actors.push(a);
     insert(a);
+    if (a.motor) cars--;
+    else walkers--;
+    if (cars <= 0 && walkers <= 0) break;
     if (motors >= maxMotor && people >= maxPeople) break;
   }
 }

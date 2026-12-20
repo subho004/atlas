@@ -1,3 +1,4 @@
+import { districtFlow } from "./district-flow";
 import { giveWay } from "./city-drive";
 import { cornerSpeed, driveRate } from "./dynamics";
 import { benches, occupy, seatCapacity } from "./seating";
@@ -7,9 +8,9 @@ import { localAccess } from "./access";
 import { queued, tryPass } from "./passing";
 import { junctionLimit } from "./junctions";
 import { angle, distance, segment, type Network } from "./network";
-import { replenish } from "./population";
+import { capacity, replenish } from "./population";
 import { collect, move, nextBend, reconsider, type Rider } from "./routing";
-import { schedule, zones, type Plan } from "./schedule";
+import { destination, schedule, zones, type Plan } from "./schedule";
 import { clearance, overlaps, playerBox, safeSpeed, space } from "./spacing";
 import type { Frame, Point } from "./types";
 
@@ -31,6 +32,8 @@ function limit(a: Rider, plan: Plan) {
 }
 
 export function simulation(graph: Network, fixtures: readonly number[][] = []) {
+  const flow = districtFlow(graph);
+  let overview = false;
   const seats = benches(fixtures);
   const net = localAccess(graph);
   const active: Rider[] = [],
@@ -42,7 +45,9 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
     ticks = 0,
     carry = 0,
     generation = 0;
-  let lastKey = "",
+  let replay = -1,
+    turnover = 0,
+    zone = 0,
     lastAnchor: Point | undefined;
   let plan: Plan | undefined;
   let radius = 0,
@@ -74,6 +79,14 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
     const changed =
       !lastAnchor || distance(center, lastAnchor) > Math.min(35, radius * 0.19);
     if (!reset && !refresh && !changed) return;
+    if (reset || changed) zone = Math.max(0, zones.indexOf(district(view)));
+    const limits = capacity(view, p, zone);
+    let surplusCars = -limits.maxMotor,
+      surplusPeople = -limits.maxPeople;
+    for (const a of active)
+      if (a.motor) surplusCars++;
+      else surplusPeople++;
+    let departures = 36;
     const seated = seats.length && !reset ? active.filter((a) => a.seated) : [];
     const excess =
       seated.length > seatLimit
@@ -85,19 +98,32 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         : undefined;
     for (let i = active.length - 1; i >= 0; i--) {
       const a = active[i];
-      if (a === passenger) continue;
+      if (a === passenger || (!reset && a.id === view.drive?.id)) continue;
       const d = distance(a, center);
       const ahead =
         (a.x - view.x) * Math.sin(yaw) + (a.y - view.y) * Math.cos(yaw);
       const outside = d > 78 || (ahead < 0.47 * d && d > 12);
+      const remote = outside || (turnover > 0 && d > (a.motor ? 64 : 53));
       const spent = a.exit || a.life > 150 || a.waiting > 10;
+      const surplus = a.motor ? surplusCars : surplusPeople;
+      const leaving =
+        departures > 0 &&
+        (surplus > 0 || a.offDuty) &&
+        remote &&
+        a.edge.kind !== 2 &&
+        !a.committed;
       if (
+        leaving ||
         reset ||
         d > radius * 1.12 ||
         (a.seated && (d > 65 || excess?.has(a))) ||
         (outside && spent)
-      )
+      ) {
+        if (a.motor) surplusCars--;
+        else surplusPeople--;
+        if (leaving) departures--;
         recycle(i);
+      }
     }
     if (reset || changed) net.focus(center);
     if (p.density > 0)
@@ -112,6 +138,8 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         reset || relocated,
         generation,
         next,
+        limits,
+        reset || relocated || !turnover ? Infinity : 20,
       );
     if (seats.length) occupy(seats, view, p, active, pool, next, net);
     lastAnchor = center;
@@ -119,7 +147,10 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
   function step(view: Frame, p: Plan) {
     ticks++;
     if (ticks % 120 === 0) generation++;
-    if (ticks % 10 === 0) populate(view, p, false, ticks % 120 === 0);
+    if (ticks % (turnover > 0 ? 5 : 10) === 0) {
+      populate(view, p, false, ticks % 120 === 0 || turnover > 0);
+      if (turnover > 0) turnover--;
+    }
     // The occupied car is already present in the same collision index.
     const player = view.walk && !view.drive ? playerBox(view) : undefined;
     // One scratch footprint and collision callback per tick. move() is
@@ -156,7 +187,12 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         a.speed = 0;
         continue;
       }
-      if (a.motor && a !== passenger && a.pause === 0) collect(a, p, net);
+      if (
+        (a.motor || Number.isFinite(a.pickup)) &&
+        a !== passenger &&
+        a.pause === 0
+      )
+        collect(a, p, net);
       // Steering may run less frequently. Keep physical separation at 20 Hz,
       // including for a bus entering the viewer's street from the far field.
       const d2 = (a.x - view.x) ** 2 + (a.y - view.y) ** 2 + view.height ** 2;
@@ -304,28 +340,98 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         active.push(car);
       }
     }
-    const key = [
-      view.profile,
-      view.density,
-      view.replay,
-      view.height > 95,
-    ].join("/");
-    const rainChanged = plan?.rain !== view.rain;
-    const reset = key !== lastKey || (rainChanged && !view.drive);
+    const reset =
+      !plan ||
+      replay !== view.replay ||
+      (plan.density === 0) !== (view.density === 0);
     const tier = view.eco ? 2 : view.compact ? 1 : 0;
-    const window = Math.floor((view.ms + 19800000) / 900000);
-    if (!plan || reset || rainChanged || plan.window !== window)
+    if (
+      !plan ||
+      reset ||
+      plan.profile !== view.profile ||
+      plan.rain !== view.rain ||
+      plan.season !== view.season ||
+      plan.density !== view.density / 100 ||
+      plan.minute !== Math.floor(view.ms / 60000)
+    ) {
+      const previous = plan;
       plan = schedule(view);
+      if (previous && !reset) {
+        turnover = 24;
+        if (
+          previous.school !== plan.school ||
+          previous.dining !== plan.dining ||
+          previous.rush !== plan.rush ||
+          previous.rain !== plan.rain ||
+          previous.shops !== plan.shops ||
+          previous.phase !== plan.phase ||
+          previous.free !== plan.free
+        ) {
+          for (const a of active) {
+            if (
+              a === passenger ||
+              a.seated ||
+              a.trip ||
+              isAnimal(a.kind) ||
+              a.id === view.drive?.id
+            )
+              continue;
+            // Retire outdated shifts only outside the near view. A seeded
+            // subset also changes over between two equally busy periods.
+            a.offDuty ||=
+              ((a.kind === "milk" || a.kind === "newspaper") &&
+                plan.phase !== 1) ||
+              (a.kind === "school" && !plan.school) ||
+              (a.kind === "rain" && !plan.rain) ||
+              (a.kind === "office" && plan.free) ||
+              (previous.phase !== plan.phase &&
+                (a.seed + plan.phase) % 3 === 0);
+            a.goal = destination(plan, a.kind, a.edge.zone, a.seed + a.stops);
+          }
+        }
+      }
+    }
+    const aerial =
+      !view.drive && !view.walk && view.height > (overview ? 820 : 940);
+    if (aerial) {
+      if (!overview || reset) {
+        while (active.length) recycle(active.length - 1);
+        lastAnchor = undefined;
+        overview = true;
+        if (reset) {
+          ticks = carry = generation = 0;
+          replay = view.replay;
+        }
+      }
+      carry += Math.min(0.2, Math.max(0, elapsed));
+      const n = Math.floor(carry / dt);
+      ticks += n;
+      carry -= n * dt;
+      const seconds = ticks * dt + carry;
+      return {
+        network: graph,
+        actors: active,
+        steps: 0,
+        alpha: 0,
+        seconds,
+        plan,
+        pool: pool.length,
+        flow: flow(view, plan, seconds),
+      };
+    }
+    const descending = overview;
+    overview = false;
     const limit = seats.length ? seatCapacity(view, plan) : 0;
     const resized = quality !== tier || seatLimit !== limit;
     seatLimit = limit;
     quality = tier;
     if (reset) {
       ticks = carry = generation = 0;
-      lastKey = key;
+      replay = view.replay;
+      turnover = 0;
       lastAnchor = undefined;
       populate(view, plan, true, true);
-    } else if (resized) {
+    } else if (resized || descending) {
       // Refresh the outer population without recycling an occupied vehicle.
       populate(view, plan, false, true);
     } else if (

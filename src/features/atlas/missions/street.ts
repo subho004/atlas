@@ -126,8 +126,8 @@ export const street: Mission[] = [
     "Between classes",
     "Look for students in the midday crowd and watch for a conversation.",
     "Study break",
-    person("student", "Spot a student", crossing),
-    person("talk", "Watch a speaking gesture", crossing),
+    person("student", "Spot a student", "Residential · zebra at 12:30"),
+    person("talk", "Watch a speaking gesture", "Residential · zebra at 12:30"),
   ),
   people(
     "street-style",
@@ -163,7 +163,7 @@ export const street: Mission[] = [
     "Out for errands",
     "Follow the rhythm of high street shopping from a shopper to a kerbside taxi.",
     "Bags packed",
-    person("shopper", "Find a shopper", "19th Main · cafés at 11:05"),
+    person("shopper", "Find a shopper", "19th Main · cafés at 12:15"),
     motor("taxi", "Find a taxi or cab", "19th Main · cafés at 11:05"),
   ),
   people(
@@ -331,7 +331,7 @@ export const street: Mission[] = [
     traffic(
       "auto",
       "Spot a passenger auto",
-      "Outer Ring Road · buses at 07:15",
+      "Outer Ring Road · buses at 07:20",
     ),
   ),
   road(

@@ -16,6 +16,7 @@ import { destination, hash, random, type Plan } from "./schedule";
 
 export type Rider = Actor & {
   trip?: Trip;
+  offDuty?: boolean;
   edge: Edge;
   s: number;
   motor: boolean;
@@ -55,6 +56,18 @@ export type Rider = Actor & {
 export function collection(a: Rider) {
   a.pickup = Infinity;
   a.pullout = 0;
+  if (
+    !a.motor &&
+    (a.kind === "newspaper" || a.kind === "milk") &&
+    a.edge.kind === 1 &&
+    a.edge.zone === 0
+  ) {
+    const spacing = a.kind === "milk" ? 18 : 11;
+    const stop =
+      a.s + spacing * (0.65 + 0.7 * random(a.seed + a.stops + Math.floor(a.s)));
+    if (stop < a.edge.length - 2) a.pickup = stop;
+    return;
+  }
   if (!a.motor || a.edge.length < 38 || a.edge.width < 5.6) return;
   const { zone, length } = a.edge;
   const commercial = zone === 1 || zone === 6 || zone === 2;
@@ -88,6 +101,19 @@ export function collect(a: Rider, plan: Plan, network: Network) {
     return;
   }
   const d = a.pickup - a.s;
+  if (!a.motor) {
+    if (plan.phase !== 1) {
+      a.pickup = Infinity;
+      return;
+    }
+    if (d < 0.08) {
+      a.pause =
+        (a.kind === "milk" ? 3.8 : 1.1) + random(a.seed + Math.floor(a.s));
+      a.speed = a.desired = 0;
+      collection(a);
+    }
+    return;
+  }
   if (d < 10) {
     const t = Math.max(0, Math.min(1, (10 - d) / 8));
     a.lateral = -a.pullout * t * t * (3 - 2 * t);
@@ -160,6 +186,8 @@ export function position(a: Rider, s: number) {
   return p;
 }
 function advanceEdge(a: Rider, network: Network, plan: Plan) {
+  if (a.target?.kind === 3 && !plan.shops && a.edge.kind === 1)
+    choose(a, network, plan);
   const { edge, link, target } = a;
   a.escapeUntil = 0;
   if (!target || !link) {
@@ -201,7 +229,7 @@ function advanceEdge(a: Rider, network: Network, plan: Plan) {
   if (a.kind === "delivery" && edge.kind === 3 && target.kind === 3)
     a.goal = destination(plan, a.kind, edge.zone, a.seed + a.stops);
   choose(a, network, plan);
-  if (a.motor && !a.trip) collection(a);
+  if (!a.trip) collection(a);
   if (a.motor || edge.kind === 2 || a.edge.kind === 2 || a.pass) return;
   if (edge.kind === 3 && target.kind === 3) {
     a.pause = 3 + 9 * random(a.lane + a.stops);

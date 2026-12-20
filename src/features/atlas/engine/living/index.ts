@@ -93,7 +93,14 @@ export function cityLife(
     }
     const { actors, plan, alpha, seconds, pool } = traffic;
     const start = performance.now();
-    const near = draw(actors, alpha, view, seconds, day);
+    const near = draw(
+      actors,
+      alpha,
+      view,
+      seconds,
+      day,
+      traffic.flow?.vehicles,
+    );
     drawCost += performance.now() - start;
     drawCount++;
     if (last > 0.35 || !summary.loaded) {
@@ -106,11 +113,11 @@ export function cityLife(
         if (a.edge.kind === 2) crossings++;
       }
       summary = {
-        people: actors.length - motors - animals,
-        motors,
+        people: traffic.flow?.people ?? actors.length - motors - animals,
+        motors: traffic.flow?.motors ?? motors,
         near,
         crossings,
-        phase: plan.name,
+        phase: traffic.flow ? plan.name + " · Estimated" : plan.name,
         district: sim.district(view),
         pool,
         drawMs: drawCost / drawCount,

@@ -79,6 +79,7 @@ export function renderer(
     view: Frame,
     seconds: number,
     day: number,
+    flow?: Actor[],
   ) => {
     const now = performance.now();
     sample = now - last >= 500 && view.height < 42 && !document.hidden;
@@ -198,6 +199,11 @@ export function renderer(
     for (const a of crowd)
       if (!a.seated && !near.has(a.id) && !wild.has(a.id))
         sprites.show(a, false, day);
+    if (flow)
+      for (const car of flow) {
+        car.z = floor(car.x, car.y) + 0.08;
+        sprites.show(car, true, day);
+      }
     sprites.end();
     shade(cars, crowd, view, animals.steps);
     const count = flock(actors, view, seconds, day);

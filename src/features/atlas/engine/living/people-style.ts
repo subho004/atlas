@@ -129,6 +129,7 @@ export function appearance(seed: number, kind: string) {
     palette[Math.floor(random() * palette.length)];
   const kit = kind === "delivery" ? courierKit(seed) : undefined;
   function cut() {
+    if (kind === "milk" || kind === "newspaper") return "delivery";
     if (kind === "office")
       return cuts[Math.floor(sample(seed + 245) * cuts.length)];
     if (kind === "casual")
@@ -144,17 +145,21 @@ export function appearance(seed: number, kind: string) {
   }
   const profile = cut();
   const base = pick(
-    kind === "office" && !["kurta", "shopper", "casual"].includes(profile)
-      ? workshirts
-      : kind === "service"
-        ? ["#53747C", "#A28D63", "#A1A694"]
-        : profile === "delivery"
-          ? ["#ED6C31", "#DB3838", "#EAAE2A"]
-          : profile === "office" || profile === "senior"
-            ? cotton
-            : profile === "kurta" || profile === "shopper"
-              ? prints
-              : everyday,
+    kind === "milk"
+      ? ["#E0E8E7", "#83AFCC", "#AFCDDD"]
+      : kind === "newspaper"
+        ? ["#78624D", "#7B8677", "#B9AE8C"]
+        : kind === "office" && !["kurta", "shopper", "casual"].includes(profile)
+          ? workshirts
+          : kind === "service"
+            ? ["#53747C", "#A28D63", "#A1A694"]
+            : profile === "delivery"
+              ? ["#ED6C31", "#DB3838", "#EAAE2A"]
+              : profile === "office" || profile === "senior"
+                ? cotton
+                : profile === "kurta" || profile === "shopper"
+                  ? prints
+                  : everyday,
   );
   const bottom = pick(
     profile === "kurta" ? ["#EEDAB7", "#282539", "#FCEDDD"] : trousers,

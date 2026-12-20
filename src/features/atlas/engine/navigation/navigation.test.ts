@@ -1,5 +1,5 @@
 import { clampNorth } from "../../coverage";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { createNavigation, defaultMovement } from "./index";
 import { indexObstacles } from "./obstacles";
 
@@ -312,4 +312,46 @@ describe("first-person inputs", () => {
       Reflect.deleteProperty(document, "exitPointerLock");
     }
   });
+});
+
+it("replays both directions without mutating the saved views and hands control back immediately", () => {
+  const nav = createNavigation(document.createElement("canvas"), data);
+  try {
+    const start = { x: 0, y: 0, altitude: 270, pitch: -38, heading: 359 };
+    const end = { ...start, x: 50, y: 60, altitude: 60, heading: 1 };
+    for (const [a, b] of [
+      [start, end],
+      [end, start],
+      [start, end],
+    ]) {
+      nav.replayShot(a, b);
+      for (let i = 0; i < 15; i++) nav.update(0.1);
+      expect(nav.frame()).toEqual(b);
+    }
+    nav.replayShot(end, start);
+    nav.update(0.1);
+    nav.move(0, 1);
+    expect(nav.update(0.1).transitioning).toBe(false);
+    expect(nav.frame()?.altitude).toBeLessThan(90);
+  } finally {
+    nav.destroy();
+  }
+});
+
+it("cuts to the saved endpoint when reduced motion is requested", () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  try {
+    const nav = createNavigation(document.createElement("canvas"), data);
+    try {
+      const start = { x: 0, y: 0, altitude: 270, pitch: -38, heading: 359 };
+      const end = { ...start, altitude: 60 };
+      nav.replayShot(start, end);
+      expect(nav.frame()).toEqual(end);
+      expect(nav.update(0).transitioning).toBe(false);
+    } finally {
+      nav.destroy();
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

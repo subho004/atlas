@@ -89,6 +89,13 @@ export function createNavigation(
     pitch: -35,
   };
   let flight: Transition | undefined;
+  let replaying = false;
+  function interruptShot() {
+    if (!replaying) return;
+    replaying = false;
+    flight = undefined;
+    previousHeading = pose.heading;
+  }
   let collision: Awaited<ReturnType<typeof createCollision>> | undefined;
   let walk = false,
     destroyed = false,
@@ -137,6 +144,7 @@ export function createNavigation(
   );
 
   function transition(target: Pose) {
+    replaying = false;
     stop();
     lift.stop();
     orbit = 0;
@@ -150,6 +158,7 @@ export function createNavigation(
   }
   function animate(dt: number) {
     if (flight && interpolate(pose, flight, dt)) {
+      replaying = false;
       pose = flight.target;
       previousHeading = pose.heading;
       flight = undefined;
@@ -340,6 +349,7 @@ export function createNavigation(
     pose.pitch = clamp(pose.pitch - dy * 0.2, -89, 85);
   }
   function pan(dx: number, dy: number) {
+    interruptShot();
     if (flight || (walk && !chase)) return;
     if (chase) {
       orbit = wrap(orbit - dx * 0.4 * movement.sensitivity);
@@ -350,6 +360,7 @@ export function createNavigation(
     translate(-dx * scale, dy * scale);
   }
   function zoom(steps: number) {
+    interruptShot();
     if (!walk && !flight) {
       lift.stop();
       pose.altitude = clamp(pose.altitude * Math.exp(-steps * 0.24), 4, 1400);
@@ -357,6 +368,7 @@ export function createNavigation(
   }
   const input = attachInput(canvas, {
     look(dx, dy) {
+      interruptShot();
       if (flight) return;
       const apply = reduced ? look : rotation.queue;
       apply(
@@ -435,6 +447,10 @@ export function createNavigation(
     const startX = pose.x,
       startY = pose.y;
     blocked = false;
+    if (replaying) {
+      const { forward, right, up, turn, tilt } = input.sample();
+      if (forward || right || up || turn || tilt) interruptShot();
+    }
     const controls = ride.riding() ? input.sample() : undefined;
     const drive = controls && ride.drive(controls.forward);
     const steering = !flight && !controls;
@@ -497,6 +513,17 @@ export function createNavigation(
     ride,
     destination,
     go,
+    frame() {
+      if (!walk && !flight) return { ...pose };
+    },
+    replayShot(start: Pose, end: Pose) {
+      if (walk || (flight && !replaying)) return;
+      pose = { ...start };
+      transition({ ...end });
+      replaying = !!flight;
+      emit("relocate", { value: "jump" });
+    },
+    interruptShot,
     scenic(target: Pose) {
       if (walk) return;
       transition(target);
@@ -512,9 +539,11 @@ export function createNavigation(
       if (!on && !ride.riding()) orbit = 0;
     },
     level(height: number) {
+      interruptShot();
       if (!walk && !flight) lift.level(height);
     },
     drop() {
+      interruptShot();
       if (!walk && !flight) lift.drop();
     },
     districtAccess: {
@@ -538,6 +567,7 @@ export function createNavigation(
     sprint: input.sprint,
     move: input.move,
     north: () => {
+      interruptShot();
       rotation.reset();
       orbit = 0;
       pose.heading = 0;

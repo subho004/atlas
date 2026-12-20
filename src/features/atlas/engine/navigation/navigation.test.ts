@@ -355,3 +355,17 @@ it("cuts to the saved endpoint when reduced motion is requested", () => {
     vi.unstubAllGlobals();
   }
 });
+
+it("hands a long skyline shot back without snapping down to the flight ceiling", () => {
+  const nav = createNavigation(document.createElement("canvas"), data);
+  try {
+    const start = { x: 0, y: 0, altitude: 1400, pitch: -38, heading: 359 };
+    nav.replayShot(start, { ...start, x: 16000 });
+    for (let i = 0; i < 19; i++) nav.update(0.1);
+    const before = nav.update(0);
+    nav.interruptShot();
+    expect(nav.update(0.05).z).toBeCloseTo(before.z);
+  } finally {
+    nav.destroy();
+  }
+});

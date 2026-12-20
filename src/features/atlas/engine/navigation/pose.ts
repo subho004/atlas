@@ -30,9 +30,13 @@ export function interpolate(pose: Pose, flight: Transition, dt: number) {
     start.heading + t * (wrap(target.heading - start.heading + 180) - 180),
   );
   pose.pitch = start.pitch + t * (target.pitch - start.pitch);
+  const rise = Math.min(
+    arc * 760,
+    Math.max(0, 1400 - Math.max(start.altitude, target.altitude)),
+  );
   pose.altitude =
     start.altitude +
     t * (target.altitude - start.altitude) +
-    arc * 760 * 4 * t * (1 - t);
+    rise * 4 * t * (1 - t);
   return p >= 1;
 }

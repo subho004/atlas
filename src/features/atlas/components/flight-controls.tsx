@@ -16,8 +16,10 @@ export function FlightControls() {
     } else if (value === "stop") nav.interruptShot();
     else if (value === "play" && start && end) nav.replayShot(start, end);
     else if (value === "reverse" && start && end) nav.replayShot(end, start);
-    else if (value === "clear") setFrames([]);
-    else if (levels.some((height) => height === Number(value)))
+    else if (value === "clear") {
+      nav.interruptShot();
+      setFrames([]);
+    } else if (levels.some((height) => height === Number(value)))
       nav.level(Number(value));
   }
   return (

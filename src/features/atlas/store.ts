@@ -24,13 +24,18 @@ type Atlas = Conditions & {
   replay: number;
   preferences: Preferences;
   hidden: boolean;
+  radioOpen: boolean;
+  radioTab: "Stations" | "Personal" | "FM";
   panel:
+    | "Features"
     | "Settings"
     | "Places"
     | "Environment"
     | "Controls"
     | "Sources"
     | "Missions"
+    | "Profile"
+    | "MyMissions"
     | null;
   worksite?: string;
   lastPlace?: string;
@@ -63,6 +68,8 @@ export const useAtlas = create<Atlas>(() => ({
   preferences: defaults,
   replay: 0,
   hidden: false,
+  radioOpen: false,
+  radioTab: "Stations",
   panel: null,
   status: "Loading HSR Layout",
   failed: false,

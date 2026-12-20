@@ -226,6 +226,7 @@ type Probe = {
 };
 type State = {
   pair: string[];
+  fold: boolean;
   active: boolean;
   grid?: Grid;
   error?: string;
@@ -241,6 +242,7 @@ type State = {
 };
 export const useIntel = create<State>(() => ({
   pair: ["HSR Layout", "Whitefield"],
+  fold: false,
   active: false,
   layer: 0,
   heights: false,

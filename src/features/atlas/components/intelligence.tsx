@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Layers, ChevronDown, X } from "lucide-react";
 import { Inspection } from "./location-inspection";
 import { Legend } from "./intelligence-legend";
@@ -16,6 +16,7 @@ import { Neighbourhoods } from "./neighbourhoods";
 
 export function Intelligence() {
   const {
+    fold,
     active,
     grid,
     layer,
@@ -26,7 +27,6 @@ export function Intelligence() {
     error,
     retry,
   } = useIntel();
-  const [fold, setFold] = useState(false);
   const panel = useAtlas((s) => s.panel);
   useEffect(() => {
     if (!active || grid) return;
@@ -58,8 +58,7 @@ export function Intelligence() {
           title="City Intelligence"
           onClick={() => {
             patch({ selectedPlace: undefined, selection: "" });
-            setFold(false);
-            intel({ active: true, error: undefined });
+            intel({ active: true, fold: false, error: undefined });
           }}
         >
           <Layers size={16} className="text-sun" />
@@ -72,7 +71,7 @@ export function Intelligence() {
               <button
                 className="tool gap-1 px-2 font-semibold"
                 aria-expanded={!fold}
-                onClick={() => setFold(!fold)}
+                onClick={() => intel({ fold: !fold })}
               >
                 <ChevronDown size={14} />
                 City Intelligence

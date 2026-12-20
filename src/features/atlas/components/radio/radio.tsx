@@ -6,18 +6,22 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Radio as Tuner, Power, Minus } from "lucide-react";
 import { active as isPlaying, createReceiver } from "../../radio/receiver";
 import { personal } from "../../radio/catalogue";
-import { useAtlas } from "../../store";
+import { patch, useAtlas } from "../../store";
 import { PersonalSources } from "./personal-sources";
 import { StationDirectory } from "./station-directory";
 import { RadioMixer } from "./radio-mixer";
 import { Transport } from "./transport";
 import { NowPlaying } from "./now-playing";
 
+function setOpen(radioOpen: boolean) {
+  patch({ radioOpen });
+}
+
 export function Radio() {
   const [radio] = useState(createReceiver);
-  const [open, setOpen] = useState(false);
+  const open = useAtlas((s) => s.radioOpen);
   const [onlyLive, setOnlyLive] = useState(false);
-  const [tab, setTab] = useState("Stations");
+  const tab = useAtlas((s) => s.radioTab);
   const state = useSyncExternalStore(
     radio.subscribe,
     radio.snapshot,
@@ -106,12 +110,12 @@ export function Radio() {
           <MissionsInline />
           <div className="grid gap-2">
             <div className="flex gap-3 border-t border-white/10 pt-1">
-              {["Stations", "FM", "Personal"].map((t) => (
+              {(["Stations", "FM", "Personal"] as const).map((t) => (
                 <button
                   key={t}
                   className="min-h-9 border-b-2 border-transparent font-medium text-mist aria-pressed:border-sun aria-pressed:text-sun"
                   aria-pressed={tab === t}
-                  onClick={() => setTab(t)}
+                  onClick={() => patch({ radioTab: t })}
                 >
                   {t}
                 </button>

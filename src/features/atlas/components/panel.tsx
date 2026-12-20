@@ -1,13 +1,17 @@
 import { RepositoryLink } from "./repository-link";
 import { Missions } from "./missions";
 import { Settings } from "./settings";
+import { FeatureGuide } from "./feature-guide";
 import { Controls } from "./controls";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { patch } from "../store";
 import { ConditionsPanel } from "./conditions";
 import { Places } from "./places";
-export function Panel({ title }: { title: string }) {
+export function Panel({ title: page }: { title: string }) {
+  const tab =
+    page === "Profile" ? "profile" : page === "MyMissions" ? "mine" : undefined;
+  const title = tab ? "Missions" : page;
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -46,9 +50,10 @@ export function Panel({ title }: { title: string }) {
           <X size={19} />
         </button>
       </div>
+      {title === "Features" && <FeatureGuide />}
       {title === "Environment" && <ConditionsPanel />}
       {title === "Places" && <Places />}
-      {title === "Missions" && <Missions />}
+      {title === "Missions" && <Missions initialTab={tab} />}
       {title === "Settings" && <Settings />}
       {title === "Controls" && <Controls />}
       {title === "Sources" && (

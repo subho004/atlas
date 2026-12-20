@@ -9,9 +9,12 @@ import { features } from "../missions/types";
 import { MissionsCard } from "./missions-card";
 import { MissionsProfile } from "./missions-profile";
 
-export function Missions() {
-  const [tab, setTab] = useState(() =>
-    isCustom(useMissions.getState().active ?? "") ? "mine" : "list",
+type MissionsProps = { initialTab?: "mine" | "profile" };
+export function Missions({ initialTab }: MissionsProps) {
+  const [tab, setTab] = useState(
+    () =>
+      initialTab ??
+      (isCustom(useMissions.getState().active ?? "") ? "mine" : "list"),
   );
   const [recent, setRecent] = useState(3);
   const state = useMissions();

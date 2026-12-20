@@ -21,31 +21,7 @@ export function crossingAprons(
   if (!spans.length) return;
   const mesh = streetMesh(grid);
   for (const { x, y, u, v, half } of spans) {
-    const offset = half + 0.65;
-    // Some approaches have a crossing sign on the centre line. Try a
-    // strip beside it while staying inside the 2.55 m painted width.
-    const candidates = [0, -0.88, 0.88].map((shift) => {
-      const cx = x + shift * u,
-        cy = y + shift * v;
-      const ends = [];
-      for (const side of [-1, 1]) {
-        const a = cx - side * v * offset,
-          b = cy + side * u * offset;
-        if (access.footBlocked(a, b, 0.58)) continue;
-        let clear = true;
-        for (let d = 0; d < offset; d += 0.35) {
-          if (access.obstructed(cx - side * d * v, cy + side * d * u, 0.43)) {
-            clear = false;
-            break;
-          }
-        }
-        if (clear) ends.push({ a, b });
-      }
-      return ends;
-    });
-    // Prefer matching pairs. A split carriageway can have one accessible
-    // approach and a lane at its other end. Never put a pad on that lane.
-    const ends = candidates.reduce((a, b) => (a.length >= b.length ? a : b));
+    const ends = clearApproaches({ x, y, u, v, half }, access);
     for (const { a, b } of ends) {
       // Paving is 5 cm above the DEM. Shallow slopes follow terrain at
       // each corner, even when a stripe lands on a sloping side road.
@@ -73,4 +49,45 @@ export function crossingAprons(
     }
   }
   return mesh.indices.length ? mesh : undefined;
+}
+
+// Sample centre first. A sign or pole may block one strip but leave another
+// clear inside the same painted width. Never join mismatched half-crossings.
+export function clearApproaches(
+  {
+    x,
+    y,
+    u,
+    v,
+    half,
+  }: { x: number; y: number; u: number; v: number; half: number },
+  access: Access,
+) {
+  let best: { a: number; b: number }[] = [];
+  for (const shift of [0, -0.88, 0.88, -0.44, 0.44]) {
+    const cx = x + shift * u,
+      cy = y + shift * v;
+    const ends = [];
+    for (const side of [-1, 1]) {
+      // Allow up to half a metre of setback if the first pad would
+      // overlap the kerb. Check the entire extra approach for obstacles.
+      for (const offset of [half + 0.65, half + 0.9, half + 1.15]) {
+        const a = cx - side * v * offset,
+          b = cy + side * u * offset;
+        if (access.footBlocked(a, b, 0.58)) continue;
+        let clear = true;
+        for (let d = 0; d < offset; d += 0.35) {
+          if (access.obstructed(cx - side * d * v, cy + side * d * u, 0.43)) {
+            clear = false;
+            break;
+          }
+        }
+        if (clear) ends.push({ a, b });
+        break;
+      }
+    }
+    if (ends.length === 2) return ends;
+    if (ends.length > best.length) best = ends;
+  }
+  return best;
 }

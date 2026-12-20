@@ -1,5 +1,25 @@
 # Regional motor road connectivity
 
+## Passenger network
+
+The [exporter](../pipeline/regional_auto.py) uses the staged [Overture transportation](https://docs.overturemaps.org/guides/transportation/) release. It matches connector IDs along the original segment, including interior connectors. Coincident coordinates alone cannot create a junction. Motorway and flagged or inaccessible directions are excluded. Access masks are conservative. No live closures, full turn restrictions or authoritative auto permit rules are available. This is intended for simulated travel only.
+
+After building HSR and regional meshes and obstacles, run the following from the repository root with the [pipeline environment](data.md).
+
+```sh
+python pipeline/regional_auto.py
+python -m unittest discover -s pipeline -p 'regional_auto*test.py'
+pnpm exec vitest run src/features/atlas/engine/living/city-route.test.ts
+```
+
+The clearance pass checks surrounding buildings, water and trunks, plus HSR parked cars, other fixtures, poles and viaduct piers. It allows up to 1.5 m of lateral correction, narrows lane offsets on constrained roads and removes blocked connections. The largest remaining strongly connected component contains 941,900 vertices and 1,972,004 directed arcs. This excludes isolated roads. Static clearance tests sample the path centre and cannot guarantee the full swept vehicle envelope on sharp corners.
+
+The browser fetches `/atlas/auto-roads.bin` on first use. The 10,036,165 byte gzip file decodes into compact coordinate, offset and adjacency arrays. A* favours wider roads, considers alternative nearby stops within 18 m and penalizes walking distance. A displayed final gap is straight-line distance to the pin, without a verified foot route. Pickups require a clear connected lane within 32 m. Temporary traffic and obstacles can still delay or stop a ride.
+
+All 12 directions below routed with the new graph. The routes spanned 13.7 to 38.8 km and the largest drop-off gap was about 114 m. A separate audit at 0.1 m intervals checked 2,995,725 positions at 0.62 m clearance with no collisions. The committed regression test samples every 0.2 m or less using the Walk data, including generated poles and trees. These tests establish graph connectivity and sampled clearance. They do not simulate traffic along every route.
+
+## Earlier endpoint-only baseline
+
 The offline graph connects 2,140 of 2,236 adjacent cell pairs through shared motor endpoints. Only **5 of 12 directions** between the six sampled place pairs work when both ends use the closest motor endpoint. Selecting endpoints on the largest strongly connected component gives paths for all 12 directions, with offsets of up to 180.7 m. That offset can hide a barrier. These results measure the potential for cross-region routing. They do not validate door-to-door travel or represent successful in-game auto journeys.
 
 ## Reproduce

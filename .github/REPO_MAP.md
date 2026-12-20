@@ -1,5 +1,5 @@
 ---
-verified_commit: 41afa83
+verified_commit: f5d5826
 verified_date: 2026-12-20
 ---
 
@@ -48,6 +48,7 @@ Atlas is a Bengaluru 3D explorer with a detailed HSR core and streamed regional 
 | Same-origin map release                               | `public/atlas/`                                                                                                                                                                                    |
 | Browser policy and runtime dependencies               | `next.config.ts`, `package.json`                                                                                                                                                                   |
 | Metro network, station discovery and entrance access  | `src/features/atlas/components/metro.ts`, `pipeline/regional_metro.py`, `docs/metro_and_transportation_plan.md`                                                                                    |
+| Passenger road graph and release checks               | `pipeline/regional_auto.py`, `src/features/atlas/engine/living/city-route.ts`, `docs/road_connectivity_audit.md`                                                                                   |
 | Regional activity graphs and population switching     | `pipeline/regional_life.py`, `src/features/atlas/engine/living/regions.ts`, `docs/regional_simulation_profiles.md`                                                                                 |
 | Outskirts, town coordinates and land cover            | `pipeline/regional_places.py`, `pipeline/regional_cover.py`, `docs/bengaluru_coverage_matrix.md`                                                                                                   |
 | Bengaluru release evidence                            | `docs/bengaluru_implementation_progress.md`, `docs/bengaluru_quality_tracker.md`, `docs/bengaluru_coverage_matrix.md`                                                                              |

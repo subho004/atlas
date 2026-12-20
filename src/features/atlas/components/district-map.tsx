@@ -1,3 +1,6 @@
+import { YellowTrains } from "./yellow-trains";
+import { lines, metroPlace, useMetro } from "./metro";
+import { PlaceResult } from "./place-result";
 import { cityBounds, clampEast, clampNorth, inDistrict } from "../coverage";
 import { Destination } from "./destination";
 import { RideLine } from "./ride-line";
@@ -17,6 +20,22 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
   const away = !inDistrict(x, y);
   const [overview, setOverview] = useState(away);
   const regional = !choose && (large ? overview : away);
+  const metro = useMetro(large && regional);
+  const [code, setCode] = useState("");
+  const selected = metro?.stations.find((s) => s.code === code);
+  const tracks = useMemo(
+    () =>
+      metro?.routes.map((r) => (
+        <polyline
+          key={r.source}
+          fill="none"
+          stroke={lines[r.line]}
+          strokeWidth={220}
+          points={r.points.map(([a, b]) => a + "," + -b).join(" ")}
+        />
+      )),
+    [metro],
+  );
   const { west, east, south, north } = cityBounds;
   const nearby = choose && !district;
   const span = regional
@@ -159,6 +178,19 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
                 height={north - south}
                 preserveAspectRatio="none"
               />
+              {tracks}
+              {metro && <YellowTrains map={metro} />}
+              {metro?.stations.map((s) => (
+                <circle
+                  key={s.code}
+                  cx={s.x}
+                  cy={-s.y}
+                  r={s.code === code ? 530 : s.lines.length > 1 ? 345 : 186}
+                  fill={s.code === code ? "white" : lines[s.lines[0]]}
+                  stroke="black"
+                  strokeWidth={78}
+                />
+              ))}
               <rect
                 x={-2048}
                 y={-2048}
@@ -215,6 +247,42 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
           )}
         </svg>
       </button>
+      {metro && !onExplore && (
+        <div className="grid gap-1 text-xs">
+          <span className="text-mist">
+            White dots · simulated Yellow Line trains
+          </span>
+          <select
+            aria-label="Metro station"
+            className="field w-full"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          >
+            <option value="">Explore metro stations</option>
+            {Object.keys(lines).map((line) => (
+              <optgroup key={line} label={line + " Line"}>
+                {metro.stations
+                  .filter((s) => s.lines.some((l) => l === line))
+                  .map((s) => (
+                    <option key={s.code} value={s.code}>
+                      {s.name}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+          {selected && (
+            <PlaceResult
+              key={code}
+              place={metroPlace(selected, { x, y })}
+              nameOnly={false}
+            />
+          )}
+          <small className="text-mist">
+            © OpenStreetMap contributors · Vonter/bmrcl-gtfs
+          </small>
+        </div>
+      )}
       {choose && !!stops?.length && (
         <div className="flex flex-wrap items-center gap-1 text-xs">
           <span className="mr-auto text-sun">● Reachable stops</span>

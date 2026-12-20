@@ -14,7 +14,8 @@ import { placeSchema } from "../src/features/atlas/search/contracts.ts";
 const input = "data/places.ndjson.gz";
 const hash = (buffer) => createHash("sha256").update(buffer).digest("hex");
 const supplement = readFileSync("data/place-supplement.json", "utf8");
-const revision = hash(readFileSync(input)) + hash(supplement);
+const metro = readFileSync("data/metro-places.json", "utf8");
+const revision = hash(readFileSync(input)) + hash(supplement) + hash(metro);
 const schema =
   hash(readFileSync(import.meta.filename)) +
   hash(readFileSync("src/features/atlas/search/normalize.ts")) +
@@ -127,11 +128,13 @@ async function stage(db) {
     .get().total;
   if (!count) throw Error("Empty search release");
   const additions = JSON.parse(supplement);
+  const stations = JSON.parse(metro);
+  if (!Array.isArray(stations)) throw Error("Invalid metro supplement");
   if (!Array.isArray(additions)) throw Error("Invalid place supplement");
   const collision = db.prepare(
     "SELECT 1 FROM sites JOIN incoming USING(n) WHERE id=?",
   );
-  for (const record of additions) {
+  for (const record of [...additions, ...stations]) {
     if (collision.get(record.id))
       throw Error("Duplicate place ID: " + record.id);
     changed += insert(JSON.stringify(placeSchema.parse(record)));

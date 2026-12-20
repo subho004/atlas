@@ -1,3 +1,4 @@
+import { StationAccess } from "./station-access";
 import { inDistrict } from "../coverage";
 import { MissionsInline } from "./missions-inline";
 import { ArrowUpRight, MapPin, X } from "lucide-react";
@@ -42,6 +43,7 @@ export function PlaceDetails() {
         </button>
       </div>
       <MissionsInline />
+      <StationAccess placeId={place.id} />
       {place.inScene && !inDistrict(place.x, place.y) && (
         <p className="mt-2 text-sun">Regional view · Walk near mapped roads</p>
       )}

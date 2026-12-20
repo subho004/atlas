@@ -120,3 +120,13 @@ export function departures(ms: number, profile: Profile) {
     ],
   }));
 }
+
+// Anchor the full Yellow Line diagram to the two district departure times.
+// Distribute the approach time across the preceding station intervals.
+export function yellowOffset(direction: Direction, index: number) {
+  const approach = direction === 0 ? 5 : 9;
+  return (
+    firstStop[direction] * Math.min(1, index / approach) +
+    Math.max(0, index - approach) * stopInterval
+  );
+}

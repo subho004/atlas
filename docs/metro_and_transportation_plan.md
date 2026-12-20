@@ -46,3 +46,9 @@ node pipeline/place-index.mjs
 ```
 
 The release checks unique places and station codes, expected memberships, service relation IDs, projection bounds, station distances from both routes and entrance proximity. A geographic match alone does not prove a usable pedestrian or auto connection. The checked-in search and geometry data can be regenerated without replacing HSR's metro models.
+
+## Regional map operation
+
+Open Places and choose Show Bengaluru. The map shows three routes and the Yellow Line's simulated trains. Select a station and then its place result. The station card links to individually mapped entrances. Unlabelled doors do not receive invented gate numbers.
+
+[The map simulation](../src/features/atlas/engine/living/rail-map.ts) projects each of the 16 Yellow stops onto both route polylines. It reuses Atlas's terminal departures, IST service calendar, dwell time and two district stop offsets. Intermediate times are estimates interpolated from those anchors. The dots show simulated positions. Purple and Green show geography only. This release adds no regional 3D viaducts, live arrival predictions or passenger boarding.

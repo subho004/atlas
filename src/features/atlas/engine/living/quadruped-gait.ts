@@ -15,7 +15,10 @@ export const animalPhase = (
 ) => cycleAt(travel / (species[kind].stride * scale) + (seed & 255) / 256);
 
 type Body = Base &
-  Pick<Actor, "seed" | "travel" | "speed" | "turn" | "rest" | "alert">;
+  Pick<
+    Actor,
+    "seed" | "travel" | "speed" | "turn" | "rest" | "alert" | "attention"
+  >;
 
 // Read the flexed rest pose once per skin. The two front elbows and rear
 // stifles bend in opposite directions. Rear limbs include a distal hock.
@@ -205,21 +208,30 @@ export function quadrupedPose(
   const { height } = species[kind];
   const gain = height / 0.43;
   const weight = kind === "cow" ? 0.67 : kind === "cat" ? 0.77 : 1;
+  const alert = reduced ? 0 : (a.alert ?? 0);
+  // Positive attention means looking left. Load the opposite side, lowering
+  // the shoulders before solving the anchored legs in the same frame.
+  const brace = alert * (1 - 0.6 * trot);
+  const retreat = height * 0.045 * weight * brace * Math.sin(a.attention ?? 0);
   const shift =
+    retreat +
     gain * weight * 0.01 * Math.sin(t - 0.13) * move * (1 - 0.72 * trot);
   const time = seconds + (a.seed % 251);
   const sit = kind === "cat" || kind === "dog" ? (a.rest ?? 0) * (1 - move) : 0;
   const inhale = reduced
     ? 0
     : 0.011 * Math.sin(time * (kind === "cow" ? 1.86 : 2.74));
-  const rise = sit * (kind === "cat" ? 0.565 : 0.66);
+  const angle = sit * (kind === "cat" ? 0.565 : 0.66) - 0.045 * weight * brace;
   const chest =
-    weight * 0.036 * Math.sin(2 * t - 0.18) * move + rise + inhale * (1 - move);
+    weight * 0.036 * Math.sin(2 * t - 0.18) * move +
+    angle +
+    inhale * (1 - move);
   // Rotate the spine about the hindquarters, not the centre of the ribs.
   // The same arc must drive the render node and the front-leg IK roots.
   const lever = skeleton.fore.base - skeleton.hind.pivot.y;
-  const chestY = lever * (Math.cos(rise) - 1),
-    chestZ = lever * Math.sin(rise);
+
+  const chestY = lever * (Math.cos(angle) - 1),
+    chestZ = lever * Math.sin(angle);
 
   const get = (i: number) =>
     target(
@@ -247,7 +259,7 @@ export function quadrupedPose(
       move *
       (0.017 + weight * (0.009 + 0.013 * trot) * Math.cos(2 * t - 0.51));
   const hip = Math.min(natural, lf.limit, rf.limit, lr.limit, rr.limit);
-  const alert = a.alert ?? 0;
+
   const sniff = reduced
     ? 0
     : smooth((Math.sin(time * 1.21) - 0.21) / 0.79) *

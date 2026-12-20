@@ -230,3 +230,84 @@ it.each(["sideways", "diagonal"])(
     }
   },
 );
+
+// Reconstruct the floor point under the ankle, removing heel/toe roll from
+// the measured position. A change of roll pivot alone isn't a sliding boot.
+function bootTrace(
+  hz: number,
+  speed: number,
+  turn: number,
+  terrain: (x: number, y: number) => number,
+  stop = 2,
+) {
+  const walker = createWalker(terrain, () => ({ level: -Infinity, depth: 0 }));
+  const footwork = createFootwork(terrain);
+  const contacts = supports(2);
+  const body = { x: 0, y: 0, heading: 0, pitch: 0 };
+  const planted: ({ x: number; y: number } | undefined)[] = [];
+  let slip = 0,
+    penetration = 0,
+    samples = 0;
+  for (let i = 0; i < (stop + 0.8) * hz; i++) {
+    const t = i / hz;
+    const yaw = turn * Math.min(t, stop);
+    body.heading = (-yaw * 180) / Math.PI;
+    walker.step(1 / hz, body, 0, t < stop ? 1 : 0, false, speed, (_, dy) => {
+      body.x -= dy * Math.sin(yaw);
+      body.y += dy * Math.cos(yaw);
+    });
+    const { human, action } = footwork(
+      { ...body, ...walker.state(0) },
+      t * 1000,
+    );
+    const feet = contacts(1, t, human);
+    const pose = biped(human, feet, t, false, action);
+    const c = Math.cos(human.yaw),
+      s = Math.sin(human.yaw);
+    for (const j of [0, 1]) {
+      const p = ankle(pose, j ? 1 : -1, 0.093);
+      const pitch = (j ? pose.right : pose.left).pitch;
+      const pivot = pitch >= 0 ? -0.077 : 0.199;
+      const local =
+        p.y - pivot * (1 - Math.cos(pitch)) + 0.09324 * Math.sin(pitch);
+      const x = body.x + c * p.x - s * local;
+      const y = body.y + s * p.x + c * local;
+      const clearance =
+        human.z - 0.077 + p.z - soleHeight(pitch, true) - terrain(x, y);
+      penetration = Math.max(penetration, -clearance);
+      if (clearance > 0.002) {
+        planted[j] = undefined;
+        continue;
+      }
+      samples++;
+      const anchor = (planted[j] ??= { x, y });
+      slip = Math.max(slip, Math.hypot(x - anchor.x, y - anchor.y));
+    }
+  }
+  return { slip, samples, penetration };
+}
+
+it.each([30, 60])(
+  "plants boots through player starts, bends and stops at %i Hz",
+  (hz) => {
+    for (const speed of [1.4, 2.2, 5.5]) {
+      for (const turn of [0, 1, 2]) {
+        for (const stop of [1.41, 1.58, 2]) {
+          const { slip, samples } = bootTrace(hz, speed, turn, () => 0, stop);
+          expect(samples).toBeGreaterThan(hz);
+          expect(
+            slip,
+            "speed " + speed + " turn " + turn + " stop " + stop,
+          ).toBeLessThan(0.05);
+        }
+      }
+    }
+  },
+);
+
+it.each([30, 60])("clears a sampled 15 cm step at %i Hz", (hz) => {
+  const { penetration } = bootTrace(hz, 2.2, 0, (_, y) =>
+    y >= 0.65 ? 0.15 : 0,
+  );
+  expect(penetration).toBeLessThan(0.001);
+});

@@ -1,4 +1,9 @@
-import { blendSpeed, stepDistance, strideGain } from "../living/stride";
+import {
+  blendSpeed,
+  stepDistance,
+  strideGain,
+  strideReach,
+} from "../living/stride";
 import { angle } from "../living/network";
 import type { createNavigation } from "./index";
 type Motion = ReturnType<ReturnType<typeof createNavigation>["update"]>;
@@ -16,6 +21,8 @@ type Step = Pick<
   | "crouchAmount"
 >;
 const rad = Math.PI / 180;
+// Start over the supporting boot, halfway through the 55% walking stance.
+const midStance = 0.275 * 4 * strideReach("hiker", 0);
 
 export function createFootwork(floor: (x: number, y: number) => number) {
   let last = -1,
@@ -48,7 +55,10 @@ export function createFootwork(floor: (x: number, y: number) => number) {
       stepDistance(delta, speed) /
       strideGain(speed) /
       (1 - 0.46 * p.crouchAmount);
-    travel = reset ? p.stride : travel + step * (1 - wet) * (1 - jump);
+    travel =
+      reset || speed < 0.03
+        ? midStance
+        : travel + step * (1 - wet) * (1 - jump);
     // Pivot toward the actual path when strafing. Reverse travel walks the
     // same stride backwards and keeps the torso facing the camera heading.
     const direction = delta < 0 ? -1 : 1;
@@ -86,6 +96,7 @@ export function createFootwork(floor: (x: number, y: number) => number) {
         floor,
       },
       action: {
+        braking: speed - p.speed > 0.2,
         low: Math.min(1, p.crouchAmount + flex),
         reverse: direction < 0,
         wet,

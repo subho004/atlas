@@ -14,7 +14,10 @@ it("waits for the full corner, shares colliders and evicts old cells", async () 
   const load = vi.fn(
     async (x: number, y: number, _g: number[][], signal: AbortSignal) => {
       signal.throwIfAborted();
-      return { ...data, trunks: [[x, y]] };
+      return {
+        ...data,
+        trunks: [[4096 + Math.sign(x - 4096), 4096 + Math.sign(y - 4096)]],
+      };
     },
   );
   const invalidate = vi.fn();

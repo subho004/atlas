@@ -182,52 +182,61 @@ export function createNavigation(
     const id = ++request;
     if (walk === next) return;
     if (next) {
-      const aim = flight?.target ?? pose;
-      const { east, north } = direction(aim.heading);
-      const distance = aim.altitude / Math.tan(Math.max(20, -aim.pitch) * rad);
-      let x = clampEast(aim.x + distance * east),
-        y = clampNorth(aim.y + distance * north);
-      let cell: District | undefined;
-      if (!lake && !inDistrict(aim.x, aim.y)) {
-        if (!loadRegion)
-          throw new RangeError("Walking requires district coverage");
-        if (inDistrict(x, y)) {
-          x = aim.x;
-          y = aim.y;
-        }
-        const controller = (loading = new AbortController());
-        cell = await loadRegion(x, y, data.ground, controller.signal);
-        if (destroyed || request !== id) return;
-        loading = undefined;
-      }
-      const nextIndex = cell ? indexObstacles(cell) : home;
-      let point: Point;
+      let controller: AbortController | undefined;
       try {
-        point = lake ?? nextIndex.spawn(x, y);
-        if (cell && Math.hypot(point.x - x, point.y - y) > 300)
-          throw new RangeError("No nearby road");
-      } catch {
-        throw new RangeError("No clear landing nearby");
+        const aim = flight?.target ?? pose;
+        const { east, north } = direction(aim.heading);
+        const distance =
+          aim.altitude / Math.tan(Math.max(20, -aim.pitch) * rad);
+        let x = clampEast(aim.x + distance * east),
+          y = clampNorth(aim.y + distance * north);
+        let cell: District | undefined;
+        if (!lake && !inDistrict(aim.x, aim.y)) {
+          if (!loadRegion)
+            throw new RangeError("Walking requires district coverage");
+          if (inDistrict(x, y)) {
+            x = aim.x;
+            y = aim.y;
+          }
+          controller = loading = new AbortController();
+          cell = await loadRegion(x, y, data.ground, controller.signal);
+          if (destroyed || request !== id) return;
+        }
+        const nextIndex = cell ? indexObstacles(cell) : home;
+        let point: Point;
+        try {
+          point = lake ?? nextIndex.spawn(x, y);
+          if (cell && Math.hypot(point.x - x, point.y - y) > 300)
+            throw new RangeError("No nearby road");
+        } catch {
+          throw new RangeError("No clear landing nearby");
+        }
+        const physics = await createCollision({
+          ...home,
+          nearby: (a, b) => windowCells?.nearby(a, b) ?? home.nearby(a, b),
+        });
+        if (destroyed || request !== id) {
+          physics.destroy();
+          return;
+        }
+        obstacles = nextIndex;
+        windowCells?.enter(point, nextIndex, controller);
+        loading = undefined;
+        collision = physics;
+        const heading = cell
+          ? streetHeading(
+              point,
+              aim.heading,
+              (a, b) =>
+                !cell.inside?.(a, b) || nextIndex.obstructed(a, b, 0.45),
+            )
+          : aim.heading;
+        transition({ ...point, altitude: 1.7, heading, pitch: 0 });
+      } catch (error) {
+        controller?.abort();
+        if (loading === controller) loading = undefined;
+        throw error;
       }
-      const physics = await createCollision({
-        ...home,
-        nearby: (a, b) => windowCells?.nearby(a, b) ?? home.nearby(a, b),
-      });
-      if (destroyed || request !== id) {
-        physics.destroy();
-        return;
-      }
-      obstacles = nextIndex;
-      windowCells?.enter(point, nextIndex);
-      collision = physics;
-      const heading = cell
-        ? streetHeading(
-            point,
-            aim.heading,
-            (a, b) => !cell.inside?.(a, b) || nextIndex.obstructed(a, b, 0.45),
-          )
-        : aim.heading;
-      transition({ ...point, altitude: 1.7, heading, pitch: 0 });
     } else {
       ride.cancel();
       input.release();

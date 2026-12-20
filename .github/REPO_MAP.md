@@ -1,11 +1,11 @@
 ---
-verified_commit: 593f31c
+verified_commit: 41afa83
 verified_date: 2026-12-20
 ---
 
 # Atlas repository map
 
-Atlas is a single-district 3D explorer with citywide place discovery. The implementation and measured limitations are in [runtime notes](../docs/runtime.md). The [engineering guide](copilot-instructions.md) covers workflow.
+Atlas is a Bengaluru 3D explorer with a detailed HSR core and streamed regional streets. The implementation and measured limitations are in [runtime notes](../docs/runtime.md). The [engineering guide](copilot-instructions.md) covers workflow.
 
 | Looking for                                           | Go to                                                                                                                                                                                              |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -51,6 +51,7 @@ Atlas is a single-district 3D explorer with citywide place discovery. The implem
 | Regional activity graphs and population switching     | `pipeline/regional_life.py`, `src/features/atlas/engine/living/regions.ts`, `docs/regional_simulation_profiles.md`                                                                                 |
 | Outskirts, town coordinates and land cover            | `pipeline/regional_places.py`, `pipeline/regional_cover.py`, `docs/bengaluru_coverage_matrix.md`                                                                                                   |
 | Bengaluru release evidence                            | `docs/bengaluru_implementation_progress.md`, `docs/bengaluru_quality_tracker.md`, `docs/bengaluru_coverage_matrix.md`                                                                              |
+| Regional street detail and collision sites            | `src/features/atlas/engine/street-detail.ts`, `src/features/atlas/engine/street-detail-sites.ts`, `docs/city_streaming_architecture.md`                                                            |
 | Regional Walk continuity and verification             | `src/features/atlas/engine/navigation/walk-window.ts`, `e2e/bengaluru.sh` with `WALK_SEAM=1`                                                                                                       |
 | Regional terrain, streaming, Walk and route audit     | `src/features/atlas/coverage.ts`, `pipeline/regional_source.py`, `pipeline/regional_mesh.py`, `docs/city_streaming_architecture.md`, `e2e/bengaluru.sh`                                            |
 | Unit, pipeline and browser checks                     | `vitest.config.mts`, `pipeline/prepare_test.py`, `pipeline/mesh_test.py`, `e2e/explore.sh`, `e2e/visual.sh`                                                                                        |

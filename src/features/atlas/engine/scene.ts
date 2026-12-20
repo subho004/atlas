@@ -12,7 +12,7 @@ import { climate } from "../climate";
 import { loadDistrict } from "../data";
 import { patch, useAtlas } from "../store";
 import { environment, type Library } from "./environment";
-import { loadWalkCell } from "./navigation/regional-walk";
+import { streetDetail } from "./street-detail";
 import { createNavigation } from "./navigation";
 import { vehicleCamera } from "./navigation/ride";
 import { governor } from "./quality";
@@ -141,6 +141,7 @@ export function start(element: HTMLElement, C: Library) {
       tiles.extras,
     );
     let previousView = false;
+    const detail = streetDetail(C, scene, frame, data.ground);
     const nav = createNavigation(
       canvas,
       { ...data, deck },
@@ -167,7 +168,7 @@ export function start(element: HTMLElement, C: Library) {
               : current.thirdPerson,
         });
       },
-      loadWalkCell,
+      detail.load,
     );
     const follow = pilot(C, scene, frame, signal, nav, true);
     const chase = pilot(C, scene, frame, signal, nav);
@@ -179,6 +180,7 @@ export function start(element: HTMLElement, C: Library) {
     const sampleDiscovery = discover(signal, scene.pickPositionSupported);
     release = () => {
       nav.destroy();
+      detail.destroy();
       env.shader.destroy();
     };
     let travel = 0;
@@ -235,6 +237,7 @@ export function start(element: HTMLElement, C: Library) {
       };
       // Resolve the car and camera against the same interpolated frame,
       // including at low frame rates and after traffic is regenerated.
+      detail.update(activity);
       const traffic = life.advance(elapsed / 1000, activity);
       if (traffic) nav.ride.observe(traffic, elapsed / 1000);
       if (motion.drive) motion = nav.update(0);

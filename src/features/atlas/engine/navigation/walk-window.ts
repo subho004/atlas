@@ -8,7 +8,7 @@ function key(x: number, y: number) {
   return Math.floor(x / cellSize) * 1024 + Math.floor(y / cellSize);
 }
 
-// Keep the cells touching a 32 m square around the walker. Both sides of a
+// Keep the cells touching a 168 m square around the walker. Both sides of a
 // seam participate in the same Rapier sweep before the capsule can cross.
 export function walkWindow(
   home: Index,
@@ -25,21 +25,27 @@ export function walkWindow(
     lastX = lastY = Infinity;
     invalidate();
   }
-  function enter(point: Point, index: Index) {
+  function enter(
+    point: Point,
+    index: Index,
+    controller = new AbortController(),
+  ) {
     clear();
     if (index !== home)
       active.set(key(point.x, point.y), {
-        controller: new AbortController(),
+        controller,
         index,
       });
+    stream(point.x, point.y);
   }
+
   function stream(x: number, y: number) {
     if (Math.max(Math.abs(lastX - x), Math.abs(lastY - y)) < 3) return;
     lastX = x;
     lastY = y;
     const needed = new Set<number>();
-    for (const a of [x - 16, x + 16])
-      for (const b of [y - 16, y + 16]) {
+    for (const a of [x - 84, x + 84])
+      for (const b of [y - 84, y + 84]) {
         if (!inCoverage(a, b) || inDistrict(a, b)) continue;
         const id = key(a, b);
         if (needed.has(id)) continue;

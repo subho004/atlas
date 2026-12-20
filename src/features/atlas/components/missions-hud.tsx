@@ -1,3 +1,4 @@
+import { Pickup } from "./pickup";
 import { ArrowUp, Check, Flag, Lightbulb, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MissionTravel } from "./mission-travel";
@@ -137,6 +138,9 @@ export function MissionsHud() {
                 </button>
               )}
             </div>
+            {objective.any.some((rule) => rule.event === "pickup") && (
+              <Pickup />
+            )}
             {state.travel && state.travel !== "Visits only" && (
               <p className="text-mist">This run · {state.travel}</p>
             )}

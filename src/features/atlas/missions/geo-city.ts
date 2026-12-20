@@ -97,6 +97,26 @@ function city(
 }
 export const cityRoutes = [
   city(
+    "basket",
+    "Fruit counter pickup",
+    2,
+    "Collect a basket at a fictional outdoor stall on 27th Main and return to the pavement.",
+    [
+      at(market, {
+        text: "Collect the simulated order",
+        hint: "Set noon. Walk forward from the shopfronts tour until the counter is within reach.",
+        any: [{ event: "pickup" }],
+      }),
+      at(market, {
+        text: "Back away from the display to the pavement",
+        hint: "Hold S to step back at least 5 m toward the starting point.",
+        any: [{ event: "walk", value: "back-at-pavement", min: 1 }],
+      }),
+    ],
+    "Market runner",
+    1,
+  ),
+  city(
     "street",
     "Coffee on the corner",
     1,

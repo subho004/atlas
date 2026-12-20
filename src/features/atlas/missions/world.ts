@@ -179,6 +179,13 @@ export function discover(signal: AbortSignal, pick: boolean) {
           nearShore(s.data.water, x, y)
         )
           tags.push("dawn-bank");
+        if (
+          useMissions.getState().active === "city-basket" &&
+          x >= 1293 &&
+          x < 1299 &&
+          Math.abs(y + 561.6) < 3
+        )
+          tags.push("back-at-pavement");
         emit("walk", {
           amount: travel,
           tags,

@@ -11,8 +11,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node pipeline/place-index.mjs && vitest run",
-    "test:watch": "node pipeline/place-index.mjs && vitest",
+    "test": "node pipeline/place-index.mjs && node pipeline/static-search.mjs && vitest run",
+    "test:watch": "node pipeline/place-index.mjs && node pipeline/static-search.mjs && vitest",
     "test:e2e": "sh e2e/explore.sh"
   },
   "dependencies": {

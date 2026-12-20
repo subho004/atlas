@@ -1,3 +1,5 @@
+import { STATIC_SEARCH } from "./mode";
+import { workerSearch } from "./worker-client";
 import { z } from "zod";
 import {
   pageSchema,
@@ -27,14 +29,20 @@ export async function findPlaces(
   const key = params.toString();
   const cached = recent.get(key);
   if (cached && cached.until > Date.now()) return cached.page;
+  const page = STATIC_SEARCH
+    ? await workerSearch(request, signal)
+    : await apiSearch(params, signal);
+  signal.throwIfAborted();
+  if (recent.size >= 48) recent.delete(recent.keys().next().value ?? "");
+  recent.set(key, { page, until: Date.now() + 60000 });
+  return page;
+}
+
+async function apiSearch(params: URLSearchParams, signal: AbortSignal) {
   const response = await fetch("/api/v1/places?" + params, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
     cache: "no-store",
   });
   if (!response.ok) throw new Error("Place search unavailable");
-  const page = responseSchema.parse(await response.json()).data;
-  signal.throwIfAborted();
-  if (recent.size >= 48) recent.delete(recent.keys().next().value ?? "");
-  recent.set(key, { page, until: Date.now() + 60000 });
-  return page;
+  return responseSchema.parse(await response.json()).data;
 }

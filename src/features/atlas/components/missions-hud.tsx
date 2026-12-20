@@ -1,6 +1,7 @@
 import { ArrowUp, Check, Flag, Lightbulb, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { registry } from "../missions/session";
+import { MissionTimer } from "./mission-timer";
+import { isCustom, registry } from "../missions/session";
 import {
   clearNotice,
   dismissSuggestion,
@@ -106,6 +107,35 @@ export function MissionsHud() {
                 </button>
               )}
             </div>
+            {state.deadline && <MissionTimer deadline={state.deadline} />}
+            {state.verifying ? (
+              <p>Checking saved places…</p>
+            ) : (
+              target &&
+              isCustom(mission.id) &&
+              (objective.any.some((r) => r.event === "visit") ||
+                (distance ?? 0) > target.radius) &&
+              !ride?.riding && (
+                <button
+                  className="tool px-2 text-sun"
+                  onClick={() => {
+                    const { walk, nav } = useAtlas.getState();
+                    patch({ selectedPlace: undefined, selection: "" });
+                    if (walk) nav?.go(target.x, target.y, 0);
+                    else
+                      nav?.scenic({
+                        x: target.x,
+                        y: target.y - 25,
+                        altitude: 60,
+                        heading: 0,
+                        pitch: -67,
+                      });
+                  }}
+                >
+                  Go to stop
+                </button>
+              )
+            )}
             {travel?.min && (
               <p className="mt-1.5 text-mist tabular-nums">
                 {Math.floor(metres)} / {travel.min} m

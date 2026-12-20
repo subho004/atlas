@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "mission": {
+    "title": "Garden to office",
+    "description": "",
+    "difficulty": "Easy",
+    "limit": 5,
+    "stops": [
+      {
+        "id": "612fde1b-3fd5-43d5-a262-db67fafc7092",
+        "name": "Cubbon Park",
+        "query": "Cubbon Park",
+        "x": -4854.25,
+        "y": 6864.35,
+        "action": "visit",
+        "instructions": ""
+      },
+      {
+        "id": "cityinfo-8d4ig27",
+        "name": "Urban Vault 468",
+        "query": "Urban Vault 468",
+        "x": 1046.22,
+        "y": -402.62,
+        "action": "weather",
+        "instructions": "Choose rain"
+      }
+    ]
+  }
+}

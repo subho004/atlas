@@ -35,7 +35,8 @@
 - **[4,831.84 km² of regional coverage](docs/bengaluru_coverage_matrix.md).** Start in the original 4.096 km × 4.096 km HSR district. Fly down to street level, inspect a rooftop, follow a lakeside path or swim to shore. Roads, footprints and lakes come from geographic data. Most building heights, street details and lake depths are estimates.
 - **Bengaluru place search.** Look up a shop, address or street. Fly to results across the coverage area. Places beyond the 3D boundary include coordinates and a map link.
 - **A changing neighbourhood.** Compare rush hour with a quiet night, watch the Yellow Line or replay the same street with a different population density.
-- **160 optional missions.** Open the [field guide](docs/expanded_mission_catalogue.md) for objectives, hints and badges. Progress lasts for the current tab session.
+- **161 built-in missions.** Open the [field guide](docs/expanded_mission_catalogue.md) for objectives, hints and badges. Progress lasts for the current tab session.
+- **[My missions](docs/my_missions.md).** Create timed or untimed Bengaluru routes, save them locally and share JSON challenges. Try [Garden to office](docs/garden-to-office.json).
 
 ## Demo videos
 

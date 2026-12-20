@@ -1,22 +1,6 @@
 import { z } from "zod";
 import { isPoint } from "../../data";
 import type { Point } from "./types";
-const path = z.custom<number[][]>((value) => {
-  if (!Array.isArray(value) || value.length < 2) return false;
-  for (const p of value)
-    if (!isPoint(p) || Math.abs(p[0]) > 2100 || Math.abs(p[1]) > 2100)
-      return false;
-  return true;
-});
-const fields = [
-  z.int().min(0).max(3),
-  z.int().min(0).max(6),
-  z.number().positive(),
-  path,
-  z.array(z.int().nonnegative()),
-] as const;
-const row = z.tuple(fields),
-  extra = z.tuple([...fields, z.int()]);
 export const distance = (a: Point, b: Point) =>
   Math.hypot(a.x - b.x, a.y - b.y);
 export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -110,7 +94,31 @@ export function connect(a: Edge, b: Edge): Edge {
     next: [b.id],
   };
 }
-function* compile(input: unknown) {
+function* compile(input: unknown, center?: Point) {
+  const cx = center?.x ?? 0,
+    cy = center?.y ?? 0,
+    radius = center ? 1360 : 2100;
+  const path = z.custom<number[][]>((value) => {
+    if (!Array.isArray(value) || value.length < 2) return false;
+    for (const p of value)
+      if (
+        !isPoint(p) ||
+        Math.abs(p[0] - cx) > radius ||
+        Math.abs(p[1] - cy) > radius
+      )
+        return false;
+    return true;
+  });
+  const fields = [
+    z.int().min(0).max(3),
+    z.int().min(0).max(6),
+    z.number().positive(),
+    path,
+    z.array(z.int().nonnegative()),
+  ] as const;
+  const row = z.tuple(fields),
+    extra = z.tuple([...fields, z.int()]);
+
   const bins = new Map<number, number[]>();
   if (!Array.isArray(input) || !input.length) throw Error("No street network");
   const edges: Edge[] = [];
@@ -222,8 +230,12 @@ export function network(input: unknown) {
     if (part.done) return part.value;
   }
 }
-export async function prepareNetwork(input: unknown, signal: AbortSignal) {
-  const rows = compile(input);
+export async function prepareNetwork(
+  input: unknown,
+  signal: AbortSignal,
+  center?: Point,
+) {
+  const rows = compile(input, center);
   let start = performance.now();
   for (;;) {
     if (signal.aborted) throw signal.reason;

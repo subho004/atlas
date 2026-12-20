@@ -1,3 +1,4 @@
+import { streetRegions } from "./regions";
 import type { Streetscape } from "./skyline";
 import { isAnimal } from "./animals";
 import type { Deck } from "../navigation/viaduct";
@@ -22,6 +23,8 @@ export function cityLife(
   const draw = renderer(C, scene, frame, signal, data, shader, extras);
   const trains = metro(C, scene, frame, signal, deck);
   let sim: ReturnType<typeof simulation> | undefined;
+  let home: typeof sim;
+  const regions = streetRegions(signal);
   let summary: Counts = {
     people: 0,
     motors: 0,
@@ -39,7 +42,7 @@ export function cityLife(
     if (!response.ok) throw Error("Street network unavailable");
     const input: unknown = await response.json();
     if (!signal.aborted)
-      sim = simulation(await prepareNetwork(input, signal), data.fixtures);
+      home = simulation(await prepareNetwork(input, signal), data.fixtures);
   }
   void init().catch((error: unknown) => {
     if (signal.aborted) return;
@@ -53,6 +56,7 @@ export function cityLife(
     tickCount = 0;
   function advance(elapsed: number, view: Frame) {
     const start = performance.now();
+    sim = regions.current(view, elapsed, home);
     if (!sim) return;
     const traffic = sim.advance(view, elapsed);
     if (traffic.steps) {
@@ -68,7 +72,25 @@ export function cityLife(
     day: number,
   ) {
     trains(view, day);
-    if (!traffic || !sim) return;
+    if (!traffic || !sim) {
+      if (summary.loaded) {
+        draw([], 0, view, 0, day);
+        summary = {
+          ...summary,
+          loaded: false,
+          people: 0,
+          motors: 0,
+          crossings: 0,
+          near: 0,
+          pool: 0,
+          district: "",
+          phase: "Preparing streets",
+        };
+      }
+      if (regions.failed() && summary.phase !== "Street activity unavailable")
+        summary = { ...summary, phase: "Street activity unavailable" };
+      return;
+    }
     const { actors, plan, alpha, seconds, pool } = traffic;
     const start = performance.now();
     const near = draw(actors, alpha, view, seconds, day);

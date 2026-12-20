@@ -1,8 +1,17 @@
 import { reflections } from "./reflections";
+// pipeline/occlusion.py encodes proximity on both sides of the mapped
+// boundary. A rain-darkened fringe is visual only, never a new water level.
+export const bankProfile = `
+float bankDamp(float proximity,float rain){
+  return smoothstep(mix(.49,.18,clamp(rain,0.,1.)),.93,proximity);
+}
+`;
+
 // Positions are reconstructed from eye-relative vectors to preserve precision
 // at the shoreline. All wave lengths and the disturbance radius are in metres.
 export const lakeShader = `
 ${reflections}
+${bankProfile}
 czm_material czm_getMaterial(czm_materialInput inputData){
   czm_material m=czm_getDefaultMaterial(inputData);
   vec3 eye=normalize(inputData.positionToEyeEC);
@@ -10,7 +19,9 @@ czm_material czm_getMaterial(czm_materialInput inputData){
   mat3 tangentToEye=czm_viewRotation*mat3(east,cross(localUp,east),localUp);
   vec3 localPosition=cameraLocal-inputData.positionToEyeEC*tangentToEye;
   vec2 xy=localPosition.xy;
-  float margin=smoothstep(.18,.95,texture(banks,xy/4096.+.5).b);
+  float bankMask=texture(banks,xy/4096.+.5).b;
+  float margin=smoothstep(.12,.94,bankMask);
+  float damp=bankDamp(bankMask,rainfall);
   vec2 advected=xy-vec2(drift,0.);
   float d=length(inputData.positionToEyeEC);
   vec2 fine=czm_getWaterNoise(ripples,advected*43.,phase*.21,.27).xy;
@@ -53,8 +64,11 @@ czm_material czm_getMaterial(czm_materialInput inputData){
   vec4 shore=reflectedDistrict(silhouette,localPosition,reflected*tangentToEye,daylight,traceRange);
   vec3 body=vec3(.053,.113,.088)+swell.y*.055;
   vec3 silt=vec3(.143,.151,.083)*(.96+.15*longWave+.24*chop.x);
+  // Let the final strip pick up the tone of saturated earth. Keep a
+  // little wave variation rather than drawing a uniform border.
+  silt=mix(silt,vec3(.086,.078,.047)*(.98+.12*chop.x),.7*damp);
   body=mix(body,silt,margin);
-  fresnel*=1.-.47*margin;
+  fresnel*=1.-.47*margin-.21*damp;
   float light=pow(sunlight,340.)*(1.-shore.a);
   fresnel=clamp(.09+.91*fresnel,0.,1.);
   m.emission=mix(body,sky,fresnel)*mix(.1,1.,daylight);

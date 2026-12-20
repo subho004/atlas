@@ -4,6 +4,7 @@ import {
   contactFunctions,
   contactFragment,
 } from "./living/contact";
+import { bankProfile } from "./lake-shader";
 import { reflections } from "./reflections";
 import { finishes, frontageFunctions } from "./finishes";
 import {
@@ -98,6 +99,7 @@ export function surfaces(C: Library, frame: Matrix4) {
  }`,
     fragmentShaderText: `
  ${reflections}
+ ${bankProfile}
  ${contactFunctions}
  ${frontageFunctions}
  float extinction(float metres){
@@ -154,6 +156,7 @@ export function surfaces(C: Library, frame: Matrix4) {
       .09*length(vec2(dFdx(v_location.z),dFdy(v_location.z)));
    bool district=max(abs(xy.x),abs(xy.y))<=2048.;
    vec3 street=district?texture(u_street,xy/4096.+.5).rgb:vec3(.86,0.,0.);
+   float bankFilm=0.;
    if(grass+dirt>0.){
      vec3 lawn=texture(u_ground,xy/8.).rgb;
      vec3 patches=texture(u_ground,xy/73.).rgb;
@@ -178,7 +181,8 @@ export function surfaces(C: Library, frame: Matrix4) {
      }
      float gravel=texture(u_road,xy/2.6).r;
      float margin=smoothstep(.15,.83,street.b*(1.+.74*(lawn.g-.4)+.31*(patches.g-.4)));
-     float damp=smoothstep(.68,.94,street.b);
+     float damp=bankDamp(street.b,u_wet);
+     bankFilm=damp*damp*margin*clamp(.56+.8*(gravel-.2),.22,1.);
      vec3 soil=mix(vec3(.23,.166,.092),vec3(.073,.062,.036),damp);
      base=mix(base,soil*clamp(4.7*gravel,.32,1.75),margin);
      relief=mix(relief,gravel*.024,margin);
@@ -262,6 +266,10 @@ export function surfaces(C: Library, frame: Matrix4) {
    material.emissive+=base*street.g*u_night*vec3(1.25,.83,.42);
    // The sky is brightest at grazing angles on the tinted window panes.
    float incidence=abs(dot(normalize(material.normalEC),normalize(fsInput.attributes.positionEC)));
+   // A diffuse sky sheen bridges damp soil and water at grazing angles.
+   // Use existing grain and normals without another reflection trace.
+   material.emissive+=bankFilm*(1.-incidence)*(1.-incidence)
+      *mix(vec3(.018,.039,.05),vec3(.002,.004,.007),u_night);
    float reflection=.035+.24*pow(1.-min(1.,incidence),3.);
    material.emissive+=glass*(1.-u_night)*vec3(.46,.68,.94)*reflection;
    material.emissive+=roomLight*u_night;
@@ -296,6 +304,7 @@ export function surfaces(C: Library, frame: Matrix4) {
    }
    material.roughness=mix(material.roughness,.42,u_wet*(1.-glass));
    material.roughness=mix(material.roughness,.34,streetFilm);
+   material.roughness=mix(material.roughness,.51,bankFilm);
    material.specular*=1.-.82*streetFilm;
    ${contactFragment}
    vec3 offset=streetPosition-u_contact;

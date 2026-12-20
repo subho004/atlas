@@ -1,6 +1,6 @@
 # Implementation report
 
-The programme starts from [the product audit](../product_audit/README.md). Each of the 36 cards has an owner or responsible team, dependencies, cost, acceptance scenario and current decision in the [registry](TASK_REGISTRY.md). Eleven items are verified, seven have changes with remaining validation or scope limits and eighteen are deferred. Work reached all P0 and P1 cards and a selection of P2 and P3 cards. A visual or measurement gate that is still open remains explicitly identified.
+The programme starts from [the product audit](../product_audit/README.md). Each of the 36 cards has an owner or responsible team, dependencies, cost, acceptance scenario and current decision in the [registry](TASK_REGISTRY.md). The [follow-up](FOLLOW_UP.md) revisits all seven previously open items and eighteen deferrals. The registry distinguishes verified checks, partial implementations, blocked transfers and scope decisions. Work reached all P0 and P1 cards and a selection of P2 and P3 cards. A visual or measurement gate that is still open remains explicitly identified.
 
 ## Integrated cycles
 

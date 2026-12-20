@@ -13,6 +13,7 @@ import { loadDistrict } from "../data";
 import { patch, useAtlas } from "../store";
 import { environment, type Library } from "./environment";
 import { streetDetail } from "./street-detail";
+import { roofLayer } from "./roof-layer";
 import { createNavigation } from "./navigation";
 import { vehicleCamera } from "./navigation/ride";
 import { governor } from "./quality";
@@ -142,6 +143,7 @@ export function start(element: HTMLElement, C: Library) {
     );
     let previousView = false;
     const detail = streetDetail(C, scene, frame, data.ground);
+    const roofs = roofLayer(C, scene, frame, data, tiles, region);
     const nav = createNavigation(
       canvas,
       { ...data, deck },
@@ -181,6 +183,7 @@ export function start(element: HTMLElement, C: Library) {
     release = () => {
       nav.destroy();
       detail.destroy();
+      roofs.destroy();
       env.shader.destroy();
     };
     let travel = 0;
@@ -258,6 +261,15 @@ export function start(element: HTMLElement, C: Library) {
         : state.walk
           ? walkingView
           : flyingView;
+      roofs.update(
+        view.x,
+        view.y,
+        activity.height,
+        activity.eco || activity.compact,
+        Number(activity.rain),
+        view.heading,
+        view.pitch,
+      );
       const destination = C.Matrix4.multiplyByPoint(
         frame,
         new C.Cartesian3(view.x, view.y, view.z),

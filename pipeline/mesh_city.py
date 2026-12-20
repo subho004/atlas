@@ -9,7 +9,7 @@ import shapely as geo
 from arbor import tree
 from fixtures import Frame
 from street import street_furniture
-from rooftops import bands, rooftop
+from rooftops import bands
 from mesh_facades import frontage, projections, wall_section
 
 WALLS = [(238,225,187), (235,221,209), (248,239,211), (218,222,198), (209,207,196),
@@ -130,8 +130,6 @@ def building(tile, detail, poly, data, elevation, road=None):
             wall_section(tile.walls,a,b,low,high,floors,street,finish_color,rng)
     if floors >= 2 and poly.area>45:
         parapet(detail.plain,ring,high,high+rng.choice([.58,.79,.87]),wall)
-    if floors >= 3:
-        rooftop(detail.plain,poly,sides,high,wall,data["id"])
 
 
 def canopy(data,roads,parks,buildings):

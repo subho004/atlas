@@ -8,7 +8,7 @@ import { lampPost, planting, furnishRoad } from "./street-detail-road";
 import { garden } from "./street-detail-garden";
 import { facades } from "./street-detail-frontage";
 
-const vertexShaderSource = `
+export const streetVertex = `
 in vec3 position3DHigh;
 in vec3 position3DLow;
 in float batchId;
@@ -77,7 +77,7 @@ export function furnish(
   facades(m, site, i, j, eco || distant);
   return m.indices.length ? m : undefined;
 }
-function geometry(C: Library, m: Mesh) {
+export function streetGeometry(C: Library, m: Mesh) {
   const positions = new Float64Array(m.xyz);
   const attributes = new C.GeometryAttributes();
   attributes.position = new C.GeometryAttribute({
@@ -148,7 +148,7 @@ float paverSample(vec3 p){
       material,
       translucent: false,
       closed: false,
-      vertexShaderSource,
+      vertexShaderSource: streetVertex,
       fragmentShaderSource,
       renderState: { depthTest: { enabled: true }, cull: { enabled: false } },
     }),
@@ -189,7 +189,7 @@ float paverSample(vec3 p){
     if (!mesh) return;
     const primitive = new C.Primitive({
       geometryInstances: new C.GeometryInstance({
-        geometry: geometry(C, mesh),
+        geometry: streetGeometry(C, mesh),
       }),
       modelMatrix: frame,
       appearance,

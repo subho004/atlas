@@ -19,6 +19,7 @@ export function services(
   seed: number,
   kind: Kind,
   near: boolean,
+  onStairs = false,
 ) {
   let state = seed | 0;
   function pick(n: number) {
@@ -179,7 +180,7 @@ export function services(
   const lift = kind === "lift";
   const w = lift ? 3.4 : 2.42 + pick(5) * 0.18,
     d = lift ? 2.46 : 1.96 + pick(4) * 0.12;
-  const h = lift ? 2.76 : 2.24 + pick(4) * 0.09;
+  const h = lift ? 2.76 : onStairs ? 2.24 : 2.24 + pick(4) * 0.09;
   const door = (pick(2) ? 1 : -1) * (w / 2 - 0.73);
   const wall = finishes[pick(finishes.length)];
   const face = -d / 2;
@@ -199,6 +200,20 @@ export function services(
   if (lift) {
     box(0.47, 0.24, h + 0.14, 1.22, 1, 0.51, 0xb7bab4);
     if (near) drum(0.47, 0.24, h + 0.65, 0.38, 0.38, 0.093, steel, grille);
+  } else if (onStairs) {
+    if (near) {
+      // Feed the outlet over the rear edge of the tank slab into the downpipe.
+      box(0, d / 2 + 0.19, 0, 0.065, 0.065, h + 0.31, 0x827e72);
+      box(
+        0,
+        (d / 2 + 0.19 + 0.83) / 2,
+        h + 0.28,
+        0.065,
+        d / 2 + 0.24 - 0.83,
+        0.06,
+        0x938c7b,
+      );
+    }
   } else if (pick(4) === 0) {
     const top = h + 1.02;
     box(-0.65, 0.48, h + 0.14, 0.045, 0.045, 0.88, steel);

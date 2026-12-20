@@ -75,7 +75,7 @@ function cover(
       add(site);
     }
 }
-function contains(ring: number[][], x: number, y: number) {
+export function contains(ring: number[][], x: number, y: number) {
   let inRing = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const a = ring[i],

@@ -1,5 +1,5 @@
 ---
-verified_commit: 7cd9c14
+verified_commit: 5617d81
 verified_date: 2026-12-20
 ---
 
@@ -53,6 +53,7 @@ Atlas is a Bengaluru 3D explorer with a detailed HSR core and streamed regional 
 | Regional activity graphs and population switching     | `pipeline/regional_life.py`, `src/features/atlas/engine/living/regions.ts`, `docs/regional_simulation_profiles.md`                                                                                 |
 | Outskirts, town coordinates and land cover            | `pipeline/regional_places.py`, `pipeline/regional_cover.py`, `docs/bengaluru_coverage_matrix.md`                                                                                                   |
 | Bengaluru release evidence                            | `docs/bengaluru_implementation_progress.md`, `docs/bengaluru_quality_tracker.md`, `docs/bengaluru_coverage_matrix.md`                                                                              |
+| Rooftop equipment, use hints and visual checks        | `pipeline/roof_profiles.py`, `src/features/atlas/engine/roof-layer.ts`, `src/features/atlas/engine/roof-layout.ts`, `e2e/rooftops.sh`                                                              |
 | Regional street detail and collision sites            | `src/features/atlas/engine/street-detail.ts`, `src/features/atlas/engine/street-detail-sites.ts`, `docs/city_streaming_architecture.md`                                                            |
 | Regional Walk continuity and verification             | `src/features/atlas/engine/navigation/walk-window.ts`, `e2e/bengaluru.sh` with `WALK_SEAM=1`                                                                                                       |
 | Regional terrain, streaming, Walk and route audit     | `src/features/atlas/coverage.ts`, `pipeline/regional_source.py`, `pipeline/regional_mesh.py`, `docs/city_streaming_architecture.md`, `e2e/bengaluru.sh`                                            |

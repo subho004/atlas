@@ -88,16 +88,18 @@ export function water(
   seed: number,
   count: number,
   near: boolean,
+  onStairs = false,
 ) {
   let state = seed | 0;
   function pick(n: number) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
     return Math.floor((state * n) / 4294967296);
   }
-  const [radius, height, ribs] = moulds[pick(10000) % moulds.length];
+  const [radius, height, ribs] =
+    moulds[onStairs ? 0 : pick(10000) % moulds.length];
   const paint = pick(finishes.length);
-  const elevated = pick(4) === 0;
-  const lift = elevated ? 0.82 + pick(7) * 0.1 : pick(3) * 0.135;
+  const elevated = !onStairs && pick(4) === 0;
+  const lift = onStairs ? 0 : elevated ? 0.82 + pick(7) * 0.1 : pick(3) * 0.135;
   const slab = 2 * radius + 0.16;
   const top = z + lift;
   const pipe = 0xb8b5a7;

@@ -109,7 +109,7 @@ export const cityRoutes = [
       }),
       at(market, {
         text: "Back away from the display to the pavement",
-        hint: "Hold S to step back at least 5 m toward the starting point.",
+        hint: "Hold S to return toward the shopfronts tour starting point.",
         any: [{ event: "walk", value: "back-at-pavement", min: 1 }],
       }),
     ],

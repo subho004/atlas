@@ -1,3 +1,4 @@
+import { activitySummary } from "./outings";
 import { streetRegions } from "./regions";
 import type { Streetscape } from "./skyline";
 import { isAnimal } from "./animals";
@@ -128,6 +129,7 @@ export function cityLife(
         people: traffic.flow?.people ?? actors.length - motors - animals,
         motors: traffic.flow?.motors ?? motors,
         near,
+        activities: view.walk ? activitySummary(actors, view) : undefined,
         crossings,
         queued,
         atSignal,

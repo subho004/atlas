@@ -133,6 +133,21 @@ Each skin uses [the same joint controller](../src/features/atlas/engine/living/q
 
 Run `sh e2e/animals.sh /tmp/atlas-animals` with the server on port 3130 and a new destination directory. It samples frame times before recording and checks requests and console output. It uses the same date and weather as the dog recordings. Review the [Walk clips](visuals/motion/index.html) for visible animals and contact with the path. Successful model downloads alone cannot verify framing.
 
+## Pedestrian activities
+
+In Walk mode, open **Environment → Street life** for a count of current activities within 70 m. These are simulation states. Counts can include people behind you or around the corner. An empty line means there are no current activities to report.
+
+- [Site extraction](../pipeline/pedestrian-sites.mjs) reads the pinned place catalogue and [metro map](../public/atlas/metro-stations.json). Run `node pipeline/pedestrian-sites.mjs` after either input changes. The compact ENU file contains 341 bus stop or terminal anchors, 237 metro entrances or fallback station centres, 60 railway stations and 298 scenic points. The extractor excludes bus depots and records marked closed. Rounding to metres and matching nearby paths can introduce errors. These points give context, not exact boarding positions or live passenger data.
+- [Destinations](../src/features/atlas/engine/living/destinations.ts) project anchors onto the walk network using spatial bins and memoize results for the lifetime of each edge. Bus stops use a 5 m search radius, metro access uses 14 m and rail or scenic points use 42 m. At initial Walk load, up to eight commuters approach selected sites within the regular population budget. A terminal path needs a connected way back. During normal motion walkers consider their own path and legal successors. A five-edge history discourages loops.
+- [Outings](../src/features/atlas/engine/living/outings.ts) have an approach, a bounded stay and a cooldown. Weather, local time, group, role and nearby people affect eligibility. New decisions run at staggered half-second intervals near the camera. Crossing, player avoidance, path clearance and the 20 Hz footprint checks retain priority. Dog walkers adjust to a companion's progress. Conversation partners use reciprocal IDs to avoid talking to a recycled actor.
+- [Poses](../src/features/atlas/engine/living/poses.ts) blend handset, stretching and hailing gestures into the existing articulated body and terrain-aware foot solver. A bag occupies the right hand, so that profile hails with the left. Only nearby pedestrians get the detailed models. The current system models visits at connected shop thresholds. Solid buildings have no walkable interior. Waiting passengers do not board scheduled vehicles. A dog companion can separate when a path diverges.
+
+### Reproduce the pedestrian checks
+
+Run `sh e2e/outings.sh /tmp/atlas-outings` with a fresh folder against the production server on port 3130. The tour replays a clear weekday at 08:35 IST and captures both the street and the nearby activity readout. The [regression tests](../src/features/atlas/engine/living/outings.test.ts) also check the underlying graph, departures, changing conditions, queue spacing and pooling.
+
+In a 30-second simulation sample at 08:35, the HSR BDA stop had up to three waiting pedestrians. MG Road had up to five near metro access and Whitefield had up to four near rail. Koramangala had up to six browsing. Cubbon Park had up to seven stretching and four photographing. No simulated transit waits appeared at the sampled Cubbon Park and Koramangala pins. These are peak counts at fixed coordinates, not real passenger estimates. Moving the player or changing the device tier can change the sample.
+
 ## Traffic controls and queues
 
 Use **Walk → 19th Main Road → Environment → Street life**. Replay at 08:35 on a December weekday. Watch the approaches for at least 52 seconds. The waiting count includes vehicles stationary for over half a second, excluding scheduled pickups and parked vehicles. The signal subset counts those on controlled approaches during a stop phase. These are local simulation totals, including vehicles outside the camera frame.

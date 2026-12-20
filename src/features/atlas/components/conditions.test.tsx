@@ -142,6 +142,7 @@ it("reports stopped traffic separately from the signal subset", () => {
       near: 4,
       crossings: 0,
       queued: 5,
+      activities: "2 at bus stops",
       atSignal: 2,
       pool: 20,
       phase: "Morning rush",
@@ -154,5 +155,8 @@ it("reports stopped traffic separately from the signal subset", () => {
   render(<ConditionsPanel />);
   expect(screen.getByLabelText("Local activity")).toHaveTextContent(
     "5 waiting · 2 on signal approaches",
+  );
+  expect(screen.getByLabelText("Local activity")).toHaveTextContent(
+    "2 at bus stops",
   );
 });

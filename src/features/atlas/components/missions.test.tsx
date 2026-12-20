@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, it, expect } from "vitest";
 import { useAtlas } from "../store";
@@ -110,4 +110,15 @@ it("keeps a camera objective pending until mode switching finishes", () => {
   render(<MissionsHud />);
   expect(screen.getByText("Waiting for camera…")).toBeVisible();
   expect(screen.queryByText(/Switch between first/)).toBeNull();
+});
+
+it("clears an idle suggestion after moving beyond the starting spot", () => {
+  useMissions.setState({ suggestion: "steps" });
+  render(<MissionsHud />);
+  const start = useAtlas.getState().x;
+  act(() => useAtlas.setState({ x: start + 1 }));
+  expect(screen.getByText("First footsteps")).toBeVisible();
+  act(() => useAtlas.setState({ x: start + 6 }));
+  expect(useMissions.getState().suggestion).toBeUndefined();
+  expect(screen.queryByText("First footsteps")).toBeNull();
 });

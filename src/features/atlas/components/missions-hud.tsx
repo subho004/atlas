@@ -26,6 +26,17 @@ export function MissionsHud() {
     walk,
     switching,
   } = useAtlas();
+  useEffect(() => {
+    if (!suggestion || active) return;
+    const origin = useAtlas.getState();
+    return useAtlas.subscribe((position) => {
+      if (
+        Math.hypot(position.x - origin.x, position.y - origin.y) >= 5 &&
+        useMissions.getState().suggestion === suggestion
+      )
+        dismissSuggestion();
+    });
+  }, [active, suggestion]);
   const [hint, setHint] = useState("");
   const mission = registry.get(active ?? suggestion ?? "");
   const objective = mission?.steps[step];

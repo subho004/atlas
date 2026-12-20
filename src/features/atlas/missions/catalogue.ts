@@ -1,3 +1,4 @@
+import { regional } from "./regional";
 import { geography } from "./geography";
 import { street } from "./street";
 import { journeys } from "./journeys";
@@ -477,4 +478,5 @@ export const missions: Mission[] = [
   ...geography,
   ...street,
   ...journeys,
+  ...regional,
 ];

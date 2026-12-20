@@ -118,6 +118,13 @@ check 'document.querySelector("[aria-label=\"Radio volume\"]").value==="46"&&doc
 ab eval "$(cat e2e/radio-probe.js)"
 btn FM
 ab set viewport 390 844
+btn 'Playable broadcasts only'
+check 'document.body.innerText.includes("No playable broadcasts") && !document.querySelector("[aria-label=\"Frequency presets\"]")'
+ab press ']'
+ab press k
+ab eval 'if(audioSample().created!==0)throw Error("Filtered dial started a fallback")'
+ab screenshot "$out/fm-filter.png"
+btn 'Playable broadcasts only'
 btn 'Play frequency'
 playing
 btn 'Next FM frequency'
@@ -127,6 +134,10 @@ btn 'Previous FM frequency'
 playing
 ab screenshot "$out/fm-mobile.png"
 sample dial
+btn 'Minimize radio'
+check 'document.getElementById("radio-source")?.innerText==="Atlas original" && audioSample().count===1'
+ab screenshot "$out/fm-original.png"
+btn Radio
 btn 'Pause radio'
 check 'audioSample().count===0'
 # Stub only browser permission boundaries. No host coordinates or USB devices.
@@ -164,6 +175,10 @@ ab fill '[aria-label="FM stream URL"]' 'https://atlas-radio.invalid/unavailable'
 btn 'Map & play'
 check 'audioSample().status==="error" && audioSample().count===0'
 ab eval 'if((localStorage.getItem("atlas.radio.v1")??"").includes("atlas-radio.invalid"))throw Error("Private URL persisted")'
+btn 'Minimize radio'
+check 'document.getElementById("radio-source")?.innerText==="My stream" && document.body.innerText.includes("Unavailable") && audioSample().count===0'
+ab screenshot "$out/fm-failed.png"
+btn Radio
 btn Remove
 btn Stations
 btn 'Play radio'

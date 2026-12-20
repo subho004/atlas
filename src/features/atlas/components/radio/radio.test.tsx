@@ -148,3 +148,42 @@ it("can pause regular playback from the FM guide before tuning", async () => {
   await user.keyboard("k");
   expect(play).toHaveBeenCalledTimes(2);
 });
+it("filters out guide-only stations and never silently plays an original from the filtered dial", async () => {
+  const user = userEvent.setup();
+  render(<Radio />);
+  await user.click(button("Radio"));
+  await user.click(button("FM"));
+  await user.click(button("Playable broadcasts only"));
+  expect(screen.getByText(/No playable broadcasts/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: "93.5 Red FM" })).toBeNull();
+  expect(button("Next FM frequency")).toBeDisabled();
+  expect(button("Play frequency")).toBeDisabled();
+  await user.keyboard("]k");
+  expect(play).not.toHaveBeenCalled();
+  await user.click(button("Playable broadcasts only"));
+  await user.click(button("93.5 Red FM"));
+  await user.click(button("Minimize radio"));
+  expect(button("Radio")).toHaveTextContent("Atlas original");
+  expect(button("Radio")).toHaveAccessibleDescription(/Atlas original/);
+  expect(play).toHaveBeenCalledTimes(1);
+});
+it("does not relabel a personal mapping as a playable station", async () => {
+  const user = userEvent.setup();
+  render(<Radio />);
+  await user.click(button("Radio"));
+  await user.click(button("FM"));
+  await user.click(screen.getByText(/Map my stream/));
+  await user.type(
+    screen.getByRole("textbox", { name: "FM stream URL" }),
+    "https://example.org/music.mp3",
+  );
+  await user.click(button("Map & play"));
+  await user.click(button("Playable broadcasts only"));
+  expect(screen.getByText(/No playable broadcasts/)).toBeVisible();
+  await user.click(button("Minimize radio"));
+  expect(button("Radio")).toHaveTextContent("My stream");
+  expect(button("Next station")).toBeDisabled();
+  await user.keyboard("]k");
+  expect(button("Play radio")).toBeDisabled();
+  expect(play).toHaveBeenCalledTimes(1);
+});

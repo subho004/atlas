@@ -9,47 +9,60 @@ import {
 } from "lucide-react";
 import { active, type Receiver, type RadioState } from "../../radio/receiver";
 import { broadcaster, mhz } from "../../radio/fm-guide";
-import { liveStation } from "../../radio/fm-programme";
+import { fmSources, broadcastControls } from "./fm-sources";
 import { credit, personal } from "../../radio/catalogue";
 import { FmLocation } from "./fm-location";
 import { FmPreset } from "./fm-preset";
-type TunerProps = { radio: Receiver; state: RadioState };
+type TunerProps = {
+  radio: Receiver;
+  state: RadioState;
+  onlyLive: boolean;
+  filter: () => void;
+};
 
-export function FmTuner({ radio, state }: TunerProps) {
-  const { market, khz, mapped } = state.dial;
+export function FmTuner({ radio, state, onlyLive, filter }: TunerProps) {
+  const { market, khz } = state.dial;
   const [preview, setPreview] = useState<number>();
   const frequency = preview ?? khz;
   const name = market.stations[frequency];
   const site = broadcaster(name);
   const item = state.current;
   const playing = active(state.status);
-  const connected = item?.provider === "fm" && playing;
+  const { connected, all, broadcasts, source } = fmSources(state);
   const supported = typeof navigator !== "undefined" && !!navigator.usb;
   const tuned = state.onDial && playing;
   const Icon = tuned ? Pause : Play;
-  const station = (f: number) =>
-    liveStation(state.stations, market, f, state.checkedAt);
-  const source = (f: number) =>
-    connected
-      ? "USB"
-      : mapped.includes(f)
-        ? "My stream"
-        : station(f)
-          ? "Live"
-          : "Atlas music";
-  const frequencies = [
-    ...new Set([...Object.keys(market.stations).map(Number), ...mapped]),
-  ].sort((a, b) => a - b);
-  const live = frequencies.some((f) => station(f));
+  const frequencies = onlyLive ? broadcasts : all;
+  const controls = onlyLive ? broadcastControls(radio) : undefined;
+  const step = controls?.step ?? radio.dial.step;
+  const unavailable = !tuned && onlyLive && !broadcasts.includes(khz);
   return (
     <div className="grid gap-2">
       <FmLocation radio={radio} state={state} />
+      <button
+        className="tool justify-between bg-white/5 px-2 text-mist"
+        aria-label="Playable broadcasts only"
+        aria-pressed={onlyLive}
+        onClick={filter}
+      >
+        Playable broadcasts only{" "}
+        <span>
+          {onlyLive ? "On" : "Off"} · {broadcasts.length}
+        </span>
+      </button>
+      {onlyLive && !broadcasts.length && (
+        <p role="status" className="text-sun">
+          No playable broadcasts in this guide. Turn off the filter for Atlas
+          music, personal streams or USB.
+        </p>
+      )}
       <div className="grid gap-2 rounded-xl bg-black/25 p-3">
         <div className="flex items-center justify-between">
           <button
             className="tool"
             aria-label="Previous FM frequency"
-            onClick={() => radio.dial.step(-1)}
+            disabled={controls?.empty}
+            onClick={() => step(-1)}
           >
             <ChevronLeft size={19} />
           </button>
@@ -63,7 +76,8 @@ export function FmTuner({ radio, state }: TunerProps) {
           <button
             className="tool"
             aria-label="Next FM frequency"
-            onClick={() => radio.dial.step(1)}
+            disabled={controls?.empty}
+            onClick={() => step(1)}
           >
             <ChevronRight size={19} />
           </button>
@@ -72,6 +86,7 @@ export function FmTuner({ radio, state }: TunerProps) {
           className="block w-full accent-sun"
           type="range"
           aria-label="FM frequency"
+          disabled={onlyLive}
           aria-valuetext={mhz(frequency) + " MHz"}
           min={87500}
           max={108000}
@@ -93,12 +108,19 @@ export function FmTuner({ radio, state }: TunerProps) {
           }}
         />
         <button
-          className="tool w-full bg-sun px-2 text-ink hover:bg-snow hover:text-ink"
+          className="tool w-full bg-sun px-2 text-ink hover:bg-snow hover:text-ink disabled:bg-white/10 disabled:text-mist"
+          disabled={unavailable}
           aria-label={tuned ? "Pause radio" : "Play frequency"}
-          onClick={() => (tuned ? radio.toggle() : radio.dial.tune())}
+          onClick={() => {
+            if (tuned) radio.toggle();
+            else if (controls) controls.toggle();
+            else radio.dial.tune();
+          }}
         >
           <Icon size={15} fill="currentColor" />
-          {tuned ? "Pause" : "Play"} · {source(khz)}
+          {unavailable
+            ? "Broadcast unavailable"
+            : (tuned ? "Pause" : "Play") + " · " + source(khz)}
         </button>
         {item && state.status !== "off" && (
           <div className="text-center text-[11px]" aria-live="polite">
@@ -144,9 +166,9 @@ export function FmTuner({ radio, state }: TunerProps) {
             {state.message}
           </p>
         )}
-        {!connected && source(frequency) === "Atlas music" && (
+        {!onlyLive && !connected && source(frequency) === "Atlas music" && (
           <p className="text-[11px] leading-relaxed text-mist">
-            {live
+            {broadcasts.length > 0
               ? "No live feed here."
               : "No approved live feeds in this guide."}{" "}
             You’ll hear original Atlas music.
@@ -196,25 +218,27 @@ export function FmTuner({ radio, state }: TunerProps) {
           ))}
         </ul>
       )}
-      <FmPreset radio={radio} state={state} />
-      <details className="border-t border-white/10 pt-2">
-        <summary className="cursor-pointer py-1 text-mist">
-          Optional USB receiver
-        </summary>
-        <p className="my-2 text-mist">
-          {supported
-            ? "Receive local broadcasts using an RTL-SDR and antenna."
-            : "Hardware tuning requires WebUSB, an RTL-SDR and an antenna."}
-        </p>
-        <button
-          className="tool bg-white/10 px-2 disabled:text-mist"
-          disabled={!supported && !connected}
-          onClick={connected ? radio.stop : radio.dial.connect}
-        >
-          <Usb size={15} />
-          {connected ? "Disconnect USB" : "Connect USB"}
-        </button>
-      </details>
+      {!onlyLive && <FmPreset radio={radio} state={state} />}
+      {(!onlyLive || connected) && (
+        <details className="border-t border-white/10 pt-2">
+          <summary className="cursor-pointer py-1 text-mist">
+            Optional USB receiver
+          </summary>
+          <p className="my-2 text-mist">
+            {supported
+              ? "Receive local broadcasts using an RTL-SDR and antenna."
+              : "Hardware tuning requires WebUSB, an RTL-SDR and an antenna."}
+          </p>
+          <button
+            className="tool bg-white/10 px-2 disabled:text-mist"
+            disabled={!supported && !connected}
+            onClick={connected ? radio.stop : radio.dial.connect}
+          >
+            <Usb size={15} />
+            {connected ? "Disconnect USB" : "Connect USB"}
+          </button>
+        </details>
+      )}
     </div>
   );
 }

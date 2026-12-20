@@ -13,3 +13,12 @@ Each row depends on the preceding integration check. Data acquisition may procee
 | 7 Review     | Journey matrix, visual comparison and budgets             | Review against HSR and test repeated long-distance travel                                |
 
 Shipment gates are per capability. Terrain alone cannot establish street coverage. Auto routing requires evidence of directed connectivity across cells. Planned train lines must stay out of service.
+
+## Current release
+
+All seven phases have integrated changes. The [implementation log](bengaluru_implementation_progress.md) and [quality tracker](bengaluru_quality_tracker.md) record which checks passed. Remaining gates in priority order follow.
+
+1. Resolve the [route audit](road_connectivity_audit.md) failures using verified connectors, vehicle access, turn restrictions and safe walking approaches before widening auto service.
+2. Keep actor identities through graph changes. Measure memory and transition stalls over repeated trips on physical mobile devices.
+3. Replace generic kerbs, junctions, bridge decks and airport geometry where surveyed data exists. Validate irregular shores and canopy coverage at street level.
+4. Verify line alignments, station access, infrastructure elevation and timetables before adding regional train rides or missions dependent on transfers.

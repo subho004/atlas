@@ -1,7 +1,7 @@
 <h1 align="center">Atlas</h1>
 
 <p align="center">
-  <strong>Explore HSR Layout, Bengaluru in 3D from your browser.</strong><br>
+  <strong>Explore Bengaluru and its outskirts in 3D from your browser.</strong><br>
   Fly over Agara Lake, walk down 19th Main or hail an auto and follow the traffic.
 </p>
 
@@ -32,10 +32,10 @@
 
 ## What you can explore
 
-- **A 4.096 km × 4.096 km district.** Fly down to street level, inspect a rooftop, follow a lakeside path or swim to shore. Roads, footprints and lakes come from geographic data. Most building heights, street details and lake depths are estimates.
-- **Bengaluru place search.** Look up a shop, address or street. Fly to results inside the district. Places beyond the 3D boundary include coordinates and a map link.
+- **[4,831.84 km² of regional coverage](docs/bengaluru_coverage_matrix.md).** Start in the original 4.096 km × 4.096 km HSR district. Fly down to street level, inspect a rooftop, follow a lakeside path or swim to shore. Roads, footprints and lakes come from geographic data. Most building heights, street details and lake depths are estimates.
+- **Bengaluru place search.** Look up a shop, address or street. Fly to results across the coverage area. Places beyond the 3D boundary include coordinates and a map link.
 - **A changing neighbourhood.** Compare rush hour with a quiet night, watch the Yellow Line or replay the same street with a different population density.
-- **155 optional missions.** Open the [field guide](docs/expanded_mission_catalogue.md) for objectives, hints and badges. Progress lasts for the current tab session.
+- **160 optional missions.** Open the [field guide](docs/expanded_mission_catalogue.md) for objectives, hints and badges. Progress lasts for the current tab session.
 
 ## Demo videos
 
@@ -51,7 +51,7 @@ Select a thumbnail to open the MP4 from GitHub. Your browser may download it. Al
 
 ## Quick start
 
-Use **Node.js 24**, **pnpm 11.20.0** and a browser with **WebGL 2**. The HSR district and Bengaluru place data are included. You can explore without API keys, Python or a separate database service.
+Use **Node.js 24**, **pnpm 11.20.0** and a browser with **WebGL 2**. The district, regional tiles and Bengaluru place data are included. You can explore without API keys, Python or a separate database service.
 
 ```sh
 git clone https://github.com/subho004/atlas.git
@@ -101,7 +101,7 @@ Follow the [Workers Free dashboard guide](docs/cloudflare.md) to publish the int
 <details>
 <summary>Map, flight, walking and swimming</summary>
 
-- **HSR Layout** (M) opens [place discovery](docs/place_search_implementation.md). Search Bengaluru businesses, addresses or streets, filter by map area or choose **Find on map** to browse within 500 m. Use the arrow keys and Enter to visit. Results outside the HSR scene include coordinates and a map link. **Surprise me** chooses a local tour.
+- **HSR Layout** or **Bengaluru** (M) opens [place discovery](docs/place_search_implementation.md). Search Bengaluru businesses, addresses or streets, filter by map area or choose **Find on map** to browse within 500 m. Use the arrow keys and Enter to visit. Results outside regional coverage include coordinates and a map link. **Surprise me** chooses a local tour.
 - **Fly** uses WASD, Shift for speed, Q/E for down/up, drag to look, right-drag to pan and wheel or pinch for altitude. Tap a roof to inspect its height source. Use the compass to face north.
 - **Flight camera** (B) switches between first person and the Kestrel pilot. Right-drag in third person to orbit. Move forward or drag normally to return behind the pilot. Select the height readout or press 1–4 to fly to 15, 60, 245 or 700 m above terrain. Release climb or descent to hover. G toggles a gravity drop. Apply thrust to recover. Roof and terrain clearance take priority over the selected level.
 - **Walk** lands on a nearby clear road or path. Drag to look, or double-click to lock the mouse and press Escape to release. Use the joystick on touchscreens. Press B or tap the camera to follow the hiker. Right-drag to orbit. Buildings, railings, lamp posts and tree trunks block movement. Use Shift to sprint, Space to jump, C to crouch and F to toggle mouse lock. Try Agara Lake Trail and ITI Layout Lake for shoreline railings and seating, or 19th Main Road for crossings and parked cars. Street furniture and vehicles are inferred.
@@ -112,7 +112,7 @@ Follow the [Workers Free dashboard guide](docs/cloudflare.md) to publish the int
 <details>
 <summary>Rides, radio and street life</summary>
 
-- **Ride** (J) boards a nearby car or auto in Walk. The vehicle follows traffic. Use W/S to adjust speed and brake, B to change view and J to exit. The radio follows the departing vehicle until you take it with you or it goes out of range.
+- **Ride** (J) is available in HSR Layout. It boards a nearby car or auto in Walk. The vehicle follows traffic. Use W/S to adjust speed and brake, B to change view and J to exit. The radio follows the departing vehicle until you take it with you or it goes out of range.
 - **Radio** supports personal stream mappings, an optional one-time location match and over-the-air reception with a compatible USB RTL-SDR receiver. See the [player and FM guide](docs/radio_implementation.md).
 - **Street life** in Environment controls the population, from off through 180%. Choose a day profile. Set a date and time, stand still and select Replay to restart that local population. Calendar follows the date in Bengaluru. Holiday is a manual override. The counts include nearby streets outside the camera view.
 - **Outer Ring Road · buses** and **19th Main Road** show weekday commuter traffic at 08:35. Try **Auto-rickshaw route** for a quieter lane, **Service Road · crossing** for a junction, **Swabhiman Park** for walkers, and **19th Main · cafés** at dusk. Use **27th Main · shopfronts** to compare open and shuttered shops. **Yellow Line · viaduct** frames the train in either view during operating hours. See the [simulation guide and captures](docs/living_city.md).

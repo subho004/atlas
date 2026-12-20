@@ -1,3 +1,4 @@
+import { shopfronts } from "./shopfronts";
 import { intelOverlay } from "./intel-overlay";
 import { worksites } from "./worksites";
 import { perimeter } from "../construction";
@@ -134,6 +135,7 @@ export function start(element: HTMLElement, C: Library) {
         visible = true;
       },
     );
+    const shops = shopfronts(tiles.extras);
     const life = cityLife(
       C,
       scene,
@@ -142,14 +144,14 @@ export function start(element: HTMLElement, C: Library) {
       signal,
       deck,
       env.shader,
-      tiles.extras,
+      shops,
     );
     let previousView = false;
     const detail = streetDetail(C, scene, frame, data.ground);
     const roofs = roofLayer(C, scene, frame, data, tiles, region);
     const nav = createNavigation(
       canvas,
-      { ...data, buildings: [...data.buildings, ...perimeter], deck },
+      { ...data, shops, buildings: [...data.buildings, ...perimeter], deck },
       {
         x: -726,
         y: -399,
@@ -250,7 +252,7 @@ export function start(element: HTMLElement, C: Library) {
       };
       // Resolve the car and camera against the same interpolated frame,
       // including at low frame rates and after traffic is regenerated.
-      detail.update(activity);
+      detail.update(activity, nav.districtAccess);
       const traffic = life.advance(elapsed / 1000, activity);
       if (traffic) nav.ride.observe(traffic, elapsed / 1000);
       if (motion.drive) motion = nav.update(0);

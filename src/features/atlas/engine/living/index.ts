@@ -1,3 +1,4 @@
+import type { Shop } from "../shopfronts";
 import { activitySummary } from "./outings";
 import { streetRegions } from "./regions";
 import type { Streetscape } from "./skyline";
@@ -19,9 +20,9 @@ export function cityLife(
   signal: AbortSignal,
   deck: Deck,
   shader: CustomShader,
-  extras: unknown,
+  panels: readonly Shop[],
 ) {
-  const draw = renderer(C, scene, frame, signal, data, shader, extras);
+  const draw = renderer(C, scene, frame, signal, data, shader, panels);
   const trains = metro(C, scene, frame, signal, deck);
   let sim: ReturnType<typeof simulation> | undefined;
   let home: typeof sim;

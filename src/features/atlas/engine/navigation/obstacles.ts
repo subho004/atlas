@@ -1,3 +1,4 @@
+import type { Shop } from "../shopfronts";
 import { cellSize } from "../../coverage";
 import { landing, nearest } from "./landing";
 import { envelope, type Deck } from "./viaduct";
@@ -6,6 +7,7 @@ import { ground } from "../terrain";
 export type District = {
   regionalWater?: boolean;
   inside?: (x: number, y: number) => boolean;
+  shops?: readonly Shop[];
   fixtures?: [number, number, number, number, number, number][];
   trunks: number[][];
   poles?: number[][];
@@ -148,6 +150,13 @@ export function indexObstacles(data: District) {
   }
   for (const points of [data.trunks, data.poles ?? []])
     for (const [x, y] of points) box(x, y, 0.19, 0, 0.19, 10);
+  // Keep the eye back from the simulated room plane only at display bays.
+  // The existing capsule supplies another 0.37 m, including its skin.
+  for (const [x, y, u, v] of data.shops ?? []) {
+    const depth = 0.43;
+    const scale = depth / Math.hypot(u, v);
+    box(x + v * scale, y - u * scale, u, v, depth, 2.2);
+  }
   for (const fixture of data.fixtures ?? []) box(...fixture);
   for (const ring of data.water) {
     const twiceArea = ring.reduce((sum, [x, y], i) => {

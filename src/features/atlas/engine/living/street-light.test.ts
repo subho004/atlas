@@ -1,3 +1,4 @@
+import { shopfronts } from "../shopfronts";
 import { readFileSync } from "node:fs";
 import * as C from "cesium";
 import { it, expect } from "vitest";
@@ -61,7 +62,7 @@ function setup(extras: unknown) {
       u_bounce: { type: C.UniformType.VEC3, value: new C.Cartesian3() },
     },
   });
-  const light = streetLight(C, C.Matrix4.IDENTITY, street, extras);
+  const light = streetLight(C, C.Matrix4.IDENTITY, street, shopfronts(extras));
   const sample = (a: Actor, day = 0, drivers: Actor[] = []) => {
     light.update(a, drivers, day, false);
     light.illuminate(a, target);
@@ -99,15 +100,20 @@ it("keeps headlights in districts without shop metadata and excludes a vehicle's
 });
 it("does not blink out an entire light pool as the fourth and fifth shops trade places", () => {
   const { street, target } = setup({});
-  const light = streetLight(C, C.Matrix4.IDENTITY, street, {
-    shopLights: [
-      [-2, 1, 1, 0],
-      [0, 1, 1, 0],
-      [2, 1, 1, 0],
-      [-7, 1, 1, 0],
-      [7, 1, 1, 0],
-    ],
-  });
+  const light = streetLight(
+    C,
+    C.Matrix4.IDENTITY,
+    street,
+    shopfronts({
+      shopLights: [
+        [-2, 1, 1, 0],
+        [0, 1, 1, 0],
+        [2, 1, 1, 0],
+        [-7, 1, 1, 0],
+        [7, 1, 1, 0],
+      ],
+    }),
+  );
   const receiver = { ...taxi, x: 7, y: 0 };
   const read = (x: number) => {
     light.update({ x, y: 0 }, [], 0, false);

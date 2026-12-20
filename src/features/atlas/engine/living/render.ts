@@ -1,3 +1,4 @@
+import type { Shop } from "../shopfronts";
 import { observations, inView } from "./observations";
 import { birds } from "./birds";
 import { streetLight } from "./street-light";
@@ -43,10 +44,10 @@ export function renderer(
   signal: AbortSignal,
   data: Streetscape,
   shader: CustomShader,
-  extras: unknown,
+  panels: readonly Shop[],
 ) {
   const grid = data.ground;
-  const light = streetLight(C, frame, shader, extras);
+  const light = streetLight(C, frame, shader, panels);
   const shade = contacts(C, shader);
   const floor = (x: number, y: number) => ground(grid, x, y);
   const walkers = people(C, scene, frame, signal, floor, light.illuminate),

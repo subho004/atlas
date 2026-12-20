@@ -1,6 +1,7 @@
 import type { Matrix4, Primitive, Scene } from "cesium";
 import type { Library } from "./environment";
-import { cellKey, cellSize } from "../coverage";
+import { crossingAprons, type Access } from "./crossing-aprons";
+import { cellKey, cellSize, inDistrict } from "../coverage";
 import { loadWalkCell } from "./navigation/regional-walk";
 import { streetSites, size, key, type Sites } from "./street-detail-sites";
 import { streetMesh, type Mesh } from "./street-detail-mesh";
@@ -117,6 +118,7 @@ export function streetDetail(
   grid: number[][],
 ) {
   const loaded = new Map<string, Cell>();
+  const home: Cell = { sites: new Map(), x: 0, y: 0 };
   const chunks = new Map<
     number,
     { cell: Cell; primitive?: Primitive; distant: boolean }
@@ -184,8 +186,12 @@ float paverSample(vec3 p){
     cell: Cell,
     eco: boolean,
     distant: boolean,
+    access?: Access,
   ) {
-    const mesh = furnish(cell.sites, i, j, grid, eco, distant);
+    const mesh =
+      cell === home && access
+        ? crossingAprons(grid, i, j, access, eco || distant)
+        : furnish(cell.sites, i, j, grid, eco, distant);
     if (!mesh) return;
     const primitive = new C.Primitive({
       geometryInstances: new C.GeometryInstance({
@@ -208,7 +214,7 @@ float paverSample(vec3 p){
     chunks.clear();
     settled = Infinity;
   }
-  function update(state: Activity) {
+  function update(state: Activity, access?: Access) {
     const { x, y, walk, rain } = state;
     const eco = state.eco || state.compact;
     if (!walk || lastEco !== eco) clear();
@@ -224,7 +230,7 @@ float paverSample(vec3 p){
       )
         loaded.delete(id);
     }
-    if (!loaded.size && !chunks.size) return;
+    if (!access && !loaded.size && !chunks.size) return;
     const i = Math.floor(x / size),
       j = Math.floor(y / size);
     if (settled === key(i, j)) return;
@@ -234,7 +240,10 @@ float paverSample(vec3 p){
       for (let a = i - r; a <= i + r; a++)
         for (let b = j - r; b <= j + r; b++) {
           if (Math.max(Math.abs(i - a), Math.abs(j - b)) !== r) continue;
-          const cell = loaded.get(cellKey(a * size, b * size));
+          const cell =
+            access && inDistrict((a + 0.5) * size, (b + 0.5) * size)
+              ? home
+              : loaded.get(cellKey(a * size, b * size));
           if (!cell) continue;
           const id = key(a, b);
           const old = chunks.get(id);
@@ -252,7 +261,7 @@ float paverSample(vec3 p){
             chunks.set(id, {
               cell,
               distant,
-              primitive: add(a, b, cell, eco, distant),
+              primitive: add(a, b, cell, eco, distant, access),
             });
             budget--;
           }

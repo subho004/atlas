@@ -191,6 +191,11 @@ export function services(
     box(0, 0, 0, w + 0.018, d + 0.018, 0.15, 0x8b8579);
     box(door, face - 0.2, 0, 1.09, 0.32, 0.095, concrete);
     box(door + 0.35, face - 0.08, 1, 0.055, 0.06, 0.17, steel);
+    for (const side of [-1, 1])
+      box(door + side * 0.489, face - 0.042, 0, 0.044, 0.08, 2.09, grille);
+    box(door, face - 0.042, 2.04, 1.02, 0.08, 0.05, grille);
+    for (const z of [0.29, 0.95, 1.61])
+      box(door, face - 0.067, z, 0.79, 0.028, 0.024, 0x4a433b);
     box(-door, face - 0.018, 1.54, 0.66, 0.04, 0.4, grille);
     for (let i = 0; i < 4; i++)
       box(-door, face - 0.048, 1.57 + i * 0.09, 0.68, 0.056, 0.033, steel);
@@ -212,6 +217,39 @@ export function services(
         d / 2 + 0.24 - 0.83,
         0.06,
         0x938c7b,
+      );
+    }
+  } else if (seed % 7 === 1) {
+    // Shallow concave reflector on a wall-side mast and a feed arm.
+    const level = h + 0.63;
+    if (!near) {
+      box(0.57, 0.12, h + 0.14, 0.05, 0.05, 0.55, steel);
+      const hex = [0, 1, 2, 3, 4, 5].map((i) => rim((i * 14) / 6, 0.33));
+      m.face(0xc5c3b7, hex[0], hex[1], hex[2], hex[3]);
+      m.face(0xc5c3b7, hex[0], hex[3], hex[4], hex[5]);
+      return;
+    }
+    box(0.57, 0.16, h + 0.14, 0.17, 0.19, 0.08, concrete);
+    box(0.57, 0.16, h + 0.22, 0.046, 0.046, 0.43, steel);
+    box(0.57, -0.13, level - 0.036, 0.035, 0.64, 0.035, steel);
+    box(0.57, -0.43, level - 0.02, 0.047, 0.044, 0.23, steel);
+    box(0.57, -0.43, level + 0.19, 0.08, 0.104, 0.074, grille);
+    function rim(i: number, r: number) {
+      const angle = (i * Math.PI) / 7;
+      const depth = r * r * 0.81;
+      return point(
+        0.57 + r * Math.cos(angle),
+        0.12 + 0.57 * r * Math.sin(angle) - 0.82 * depth,
+        level + 0.82 * r * Math.sin(angle) + 0.57 * depth,
+      );
+    }
+    for (let i = 0; i < 14; i++) {
+      m.face(
+        0xc5c3b7,
+        rim(i, 0.035),
+        rim(i, 0.33),
+        rim(i + 1, 0.33),
+        rim(i + 1, 0.035),
       );
     }
   } else if (pick(4) === 0) {

@@ -43,6 +43,12 @@ function cistern(
     for (let i = 0; i < shape.length; i++) {
       const j = (i + 1) % shape.length;
       m.face(color, bottom[i], bottom[j], top[j], top[i], shade * fade);
+      // Interpolate azimuth across each quad, including the wrap at the seam.
+      if (near) {
+        const k = m.rgb.length;
+        m.rgb[k - 13] = m.rgb[k - 1] = 90 + i * 6;
+        m.rgb[k - 9] = m.rgb[k - 5] = 90 + (i + 1) * 6;
+      }
     }
     bottom = top;
   }

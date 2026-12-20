@@ -311,7 +311,7 @@ export function rooftop(
     const gloss =
       kind === "pv" ? 225 : kind === "heater" ? 167 : kind === "tank" ? 77 : 25;
     for (let i = first + 3; i < m.rgb.length; i += 4) {
-      m.rgb[i] = gloss;
+      if (!m.rgb[i]) m.rgb[i] = gloss;
       // Darken contact seams at the slab without adding another draw.
       if (m.xyz[((i - 3) / 4) * 3 + 2] <= z + 0.025) {
         for (let k = 1; k <= 3; k++) m.rgb[i - k] *= 0.76;

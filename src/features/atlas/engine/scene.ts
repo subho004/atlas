@@ -67,8 +67,10 @@ export function start(element: HTMLElement, C: Library) {
       loadDistrict(signal),
       viaduct(signal),
       fetch("/atlas/regional-height.bin", { signal }).then((r) => {
-        if (!r.ok) throw Error("Missing elevation");
-        return r.arrayBuffer();
+        if (!r.ok || !r.body) throw Error("Missing elevation");
+        return new Response(
+          r.body.pipeThrough(new DecompressionStream("gzip")),
+        ).arrayBuffer();
       }),
     ]);
     if (signal.aborted) return;

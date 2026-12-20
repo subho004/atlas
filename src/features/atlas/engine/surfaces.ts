@@ -58,6 +58,7 @@ export function surfaces(C: Library, frame: Matrix4) {
         ),
       },
       u_bark: texture("/atlas/materials/bark_brown_02.webp"),
+      u_landcover: texture("/atlas/regional-cover.webp"),
       u_ground: texture("/atlas/materials/grass_ground.webp"),
       u_concrete: texture("/atlas/materials/dirty_concrete.webp"),
       u_leaves: texture("/atlas/materials/leafy_grass.webp"),
@@ -76,7 +77,9 @@ export function surfaces(C: Library, frame: Matrix4) {
    v_location=tile+u_enu*(mat3(czm_model)*vsOutput.positionMC);
    // Each wall section owns four consecutive vertices in its indexed
    // primitive. Keep the same key across triangles, views and levels of detail.
-   v_surfaceId=1.+float(gl_VertexID/4)+dot(floor(tile.xy/512.)+4.,vec2(313.,1733.));
+   // Signed ENU cells can hash below zero. Reserve negative IDs for wire vertices.
+   float cellKey=dot(floor(tile.xy/512.)+4.,vec2(313.,1733.));
+   v_surfaceId=1.+float(gl_VertexID/4)+mod(cellKey,262144.);
    // street.py encodes this linear RGB byte triplet exclusively on cables.
    // Each three-vertex ring has two shoulders and one lower vertex.
    if(all(lessThan(abs(c*255.-vec3(5.,4.,4.)),vec3(.4)))){
@@ -145,6 +148,15 @@ export function surfaces(C: Library, frame: Matrix4) {
      vec3 patches=texture(u_ground,xy/73.).rgb;
      base=mix(vec3(.28,.224,.155),vec3(.19,.237,.092),grass);
      base*=pow(max(lawn*vec3(2.28,2.63,4.),.01),vec3(1.55))*pow(max(patches.g*2.6,.01),1.8);
+     if(!district){
+       vec2 st=clamp((xy+vec2(32768.,24576.))/vec2(65536.,73728.),.001,.999);
+       float cover=texture(u_landcover,st).r;
+       float canopy=smoothstep(.58,.98,cover);
+       float leaf=texture(u_leaves,(xy+patches.rg*7.)/32.).g;
+       vec3 growth=mix(vec3(.235,.247,.105),vec3(.045,.091,.034),canopy);
+       growth*=clamp(.49+leaf*1.32+.41*(patches.g-.4),.42,1.25);
+       base=mix(base,growth,max(.34*grass,.9*smoothstep(.09,.64,cover)));
+     }
      if(grass>0. && d<55.){
        float sward=texture(u_leaves,xy/2.2).g;
        float blades=texture(u_ground,(xy.yx+.37*xy)/1.85).g;

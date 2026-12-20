@@ -90,6 +90,17 @@ export function Panel({ title }: { title: string }) {
             </a>
           </p>
           <p>
+            ©{" "}
+            <a
+              className="text-sun underline"
+              href="https://esa-worldcover.org/en/data-access"
+            >
+              ESA WorldCover project 2021
+            </a>{" "}
+            / Contains modified Copernicus Sentinel data (2021) processed by ESA
+            WorldCover consortium. Vegetation mix adapted under CC BY 4.0.
+          </p>
+          <p>
             Settlement and airport coordinates adapted from{" "}
             <a className="text-sun underline" href="https://www.geonames.org/">
               GeoNames

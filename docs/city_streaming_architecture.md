@@ -19,6 +19,7 @@ Use the [pipeline environment](data.md) with the existing HSR assets. The region
 ```sh
 python pipeline/regional_source.py
 python pipeline/regional_terrain.py
+python pipeline/regional_cover.py
 python pipeline/regional_map.py --source "$HOME/.cache/atlas/regional-v1/cells"
 python pipeline/regional_mesh.py --workers 4
 node pipeline/mesh-compress.mjs --regions
@@ -30,3 +31,11 @@ The two Cesium tilesets share a local frame and material shader. Regional traver
 The regional map uses the same metre bounds as navigation. Search uses a camera-local candidate pass followed by city expansion, independent of loaded geometry. See the [road audit](road_connectivity_audit.md) for why the district auto network remains isolated.
 
 The inner release occupied columns −11 through 7 and rows −6 through 11. The next 810 cells add farm, orchard, grassland, wetland and scrub polygons. Run the commands above for a full rebuild. The incremental --outskirts option on the source compiler assumes unchanged inner data. On the life compiler it includes the former perimeter to refresh the neighbour buffers. All 1,148 regional cells now use the same field. Graph demand on residential roads scales with the total directed lane length in the buffered cell, with a lower bound for sparse lanes. Arterials and identified POIs retain their demand profiles.
+
+## Transfer and surface rendering
+
+The 2,049 × 2,305 signed grid uses 2 cm units to support the high ground north of the city. Each row starts with an absolute sample followed by differences. The pipeline compresses these values with gzip and retains a raw offline grid for meshing. Browser decoding restores all 9,445,890 bytes. The largest tolerated mismatch at the existing HSR seam is 1 cm.
+
+[ESA WorldCover 2021](https://esa-worldcover.org/en/data-access) supplies a historical estimate of vegetation cover. The [compiler](../pipeline/regional_cover.py) checks the cropped Cloud Optimized GeoTIFF by digest, samples the terrain extent and reduces class weights to one 2,048 square WebP texture. It modifies the tint of regional ground and parks. It does not identify individual trees, override road geometry or establish current land use. Decoding as RGBA with mipmaps costs about 21 MiB of GPU space.
+
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. Adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

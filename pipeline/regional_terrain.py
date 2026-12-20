@@ -1,5 +1,6 @@
 """Build one compact, edge-matched regional height field in the HSR projection."""
 from hashlib import sha256
+import gzip
 import json
 import subprocess
 
@@ -58,4 +59,8 @@ if __name__ == "__main__":
     data = terrain()
     assert data.shape == SHAPE
     print(data.shape, data.min(), data.max())
-    data.tofile("public/atlas/regional-height.bin")
+    data.tofile(ROOT/"heights.raw")
+    # Adjacent samples are correlated. Preserve the first value of each row.
+    data[:,1:]=np.diff(data,axis=1)
+    with open("public/atlas/regional-height.bin","wb") as output:
+        output.write(gzip.compress(data.tobytes(),compresslevel=5,mtime=0))

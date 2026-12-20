@@ -110,7 +110,7 @@ def render(args):
         meta=json.loads(cache.read_text())
         if meta['signature']==signature and (ROOT/'obstacles'/(key+'.bin')).exists() and all((OUT/file).exists() for file in meta['files']):
             return meta
-    field=np.memmap(ROOT/'regional-height.bin',dtype='<i2',mode='r',shape=SHAPE)
+    field=np.memmap(CELLS.parent/'heights.raw',dtype='<i2',mode='r',shape=SHAPE)
     def ground(x,y):
         return sample(field,x,y)
     x,y=i*STEP,j*STEP
@@ -155,7 +155,7 @@ def build(source,workers):
     OUT.mkdir(exist_ok=True,parents=True)
     (CELLS.parent/'mesh-cache').mkdir(parents=True,exist_ok=True)
     (ROOT/'obstacles').mkdir(exist_ok=True)
-    digest=sha256((ROOT/'regional-height.bin').read_bytes()+b''.join(Path(__file__).with_name(f).read_bytes()
+    digest=sha256((CELLS.parent/'heights.raw').read_bytes()+b''.join(Path(__file__).with_name(f).read_bytes()
                   for f in ('regional_mesh.py','regional_green.py','mesh_glb.py','mesh_city.py','arbor.py','regional_terrain.py','rooftops.py'))).digest()
     args=[(i,j,source,digest) for i,j in sorted(GRID)]
     with ProcessPoolExecutor(workers) as pool:

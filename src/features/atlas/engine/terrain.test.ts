@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { gunzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { ground, attachTerrain } from "./terrain";
@@ -7,8 +8,9 @@ it("matches the district seam and samples independent elevations beyond it", () 
   const grid = JSON.parse(
     readFileSync("public/atlas/data.json", "utf8"),
   ).ground;
-  const bytes = new Uint8Array(readFileSync("public/atlas/regional-height.bin"))
-    .buffer;
+  const bytes = new Uint8Array(
+    gunzipSync(readFileSync("public/atlas/regional-height.bin")),
+  ).buffer;
   expect(() => attachTerrain(grid, bytes.slice(2))).toThrow();
   attachTerrain(grid, bytes);
   for (let p = -2048; p <= 2048; p += 16)

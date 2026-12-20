@@ -6,7 +6,10 @@ const rows = (cityBounds.north - cityBounds.south) / 32 + 1;
 export function attachTerrain(grid: number[][], bytes: ArrayBuffer) {
   if (bytes.byteLength !== columns * rows * 2)
     throw Error("Invalid regional elevation grid");
-  heights.set(grid, new Int16Array(bytes));
+  const decoded = new Int16Array(bytes);
+  for (let row = 0; row < decoded.length; row += columns)
+    for (let i = row + 1; i < row + columns; i++) decoded[i] += decoded[i - 1];
+  heights.set(grid, decoded);
 }
 function sample(values: Int16Array, x: number, y: number) {
   const u = Math.min(columns - 1, Math.max(0, (x - cityBounds.west) / 32));

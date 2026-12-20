@@ -20,6 +20,7 @@
 </p>
 
 <p align="center">
+  <a href="#demo-videos">Demo videos</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#first-trip">First trip</a> ·
   <a href="#controls">Controls</a> ·
@@ -35,6 +36,18 @@
 - **Bengaluru place search.** Look up a shop, address or street. Fly to results inside the district. Places beyond the 3D boundary include coordinates and a map link.
 - **A changing neighbourhood.** Compare rush hour with a quiet night, watch the Yellow Line or replay the same street with a different population density.
 - **155 optional missions.** Open the [field guide](docs/expanded_mission_catalogue.md) for objectives, hints and badges. Progress lasts for the current tab session.
+
+## Demo videos
+
+Select a thumbnail to open the MP4 from GitHub. Your browser may download it. All eight recordings are silent.
+
+|                     [![Across HSR Layout](assets/thumbnails/01.jpg)](assets/videos/overview/01-district-tour.mp4?raw=true)<br>[▶ Across HSR Layout](assets/videos/overview/01-district-tour.mp4?raw=true) · 1:55                     | [![First- and third-person flight and walking](assets/thumbnails/02.jpg)](assets/videos/world-exploration/02-four-views.mp4?raw=true)<br>[▶ First- and third-person flight and walking](assets/videos/world-exploration/02-four-views.mp4?raw=true) · 1:19 |
+| :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| [![Traffic, pedestrians and wildlife](assets/thumbnails/03.jpg)](assets/videos/living-city/03-street-rhythms.mp4?raw=true)<br>[▶ Traffic, pedestrians and wildlife](assets/videos/living-city/03-street-rhythms.mp4?raw=true) · 1:47 |                [![Auto ride and Yellow Line metro](assets/thumbnails/04.jpg)](assets/videos/transportation/04-auto-ride.mp4?raw=true)<br>[▶ Auto ride and Yellow Line metro](assets/videos/transportation/04-auto-ride.mp4?raw=true) · 1:10                |
+|           [![Earning three mission badges](assets/thumbnails/05.jpg)](assets/videos/missions/05-first-badges.mp4?raw=true)<br>[▶ Earning three mission badges](assets/videos/missions/05-first-badges.mp4?raw=true) · 1:00           |                     [![Daylight, night and rain](assets/thumbnails/06.jpg)](assets/videos/environment/06-light-and-rain.mp4?raw=true)<br>[▶ Daylight, night and rain](assets/videos/environment/06-light-and-rain.mp4?raw=true) · 1:18                     |
+|            [![Finding Urban Vault 468](assets/thumbnails/07.jpg)](assets/videos/place-search/07-place-finder.mp4?raw=true)<br>[▶ Finding Urban Vault 468](assets/videos/place-search/07-place-finder.mp4?raw=true) · 0:50            |       [![Radio and swimming at Agara Lake](assets/thumbnails/08.jpg)](assets/videos/advanced-features/08-lakeside-radio.mp4?raw=true)<br>[▶ Radio and swimming at Agara Lake](assets/videos/advanced-features/08-lakeside-radio.mp4?raw=true) · 0:54       |
+
+[Full gallery and screenshots](assets/README.md) · [Recording notes](assets/recording-notes/recording-index.md)
 
 ## Quick start
 

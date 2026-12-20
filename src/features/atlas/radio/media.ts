@@ -3,6 +3,7 @@ export type PlaybackSource = {
   live: boolean;
   offset?: number;
   next?: () => void;
+  crossfade?: boolean;
 };
 type Signals = {
   playing: () => void;
@@ -30,7 +31,10 @@ export function createDeck(
   const { signal } = controller;
   const options = { signal };
 
-  function start({ url, live, next }: PlaybackSource, offset: number) {
+  function start(
+    { url, live, next, crossfade }: PlaybackSource,
+    offset: number,
+  ) {
     media.loop = !live && !next;
     if (!live && offset > 0) {
       media.addEventListener(
@@ -41,14 +45,7 @@ export function createDeck(
         { once: true, signal },
       );
     }
-    media.addEventListener(
-      "playing",
-      () => {
-        fader.gain.setTargetAtTime(1, context.currentTime, 0.045);
-        signals.playing();
-      },
-      options,
-    );
+    media.addEventListener("playing", signals.playing, options);
     media.addEventListener("waiting", signals.waiting, options);
     media.addEventListener(
       "stalled",
@@ -69,11 +66,32 @@ export function createDeck(
       () => signals.failed(media.error?.code === 2),
       options,
     );
-    media.addEventListener(
-      "ended",
-      next ?? (() => signals.failed(true)),
-      options,
-    );
+    if (next && crossfade && !live) {
+      let advanced = false;
+      function advance() {
+        if (advanced) return;
+        advanced = true;
+        next?.();
+      }
+      media.addEventListener(
+        "timeupdate",
+        () => {
+          if (
+            media.currentTime > 0 &&
+            media.duration - media.currentTime <= 1.5
+          )
+            advance();
+        },
+        options,
+      );
+      media.addEventListener("ended", advance, options);
+    } else {
+      media.addEventListener(
+        "ended",
+        next ?? (() => signals.failed(true)),
+        options,
+      );
+    }
     media.src = url;
     void media.play().catch((error: unknown) => {
       if (signal.aborted) return;
@@ -83,9 +101,8 @@ export function createDeck(
     });
   }
 
-  function fade() {
-    controller.abort();
-    fader.gain.setTargetAtTime(0, context.currentTime, 0.024);
+  function ramp(level: 0 | 1, seconds: number) {
+    fader.gain.setTargetAtTime(level, context.currentTime, seconds);
   }
   function dispose() {
     controller.abort();
@@ -95,5 +112,11 @@ export function createDeck(
     node.disconnect();
     fader.disconnect();
   }
-  return { start, fade, dispose, offset: () => media.currentTime };
+  return {
+    start,
+    retire: () => controller.abort(),
+    ramp,
+    dispose,
+    offset: () => media.currentTime,
+  };
 }

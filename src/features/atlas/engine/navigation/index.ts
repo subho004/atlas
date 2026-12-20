@@ -516,6 +516,9 @@ export function createNavigation(
     frame() {
       if (!walk && !flight) return { ...pose };
     },
+    get replaying() {
+      return replaying;
+    },
     replayShot(start: Pose, end: Pose) {
       if (walk || (flight && !replaying)) return;
       pose = { ...start };

@@ -315,3 +315,49 @@ it("joins a scheduled score in progress and retires its end callback on retune",
   track.dispatchEvent(new Event("ended"));
   expect(next).toHaveBeenCalledTimes(1);
 });
+
+it("overlaps playlist tracks only after the incoming deck plays", () => {
+  const next = vi.fn(() =>
+    playback.play({ ...first, crossfade: true, next: vi.fn() }),
+  );
+  playback.play({ ...first, crossfade: true, next });
+  const ctx = contexts[0];
+  const track = ctx.elements[0];
+  Object.defineProperty(track, "duration", { value: 120 });
+  track.dispatchEvent(new Event("playing"));
+  const outgoing = ctx.levels.at(-1)?.gain.setTargetAtTime;
+  track.currentTime = 118;
+  track.dispatchEvent(new Event("timeupdate"));
+  expect(next).not.toHaveBeenCalled();
+  track.currentTime = 119;
+  track.dispatchEvent(new Event("timeupdate"));
+  track.dispatchEvent(new Event("ended"));
+  expect(next).toHaveBeenCalledOnce();
+  vi.advanceTimersByTime(300);
+  expect(outgoing).toHaveBeenLastCalledWith(1, 0, 0.045);
+  expect(track.hasAttribute("src")).toBe(true);
+  ctx.elements[1].dispatchEvent(new Event("playing"));
+  expect(outgoing).toHaveBeenLastCalledWith(0, 0, 0.15);
+  expect(ctx.levels.at(-1)?.gain.setTargetAtTime).toHaveBeenLastCalledWith(
+    1,
+    0,
+    0.15,
+  );
+  vi.advanceTimersByTime(1050);
+  expect(track.hasAttribute("src")).toBe(false);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("falls back to ended and releases both decks if a playlist load fails", () => {
+  const next = vi.fn(() =>
+    playback.play({ ...first, crossfade: true, next: vi.fn() }),
+  );
+  playback.play({ ...first, crossfade: true, next });
+  const { elements } = contexts[0];
+  elements[0].dispatchEvent(new Event("playing"));
+  elements[0].dispatchEvent(new Event("ended"));
+  expect(next).toHaveBeenCalledOnce();
+  elements[1].dispatchEvent(new Event("error"));
+  expect(elements.every((e) => !e.hasAttribute("src"))).toBe(true);
+  expect(vi.getTimerCount()).toBe(0);
+});

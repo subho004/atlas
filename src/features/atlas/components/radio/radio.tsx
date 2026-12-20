@@ -1,3 +1,4 @@
+import { Playlist } from "./playlist";
 import { MissionsInline } from "../missions-inline";
 import { sourceLabel, broadcastControls } from "./fm-sources";
 import { FmTuner } from "./fm-tuner";
@@ -141,7 +142,10 @@ export function Radio() {
             ) : tab === "Personal" ? (
               <PersonalSources radio={radio} />
             ) : (
-              <StationDirectory radio={radio} state={state} />
+              <>
+                <Playlist radio={radio} state={state} />
+                <StationDirectory radio={radio} state={state} />
+              </>
             )}
           </div>
         </section>

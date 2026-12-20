@@ -4,6 +4,7 @@ import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import type { PlaybackStatus } from "../../radio/playback";
 import { patch } from "../../store";
 import { Radio } from "./radio";
+import { channels } from "../../radio/catalogue";
 
 const play = vi.hoisted(() => vi.fn());
 vi.mock("../../radio/playback", () => ({
@@ -27,7 +28,11 @@ beforeEach(() => {
   patch({ status: "", panel: null, hidden: false });
 });
 afterEach(() => {
-  patch({ status: "Loading HSR Layout" });
+  patch({
+    status: "Loading HSR Layout",
+    radioTab: "Stations",
+    radioOpen: false,
+  });
   localStorage.clear();
 });
 
@@ -47,7 +52,10 @@ it("tunes an attributed recording without autoplay and can switch while minimize
   await user.click(button("Minimize radio"));
   expect(screen.queryByRole("region", { name: "Atlas Radio" })).toBeNull();
   await user.keyboard("]");
-  expect(button("Radio")).toHaveTextContent("Canopy FM");
+  const names = [...new Set(channels.map((track) => track.station))];
+  expect(button("Radio")).toHaveTextContent(
+    names[(names.indexOf("Open Window") + 1) % names.length],
+  );
   expect(play).toHaveBeenCalledTimes(2);
   await user.keyboard("k");
   expect(button("Play radio")).toBeEnabled();
@@ -70,7 +78,7 @@ it("combines search and favourites, keeps typing separate from gameplay", async 
   expect(
     screen.queryByRole("button", { name: "Tune to Canopy FM" }),
   ).toBeNull();
-  await user.type(screen.getByRole("searchbox"), "india k");
+  await user.type(screen.getByRole("searchbox"), "india keyboard-unmatched");
   expect(screen.getByText(/No matching favourites/)).toBeVisible();
   expect(play).not.toHaveBeenCalled();
   await user.keyboard("{Escape}");
@@ -186,4 +194,25 @@ it("does not relabel a personal mapping as a playable station", async () => {
   await user.keyboard("]k");
   expect(button("Play radio")).toBeDisabled();
   expect(play).toHaveBeenCalledTimes(1);
+});
+
+it("can replay a recent track, shuffle and opt in to music during camera shots", async () => {
+  const user = userEvent.setup();
+  render(<Radio />);
+  await user.click(button("Radio"));
+  await user.click(button("Tune to Open Window"));
+  await user.click(button("Shuffle tracks"));
+  expect(button("Shuffle tracks")).toHaveAttribute("aria-pressed", "true");
+  await user.click(screen.getByLabelText("Music during camera replays"));
+  expect(screen.getByLabelText("Music during camera replays")).toBeChecked();
+  await user.click(button("Tune to Canopy FM"));
+  await user.click(button("Recently played"));
+  await user.click(
+    screen.getByRole("button", { name: /Easy Lemon on Open Window/ }),
+  );
+  expect(screen.getByRole("link", { name: /Easy Lemon/ })).toBeVisible();
+  await user.click(button("Station playlist"));
+  expect(
+    screen.getByRole("heading", { name: "Open Window playlist" }),
+  ).toBeVisible();
 });

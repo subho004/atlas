@@ -1,5 +1,5 @@
 import { CarFront } from "lucide-react";
-import { credit, personal } from "../../radio/catalogue";
+import { credit, personal, stationId } from "../../radio/catalogue";
 import { position, type Receiver, type RadioState } from "../../radio/receiver";
 import { useAtlas } from "../../store";
 import { StationArt } from "./station-art";
@@ -15,7 +15,7 @@ export function NowPlaying({ state, radio }: NowPlayingProps) {
     <div className="grid gap-2">
       <div className="flex items-center gap-3">
         <div className="size-16 shrink-0 overflow-hidden rounded-xl">
-          <StationArt id={own ? undefined : a.id} />
+          <StationArt id={own ? undefined : stationId(a)} />
         </div>
         <div className="min-w-0">
           <span

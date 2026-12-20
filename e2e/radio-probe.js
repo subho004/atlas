@@ -19,6 +19,12 @@
     if (this.dataset.atlasRadio) elements.push(new WeakRef(this));
     return play.apply(this, args);
   };
+  window.seekNearEnd = () => {
+    const current = elements.at(-1)?.deref();
+    if (!current || !Number.isFinite(current.duration))
+      throw Error("Expected a seekable track");
+    current.currentTime = current.duration - 2;
+  };
   const data = new Float32Array(2048);
   window.audioSample = () => {
     const media = elements.map((x) => x.deref()).filter(Boolean);
@@ -29,6 +35,9 @@
       created: elements.length,
       retained: media.length,
       time: current?.currentTime,
+      asset: current?.currentSrc.startsWith(location.origin + "/radio/")
+        ? new URL(current.currentSrc).pathname
+        : undefined,
       heapMiB:
         Math.round((performance.memory.usedJSHeapSize / 1048576) * 10) / 10,
       outputs: outputs.map(({ node, meter }) => {

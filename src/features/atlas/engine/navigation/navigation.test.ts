@@ -325,8 +325,10 @@ it("replays both directions without mutating the saved views and hands control b
       [start, end],
     ]) {
       nav.replayShot(a, b);
+      expect(nav.replaying).toBe(true);
       for (let i = 0; i < 15; i++) nav.update(0.1);
       expect(nav.frame()).toEqual(b);
+      expect(nav.replaying).toBe(false);
     }
     nav.replayShot(end, start);
     nav.update(0.1);

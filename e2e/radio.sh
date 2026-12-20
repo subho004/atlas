@@ -38,6 +38,8 @@ if [ "${ATLAS_SOAK:-0}" = 1 ]; then
   ab wait 1400
   sample cycled
   ab eval "$(cat e2e/frame-sample.js)" > "$out/radio-fps.json"
+  btn "Tune to Canopy FM"
+  playing
   for phase in 35s 65s 95s; do ab wait 30000; sample "$phase"; done
   ab wait 6000
   playing
@@ -64,8 +66,7 @@ btn 'Favourite Terrace Jazz'
 ab screenshot "$out/credits.png"
 btn 'Minimize radio'
 ab press ']'
-ab wait 600
-ab eval 'if(audioSample().count!==1)throw Error("Overlapping stations")'
+check 'audioSample().time>1.2 && audioSample().count===1 && audioSample().outputs[0]?.rms>0'
 btn Walk
 ab wait --fn 'document.body.innerText.includes("1.7 m")'
 btn 'Bengaluru'

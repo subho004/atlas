@@ -1,5 +1,12 @@
 import { broadcastControls } from "./fm-sources";
-import { SkipBack, Pause, Play, SkipForward } from "lucide-react";
+import {
+  SkipBack,
+  Pause,
+  Play,
+  SkipForward,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { active, type Receiver, type RadioState } from "../../radio/receiver";
 
 type TransportProps = {
@@ -13,6 +20,8 @@ export function Transport({ radio, state, mini, filtered }: TransportProps) {
   const step = controls?.step ?? radio.step;
   const playing = active(state.status);
   const Icon = playing ? Pause : Play;
+  const Back = mini ? SkipBack : ChevronLeft;
+  const Ahead = mini ? SkipForward : ChevronRight;
   return (
     <div
       className={
@@ -26,7 +35,8 @@ export function Transport({ radio, state, mini, filtered }: TransportProps) {
         disabled={controls?.empty}
         onClick={() => step(-1)}
       >
-        <SkipBack size={15} fill="currentColor" />
+        <Back size={15} />
+        {!mini && "Station"}
       </button>
       <button
         disabled={!state.current || controls?.disabled}
@@ -48,7 +58,8 @@ export function Transport({ radio, state, mini, filtered }: TransportProps) {
         disabled={controls?.empty}
         onClick={() => step(1)}
       >
-        <SkipForward size={15} fill="currentColor" />
+        {!mini && "Station"}
+        <Ahead size={15} />
       </button>
     </div>
   );

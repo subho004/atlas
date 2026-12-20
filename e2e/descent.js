@@ -12,6 +12,13 @@
   const gl = WebGL2RenderingContext.prototype;
   const originals = new Map();
   const results = [];
+  const stalls = [];
+  const observer = PerformanceObserver.supportedEntryTypes.includes(
+    "long-animation-frame",
+  )
+    ? new PerformanceObserver((list) => stalls.push(...list.getEntries()))
+    : undefined;
+  observer?.observe({ type: "long-animation-frame" });
   let calls = 0;
   try {
     for (const key of [
@@ -49,6 +56,10 @@
         if (!grounded && document.body.innerText.includes("1.7 m"))
           grounded = Math.round(now - start);
       }
+      stalls.push(...(observer?.takeRecords() ?? []));
+      const longest = stalls
+        .filter((entry) => entry.startTime >= start)
+        .sort((a, b) => b.duration - a.duration)[0];
       const resources = performance.getEntriesByType("resource");
       const failed = resources.filter((e) => e.responseStatus >= 400).length;
       if (
@@ -63,6 +74,19 @@
       results.push({
         phase,
         groundedMs: grounded,
+        longestFrame: longest
+          ? {
+              atMs: Math.round(longest.startTime - start),
+              durationMs: Math.round(longest.duration),
+              blockingMs: Math.round(longest.blockingDuration),
+              scriptMs: Math.round(
+                longest.scripts.reduce((sum, s) => sum + s.duration, 0),
+              ),
+              invoker: longest.scripts.toSorted(
+                (a, b) => b.duration - a.duration,
+              )[0]?.invoker,
+            }
+          : null,
         frames: times.length,
         p95Ms: +times[Math.floor(times.length * 0.95)].toFixed(1),
         worstMs: +times.at(-1).toFixed(1),
@@ -74,6 +98,7 @@
       });
     }
   } finally {
+    observer?.disconnect();
     for (const [key, fn] of originals) gl[key] = fn;
   }
   return results;

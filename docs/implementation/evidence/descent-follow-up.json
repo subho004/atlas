@@ -1,0 +1,204 @@
+{
+  "first": {
+    "Auto": [
+      {
+        "failed": 0,
+        "frames": 166,
+        "glbs": 32,
+        "groundedMs": 1454,
+        "lastGlbMs": 3165,
+        "longestFrame": {
+          "atMs": 997,
+          "blockingMs": 28,
+          "durationMs": 78,
+          "invoker": "FrameRequestCallback",
+          "scriptMs": 78
+        },
+        "p95Ms": 47.4,
+        "phase": "cold",
+        "worstMs": 78.5
+      },
+      {
+        "failed": 0,
+        "frames": 179,
+        "glbs": 5,
+        "groundedMs": 1338,
+        "lastGlbMs": 882,
+        "longestFrame": null,
+        "p95Ms": 29.7,
+        "phase": "warm",
+        "worstMs": 45.8
+      }
+    ],
+    "High": [
+      {
+        "failed": 0,
+        "frames": 121,
+        "glbs": 43,
+        "groundedMs": 2001,
+        "lastGlbMs": 1027,
+        "longestFrame": {
+          "atMs": 1181,
+          "blockingMs": 559,
+          "durationMs": 609,
+          "invoker": "FrameRequestCallback",
+          "scriptMs": 606
+        },
+        "p95Ms": 57.9,
+        "phase": "cold",
+        "worstMs": 609.4
+      },
+      {
+        "failed": 0,
+        "frames": 154,
+        "glbs": 4,
+        "groundedMs": 1259,
+        "lastGlbMs": 881,
+        "longestFrame": {
+          "atMs": 2238,
+          "blockingMs": 30,
+          "durationMs": 84,
+          "invoker": "FrameRequestCallback",
+          "scriptMs": 80
+        },
+        "p95Ms": 43.5,
+        "phase": "warm",
+        "worstMs": 84.3
+      }
+    ],
+    "Eco": [
+      {
+        "failed": 0,
+        "frames": 77,
+        "glbs": 29,
+        "groundedMs": 1897,
+        "lastGlbMs": 2996,
+        "longestFrame": {
+          "atMs": 1102,
+          "blockingMs": 574,
+          "durationMs": 627,
+          "invoker": "FrameRequestCallback",
+          "scriptMs": 624
+        },
+        "p95Ms": 57.4,
+        "phase": "cold",
+        "worstMs": 631
+      },
+      {
+        "failed": 0,
+        "frames": 96,
+        "glbs": 2,
+        "groundedMs": 1229,
+        "lastGlbMs": 864,
+        "longestFrame": null,
+        "p95Ms": 41.4,
+        "phase": "warm",
+        "worstMs": 46.6
+      }
+    ]
+  },
+  "repeat": {
+    "Auto": [
+      {
+        "failed": 0,
+        "frames": 166,
+        "glbs": 32,
+        "groundedMs": 1520,
+        "lastGlbMs": 1084,
+        "longestFrame": {
+          "atMs": 1192,
+          "blockingMs": 35,
+          "durationMs": 86,
+          "invoker": "FrameRequestCallback",
+          "scriptMs": 82
+        },
+        "p95Ms": 39.4,
+        "phase": "cold",
+        "worstMs": 86.3
+      },
+      {
+        "failed": 0,
+        "frames": 171,
+        "glbs": 4,
+        "groundedMs": 1343,
+        "lastGlbMs": 879,
+        "longestFrame": {
+          "atMs": 912,
+          "blockingMs": 13,
+          "durationMs": 63,
+          "invoker": "FrameRequestCallback",
+          "scriptMs": 63
+        },
+        "p95Ms": 30.7,
+        "phase": "warm",
+        "worstMs": 63.4
+      }
+    ],
+    "High": [
+      {
+        "failed": 0,
+        "frames": 134,
+        "glbs": 43,
+        "groundedMs": 1430,
+        "lastGlbMs": 1052,
+        "longestFrame": {
+          "atMs": 1114,
+          "blockingMs": 42,
+          "durationMs": 93,
+          "invoker": "FrameRequestCallback",
+          "scriptMs": 91
+        },
+        "p95Ms": 63.6,
+        "phase": "cold",
+        "worstMs": 94.4
+      },
+      {
+        "failed": 0,
+        "frames": 136,
+        "glbs": 4,
+        "groundedMs": 1312,
+        "lastGlbMs": 903,
+        "longestFrame": {
+          "atMs": 2030,
+          "blockingMs": 34,
+          "durationMs": 90,
+          "invoker": "FrameRequestCallback",
+          "scriptMs": 84
+        },
+        "p95Ms": 52.8,
+        "phase": "warm",
+        "worstMs": 89.6
+      }
+    ],
+    "Eco": [
+      {
+        "failed": 0,
+        "frames": 94,
+        "glbs": 28,
+        "groundedMs": 1406,
+        "lastGlbMs": 2770,
+        "longestFrame": {
+          "atMs": 1150,
+          "blockingMs": 21,
+          "durationMs": 71,
+          "invoker": "FrameRequestCallback",
+          "scriptMs": 68
+        },
+        "p95Ms": 50.9,
+        "phase": "cold",
+        "worstMs": 72.3
+      },
+      {
+        "failed": 0,
+        "frames": 96,
+        "glbs": 2,
+        "groundedMs": 1235,
+        "lastGlbMs": 869,
+        "longestFrame": null,
+        "p95Ms": 38.6,
+        "phase": "warm",
+        "worstMs": 51.8
+      }
+    ]
+  }
+}

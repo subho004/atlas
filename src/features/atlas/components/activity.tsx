@@ -75,6 +75,11 @@ export function Activity() {
               {stats.near} detailed
             </p>
           )}
+          {stats.loaded && stats.queued > 0 && density > 0 && (
+            <p>
+              {stats.queued} waiting · {stats.atSignal} on signal approaches
+            </p>
+          )}
           {stats.loaded && density > 0 && (
             <p>
               {stats.crossings} crossing · {stats.pool} pool slots ·{" "}

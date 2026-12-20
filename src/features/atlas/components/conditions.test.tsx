@@ -133,3 +133,26 @@ it("seeks across day periods without requesting a population replay", async () =
   expect(screen.getByLabelText("Time")).toHaveValue("02:15");
   expect(useAtlas.getState().replay).toBe(replay);
 });
+
+it("reports stopped traffic separately from the signal subset", () => {
+  useAtlas.setState({
+    activity: {
+      people: 3,
+      motors: 12,
+      near: 4,
+      crossings: 0,
+      queued: 5,
+      atSignal: 2,
+      pool: 20,
+      phase: "Morning rush",
+      district: "Main road",
+      tickMs: 1,
+      drawMs: 1,
+      loaded: true,
+    },
+  });
+  render(<ConditionsPanel />);
+  expect(screen.getByLabelText("Local activity")).toHaveTextContent(
+    "5 waiting · 2 on signal approaches",
+  );
+});

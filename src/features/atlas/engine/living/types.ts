@@ -49,6 +49,8 @@ export type Counts = {
   motors: number;
   near: number;
   crossings: number;
+  queued: number;
+  atSignal: number;
   pool: number;
   phase: string;
   district: string;

@@ -133,6 +133,49 @@ Each skin uses [the same joint controller](../src/features/atlas/engine/living/q
 
 Run `sh e2e/animals.sh /tmp/atlas-animals` with the server on port 3130 and a new destination directory. It samples frame times before recording and checks requests and console output. It uses the same date and weather as the dog recordings. Review the [Walk clips](visuals/motion/index.html) for visible animals and contact with the path. Successful model downloads alone cannot verify framing.
 
+## Traffic controls and queues
+
+Use **Walk → 19th Main Road → Environment → Street life**. Replay at 08:35 on a December weekday. Watch the approaches for at least 52 seconds. The waiting count includes vehicles stationary for over half a second, excluding scheduled pickups and parked vehicles. The signal subset counts those on controlled approaches during a stop phase. These are local simulation totals, including vehicles outside the camera frame.
+
+### Data and model
+
+The road compiler uses Overture direction and access, road class, and clearance around barriers. Narrowed usable width can differ from the original road class. The [day profiles](day_cycle.md) set demand by hour, calendar, land use and weather. Longer continuous arterial corridors receive more peak traffic. The [Bengaluru Traffic Index](https://www.tomtom.com/traffic-index/city/bengaluru/) provides context for rush periods. The model has no live counts or calibration for individual streets.
+
+- [Traffic controls](../src/features/atlas/engine/living/signals.ts) group incoming arms that share legal exits. Crossing lines alone cannot create a junction. At least three arms, two approaches at least 7 m wide and 8 m long, and two distinct axes are required. A locally hashed offset starts a 52-second cycle with 25 and 17 seconds of green, each followed by 3 seconds of amber and 2 seconds of all red. These inferred controls affect motion. The scene has no matching roadside signal heads. Replay restarts the motion clock. Holding the selected civil time leaves traffic moving.
+- [Following](../src/features/atlas/engine/living/spacing.ts) reserves reaction travel and compares available bumper clearance plus leader braking distance with the follower's stopping distance. Seed, body class and rain modify headway. [Junctions](../src/features/atlas/engine/living/junctions.ts) retain swept turn reservations, crosswalk checks and downstream space checks. Ambulances get three seconds of priority near a competing approach. They still obey signals and committed traffic. Shallow merges with close endpoints use up to 7 m of setback.
+- The local graph supplies a single traversable path per permitted direction. Narrow riders can move laterally around kerb stops within the exported clearance. Arbitrary parallel lane changes would require adjacent same-direction lane geometry and permissions. Some two-wheelers park for 12–25 seconds off peak. Hired autos match nearby stop lines by heading and position on their separate continuous itinerary. Curved or parallel roads can make that match ambiguous.
+- The current engine already provides 20 Hz footprint checks, spatial bins, pooled actors, reduced steering frequency with distance and aggregate aerial traffic. [SUMO car following](https://sumo.dlr.de/docs/Car-Following-Models/index.html), [signal programs](https://sumo.dlr.de/docs/Simulation/Traffic_Lights.html) and [sublane movement](https://sumo.dlr.de/docs/Simulation/SublaneModel.html) informed the design. Using these ideas locally avoids shipping a second simulation engine, converting the network at runtime or synchronizing two sets of vehicle positions.
+
+### Validation
+
+Run `sh e2e/traffic.sh /tmp/atlas-traffic` from the root with a fresh output directory and the production server on port 3130. Set `ATLAS_URL` to override the address. The script uses agent-browser to capture WebGL metrics, screenshots, local activity, post-GC JS heap, console and request failures. Set `TRAFFIC_CYCLE=0` for the original seven-stop performance route.
+
+At 19th Main the five browser samples over roughly one minute showed 2, 6, 9, 11 and 3 vehicles waiting on signal approaches. The pool remained at 318 slots. The longer browser tour reached 54 FPS and 281 MiB post-GC JS heap at Indiranagar. Sampling is sensitive to asset loading and visit order.
+
+On the matched seven-stop route, agent-browser at 1280 × 800 returned 59–60 FPS before and after. The P95 frame interval after the change was 16.7–16.8 ms. Post-GC heap ranged from 174–236 MiB before and 141–241 MiB after. This measures the whole JS application, excludes GPU memory and cannot establish a leak trend. No failed resource responses or console errors were recorded. A separate 390 × 844 development check showed the queue counts under Street life.
+
+| Browser stop          | Active vehicles | FPS | Post-GC heap (MiB) |
+| --------------------- | --------------: | --: | -----------------: |
+| Service Road crossing |              95 |  59 |                141 |
+| Residential zebra     |              69 |  60 |                202 |
+| Outer Ring Road       |              95 |  60 |                179 |
+| 19th Main cafés       |              95 |  60 |                201 |
+| Indiranagar           |              95 |  60 |                241 |
+| Hebbal                |              94 |  60 |                197 |
+| Electronic City       |              29 |  60 |                234 |
+
+A separate deterministic run sampled motor-related footprint overlap every 200 ms for two minutes per location at 08:35 IST on 18 December 2026, clear weather and 100% density. The camera was at 1.7 m without a player obstacle in the junction. No overlaps appeared at those sample times. The moving share counts vehicle samples above 0.5 m/s. Peak queue counts vehicles waiting for two seconds or more on one directed edge outside scheduled pauses. Long waits remain possible. The Hebbal regression fell from 113 s to 37 s after moving the merge line upstream.
+
+| Site            | District metres (x, y) | Moving share | Peak queue | Longest wait |
+| --------------- | ---------------------- | -----------: | ---------: | -----------: |
+| HSR 19th Main   | 522.66, 236.39         |          80% |          7 |         32 s |
+| Jayanagar       | -6545, 1522            |          68% |          8 |         36 s |
+| Indiranagar     | 1134, 5857             |          68% |          8 |         63 s |
+| Whitefield      | 12827, 9156            |          76% |          9 |         36 s |
+| Hebbal          | -5370, 14128           |          64% |          8 |         37 s |
+| Koramangala     | -2872, 1938            |          70% |         17 |         39 s |
+| Electronic City | 3492, -8356            |          88% |          9 |         28 s |
+
 ## Remaining limits
 
-Lane widths, access, crossings, destinations, family groupings, curb stops and hours are approximations. There is no verified traffic-signal phase data, dispatch feed, continuous door-to-interior navigation, dedicated parking manoeuvre model or individual long-distance itinerary. The service fleet does not implement emergency right of way. People can split from groups, and pedestrian paths can end at incomplete sidewalks. The simplified faces, garment shapes, distant cards, repeated plates, train lighting and sparse side streets remain visible limitations. See the [measurements](implementation_progress.md) and [priorities](implementation_roadmap.md).
+Lane widths, access, crossings, destinations, family groupings, curb stops and hours are approximations. There is no verified traffic-signal phase data, dispatch feed, continuous door-to-interior navigation, dedicated parking manoeuvre model or individual long-distance itinerary. Emergency dispatch and signal preemption are outside the model. People can split from groups, and pedestrian paths can end at incomplete sidewalks. The simplified faces, garment shapes, distant cards, repeated plates, train lighting and sparse side streets remain visible limitations. See the [measurements](implementation_progress.md) and [priorities](implementation_roadmap.md).

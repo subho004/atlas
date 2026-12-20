@@ -30,6 +30,8 @@ export function cityLife(
     motors: 0,
     near: 0,
     crossings: 0,
+    queued: 0,
+    atSignal: 0,
     pool: 0,
     phase: "Preparing streets",
     district: "",
@@ -81,6 +83,8 @@ export function cityLife(
           people: 0,
           motors: 0,
           crossings: 0,
+          queued: 0,
+          atSignal: 0,
           near: 0,
           pool: 0,
           district: "",
@@ -106,10 +110,18 @@ export function cityLife(
     if (last > 0.35 || !summary.loaded) {
       let animals = 0,
         motors = 0,
-        crossings = 0;
+        crossings = 0,
+        queued = 0,
+        atSignal = 0;
       for (const a of actors) {
         if (isAnimal(a.kind)) animals++;
-        if (a.motor) motors++;
+        if (a.motor) {
+          motors++;
+          if (!a.exit && !a.pause && a.waiting > 0.5) {
+            queued++;
+            if (Number.isFinite(a.redGap)) atSignal++;
+          }
+        }
         if (a.edge.kind === 2) crossings++;
       }
       summary = {
@@ -117,6 +129,8 @@ export function cityLife(
         motors: traffic.flow?.motors ?? motors,
         near,
         crossings,
+        queued,
+        atSignal,
         phase: traffic.flow ? plan.name + " · Estimated" : plan.name,
         district: sim.district(view),
         pool,

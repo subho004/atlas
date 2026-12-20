@@ -1,5 +1,6 @@
 "use client";
 
+import { Intelligence } from "./intelligence";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -178,6 +179,7 @@ export function Explorer() {
             </div>
           </header>
           <Instruments />
+          <Intelligence />
         </>
       )}
       <Radio />

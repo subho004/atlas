@@ -25,6 +25,7 @@ export function picking(
   frame: Matrix4,
   data: District & { trunks?: number[][] },
   signal: AbortSignal,
+  inspect?: (x: number, y: number) => boolean,
 ) {
   const inverse = C.Matrix4.inverseTransformation(frame, new C.Matrix4());
   let startX = 0,
@@ -72,7 +73,7 @@ export function picking(
       if (!pos) return;
       const local = C.Matrix4.multiplyByPoint(inverse, pos, new C.Cartesian3());
       const { x, y } = local;
-      if (!inCoverage(x, y)) return;
+      if (!inCoverage(x, y) || inspect?.(x, y)) return;
       const building = inDistrict(x, y) ? buildingAt(data, x, y) : undefined;
       if (building)
         emit("inspect", {

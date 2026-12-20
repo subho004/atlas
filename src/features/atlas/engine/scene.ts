@@ -1,3 +1,4 @@
+import { intelOverlay } from "./intel-overlay";
 import { worksites } from "./worksites";
 import { perimeter } from "../construction";
 import { discover } from "../missions/world";
@@ -176,7 +177,8 @@ export function start(element: HTMLElement, C: Library) {
     );
     const follow = pilot(C, scene, frame, signal, nav, true);
     const chase = pilot(C, scene, frame, signal, nav);
-    picking(C, scene, frame, data, signal);
+    const intelligence = intelOverlay(C, scene, frame, data, signal);
+    picking(C, scene, frame, data, signal, intelligence.inspect);
     highlight(C, scene, frame, data, signal);
     const bounds = viewport(C, scene, frame);
     const construction = worksites(C, scene, frame, signal);
@@ -346,6 +348,7 @@ export function start(element: HTMLElement, C: Library) {
         timestamp,
       );
       widget.resize();
+      intelligence.update(x, y, timestamp, traffic?.actors);
       stats.begin(elapsed);
       widget.render();
       if (visible && !initialized) {

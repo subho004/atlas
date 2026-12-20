@@ -30,6 +30,7 @@ async function prepare(dir: string, config: NextConfig) {
     "tsconfig.json",
     "package.json",
     "pipeline/tree-forms.json",
+    "pipeline/construction-sites.json",
   ])
     await cp(file, join(dir, file));
   await writeFile(

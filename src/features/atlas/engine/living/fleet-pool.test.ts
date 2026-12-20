@@ -181,3 +181,27 @@ it.each(["auto", "eauto"])(
     cancel.abort();
   },
 );
+
+it.each(["auto", "eauto"])(
+  "restores %s canopy on chase and on reuse",
+  async (kind) => {
+    const load = vi
+      .spyOn(C.Model, "fromGltfAsync")
+      .mockReturnValue(new Promise<C.Model>(() => {}));
+    const { draw, cancel } = garage();
+    const cars = [mock(kind, 1), mock(kind, 2)];
+    draw(cars, 0, 1, false, 1);
+    const mask = () =>
+      load.mock.calls.map(
+        ([options]) => options.customShader?.uniforms.u_cutaway.value,
+      );
+    expect(mask()).toEqual([1, 0]);
+    draw(cars, 0.1, 1, false);
+    expect(mask()).toEqual([0, 0]);
+    draw(cars, 0.2, 1, false, 2);
+    expect(mask()).toEqual([0, 1]);
+    draw([mock(kind, 3), mock(kind, 4)], 0.3, 1, false);
+    expect(mask()).toEqual([0, 0]);
+    cancel.abort();
+  },
+);

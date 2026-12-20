@@ -324,6 +324,10 @@ export function start(element: HTMLElement, C: Library) {
           height,
           heading: view.heading,
           camera: walkVisible || motion.drive ? view : undefined,
+          seatedAuto:
+            !state.thirdPerson && motion.drive?.seatHeading !== undefined
+              ? motion.drive.id
+              : undefined,
         },
         daylight,
       );

@@ -38,6 +38,7 @@ export type Frame = Point & {
     canAlight?: (car: Rider) => boolean;
   };
   camera?: Point;
+  seatedAuto?: number;
   footBlocked?: (x: number, y: number, radius: number) => boolean;
   ms: number;
   profile: Profile;

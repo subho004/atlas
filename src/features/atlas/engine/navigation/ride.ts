@@ -46,7 +46,8 @@ export function createRide(
   let traffic: Traffic | undefined;
   let source: Source | undefined;
   let origin: Pose | undefined;
-  let heading = 0;
+  let heading = 0,
+    bodyHeading = 0;
   let held = false;
   let braking = false;
   let choosing = false;
@@ -144,6 +145,7 @@ export function createRide(
       emit("rideDistance", { value: vehicle, amount: metres });
     }
     const target = -yaw / rad;
+    bodyHeading = target;
     const turn = wrap(target - heading + 180) - 180;
     heading = wrap(
       dt === undefined ? target : heading - turn * Math.expm1(-9 * dt),
@@ -373,6 +375,7 @@ export function createRide(
       }
       return {
         id: detached ? -2 : source.id,
+        seatHeading: !detached && vehicle === "auto" ? bodyHeading : undefined,
         car: pinned,
         ready: regional?.ready,
         canAlight,

@@ -273,3 +273,25 @@ it("distinguishes explicit passenger cancellation from exit cleanup", async () =
     nav.destroy();
   }
 });
+
+it("stays on the left rear bench through turns, orbit and immediate chase opt-out", () => {
+  for (const seatHeading of [0, 45, 90, 180, 270, 359]) {
+    const car = {
+      x: 12,
+      y: -10,
+      feetZ: 3,
+      heading: seatHeading + 5,
+      orbit: 85,
+      drive: { seatHeading },
+    };
+    const view = vehicleCamera(car, false, () => false);
+    const angle = (seatHeading * Math.PI) / 180;
+    const x = view.x - car.x,
+      y = view.y - car.y;
+    expect(x * Math.cos(angle) - y * Math.sin(angle)).toBeCloseTo(-0.34);
+    expect(x * Math.sin(angle) + y * Math.cos(angle)).toBeCloseTo(-0.59);
+    expect(view.z).toBeCloseTo(4.43);
+    expect(view.heading).toBeCloseTo((seatHeading + 90) % 360);
+    expect(vehicleCamera(car, true, () => false).z).toBeGreaterThan(6);
+  }
+});

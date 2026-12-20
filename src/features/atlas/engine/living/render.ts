@@ -131,7 +131,8 @@ export function renderer(
         };
         poses.set(a, p);
       }
-      p.priority = priority(d, dx * ux + dy * uy, cosine);
+      p.priority =
+        a.id === view.seatedAuto ? -1 : priority(d, dx * ux + dy * uy, cosine);
       const far = view.height > 78 || d > (a.motor ? 100 : 53);
       if (a.seated && far) continue;
       const pose = interpolate(a, alpha);
@@ -139,7 +140,7 @@ export function renderer(
         pose.x += 0.21 * Math.sin(a.yaw);
         pose.y -= 0.21 * Math.cos(a.yaw);
       }
-      if (a.motor)
+      if (a.motor && a.id !== view.seatedAuto)
         pose.yaw = steeringYaw(a, alpha, pose.yaw, p.yaw, seconds - p.last);
       const z = roadUserHeight(
         ground(grid, pose.x, pose.y),
@@ -198,8 +199,16 @@ export function renderer(
       detailedCars.push(cars[i]);
     const wild = animals(fauna, seconds, day);
     const near = walkers(pedestrians, seconds, day, view.rain);
-    const moving = vehicles(detailedCars, seconds, day, view.rain);
-    for (const a of cars) if (!moving.has(a.id)) sprites.show(a, true, day);
+    const moving = vehicles(
+      detailedCars,
+      seconds,
+      day,
+      view.rain,
+      view.seatedAuto,
+    );
+    for (const a of cars)
+      if (!moving.has(a.id) && a.id !== view.seatedAuto)
+        sprites.show(a, true, day);
     for (const a of crowd)
       if (!a.seated && !near.has(a.id) && !wild.has(a.id))
         sprites.show(a, false, day);

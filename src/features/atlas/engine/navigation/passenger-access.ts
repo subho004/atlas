@@ -106,13 +106,31 @@ export function dropOff(
 // Retract before walls and fixtures. A roof view keeps the lens clear of
 // even a tall rickshaw canopy when a chase camera would intersect a wall.
 export function vehicleCamera(
-  p: Point & { feetZ: number; heading: number; orbit: number },
+  p: Point & {
+    feetZ: number;
+    heading: number;
+    orbit: number;
+    drive?: { seatHeading?: number };
+  },
   chase: boolean,
   occupied: (x: number, y: number, margin: number) => boolean,
 ) {
   const heading = wrap(p.heading + p.orbit);
   const dx = Math.sin(heading * rad),
     dy = Math.cos(heading * rad);
+  // Both rickshaw skins have a rear bench centred at y=-.682 and
+  // a central driver at y=.248. Sit to the left of the driver's shoulder.
+  const seat = p.drive?.seatHeading;
+  if (!chase && seat !== undefined) {
+    const angle = seat * rad;
+    return {
+      x: p.x - 0.34 * Math.cos(angle) - 0.59 * Math.sin(angle),
+      y: p.y + 0.34 * Math.sin(angle) - 0.59 * Math.cos(angle),
+      z: p.feetZ + 1.43,
+      heading,
+      pitch: -4,
+    };
+  }
   let range = 0;
   if (chase) {
     for (let r = 0.4; r <= 7.3; r += 0.4) {

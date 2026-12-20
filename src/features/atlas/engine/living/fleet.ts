@@ -188,6 +188,7 @@ export function fleet(
     seconds: number,
     daylight: number,
     rain: boolean,
+    seatedAuto?: number,
   ): ReadonlySet<number> => {
     drawing.clear();
     if (signal.aborted) return drawing;
@@ -201,7 +202,11 @@ export function fleet(
     for (let i = 0; i < count; i++) {
       const a = actors[i];
       const slot = reserve(a, a.kind);
-      if (slot) move(slot, a, seconds, daylight, rain);
+      if (slot) {
+        if (isAuto(a.kind))
+          slot.shader.setUniform("u_cutaway", Number(a.id === seatedAuto));
+        move(slot, a, seconds, daylight, rain);
+      }
     }
     return drawing;
   };

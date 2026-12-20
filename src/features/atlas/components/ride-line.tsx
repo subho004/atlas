@@ -1,12 +1,17 @@
+import { useMemo } from "react";
 import { useAtlas } from "../store";
 
 export function RideLine({ scale }: { scale: number }) {
   const destination = useAtlas((s) => s.ride?.destination);
-  if (!destination) return null;
-  const { x, y, line } = destination;
+  const line = destination?.line;
+  const points = useMemo(
+    () => line?.map(([a, b]) => a + "," + -b).join(" "),
+    [line],
+  );
+  if (!destination || !line) return null;
+  const { x, y } = destination;
   const end = line.at(-1);
   if (!end) return null;
-  const points = line.map(([a, b]) => a + "," + -b).join(" ");
   return (
     <g strokeLinejoin="round" strokeLinecap="round" fill="none">
       <polyline

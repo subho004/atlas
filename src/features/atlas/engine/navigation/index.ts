@@ -96,11 +96,15 @@ export function createNavigation(
   const ride = createRide(
     obstacles,
     () => {
-      if (obstacles !== home || !walk || flight || destroyed) return;
+      if (!walk || flight || destroyed) return;
       const state = walker.state(ground(data.ground, pose.x, pose.y));
       if (!state.immersion && !state.airborne) return pose;
     },
     (target) => {
+      if (windowCells) {
+        windowCells.stream(target.x, target.y);
+        obstacles = windowCells.destination(target.x, target.y) ?? obstacles;
+      }
       pose = target;
     },
     (snapshot) => {
@@ -111,6 +115,23 @@ export function createNavigation(
       }
       onRide?.(snapshot, pose);
     },
+    windowCells
+      ? {
+          streets: () => obstacles,
+          at: ({ x, y }) => windowCells.destination(x, y),
+          room: ({ x, y }) => {
+            const area = windowCells.destination(x, y);
+            return (
+              !!area && area.onRoad(x, y, -0.75) && !area.obstructed(x, y, 0.76)
+            );
+          },
+          ready: ({ x, y }) => {
+            windowCells.stream(x, y);
+            const area = windowCells.destination(x, y);
+            return !!area && !area.obstructed(x, y, 0.62);
+          },
+        }
+      : undefined,
   );
 
   function transition(target: Pose) {

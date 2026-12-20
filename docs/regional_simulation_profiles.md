@@ -36,8 +36,14 @@ Four fixture tests check directed travel, neighbour connectivity, clearance, mod
 
 ## Runtime
 
-The region loader retains HSR and at most one current regional simulation. It waits 150 ms in a cell, aborts stale fetches and compilation, clears old models during the switch and retries failures after 20 seconds. Each graph is gzip compressed and checked against a 1,360 m half-width centred on the owning cell. The HSR validator keeps its original limits. Re-entering a cell recreates its population. Individual actors do not persist across the city. Flight near an edge can reveal a gap outside the neighbouring buffer.
+The region loader retains HSR, the current regional simulation and up to one prefetched passenger route region. It waits 150 ms in a cell, aborts stale fetches and compilation, clears old models during the switch and retries failures after 20 seconds. Each graph is gzip compressed and checked against a 1,360 m half-width centred on the owning cell. The HSR validator keeps its original limits. Re-entering a cell recreates its population. Ordinary background actors do not persist across the city. Flight near an edge can reveal a gap outside the neighbouring buffer.
 
 In the 1280 × 800 BTM walk check, the morning sample contained 148 pedestrians and 67 vehicles, nine detailed actors and 269 allocated slots. The dashboard reported 0.4 ms per tick and 0.41 ms per pose. These are local samples, not guarantees.
 
 Walking across a grid boundary preserves player movement. The collision window includes neighbouring cells while the active street simulation switches graphs. Individual pedestrians and vehicles can still change at this point. The buffers reduce visible gaps without preserving actor identity.
+
+## Cross-region auto journeys
+
+A boarded auto follows the existing local district simulation for local trips. A hailed auto starts at a clear position on a connected lane. For a [city route](road_connectivity_audit.md), the simulation reserves the occupied vehicle outside the recycling pool and passes it into the next street graph. It checks up to 50 m ahead for a graph change. The moving vehicle participates in the 20 Hz spatial index, braking, overlap tests, rain response and turn speed limits. A missing neighbour can pause movement until data arrives. The driver waits during destination selection and at arrival.
+
+Auto trips use the existing boarding, destination, reroute, distance, drop-off and exit mission events. Cancellation clears the route. A city vehicle waits for a replacement destination or exit. An unreserved local ride that loses its network attempts a nearby exit, ignoring serial numbers reused by other simulations. A blocked exit shows a warning. Hailed vehicles leave the simulation on exit. Background cars retain their own local behaviour.

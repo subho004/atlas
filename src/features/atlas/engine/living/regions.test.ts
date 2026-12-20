@@ -74,3 +74,18 @@ it("reduces incidental demand on sparse regional streets while preserving distri
   expect(graph.settlement).toBeCloseTo(0.22);
   expect(network(input).settlement).toBe(1);
 });
+
+it("prefetches a passenger's next street graph and adopts it on arrival", async () => {
+  const { hire, itinerary } = await import("./city-drive");
+  const car = hire({ x: 2042, y: 0, heading: 90 });
+  itinerary(car, [car, { x: 2150, y: 0 }], { x: 2150, y: 0 });
+  const home = simulation(network(input)),
+    away = simulation(network(input));
+  const load = vi.fn(async () => away);
+  const { current } = streetRegions(new AbortController().signal, load);
+  const view = { x: 2042, y: 0, drive: { id: car.id, car, pedal: 0 } };
+  expect(current(view, 0.05, home)).toBe(home);
+  await Promise.resolve();
+  expect(current({ ...view, x: 2050 }, 0.05, home)).toBe(away);
+  expect(load).toHaveBeenCalledTimes(1);
+});

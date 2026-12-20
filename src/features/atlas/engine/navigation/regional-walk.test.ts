@@ -110,3 +110,25 @@ it("rejects malformed or misplaced cells and retries without switching to Walk o
 it("faces along a clear street instead of the wall beside the landing", () => {
   expect(streetHeading({ x: 0, y: 0 }, 0, (_, y) => Math.abs(y) > 1)).toBe(90);
 });
+
+it("releases a failed landing's cell and aborts the active cell on departure", async () => {
+  const signals: AbortSignal[] = [];
+  vi.stubGlobal(
+    "fetch",
+    async (_url: string, { signal }: { signal: AbortSignal }) => {
+      signals.push(signal);
+      return response(signals.length === 1 ? { ...cell, roads: [] } : cell);
+    },
+  );
+  const nav = navigation();
+  try {
+    await expect(nav.mode(true)).rejects.toThrow(/landing/);
+    expect(signals[0].aborted).toBe(true);
+    await nav.mode(true);
+    expect(signals[1].aborted).toBe(false);
+    await nav.mode(false);
+    expect(signals[1].aborted).toBe(true);
+  } finally {
+    nav.destroy();
+  }
+});

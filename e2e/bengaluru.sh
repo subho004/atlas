@@ -34,7 +34,55 @@ visit(){
   ab screenshot "$out/$name.png"
   ab find role button click --exact --name 'Dismiss place'
 }
-if [ "${WALK_SEAM:-0}" = 1 ]; then
+if [ "${AUTO_SEAM:-0}" = 1 ]; then
+  ab find role button click --exact --name Environment
+  ab fill 'input[type=date]' 2026-12-20
+  ab fill 'input[type=time]' "${RIDE_TIME:-10:16}"
+  ab find role button click --exact --name Close
+  visit pulse 08c805a0-25c7-458f-adc3-b6457917c7d7 'Pulse Axis Healthcare' -10371 4087.04
+  ab find role button click --exact --name Walk
+  ab wait --fn 'document.body.innerText.includes("1.7 m")'
+  ab find role button click --exact --name 'Face north'
+  ab wait --fn 'performance.getEntriesByType("resource").some(r=>r.name.endsWith("/obstacles/-6_2.bin") && r.responseStatus===200)'
+  ab screenshot "$out/walk.png"
+  ab wait '[aria-label="Hail auto"]'
+  ab click '[aria-label="Hail auto"]'
+  ab wait '[aria-label="Set destination on map"]'
+  ab fill '[aria-label="Search Bengaluru places"]' 'Samyukta Padavi Poorva College'
+  ab wait '[data-place-id="6532d6a0-6a08-4994-8322-d99a7d2e6273"]'
+  ab click '[data-place-id="6532d6a0-6a08-4994-8322-d99a7d2e6273"]'
+  ab wait '[aria-label="Cancel route"]'
+  ab screenshot "$out/departure.png"
+  ab keydown w
+  for i in $(seq 1 45); do
+    ab wait 3000
+    ab eval 'document.body.innerText.slice(0,320)' >>"$out/ride.txt"
+    if tail -1 "$out/ride.txt" | grep -q 'Arrived'; then break; fi
+  done
+  ab keyup w
+  ab screenshot "$out/stop.png"
+  ab wait --fn 'document.body.innerText.includes("Arrived") && Number(document.body.innerText.match(/([0-9.]+)° N/)?.[1])>12.953 && performance.getEntriesByType("resource").some(r=>r.name.endsWith("/region-life/-6_2.bin") && r.responseStatus===200)'
+  ab set viewport 390 844
+  ab click '[aria-label="Choose destination"]'
+  ab find role button click --exact --name 'Show Bengaluru'
+  pin=$(ab eval '(()=>{const r=document.querySelector("[aria-label=\"Set destination on map\"]").getBoundingClientRect();return [Math.round(r.x+r.width*.514),Math.round(r.y+r.height*.672)].join(" ")})()' | tr -d '"')
+  # shellcheck disable=SC2086
+  ab mouse move $pin
+  ab mouse down
+  ab mouse up
+  ab wait --fn 'document.body.innerText.includes("Map pin") && document.body.innerText.includes("km left")'
+  ab click '[aria-label="Choose destination"]'
+  ab find role button click --exact --name 'Fit route'
+  ab screenshot "$out/route.png"
+  ab press Escape
+  ab click '[aria-label="Cancel route"]'
+  ab click '[aria-label="Exit vehicle"]'
+  ab set viewport 1280 800
+  ab wait --fn '!document.querySelector("[aria-label=\"Exit vehicle\"]") && Number(document.body.innerText.match(/([0-9.]+)° N/)?.[1])>12.9528'
+  ab screenshot "$out/exit.png"
+  ab find role button click --exact --name Fly
+  ab wait --fn 'document.querySelector("[data-altitude]")?.dataset.altitude==="270"'
+elif [ "${WALK_SEAM:-0}" = 1 ]; then
   visit pulse 08c805a0-25c7-458f-adc3-b6457917c7d7 'Pulse Axis Healthcare' -10371 4087.04
   ab find role button click --exact --name Walk
   ab wait --fn 'document.body.innerText.includes("1.7 m")'

@@ -278,3 +278,89 @@ it("routes the boarded vehicle from quick destinations, map or search without re
   expect(go).not.toHaveBeenCalled();
   expect(useAtlas.getState().panel).toBeNull();
 });
+
+it("fits the route and handles slow regional auto requests without duplicate travel", async () => {
+  const task = Promise.withResolvers<string | undefined>();
+  const routeTo = vi.fn(() => task.promise);
+  const regional = { ...vault, x: 13178, y: 9036 };
+  useAtlas.setState({
+    ride: {
+      available: false,
+      riding: true,
+      vehicle: "auto",
+      routeTo,
+      enter: vi.fn(),
+      exit: vi.fn(),
+      brake: vi.fn(),
+      release: vi.fn(),
+      destination: {
+        ...regional,
+        arrived: false,
+        remaining: 17500,
+        offset: 12,
+        line: [
+          [130, 38],
+          [14000, 12000],
+          [13178, 9048],
+        ],
+      },
+    },
+  });
+  const { user, input, go } = open();
+  await user.click(button("Show Bengaluru"));
+  const map = button("Set destination on map");
+  expect(map.querySelector("image")).toBeTruthy();
+  await user.click(button("Fit route"));
+  const [x, y, w, h] = map
+    .querySelector("svg")!
+    .getAttribute("viewBox")!
+    .split(" ")
+    .map(Number);
+  expect(x).toBeLessThan(130);
+  expect(x + w).toBeGreaterThan(14000);
+  expect(y).toBeLessThan(-12000);
+  expect(y + h).toBeGreaterThan(-38);
+  await user.click(button("Zoom to vehicle"));
+  lookup.mockResolvedValueOnce({ ...page, items: [regional] });
+  await user.type(input, "urban");
+  await settle();
+  await user.click(button(vault.name));
+  expect(screen.getByText("Planning route…")).toBeVisible();
+  await user.click(button(vault.name));
+  expect(routeTo).toHaveBeenCalledTimes(1);
+  expect(routeTo).toHaveBeenCalledWith(regional.x, regional.y, regional.name);
+  await act(async () => task.resolve("No reachable stop"));
+  expect(screen.getByRole("alert")).toHaveTextContent("No reachable stop");
+  expect(useAtlas.getState().panel).toBe("Places");
+  expect(go).not.toHaveBeenCalled();
+});
+
+it("keeps regional choices unavailable to local cars and ignores an auto route that ends during planning", async () => {
+  const task = Promise.withResolvers<string | undefined>();
+  const routeTo = vi.fn(() => task.promise);
+  const ride = {
+    available: false,
+    riding: true,
+    vehicle: "car" as const,
+    routeTo,
+    enter: vi.fn(),
+    exit: vi.fn(),
+    brake: vi.fn(),
+    release: vi.fn(),
+  };
+  useAtlas.setState({ ride });
+  const { user, input } = open();
+  lookup.mockResolvedValueOnce({
+    ...page,
+    items: [{ ...vault, x: 13178, y: 9036 }],
+  });
+  await user.type(input, "urban");
+  await settle();
+  expect(button(vault.name)).toBeDisabled();
+  act(() => useAtlas.setState({ ride: { ...ride, vehicle: "auto" } }));
+  await user.click(button(vault.name));
+  act(() => useAtlas.setState({ ride: undefined }));
+  await act(async () => task.resolve(undefined));
+  expect(screen.getByRole("alert")).toHaveTextContent("Ride ended");
+  expect(useAtlas.getState().panel).toBe("Places");
+});

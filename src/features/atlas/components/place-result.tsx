@@ -15,13 +15,14 @@ type PlaceResultProps = {
 export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
   const description = useId();
   const choose = useContext(Destination);
+  const auto = useAtlas((s) => s.ride?.vehicle === "auto");
   const district = inDistrict(place.x, place.y);
   const loading = useRef<AbortController | undefined>(undefined);
   const [message, setMessage] = useState("");
   useEffect(() => () => loading.current?.abort(), []);
   async function visit() {
     if (choose) {
-      if (place.inScene && district) choose(place);
+      if (place.inScene && (district || auto)) choose(place);
       return;
     }
     const { nav, walk, switching } = useAtlas.getState();
@@ -73,7 +74,7 @@ export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
       : (place.distance / 1000).toFixed(1) + " km";
   return (
     <button
-      disabled={!!choose && (!place.inScene || !district)}
+      disabled={!!choose && (!place.inScene || (!district && !auto))}
       data-place-id={place.id}
       data-hit={nameOnly ? "alternative" : "place"}
       aria-label={place.name}
@@ -97,7 +98,11 @@ export function PlaceResult({ place, nameOnly, query }: PlaceResultProps) {
           </span>
           {place.inScene && !district && (
             <span className="text-sun">
-              {choose ? "Outside ride area" : "Fly to area"}
+              {choose
+                ? auto
+                  ? "Check auto route"
+                  : "Outside ride area"
+                : "Fly to area"}
             </span>
           )}
           {!place.inScene && (

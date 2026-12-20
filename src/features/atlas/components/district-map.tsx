@@ -1,3 +1,4 @@
+import { routeFrame } from "./ride-map";
 import { YellowTrains } from "./yellow-trains";
 import { lines, metroPlace, useMetro } from "./metro";
 import { PlaceResult } from "./place-result";
@@ -16,11 +17,27 @@ type DistrictMapProps = {
 export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
   const { x, y, heading, data, nav, selectedPlace, ride } = useAtlas();
   const choose = useContext(Destination);
-  const [district, setDistrict] = useState(false);
+  const [view, setView] = useState<"local" | "district" | "city" | "route">(
+    "local",
+  );
+  const auto = !!choose && ride?.vehicle === "auto";
+  const { x: goalX, y: goalY, line } = ride?.destination ?? {};
+  const fit = useMemo(
+    () =>
+      view === "route" && line && goalX !== undefined && goalY !== undefined
+        ? routeFrame(goalX, goalY, line)
+        : undefined,
+    [view, line, goalX, goalY],
+  );
   const away = !inDistrict(x, y);
   const [overview, setOverview] = useState(away);
-  const regional = !choose && (large ? overview : away);
-  const metro = useMetro(large && regional);
+  const nearby = !!choose && (view === "local" || (view === "route" && !fit));
+  const regional = choose
+    ? (fit?.regional ?? (view === "city" || (nearby && away)))
+    : large
+      ? overview
+      : away;
+  const metro = useMetro(large && regional && !nearby && !fit);
   const [code, setCode] = useState("");
   const selected = metro?.stations.find((s) => s.code === code);
   const tracks = useMemo(
@@ -37,19 +54,22 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
     [metro],
   );
   const { west, east, south, north } = cityBounds;
-  const nearby = choose && !district;
-  const span = regional
-    ? large
-      ? Math.max(east - west, north - south)
-      : 3200
-    : nearby
+  const span =
+    fit?.span ??
+    (nearby
       ? 600
-      : large
-        ? 4096
-        : 1300;
-  const scale = regional ? (large ? 13 : 2) : nearby ? 0.22 : large ? 1.6 : 1;
-  const cx = large && !nearby ? (regional ? (west + east) / 2 : 0) : x,
-    cy = large && !nearby ? (regional ? (north + south) / 2 : 0) : y;
+      : regional
+        ? large
+          ? Math.max(east - west, north - south)
+          : 3200
+        : large
+          ? 4096
+          : 1300);
+  const scale = large ? Math.min(13, span / 2560) : regional ? 2 : 1;
+  const cx =
+      fit?.x ?? (large && !nearby ? (regional ? (west + east) / 2 : 0) : x),
+    cy =
+      fit?.y ?? (large && !nearby ? (regional ? (north + south) / 2 : 0) : y);
   const stops =
     nearby && !onExplore
       ? ride?.options?.filter(
@@ -102,16 +122,40 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
         </div>
       )}
       {choose && (
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-mist">
-            {nearby ? "600 m across" : "HSR Layout · 4.1 km"}
+        <div className="flex flex-wrap items-center gap-1 text-xs">
+          <span className="mr-auto text-mist">
+            {nearby
+              ? "600 m across"
+              : fit
+                ? "Whole route"
+                : regional
+                  ? "Bengaluru · 74 km"
+                  : "HSR Layout · 4.1 km"}
           </span>
-          <button
-            className="tool bg-white/5 px-2 text-sun"
-            onClick={() => setDistrict(!district)}
-          >
-            {nearby ? "Show whole district" : "Zoom to vehicle"}
-          </button>
+          {(!nearby || !away) && (
+            <button
+              className="tool bg-white/5 px-2 text-sun"
+              onClick={() => setView(nearby ? "district" : "local")}
+            >
+              {nearby ? "Show whole district" : "Zoom to vehicle"}
+            </button>
+          )}
+          {auto && view !== "city" && (
+            <button
+              className="tool bg-white/5 px-2 text-sun"
+              onClick={() => setView("city")}
+            >
+              Show Bengaluru
+            </button>
+          )}
+          {line && !fit && (
+            <button
+              className="tool bg-white/5 px-2 text-sun"
+              onClick={() => setView("route")}
+            >
+              Fit route
+            </button>
+          )}
         </div>
       )}
       <button
@@ -197,12 +241,12 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
                 width={4096}
                 height={4096}
                 className="fill-none stroke-sun"
-                strokeWidth={large ? 100 : 10}
+                strokeWidth={span / 600}
               />
             </>
           )}
           {layers}
-          <RideLine scale={nearby ? 0.155 : 1} />
+          <RideLine scale={span / 4096} />
           {stops?.map((p) => (
             <circle
               key={p.name}

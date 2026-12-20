@@ -43,6 +43,14 @@ export function passengerRoute() {
     const trip = planTrip(net, car, { x, y });
     if (!trip)
       return "No reachable stop nearby. Try a different road or Short ride.";
+    return set(trip, x, y, name);
+  }
+  function set(
+    trip: NonNullable<Rider["trip"]>,
+    x: number,
+    y: number,
+    name: string,
+  ) {
     const changed =
       destination &&
       !destination.arrived &&
@@ -74,7 +82,14 @@ export function passengerRoute() {
     )
       return;
     const justArrived = !destination.arrived && trip.arrived;
-    destination = { ...destination, remaining, arrived: trip.arrived };
+    destination = {
+      ...destination,
+      remaining,
+      arrived: trip.arrived,
+      offset: justArrived
+        ? Math.hypot(car.x - destination.x, car.y - destination.y)
+        : destination.offset,
+    };
     if (justArrived)
       emit("dropoff", {
         value: destination.name,
@@ -93,5 +108,5 @@ export function passengerRoute() {
     }
     return suggested;
   }
-  return { cancel, choose, update, stops, current: () => destination };
+  return { cancel, set, choose, update, stops, current: () => destination };
 }

@@ -1,3 +1,4 @@
+import type { Rider } from "./routing";
 export type Actor = {
   group: number;
   id: number;
@@ -25,7 +26,13 @@ export type Frame = Point & {
   height: number;
   heading: number;
   walk: boolean;
-  drive?: { id: number; pedal: number };
+  drive?: {
+    id: number;
+    pedal: number;
+    car?: Rider;
+    room?: (p: Point) => boolean;
+    ready?: (p: Point) => boolean;
+  };
   camera?: Point;
   footBlocked?: (x: number, y: number, radius: number) => boolean;
   ms: number;

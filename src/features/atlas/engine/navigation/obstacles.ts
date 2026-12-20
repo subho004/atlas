@@ -277,6 +277,9 @@ export function indexObstacles(data: District) {
   const projection = { x: 0, y: 0 };
   function footBlocked(x: number, y: number, radius: number) {
     if (obstructed(x, y, radius)) return true;
+    return onRoad(x, y, radius);
+  }
+  function onRoad(x: number, y: number, radius: number) {
     for (const { a, b, half } of streets.get(key(cell(x), cell(y))) ?? []) {
       nearest(x, y, a, b, projection);
       if (
@@ -294,6 +297,7 @@ export function indexObstacles(data: District) {
     approach,
     surface,
     footBlocked,
+    onRoad,
     obstructed,
   };
 }

@@ -19,10 +19,20 @@ export type Edge = {
   length: number;
   headings?: number[];
 };
-export function at(edge: Edge, s: number, steering = false) {
+export function segment(edge: Edge, s: number) {
   const { line, ends } = edge;
   let i = 1;
-  while (i + 1 < line.length && s > ends[i]) i++;
+  let hi = line.length - 1;
+  while (i < hi) {
+    const mid = (i + hi) >>> 1;
+    if (s > ends[mid]) i = mid + 1;
+    else hi = mid;
+  }
+  return i;
+}
+export function at(edge: Edge, s: number, steering = false) {
+  const { line, ends } = edge,
+    i = segment(edge, s);
   const [x, y] = line[i - 1],
     dx = line[i][0] - x,
     dy = line[i][1] - y;

@@ -62,6 +62,6 @@ These are local file reads before HTTP caching and transport compression. Broad 
 
 ## Bengaluru export
 
-The regional build emitted 14,176 files totalling 1,839,852,873 bytes. The largest file was 6,109,197 bytes. Wrangler's dry run reported 14,245 entries. The complete release fits the checked file limits. Allow additional space for the checkout and staging files. A local build does not test remote checkout time or the Workers Builds time quota.
+The regional build emitted 14,178 files totalling 1,849,916,237 bytes. The largest file was the 10,036,165 byte passenger road graph. Wrangler's dry run reported 14,247 entries. The complete release fits the checked file limits. Allow additional space for the checkout and staging files. A local build does not test remote checkout time or the Workers Builds time quota.
 
 On macOS, if local Wrangler reports `spawn EBADF` while watching the export, run `CHOKIDAR_USEPOLLING=1 CHOKIDAR_INTERVAL=60000 pnpm exec wrangler dev --local --port 3131`. Restart the preview after each export.

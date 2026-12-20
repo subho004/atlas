@@ -18,6 +18,13 @@ Local branch `v2` starts from `5ec55c6`. This is an offline-generated, bounded s
 - Search indexes cover 225,530 records. The 24 positive benchmark queries produced 95.8% Recall@1, 100% Recall@5 and Recall@10 and MRR@10 of 0.979. All three wrong-number cases passed. The local Next.js API took 7.8 ms median and 61.6 ms p95 across 27 serial requests with 95 SQL statements and zero duplicates among 88 results. These timings exclude the static worker.
 - Browser exercises included district exploration, place search at desktop and mobile widths, missions, metro entrances, urban and outer flights and continuous Walk. The [export](cloudflare.md) was served locally. No publication or remote changes were made.
 
+## Regional Walk and auto verification
+
+- [Street comparisons and performance samples](bengaluru_quality_tracker.md#street-detail-and-passenger-rides) cover BTM Layout and Whitefield. The [connectivity audit](road_connectivity_audit.md) improved from 5 to 12 routable directions out of 12.
+- In the production app, agent-browser completed a 234 m auto ride from Pulse Axis Healthcare to Samyukta Padavi Poorva College at 10:16 IST with simulated traffic. The ride crossed a cell boundary. At phone width, the test selected a city map pin, fitted the route, cancelled, exited and returned to HSR. No browser errors or failed resources appeared. A separate 16.1 km preview to HSR was checked without driving the full distance.
+- Replays exposed an oncoming van deadlock and a blocked drop-off. Drivers now test clearance before moving left. After three seconds stationary within 2.5 m of the stop and at least 2 m travelled, a passenger auto can finish at its actual position. Holding the brake resets the timer. The displayed gap uses that position. Other traffic queues can still block a route.
+- Local checks passed for 703 application tests and 28 regional pipeline tests, type checking, lint, production build and static export. Phone-width checks used desktop Chrome.
+
 ## Remaining integration work
 
 Prioritize turn restrictions, pedestrian last legs and ambient actor continuity. Profile transient memory on mobile before expanding geometry detail. Check viaduct elevations, station geometry and service information before adding cross-city 3D trains or transfers. Rebuild the sources in [streaming order](city_streaming_architecture.md) and then regenerate [street graphs](regional_simulation_profiles.md) when the source release changes.

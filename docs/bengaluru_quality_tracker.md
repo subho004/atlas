@@ -40,3 +40,25 @@ Two local Workers journeys at 1280 × 800 produced 23 settled samples including 
 No failed resources in the 23 samples. Cumulative GLB request p95 varied from 118.8 to 168.6 ms. The pre-expansion HSR baseline used 102 MiB JS heap. The separate production Next.js seam run sampled 263 MiB at start, 396 MiB above the street and 273 MiB on return. Earlier review also observed a 33.3 ms HSR return frame p95. Test repeated transitions and garbage collection on constrained devices before accepting memory use. GPU allocation, GPU time, peak transition stalls and network performance over a public deployment remain unmeasured.
 
 Keep desktop settled p95 below 33.3 ms, investigate continued heap growth after repeated identical trips and fail on missing resources. These are regression checks. A stable callback rate alone cannot establish smooth rendering during travel.
+
+## Street detail and passenger rides
+
+| Walk viewpoint        | Earlier build                                            | Regional street layer                            | Inspection                                                                                |
+| --------------------- | -------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| BTM Layout            | [Before](visuals/bengaluru/btm-street-before.jpg)        | [After](visuals/bengaluru/btm-street.jpg)        | Compare planting, kerbs, road paint and the frontages closest to the camera.              |
+| Whitefield            | [Before](visuals/bengaluru/whitefield-street-before.jpg) | [After](visuals/bengaluru/whitefield-street.jpg) | Check pavement edges and canopy silhouettes. Gaps in building coverage are still visible. |
+| Pulse Axis Healthcare | [On foot](visuals/bengaluru/pulse.jpg)                   | [College stop](visuals/bengaluru/auto-stop.jpg)  | Cross the regional boundary in an auto and verify the destination survives.               |
+
+The nearby layer batches details into [Cesium primitives](https://cesium.com/learn/cesiumjs/ref-doc/Primitive.html). Street fixtures and architectural details are procedural. Buildings without detailed source metadata still have generic façades. Compare long sightlines, sparse lots and night lighting separately before claiming HSR parity.
+
+The local production build at 1280 × 800 gave the following settled 3.5 second samples before the last crown variation pass. Draw calls and triangle counts cover the full scene.
+
+| Walk sample | FPS | p95 ms | JS heap MiB | Calls |  Triangles |
+| ----------- | --: | -----: | ----------: | ----: | ---------: |
+| BTM         |  60 |   16.7 |         214 |   479 | 13,022,057 |
+| Whitefield  |  60 |   16.7 |         266 |   157 |  2,394,178 |
+| HSR return  |  47 |   33.4 |         159 |   363 | 11,370,203 |
+
+The return sample misses the p95 target. Profile the high triangle counts and memory during travel on integrated GPUs and phones.
+
+Run `AUTO_SEAM=1 sh e2e/bengaluru.sh /tmp/atlas-ride` with a fresh output directory and Atlas on port 3130. The agent-browser exercise searches for the college from Walk, rides with live simulation traffic, checks arrival across the boundary and selects a new destination on a [390 × 844 map](visuals/bengaluru/auto-map.jpg). It fits the route, cancels, exits and returns to Urban Vault 468 in Fly. The longer trip is a route preview. See the [road audit](road_connectivity_audit.md) for the separate long-distance connectivity and clearance tests.

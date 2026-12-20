@@ -35,6 +35,7 @@ export type Frame = Point & {
     car?: Rider;
     room?: (p: Point) => boolean;
     ready?: (p: Point) => boolean;
+    canAlight?: (car: Rider) => boolean;
   };
   camera?: Point;
   footBlocked?: (x: number, y: number, radius: number) => boolean;

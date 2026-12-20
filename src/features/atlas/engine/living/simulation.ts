@@ -1,3 +1,4 @@
+import { clearOfPaint, stopRadius } from "./stop-clearance";
 import { outing, walkTogether } from "./outings";
 import { trafficControl } from "./signals";
 import { districtFlow } from "./district-flow";
@@ -185,6 +186,12 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
       for (const b of neighbors) if (overlaps(box, b)) return false;
       return true;
     }
+    function canAlight(a: Rider) {
+      return (
+        clearOfPaint(a.x, a.y, stopRadius(a)) &&
+        (!view.drive?.canAlight || view.drive.canAlight(a))
+      );
+    }
     index.clear();
     for (const a of active) {
       index.insert(a);
@@ -322,14 +329,14 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         p,
         allowed,
       );
-      if (trip && moved) {
+      if (trip && (moved || stopAt < 0.01)) {
         trip.remaining = Math.max(
           0,
           trip.remaining - ((edge === a.edge ? a.s : edge.length) - before),
         );
         if (a.edge === trip.end) {
           trip.remaining = Math.max(0, trip.stop - a.s);
-          if (trip.remaining < 0.01) {
+          if (trip.remaining < 0.01 && (trip.arrived || canAlight(a))) {
             trip.remaining = 0;
             trip.arrived = true;
             a.speed = 0;
@@ -363,7 +370,8 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
         a.waiting >= 3 &&
         trip.remaining <= 2.5 &&
         a.s >= 2 &&
-        a.edge === trip.end
+        a.edge === trip.end &&
+        canAlight(a)
       ) {
         trip.total -= trip.remaining;
         trip.remaining = 0;

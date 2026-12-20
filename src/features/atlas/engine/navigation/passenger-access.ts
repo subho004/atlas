@@ -1,3 +1,4 @@
+import { kerbExit } from "./kerb-exit";
 import type { Destination } from "./destination";
 import type { Point, indexObstacles } from "./obstacles";
 import { wrap } from "./pose";
@@ -8,6 +9,7 @@ import type { Rider } from "../living/routing";
 export type Streets = ReturnType<typeof indexObstacles>;
 export type RegionalAccess = {
   streets: () => Streets;
+  ground?: number[][];
   at: (p: Point) => Streets | undefined;
   room?: (point: Point) => boolean;
   ready: (p: Point) => boolean;
@@ -24,6 +26,12 @@ export type Ride = {
   enterAuto?: () => void | Promise<string | undefined>;
   vehicle?: "car" | "auto";
   destination?: Destination;
+  finalWalk?: {
+    name: string;
+    bearing: number;
+    metres: number;
+    dismiss: () => void;
+  };
   routeTo?: (
     x: number,
     y: number,
@@ -61,6 +69,7 @@ export function dropOff(
   streets: Streets,
   regional: RegionalAccess | undefined,
   occupied: (p: Point) => boolean,
+  arrivalYaw?: number,
 ) {
   function clear(p: Point) {
     const index = regional ? regional.at(p) : streets;
@@ -68,8 +77,14 @@ export function dropOff(
       index &&
       distance(source, p) <= 15 &&
       !index.obstructed(p.x, p.y, 0.55) &&
+      (arrivalYaw === undefined || !index.onRoad(p.x, p.y, 0.32)) &&
       !occupied(p)
     );
+  }
+  if (arrivalYaw !== undefined) {
+    const verge = kerbExit(streets, source.x, source.y, arrivalYaw, occupied);
+    // Never fall back to a radial teleport across a wall or passing traffic.
+    return verge && clear(verge) ? verge : undefined;
   }
   try {
     const landing = streets.spawn(source.x, source.y, occupied);

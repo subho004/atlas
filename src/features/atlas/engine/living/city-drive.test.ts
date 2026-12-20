@@ -112,47 +112,54 @@ it("makes room for an oncoming van without climbing the kerb or cutting a queue"
   expect(a.y).toBeGreaterThan(10);
 });
 
-it("can drop off behind an occupied kerb without moving through it", () => {
-  const a = hire({ x: 0, y: 0, heading: 0 });
-  const trip = itinerary(a, [a, { x: 0, y: 24 }], { x: 0, y: 24 });
-  const sim = simulation(
-    network([
-      [
-        0,
-        0,
-        5,
+it.each([22, 24])(
+  "waits for a clear exit with room to travel %i m",
+  (metres) => {
+    const a = hire({ x: 0, y: 0, heading: 0 });
+    const trip = itinerary(a, [a, { x: 0, y: 24 }], { x: 0, y: 24 });
+    const sim = simulation(
+      network([
         [
-          [0, 0],
-          [0, 24],
+          0,
+          0,
+          5,
+          [
+            [0, 0],
+            [0, 24],
+          ],
+          [],
         ],
-        [],
-      ],
-    ]),
-  );
-  const drive = {
-    id: a.id,
-    car: a,
-    pedal: 0,
-    ready: (p: { y: number }) => p.y <= 22,
-  };
-  const view = {
-    x: 0,
-    y: 0,
-    drive,
-    ms: 0,
-    walk: true,
-    height: 1.7,
-    heading: 0,
-    profile: "Weekday" as const,
-    rain: false,
-    density: 0,
-    compact: false,
-    eco: false,
-    replay: 0,
-  };
-  for (let i = 0; i < 240; i++) sim.advance(view, 0.05);
-  expect(a.y).toBeLessThanOrEqual(22);
-  expect(a.y).toBeGreaterThan(21.5);
-  expect(trip?.arrived).toBe(true);
-  expect(trip?.total).toBeCloseTo(a.y);
-});
+      ]),
+    );
+    const drive = {
+      id: a.id,
+      car: a,
+      pedal: 0,
+      ready: (p: { y: number }) => p.y <= metres,
+      canAlight: () => false,
+    };
+    const view = {
+      x: 0,
+      y: 0,
+      drive,
+      ms: 0,
+      walk: true,
+      height: 1.7,
+      heading: 0,
+      profile: "Weekday" as const,
+      rain: false,
+      density: 0,
+      compact: false,
+      eco: false,
+      replay: 0,
+    };
+    for (let i = 0; i < 240; i++) sim.advance(view, 0.05);
+    expect(a.y).toBeLessThanOrEqual(metres);
+    expect(a.y).toBeGreaterThan(metres - 0.5);
+    expect(trip?.arrived).toBe(false);
+    drive.canAlight = () => true;
+    sim.advance(view, 0.05);
+    expect(trip?.arrived).toBe(true);
+    expect(trip?.total).toBeCloseTo(a.y);
+  },
+);

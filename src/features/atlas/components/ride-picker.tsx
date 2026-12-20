@@ -17,6 +17,7 @@ export function RidePicker({ children }: { children: ReactNode }) {
   const [passenger] = useState(() => useAtlas.getState().ride?.riding);
   const vehicle = useAtlas((s) => s.ride?.vehicle);
   const active = useAtlas((s) => s.ride?.riding);
+  const stop = useAtlas((s) => s.ride?.destination);
   const source = useAtlas((s) => s.ride?.source);
   const suggested = useAtlas((s) => s.ride?.suggested);
   if (!active && !passenger) return children;
@@ -57,12 +58,29 @@ export function RidePicker({ children }: { children: ReactNode }) {
       <div className="rounded-xl bg-sun/10 p-3 text-xs">
         <h3 className="flex items-center gap-2 font-semibold text-sun">
           <MapPinned size={16} />
-          Choose a destination
+          {stop ? "Change destination" : "Choose a destination"}
         </h3>
+        {stop && (
+          <section
+            aria-label="Current route"
+            className="mt-2 grid gap-1 border-b border-white/15 pb-2"
+          >
+            <strong className="text-sm wrap-anywhere">{stop.name}</strong>
+            <span className="tabular-nums">
+              {stop.arrived
+                ? "At drop-off"
+                : Math.ceil(stop.remaining) + " m by road"}{" "}
+              · ~{Math.round(stop.offset)} m on foot
+            </span>
+            <p className="text-mist">
+              Walking distance is a straight-line estimate.
+            </p>
+          </section>
+        )}
         <p className="mt-1.5 text-mist">
           Tap a street or search for a place. Your{" "}
-          {vehicle === "auto" ? "auto" : "driver"} will stop at the nearest
-          reachable road.
+          {vehicle === "auto" ? "auto" : "driver"} will look for a reachable
+          roadside stop.
         </p>
         {suggested && (
           <button

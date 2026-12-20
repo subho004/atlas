@@ -1,3 +1,4 @@
+import { destinationExit, kerbExit } from "./kerb-exit";
 import { inDistrict, inCoverage } from "../../coverage";
 import { itinerary } from "../living/city-drive";
 import { distance } from "../living/network";
@@ -28,6 +29,11 @@ export function createRide(
   changed?: (ride: Ride) => void,
   regional?: RegionalAccess,
 ) {
+  let finalPin: (Point & { name: string }) | undefined;
+  function dismiss() {
+    finalPin = undefined;
+    changed?.(snapshot());
+  }
   let pinned: Rider | undefined;
   let detached = false;
   let notice: string | undefined;
@@ -44,7 +50,7 @@ export function createRide(
   let held = false;
   let braking = false;
   let choosing = false;
-  const route = passengerRoute();
+  const route = passengerRoute((x, y, yaw) => !!kerbExit(streets, x, y, yaw));
   function passenger() {
     if (detached || !origin || !source) return;
     return (
@@ -77,11 +83,14 @@ export function createRide(
         { x: car.x, y: car.y, heading: -car.yaw / rad },
         { x, y },
         request.signal,
+        regional
+          ? (pin) => destinationExit(regional, pin, request.signal)
+          : undefined,
       );
       if (request.signal.aborted || passenger() !== car)
         return "Ride changed. Choose a stop again.";
       if (!points?.length)
-        return "No connected road near this pin. Choose another stop.";
+        return "No clear roadside exit near this pin. Choose another stop.";
       if (distance(car, points[0]) > 6)
         return "This lane is disconnected. Hail an auto near a main road.";
       const trip = itinerary(car, points, { x, y });
@@ -175,6 +184,7 @@ export function createRide(
     abort();
     notice = undefined;
     detached = false;
+    finalPin = undefined;
     origin = { ...position };
     odometer = car.travel;
     metres = 0;
@@ -183,9 +193,12 @@ export function createRide(
     emit("board", { value: vehicle });
     changed?.(snapshot());
   }
-  function occupied(point: Point) {
+  function occupied(point: Point, except?: Rider) {
     const footprint = playerBox(point);
-    return traffic?.actors.some((a) => overlaps(a, footprint)) ?? false;
+    return (
+      traffic?.actors.some((a) => a !== except && overlaps(a, footprint)) ??
+      false
+    );
   }
   const sample = { x: 0, y: 0 };
   function cameraBlocked(x: number, y: number, radius: number) {
@@ -204,15 +217,31 @@ export function createRide(
     }
     return false;
   }
+  function canAlight(a: Rider) {
+    const area = regional ? regional.at(a) : streets;
+    return !!area && !!kerbExit(area, a.x, a.y, a.yaw, (p) => occupied(p, a));
+  }
   function exit() {
     leave(false);
   }
   function leave(interrupted: boolean) {
     if (!origin || !source) return;
-    const landing = dropOff(source, origin, roads(), regional, occupied);
+    const car = passenger();
+    const landing = dropOff(
+      source,
+      origin,
+      roads(),
+      regional,
+      car?.trip?.arrived ? (p) => occupied(p, car) : occupied,
+      car?.trip?.arrived ? car.yaw : undefined,
+    );
     if (!landing) {
       notice = "No clear exit here. Try again farther along the road.";
       return;
+    }
+    const stop = route.current();
+    if (!interrupted && stop?.arrived) {
+      finalPin = { x: stop.x, y: stop.y, name: stop.name };
     }
     abort();
     route.cancel(passenger());
@@ -236,6 +265,7 @@ export function createRide(
     changed?.(snapshot());
   }
   function cancel() {
+    finalPin = undefined;
     if (origin) emit("exit", { value: "interrupted" });
     abort();
     route.cancel(passenger());
@@ -269,6 +299,20 @@ export function createRide(
   function snapshot(): Ride {
     const position = !origin && onFoot();
     const nearby = position && nearest(position);
+    let finalWalk: Ride["finalWalk"];
+    if (position && finalPin) {
+      const dx = finalPin.x - position.x,
+        dy = finalPin.y - position.y;
+      const metres = Math.hypot(dx, dy);
+      if (metres <= 5) finalPin = undefined;
+      else
+        finalWalk = {
+          name: finalPin.name,
+          bearing: wrap(Math.atan2(dx, dy) / rad),
+          metres,
+          dismiss,
+        };
+    }
     const car = passenger();
     const options =
       car && !pinned && traffic?.network && choosing
@@ -277,9 +321,10 @@ export function createRide(
     const canHail = !!(regional && position && !nearest(position, true));
     return {
       hail: canHail,
+      finalWalk,
       notice:
         notice ??
-        (pinned?.trip && !pinned.trip.arrived && pinned.waiting > 7
+        (car?.trip && !car.trip.arrived && car.waiting > 7
           ? "Route blocked. Choose another stop or exit."
           : undefined),
       available: !!nearby,
@@ -330,6 +375,7 @@ export function createRide(
         id: detached ? -2 : source.id,
         car: pinned,
         ready: regional?.ready,
+        canAlight,
         room: regional?.room,
         pedal: held || choosing || pending ? -1 : Math.min(1, forward),
       };

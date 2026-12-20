@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, it, expect, vi } from "vitest";
 import { patch, useAtlas } from "../store";
@@ -99,4 +99,32 @@ it("hails without nearby traffic, reports a failure, and opens Places after boar
   expect(screen.getByRole("alert")).toHaveTextContent("No road nearby");
   await user.click(screen.getByRole("button", { name: "Hail auto" }));
   expect(useAtlas.getState().panel).toBe("Places");
+});
+it("shows a dismissible straight-line bearing after leaving the auto", async () => {
+  const dismiss = vi.fn();
+  patch({
+    ride: {
+      available: false,
+      riding: false,
+      enter: vi.fn(),
+      exit: vi.fn(),
+      brake: vi.fn(),
+      release: vi.fn(),
+      finalWalk: { name: "Entrance", bearing: 80, metres: 12.2, dismiss },
+    },
+  });
+  render(<RideControls />);
+  expect(screen.getByText("13 m direct")).toBeVisible();
+  const arrow = screen
+    .getByRole("group", { name: "Walk to destination" })
+    .querySelector("svg");
+  expect(arrow).toHaveStyle({ transform: "rotate(80deg)" });
+  act(() => patch({ heading: 180 }));
+  expect(arrow).toHaveStyle({ transform: "rotate(-100deg)" });
+  act(() => patch({ heading: 0 }));
+  expect(screen.getByText("Entrance")).toBeVisible();
+  await userEvent
+    .setup()
+    .click(screen.getByRole("button", { name: "Dismiss walking direction" }));
+  expect(dismiss).toHaveBeenCalledOnce();
 });

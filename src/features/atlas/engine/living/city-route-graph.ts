@@ -75,10 +75,11 @@ export function locate(
   p: Pin,
   nearby?: Projection[],
   free?: (x: number, y: number, heading: number) => boolean,
+  limit = free ? 32 : Infinity,
 ): Projection | undefined {
   if (!inCoverage(p.x, p.y)) return;
   const { xy, offsets, links } = roads;
-  let best = free ? 32 : Infinity,
+  let best = limit,
     result: Projection | undefined;
   for (let a = 0; a < offsets.length - 1; a++) {
     const x = xy[2 * a] / 100 - p.x,
@@ -108,8 +109,8 @@ export function locate(
           : 2 * (1 - Math.cos(((p.heading - q.heading) * Math.PI) / 180));
       const score = Math.hypot(p.x - q.x, p.y - q.y) + penalty;
       if (!inCoverage(q.x, q.y)) continue;
-      if (nearby && score <= 18) nearby.push(q);
-      if (score < best && free && !free(q.x, q.y, q.heading)) {
+      if (score >= best && (!nearby || score > 18)) continue;
+      if (free && !free(q.x, q.y, q.heading)) {
         const step = 4 / Math.hypot(dx, dy);
         for (let iStep = 1; iStep <= 8; iStep++) {
           for (const sign of [-1, 1]) {
@@ -118,17 +119,21 @@ export function locate(
             const test = lane(roads, a, links[i], alt);
             const gap = Math.hypot(test.x - p.x, test.y - p.y) + penalty;
             if (
-              gap < best &&
+              (gap < best || (nearby && gap <= 18)) &&
               inCoverage(test.x, test.y) &&
               free(test.x, test.y, test.heading)
             ) {
-              best = gap;
-              result = test;
+              if (nearby && gap <= 18) nearby.push(test);
+              if (gap < best) {
+                best = gap;
+                result = test;
+              }
             }
           }
         }
         continue;
       }
+      if (nearby && score <= 18) nearby.push(q);
       if (score < best) {
         best = score;
         result = q;

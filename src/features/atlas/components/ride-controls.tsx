@@ -1,9 +1,17 @@
-import { Route, X, CarFront, LogOut, OctagonPause } from "lucide-react";
+import {
+  ArrowUp,
+  Route,
+  X,
+  CarFront,
+  LogOut,
+  OctagonPause,
+} from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { patch, useAtlas } from "../store";
 
 export function RideControls() {
   const ride = useAtlas((s) => s.ride);
+  const heading = useAtlas((s) => (s.ride?.finalWalk ? s.heading : 0));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const requesting = useRef(false);
@@ -54,132 +62,168 @@ export function RideControls() {
   }, [brake]);
   if (
     !ride ||
-    (!ride.riding && !ride.available && !ride.enterAuto && !pending && !error)
+    (!ride.riding &&
+      !ride.finalWalk &&
+      !ride.available &&
+      !ride.enterAuto &&
+      !pending &&
+      !error)
   )
     return null;
   const stop = ride.destination;
   const label =
     ride.vehicle === "auto" ? "Auto" : ride.vehicle === "car" ? "Car" : "Ride";
   return (
-    <div
-      data-riding={ride.riding}
-      className="pointer-events-auto absolute top-15 right-0 flex gap-1 surface p-1 max-sm:flex-col max-sm:data-[riding=true]:top-30 max-sm:data-[riding=true]:left-0 max-sm:data-[riding=true]:flex-row sm:top-14 sm:max-w-72"
-    >
-      {ride.riding && ride.routeTo && (
-        <>
-          <button
-            aria-label="Choose destination"
-            title={stop?.name ?? "Choose destination (M)"}
-            className="tool min-w-0 flex-1 justify-start px-2 text-left text-sun"
-            onClick={() => {
-              if (document.pointerLockElement) document.exitPointerLock();
-              patch({ panel: "Places" });
-            }}
+    <>
+      <div
+        role="group"
+        aria-label="Vehicle controls"
+        className="pointer-events-auto flex max-w-full gap-1 surface p-1 empty:hidden sm:max-w-80"
+      >
+        {ride.finalWalk && (
+          <div
+            className="flex min-w-0 items-center gap-1"
+            aria-label="Walk to destination"
+            role="group"
           >
-            <Route size={16} className="shrink-0" />
-            <span className="min-w-0">
-              <span className="block truncate">
-                {stop?.name ?? "Destination"}
+            <ArrowUp
+              size={16}
+              style={{
+                transform:
+                  "rotate(" + (ride.finalWalk.bearing - heading) + "deg)",
+              }}
+              className="shrink-0 text-sun"
+              aria-hidden
+            />
+            <span className="min-w-0 truncate" title={ride.finalWalk.name}>
+              {ride.finalWalk.name}
+            </span>
+            <span
+              className="shrink-0 text-mist tabular-nums"
+              title={ride.finalWalk.name}
+            >
+              {Math.ceil(ride.finalWalk.metres)} m direct
+            </span>
+            <button
+              aria-label="Dismiss walking direction"
+              className="tool"
+              onClick={ride.finalWalk.dismiss}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
+        {ride.riding && ride.routeTo && (
+          <>
+            <button
+              aria-label="Choose destination"
+              aria-describedby={stop ? "ride-destination" : undefined}
+              title={stop?.name ?? "Choose destination (M)"}
+              className="tool min-w-0 flex-1 justify-start px-1 text-left text-sun"
+              onClick={() => {
+                if (document.pointerLockElement) document.exitPointerLock();
+                patch({ panel: "Places" });
+              }}
+            >
+              <Route size={16} className="shrink-0 max-sm:hidden" />
+              <span className="min-w-0">
+                <span className="block truncate" id="ride-destination">
+                  {stop?.name ?? "Destination"}
+                </span>
+                <span className="block truncate text-[11px] font-normal text-mist tabular-nums">
+                  {stop
+                    ? (stop.arrived
+                        ? "Arrived"
+                        : stop.remaining >= 1000
+                          ? (stop.remaining / 1000).toFixed(1) + " km left"
+                          : Math.ceil(stop.remaining) + " m left") +
+                      (stop.offset > 5
+                        ? " · ~" + Math.round(stop.offset) + " m walk"
+                        : "")
+                    : label + " · Map or search (M)"}
+                </span>
               </span>
-              <span className="block truncate text-[11px] font-normal text-mist tabular-nums">
-                {stop
-                  ? (stop.arrived
-                      ? "Arrived"
-                      : stop.remaining >= 1000
-                        ? (stop.remaining / 1000).toFixed(1) + " km left"
-                        : Math.ceil(stop.remaining) + " m left") +
-                    (stop.offset > 5
-                      ? " · ~" + Math.round(stop.offset) + " m walk"
-                      : "")
-                  : label + " · Map or search (M)"}
-              </span>
+            </button>
+            {stop && (
+              <button
+                className="tool"
+                aria-label="Cancel route"
+                title="Cancel route"
+                onClick={ride.cancelRoute}
+              >
+                <X size={15} />
+              </button>
+            )}
+          </>
+        )}
+        {(ride.riding || (ride.available && !pending)) && (
+          <button
+            className="tool shrink-0 px-1.5"
+            aria-label={ride.riding ? "Exit vehicle" : "Enter vehicle"}
+            title={
+              ride.riding ? "Exit vehicle (J)" : "Ride nearby car or auto (J)"
+            }
+            onClick={ride.riding ? ride.exit : ride.enter}
+          >
+            {ride.riding ? (
+              <LogOut size={17} className="text-sun" />
+            ) : (
+              <CarFront size={17} className="text-sun" />
+            )}
+            <span className="max-sm:text-[11px]">
+              {ride.riding ? "Exit" : label}
             </span>
           </button>
-          {stop && (
-            <button
-              className="tool"
-              aria-label="Cancel route"
-              title="Cancel route"
-              onClick={ride.cancelRoute}
-            >
-              <X size={15} />
-            </button>
-          )}
-        </>
-      )}
-      {(ride.riding || (ride.available && !pending)) && (
-        <button
-          className="tool px-1.5 max-sm:flex-col max-sm:gap-0"
-          aria-label={ride.riding ? "Exit vehicle" : "Enter vehicle"}
-          title={
-            ride.riding ? "Exit vehicle (J)" : "Ride nearby car or auto (J)"
-          }
-          onClick={ride.riding ? ride.exit : ride.enter}
-        >
-          {ride.riding ? (
-            <LogOut size={17} className="text-sun" />
-          ) : (
-            <CarFront size={17} className="text-sun" />
-          )}
-          <span className="max-sm:text-[11px]">
-            {ride.riding ? "Exit" : label}
-          </span>
-        </button>
-      )}
+        )}
+        {!ride.riding && (pending || ride.enterAuto) && (
+          <button
+            className="tool px-1.5 text-sun"
+            disabled={pending}
+            aria-label={
+              pending ? "Hailing auto" : hail ? "Hail auto" : "Enter auto"
+            }
+            onClick={boardAuto}
+          >
+            {pending ? (
+              <span role="status">Hailing…</span>
+            ) : hail ? (
+              "Hail auto"
+            ) : (
+              "Auto"
+            )}
+          </button>
+        )}
+        {ride.riding && (
+          <button
+            className="tool shrink-0 touch-none px-1.5 select-none active:text-sun"
+            aria-label="Hold to brake"
+            title="Hold to brake (S)"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              ride.brake(true);
+            }}
+            onLostPointerCapture={() => ride.brake(false)}
+            onKeyDown={(e) => {
+              if (e.key === " " || e.key === "Enter") ride.brake(true);
+            }}
+            onKeyUp={() => ride.brake(false)}
+            onBlur={() => ride.brake(false)}
+          >
+            <OctagonPause size={16} />
+            <span className="hidden sm:inline">Brake</span>
+          </button>
+        )}
+      </div>
       {ride.riding && ride.notice && (
-        <p
-          role="status"
-          className="absolute top-full right-0 mt-1 w-56 surface p-2 text-sun"
-        >
+        <p role="status" className="w-56 surface p-2 text-sun">
           {ride.notice}
         </p>
       )}
       {!ride.riding && error && (
-        <p
-          role="alert"
-          className="absolute top-full right-0 mt-1 w-48 surface p-2 text-sun"
-        >
+        <p role="alert" className="w-48 surface p-2 text-sun">
           {error}
         </p>
       )}
-      {!ride.riding && (pending || ride.enterAuto) && (
-        <button
-          className="tool px-1.5 text-sun"
-          disabled={pending}
-          aria-label={
-            pending ? "Hailing auto" : hail ? "Hail auto" : "Enter auto"
-          }
-          onClick={boardAuto}
-        >
-          {pending ? (
-            <span role="status">Hailing…</span>
-          ) : hail ? (
-            "Hail auto"
-          ) : (
-            "Auto"
-          )}
-        </button>
-      )}
-      {ride.riding && (
-        <button
-          className="tool touch-none px-1.5 select-none active:text-sun"
-          aria-label="Hold to brake"
-          title="Hold to brake (S)"
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            ride.brake(true);
-          }}
-          onLostPointerCapture={() => ride.brake(false)}
-          onKeyDown={(e) => {
-            if (e.key === " " || e.key === "Enter") ride.brake(true);
-          }}
-          onKeyUp={() => ride.brake(false)}
-          onBlur={() => ride.brake(false)}
-        >
-          <OctagonPause size={16} />
-          <span className="hidden sm:inline">Brake</span>
-        </button>
-      )}
-    </div>
+    </>
   );
 }

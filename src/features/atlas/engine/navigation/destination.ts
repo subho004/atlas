@@ -1,3 +1,4 @@
+import type { StopCheck } from "../living/stop-clearance";
 import { emit } from "../../missions/events";
 import { planTrip, reachableStops } from "../living/trip";
 import type { Network } from "../living/network";
@@ -16,7 +17,7 @@ function tags(name: string) {
   if (name === "Short ride" || /^Stop [2-4]$/.test(name)) return ["shortcut"];
   return [];
 }
-export function passengerRoute() {
+export function passengerRoute(exit?: StopCheck) {
   let destination: Destination | undefined;
   let suggested: Stop[] = [];
   let lastProbe = -Infinity;
@@ -40,7 +41,7 @@ export function passengerRoute() {
       Math.max(Math.abs(x), Math.abs(y)) > 2048
     )
       return "Choose a stop inside HSR Layout.";
-    const trip = planTrip(net, car, { x, y });
+    const trip = planTrip(net, car, { x, y }, exit);
     if (!trip)
       return "No reachable stop nearby. Try a different road or Short ride.";
     return set(trip, x, y, name);
@@ -100,7 +101,7 @@ export function passengerRoute() {
   function stops(net: Network, car: Rider) {
     if (car.travel - lastProbe >= 12) {
       lastProbe = car.travel;
-      suggested = reachableStops(net, car).map(({ x, y }, i) => ({
+      suggested = reachableStops(net, car, exit).map(({ x, y }, i) => ({
         x,
         y,
         name: i ? "Stop " + (i + 1) : "Short ride",

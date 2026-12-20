@@ -1,3 +1,4 @@
+import { passingRoom } from "./stop-clearance";
 import { fleetStyle } from "./fleet-style";
 import { at, distance, type Edge } from "./network";
 import type { Rider } from "./routing";
@@ -159,7 +160,7 @@ export function giveWay(
       2;
     need = Math.max(need, width + 0.26 - side);
   }
-  const offset = Math.min(1.42, need);
+  const offset = Math.min(passingRoom, need);
   const change = Math.min(0.68 * dt, Math.max(-0.86 * dt, -offset - a.lateral));
   if (!change) return;
   const shift = a.lateral + change;

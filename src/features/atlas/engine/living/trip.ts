@@ -1,3 +1,4 @@
+import { clearOfPaint, stopRadius, type StopCheck } from "./stop-clearance";
 import { minLane, turnEnvelope } from "./junctions";
 import {
   at,
@@ -61,7 +62,29 @@ function bounds(leg: Leg, a: Rider) {
   return { min, max: leg.edge.length - margin };
 }
 
-export function reachableStops(net: Network, a: Rider) {
+const alternatives = [
+  0, -2, 2, -4, 4, -6, 6, -8, 8, -10, 10, -12, 12, -14, 14, -16, 16,
+];
+
+function safePosition(
+  edge: Edge,
+  preferred: number,
+  min: number,
+  max: number,
+  radius: number,
+  exit?: StopCheck,
+) {
+  // Avoid discarding an entire lane if its nearest point is on a zebra.
+  for (const delta of alternatives) {
+    const s = preferred + delta;
+    if (s < min || s > max) continue;
+    const { x, y, yaw } = at(edge, s);
+    if (clearOfPaint(x, y, radius) && (!exit || exit(x, y, yaw))) return s;
+  }
+}
+
+export function reachableStops(net: Network, a: Rider, exit?: StopCheck) {
+  const radius = stopRadius(a);
   const stops: { x: number; y: number; distance: number }[] = [];
   for (const leg of routes(net, a)) {
     if (leg.start > 400) break;
@@ -69,7 +92,9 @@ export function reachableStops(net: Network, a: Rider) {
     const { min, max } = bounds(leg, a);
     if (max < min) continue;
     for (const target of [65, 140, 245, 350]) {
-      const s = Math.max(min, Math.min(max, target - leg.start));
+      const preferred = Math.max(min, Math.min(max, target - leg.start));
+      const s = safePosition(leg.edge, preferred, min, max, radius, exit);
+      if (s === undefined) continue;
       const d = leg.start + s;
       if (d < 26 || d > 400) continue;
       const { x, y } = at(leg.edge, s);
@@ -90,6 +115,7 @@ export function planTrip(
   net: Network,
   a: Rider,
   goal: Point,
+  exit?: StopCheck,
 ): Trip | undefined {
   if (
     !a.motor ||
@@ -98,7 +124,8 @@ export function planTrip(
     !Number.isFinite(goal.y)
   )
     return;
-  const initialGap = distance(a, goal);
+  const initialGap = distance(a, goal),
+    radius = stopRadius(a);
   let finish: Leg | undefined,
     stop = 0,
     gap = Infinity,
@@ -116,10 +143,13 @@ export function planTrip(
       if (!len) continue;
       const projection =
         ((goal.x - x) * (u - x) + (goal.y - y) * (v - y)) / len;
-      const s = Math.max(
+      const preferred = Math.max(
         min,
         Math.min(max, e.ends[i - 1] + Math.max(0, Math.min(len, projection))),
       );
+      if (distance(at(e, preferred), goal) > 106) continue;
+      const s = safePosition(e, preferred, min, max, radius, exit);
+      if (s === undefined) continue;
       const offset = distance(at(e, s), goal);
       // Prefer nearby kerbs without sending the passenger around a whole
       // block for a marginally shorter walk to the other side of the road.

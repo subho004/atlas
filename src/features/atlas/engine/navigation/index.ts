@@ -119,6 +119,7 @@ export function createNavigation(
     windowCells
       ? {
           streets: () => obstacles,
+          ground: data.ground,
           at: ({ x, y }) => windowCells.destination(x, y),
           room: ({ x, y }) => {
             const area = windowCells.destination(x, y);
@@ -515,6 +516,10 @@ export function createNavigation(
     },
     drop() {
       if (!walk && !flight) lift.drop();
+    },
+    districtAccess: {
+      footBlocked: home.footBlocked,
+      obstructed: home.obstructed,
     },
     footBlocked: (x: number, y: number, r: number) =>
       obstacles.footBlocked(x, y, r),

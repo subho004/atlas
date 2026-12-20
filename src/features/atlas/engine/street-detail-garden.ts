@@ -29,17 +29,17 @@ function crown(
   tone: number,
   eco: boolean,
 ) {
-  const n = eco ? 6 : 9;
+  const n = eco ? 7 : 10;
+  const breadth = 0.9 + 0.19 * Math.sin(tone);
+  const rise = 0.74 + 0.17 * Math.cos(tone * 0.71);
   const point = (k: number, h: number) => {
     const a = ((k % n) * Math.PI * 2) / n + h * 0.46;
     const radius =
-      r *
-      [0.09, 0.98, 0.84, 0.15][h] *
-      (0.81 + 0.23 * Math.sin(tone + a * 3 + h));
+      r * [0.23, 1, 0.88, 0.38][h] * (0.81 + 0.23 * Math.sin(tone + a * 3 + h));
     return [
-      x + radius * Math.cos(a),
+      x + radius * breadth * Math.cos(a),
       y + radius * Math.sin(a),
-      z + r * (h - 1.5) * 0.55 + 0.18 * r * Math.sin(4 * a + h),
+      z + r * rise * ((h - 1.5) * 0.53 + 0.21 * Math.sin(3 * a + tone + h)),
     ];
   };
   for (let k = 0; k < n; k++)
@@ -50,15 +50,16 @@ function crown(
         c = point(k + 1, h + 1),
         d = point(k, h + 1);
       m.face(color, a, b, c, d, 0.64 + 0.18 * h);
-      if (!eco && h === 1) {
+      if (!eco && h >= 1) {
         const leaf = (u: number[], v: number[], t: number) =>
           u.map((p, i) => p + (v[i] - p) * t);
-        for (let j = 0; j < 5; j++) {
-          const p = leaf(a, b, j * 0.2),
-            q = leaf(d, c, j * 0.2);
+        for (let j = 0; j < 3; j++) {
+          const p = leaf(a, b, (j + 0.5) / 3),
+            q = leaf(d, c, (j + 0.5) / 3);
           const s = leaf(p, q, 0.25 * Math.sin(tone + j + k) + 0.4);
-          const end = leaf([x, y, z], s, 1.26 + 0.16 * Math.cos(k * j + tone));
-          end[2] -= r * (0.11 + 0.18 * Math.sin(k + j));
+          const end = leaf([x, y, z], s, 1.34 + 0.28 * Math.cos(k * j + tone));
+          end[2] +=
+            r * ((h === 1 ? -0.12 : 0.08) + 0.23 * Math.sin(k + j + tone));
           const widen = (p: number[], t: number) =>
             p.map((v, i) => v + (a[i] - b[i]) * t);
           m.face(
@@ -80,10 +81,13 @@ function sapling(m: Mesh, x: number, y: number, eco: boolean) {
   branch(m, [x, y, z - 0.08], fork, height * 0.032);
   for (let i = 0; i < 5; i++) {
     const a = k + i * 2.4,
-      d = i ? height * (0.19 + 0.073 * Math.sin(i + k)) : 0;
+      d = i ? height * (0.25 + 0.09 * Math.sin(i + k)) : 0;
     const u = x + d * Math.cos(a),
       v = y + d * Math.sin(a),
-      w = z + height * (i ? 0.78 + 0.076 * Math.sin(i + k) : 1.01);
+      w =
+        z +
+        height *
+          (i ? 0.83 + 0.115 * Math.sin(i + k) : 1.02 + 0.14 * Math.cos(k));
     const joint = [
       x + d * Math.cos(a) * 0.48,
       y + d * Math.sin(a) * 0.48,
@@ -112,7 +116,7 @@ export function garden(
         y = v + ((k >>> 14) % 39) * 0.1;
       if (!openGround(site, x, y, 2.3)) continue;
       if (k % 5 === 0) {
-        const r = 0.46 + (k % 42) * 0.01;
+        const r = 0.32 + (k % 42) * 0.012;
         crown(m, x, y, m.z(x, y) + r * 0.48, r, k, eco);
         if (!eco)
           for (let l = 0; l < 3; l++) {

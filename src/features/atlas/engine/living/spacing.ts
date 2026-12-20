@@ -255,7 +255,7 @@ export function safeSpeed(
         ? zebraSpeed(a, other, true, rain)
         : zebraSpeed(other, a, false, rain);
       if (speed !== undefined) {
-        if (a.motor && speed < limit) {
+        if (speed < limit) {
           zebraLimit = speed;
           a.yieldingTo = other.id;
         }

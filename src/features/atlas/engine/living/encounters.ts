@@ -216,6 +216,19 @@ export function respond(
     dt,
   );
   a.hail = ease(a.hail, hailing && elapsed > 1 ? 1 : 0, 5, dt);
+  // Follow the driver actually limiting the last step, including a stopped
+  // vehicle astride the stripe. As the gap opens, sight the opposite kerb.
+  if (crossing && !animal) {
+    const blocking =
+      a.yieldingTo === undefined
+        ? undefined
+        : others.find((b) => b.motor && b.id === a.yieldingTo);
+    if (blocking) focus = blocking;
+    else if (!focus && a.edge.kind === 2) {
+      const [x, y] = a.edge.line[a.edge.line.length - 1];
+      if ((x - a.x) ** 2 + (y - a.y) ** 2 > 1) focus = { x, y };
+    }
+  }
   let look = 0;
   if (focus) {
     const dx = focus.x - a.x,

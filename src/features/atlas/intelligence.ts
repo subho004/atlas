@@ -1,3 +1,4 @@
+import type { Accuracy, Change } from "./accuracy";
 import { create } from "zustand";
 import { cityBounds } from "./coverage";
 import { yards } from "./construction";
@@ -18,7 +19,11 @@ export const layers = [
     "parts",
     10,
     30,
-    release,
+    {
+      ...release,
+      provider: "Overture + OpenStreetMap",
+      date: "16–21 Dec 2026",
+    },
     "Mapped · mixed confidence. Counts footprint centres. Tile edges can split buildings.",
     "mapped",
   ],
@@ -222,6 +227,7 @@ type Probe = {
   height?: number;
   coverage?: string;
   flag?: string;
+  change?: Change;
   id?: string;
 };
 type State = {
@@ -232,6 +238,8 @@ type State = {
   error?: string;
   layer: number;
   heights: boolean;
+  accuracy?: Accuracy;
+  showAccuracy?: boolean;
   traffic: boolean;
   opacity: number;
   minimum: number;

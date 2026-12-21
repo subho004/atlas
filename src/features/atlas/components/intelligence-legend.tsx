@@ -1,7 +1,16 @@
+import { BuildingAccuracy } from "./building-accuracy";
 import { useIntel, bandCount, layers } from "../intelligence";
 export function Legend() {
-  const { layer, minimum, heights, traffic, vehicles, heightError } =
-    useIntel();
+  const {
+    showAccuracy,
+    accuracy,
+    layer,
+    minimum,
+    heights,
+    traffic,
+    vehicles,
+    heightError,
+  } = useIntel();
   const [, unit, mid, high, source, notes] = layers[layer];
   const labels =
     layer === 1
@@ -64,15 +73,20 @@ export function Legend() {
       )}
       {heights && (
         <div>
-          <div className="flex gap-2">
-            <span className="text-roof-low">1–11 m</span>
-            <span className="text-roof-mid">12–29 m</span>
-            <span className="text-roof-high">30 m+</span>
-          </div>
-          <p className="text-mist">
-            Overture · 16 Dec 2026 · 1 km local square. Mixed source and
-            inferred heights, rounded to metres.
-          </p>
+          <BuildingAccuracy />
+          {!(showAccuracy && accuracy) && (
+            <>
+              <div className="flex gap-2">
+                <span className="text-roof-low">1–11 m</span>
+                <span className="text-roof-mid">12–29 m</span>
+                <span className="text-roof-high">30 m+</span>
+              </div>
+              <p className="text-mist">
+                Overture and OSM · 16–21 Dec 2026 · 1 km square. Rounded heights
+                include estimates and 2023 satellite modelling in HSR.
+              </p>
+            </>
+          )}
           {heightError && (
             <p role="alert">Local heights unavailable. Retrying.</p>
           )}

@@ -1,3 +1,4 @@
+import { PlaceAccuracy } from "./place-accuracy";
 import { StationAccess } from "./station-access";
 import { inDistrict } from "../coverage";
 import { MissionsInline } from "./missions-inline";
@@ -45,6 +46,14 @@ export function PlaceDetails() {
           <X size={16} aria-hidden />
         </button>
       </div>
+      {place.inScene && (
+        <PlaceAccuracy
+          key={place.id}
+          x={place.x}
+          y={place.y}
+          building={place.building}
+        />
+      )}
       <MissionsInline />
       <StationAccess placeId={place.id} />
       {place.inScene && !inDistrict(place.x, place.y) && (

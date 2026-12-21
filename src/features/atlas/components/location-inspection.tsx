@@ -1,3 +1,4 @@
+import { heightLabel, heightOrigin } from "../accuracy";
 import { X } from "lucide-react";
 import { coordinates } from "../data";
 import {
@@ -18,7 +19,8 @@ export function Inspection() {
         building details.
       </p>
     );
-  const { x, y, height, flag, id } = probe;
+  const { x, y, height, id, change } = probe;
+  const flag = heightOrigin(probe.flag, change);
   const value = reading(grid, cell(x, y), layer);
   return (
     <section
@@ -44,16 +46,13 @@ export function Inspection() {
       {heights && (
         <span>
           {height
-            ? height +
-              " m · " +
-              (flag === "source"
-                ? "Source height"
-                : flag === "levels"
-                  ? "Estimate from floors"
-                  : flag
-                    ? "Estimated height"
-                    : "Regional model · per-building source unknown")
+            ? height + " m · " + heightLabel(flag)
             : (probe.coverage ?? "No local footprint at this point")}
+        </span>
+      )}
+      {heights && change && (
+        <span className="text-roof-mid">
+          Updated {change[2]} · OSM {change[1]}
         </span>
       )}
       {heights && id && <span className="text-mist">{id}</span>}

@@ -10,7 +10,7 @@ The 512 × 576 grid covers the Atlas streaming rectangle, 65.536 × 73.728 km ar
 
 | Layer                                                                             | What Atlas displays                                                                                                               | Limits                                                                                                                                                                   |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Building density and optional heights                                             | 2,203,276 mapped polygon parts counted by centroid. Local height bands use rounded metres.                                        | Clipping splits buildings. HSR distinguishes source, floor count and inferred heights. Regional records lack individual source flags.                                    |
+| Building density and optional heights                                             | 2,204,301 mapped polygon parts counted by centroid. Local height bands use rounded metres.                                        | Clipping splits buildings. Inspect the height origin and OSM updates with Building accuracy. A floor count or satellite-model height is an estimate.                     |
 | Road hierarchy                                                                    | Highest class touching a cell. Primary and above are arterial, secondary and tertiary collector.                                  | Local includes other paths. HSR estimates classes from widths of 7 and 9 m.                                                                                              |
 | Mapped green space and lakes                                                      | Separate polygon unions sampled at 4 m                                                                                            | Green polygons can overlap water. No seasonal levels.                                                                                                                    |
 | Public amenities and commercial listings                                          | 18,636 education, health and civic records and 84,188 commercial records                                                          | Selected categories, including private services. Closed flags excluded. No verified operating status.                                                                    |
@@ -22,24 +22,46 @@ The 512 × 576 grid covers the Atlas streaming rectangle, 65.536 × 73.728 km ar
 | Population density                                                                | [WorldPop India 2020](https://hub.worldpop.org/geodata/summary?id=31771) unconstrained population estimate, released 22 June 2020 | Counts divided by spherical source pixel area, rounded to tens per km². Display cells repeat the roughly 1 km source value at their centre. No street-scale measurement. |
 | Simulated traffic                                                                 | White dots sized by active motor actors per cell, refreshed twice a second                                                        | Local to the simulation. Time, weather, camera and device budget affect counts. No live traffic feed.                                                                    |
 
-The map and listing input is [Overture 2026-12-16.0](../data/README.md). Release dates do not date each observation. See the [bundled attribution and derivative licences](../public/atlas/intelligence-notices.txt) including ODbL, Places notices and the separate CC BY 4.0 indicators. No additional online API or user location is needed.
+The [building refresh](data.md) includes OSM edits checked on 21 December 2026. The baseline map and listing input is [Overture 2026-12-16.0](../data/README.md). Release dates do not date each observation. See the [bundled attribution and derivative licences](../public/atlas/intelligence-notices.txt) including ODbL, Places notices and the separate CC BY 4.0 indicators. No additional online API or user location is needed.
 
 ## Implementation and reproduction
 
-The three static gzip files total 747,586 bytes. They load only on opening the mode. Each uses south-first rows and the existing east/north frame. The decoder checks lengths. The renderer converts depth to local coordinates in one Cesium post-process stage. Changing a texture rebuilds the stage to avoid an incomplete sampler during Cesium's asynchronous upload. Opacity updates a uniform. The height field indexes HSR footprints or at most four nearby 2,048 m walk cells, rasterizes a 1,024 m square at 1 m and refreshes after moving over 256 m on either axis. Edge pixels can tint nearby surfaces. The inspector uses original rings. Existing motor actors are grouped into pooled points. No extra simulation runs.
+The three static gzip files total 747,595 bytes. They load only on opening the mode. Each uses south-first rows and the existing east/north frame. The decoder checks lengths. The renderer converts depth to local coordinates in one Cesium post-process stage. Changing a texture rebuilds the stage to avoid an incomplete sampler during Cesium's asynchronous upload. Opacity updates a uniform. The height field indexes HSR footprints or at most four nearby 2,048 m walk cells, rasterizes a 1,024 m square at 1 m and refreshes after moving over 256 m on either axis. Edge pixels can tint nearby surfaces. The inspector uses original rings. Existing motor actors are grouped into pooled points. No extra simulation runs.
 
 With the existing regional source cache, generated cells, district, place database and metro release available, run from the project root using the pipeline environment.
 
 ```sh
 curl -fL https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2020/IND/ind_ppp_2020_1km_Aggregated.tif -o "$HOME/.cache/atlas/regional-v1/ind_ppp_2020_1km_Aggregated.tif"
+python pipeline/regional_refresh.py ~/.cache/atlas/building-update
+python pipeline/regional_publish.py
 cd pipeline
-python intelligence.py
 python land_activity.py
 python indicators.py
 python -m unittest intelligence_test
 ```
 
 The main file has eight interleaved unsigned bytes per cell in the order building parts, road rank, green, water, amenities, commerce, stations and bus stops. Counts saturate at 255. None saturated in this release. The land file has six bytes in the five land-use categories above followed by the metro flag. The indicators file stores tree percentages then little-endian unsigned 16-bit population densities in tens, reserving 65535 for missing. Both external raster inputs use pinned SHA-256 checks.
+
+## Building accuracy
+
+Open **City Intelligence**, enable **3D heights**, then **Building accuracy**. The local square uses blue for changes in the OSM pass, green for unchanged tagged heights, amber for estimates and purple for missing information. The ordinary density grid remains visible beyond this square. Updated footprints can still have inferred heights. The legend counts checked input rings, additions and matched height updates separately. A checked ring has been processed against the available extracts. This does not establish a recent field survey.
+
+Select a roof to inspect its evidence. Searching for a place also opens footprint details independently of the overlay. Point-in-polygon containment establishes a spatial match only. An existing matching building identifier is stronger evidence. Outside a footprint, the distance is measured to the nearest outline within the loaded tile. It is neither a walking distance nor an entrance.
+
+The evidence manifest is fetched on demand. It stores original height origins as sparse per-cell lists and updates by the collision ring index before display sorting. One session shares the validated response. If that response is unavailable, the map and place lookup continue to work.
+
+## Refresh verification on 21 December 2026
+
+Run `sh e2e/geo-accuracy.sh /tmp/atlas-accuracy` against the production server using an unused capture directory. The agent-browser run included the following checks.
+
+| View                      | Result                                                                                                                                                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Urban Vault 468           | [Baseline](visuals/building-accuracy/baseline.png), [new details](visuals/building-accuracy/urban-vault.png) and [mobile](visuals/building-accuracy/urban-vault-mobile.png) show the same location. The updated panel explains the 10.4 m gap.              |
+| City Intelligence         | [HSR](visuals/building-accuracy/hsr.png) and [Whitefield](visuals/building-accuracy/whitefield.png) both loaded geometry evidence. The selected station pin also falls outside an outline.                                                                  |
+| Astro Maison Douce        | The [selected footprint](visuals/building-accuracy/height.png) uses 15.1 m from [OSM way 1428812048](https://www.openstreetmap.org/way/1428812048).                                                                                                         |
+| Tooth Craft Dental Clinic | The [new footprint](visuals/building-accuracy/footprint.png) comes from [OSM way 1591854610](https://www.openstreetmap.org/way/1591854610). The displayed 9 m height is inferred. [Walk](visuals/building-accuracy/walk.png) loaded street geometry nearby. |
+
+Five 210-frame samples on the test machine recorded 60 FPS and 16.7–16.8 ms p95 frame time. The browser reported no console errors or failed map requests. The mobile check used a 390 × 844 Chromium viewport. Results are local samples. The separate place benchmark returned 95.8% Recall@1 and 100% Recall@5 for 24 positive cases, with all three unsupported-number checks passing. All three Urban Vault 468 spellings ranked first.
 
 ## Browser validation
 

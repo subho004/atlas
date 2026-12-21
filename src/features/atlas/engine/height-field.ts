@@ -1,3 +1,4 @@
+import { roofEvidence, type Accuracy, type Change } from "../accuracy";
 import { cellKey, cellSize, inCoverage, inDistrict } from "../coverage";
 import type { District } from "../data";
 import { loadWalkCell } from "./navigation/regional-walk";
@@ -7,6 +8,7 @@ type Building = {
   height: number;
   ring: number[][];
   flag?: string;
+  change?: Change;
   id?: string;
 };
 type Anchor = { west: number; south: number };
@@ -14,9 +16,19 @@ type Publish = (pixels: Uint8Array, west: number, south: number) => void;
 const size = 1024;
 const bin = (n: number) => Math.floor(n / 128);
 
-function index(buildings: Building[]) {
+function index(
+  buildings: Building[],
+  accuracy: Accuracy | undefined,
+  key: string,
+) {
+  const evidence = roofEvidence(accuracy, key);
   const bins = new Map<number, Building[]>();
-  for (const b of buildings) {
+  for (const [i, building] of buildings.entries()) {
+    const { change, flag } = evidence(i, building.flag);
+    const b =
+      change || flag !== building.flag
+        ? { ...building, change, flag }
+        : building;
     let w = Infinity,
       s = Infinity,
       e = -Infinity,
@@ -49,9 +61,14 @@ function raster({ west, south }: Anchor, buildings: Building[]) {
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw Error("Canvas unavailable");
-  for (const { height, ring } of buildings) {
+  for (const { height, ring, flag, change } of buildings) {
+    const evidence = change ? 255 : flag === "source" ? 170 : flag ? 85 : 0;
     ctx.fillStyle =
-      "rgb(" + Math.max(1, Math.min(255, Math.round(height))) + ",0,0)";
+      "rgb(" +
+      Math.max(1, Math.min(255, Math.round(height))) +
+      "," +
+      evidence +
+      ",0)";
     ctx.beginPath();
     for (const [x, y] of ring) ctx.lineTo(x - west, y - south);
     ctx.fill("evenodd");
@@ -81,6 +98,7 @@ function tiles({ west, south }: Anchor) {
 }
 
 export function heightField(data: District, signal: AbortSignal) {
+  let accuracy: Accuracy | undefined;
   let home: ReturnType<typeof index> | undefined;
   const cells = new Map<string, ReturnType<typeof index>>();
   let target: Anchor | undefined;
@@ -104,7 +122,7 @@ export function heightField(data: District, signal: AbortSignal) {
     const keys = new Set(points.map(({ x, y }) => cellKey(x, y)));
     for (const key of cells.keys()) if (!keys.has(key)) cells.delete(key);
     if (points.some(({ x, y }) => inDistrict(x, y))) {
-      home ??= index(data.buildings);
+      home ??= index(data.buildings, accuracy, "hsr");
       home(anchor, selected);
     }
     await Promise.all(
@@ -115,7 +133,7 @@ export function heightField(data: District, signal: AbortSignal) {
         if (!select) {
           const cell = await loadWalkCell(x, y, data.ground, request);
           request.throwIfAborted();
-          select = index(cell.buildings);
+          select = index(cell.buildings, accuracy, key);
           cells.set(key, select);
         }
         select(anchor, selected);
@@ -133,8 +151,13 @@ export function heightField(data: District, signal: AbortSignal) {
     enabled: boolean,
     publish: Publish,
     onError: () => void,
+    evidence?: Accuracy,
   ) {
     if (signal.aborted) return;
+    if (accuracy !== evidence) {
+      release();
+      accuracy = evidence;
+    }
     if (!enabled) {
       if (target) release();
       return;
@@ -174,8 +197,8 @@ export function heightField(data: District, signal: AbortSignal) {
     if (x < west || y < south || x >= west + size || y >= south + size)
       return { coverage: "Outside the loaded height area. Move closer." };
     for (let i = buildings.length - 1; i >= 0; i--) {
-      const { ring, height, id, flag } = buildings[i];
-      if (contains(ring, x, y)) return { height, id, flag };
+      const { ring, height, id, flag, change } = buildings[i];
+      if (contains(ring, x, y)) return { height, id, flag, change };
     }
   }
   return { update, inspect };

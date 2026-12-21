@@ -1,3 +1,4 @@
+import { heightLabel } from "../accuracy";
 import { inCoverage, inDistrict } from "../coverage";
 import { survey } from "../missions/geo-survey";
 import { emit } from "../missions/events";
@@ -82,12 +83,7 @@ export function picking(
           amount: building.height,
           tags: survey(building, data.trunks ?? data.trees),
         });
-      const label =
-        building?.flag === "source"
-          ? "source height"
-          : building?.flag === "levels"
-            ? "from floor count"
-            : "estimated height";
+      const label = heightLabel(building?.flag);
       patch({
         selection: building ? `Building · ${building.height} m · ${label}` : "",
       });

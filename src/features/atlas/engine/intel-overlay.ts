@@ -44,10 +44,13 @@ void main(){
  }
  vec2 local=xy-scope.xy;
  if(scope.w>0. && all(greaterThanEqual(local,vec2(0.)))&&all(lessThan(local,vec2(1024.)))){
+    if(scope.w>1.5) weight=0.;
     vec2 st=(floor(local)+.5)/1024.;
-    float h=texture(buildings,vec2(st.x,1.-st.y)).r*255.;
+    vec2 roof=texture(buildings,vec2(st.x,1.-st.y)).rg;
+    float h=roof.r*255.;
     if(h>.5){
       tint=h>=29.5?vec3(.87,.38,1.):h>=11.5?vec3(.34,.54,1.):vec3(.34,.96,.64);
+      if(scope.w>1.5) tint=roof.g>.83?vec3(.53,.68,1.):roof.g>.5?vec3(.34,.96,.64):roof.g>.16?vec3(1.,.77,.23):vec3(.87,.38,1.);
       weight=.94;
     }
  }
@@ -200,8 +203,14 @@ export function intelOverlay(
     C.Matrix4.multiplyByPoint(inverse, scene.camera.positionWC, eye);
     scope.z = state.opacity / 100;
     if (!state.heights) scope.w = 0;
-    field.update(x, y, state.heights, publish, () =>
-      intel({ heightError: true }),
+    else if (buildings) scope.w = state.showAccuracy && state.accuracy ? 2 : 1;
+    field.update(
+      x,
+      y,
+      state.heights,
+      publish,
+      () => intel({ heightError: true }),
+      state.heights ? state.accuracy : undefined,
     );
     if (dots) dots.show = state.traffic;
     if (state.traffic && stamp >= next) {

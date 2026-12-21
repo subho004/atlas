@@ -8,7 +8,10 @@ Use Python 3.12, curl and the project's Node dependencies. Tested with numpy==2.
 
 ```sh
 python pipeline/sources.py
-python pipeline/prepare.py
+mkdir -p ~/.cache/atlas/building-update
+ROOT="$PWD"
+(cd ~/.cache/atlas/building-update && sh "$ROOT/pipeline/osm_buildings.sh" && python "$ROOT/pipeline/hsr_crop.py")
+python pipeline/hsr_refresh.py ~/.cache/atlas/building-update ~/.cache/atlas/building-update/hsr.tif
 python pipeline/prepare_test.py
 python pipeline/mesh.py
 python pipeline/amenities.py
@@ -37,7 +40,19 @@ The terrain source is the [N12 E077 Copernicus GLO-30 tile](https://copernicus-d
 
 The buildings, roads and surface layers use Overture 2026-12-16.0. Features are clipped, repaired, simplified within 20 cm and rounded to centimetres. Only exterior rings are retained, so courtyards and islands can be filled. Building outlines under 9 m² are dropped. Height flags distinguish a source height in metres (`source`, potentially estimated), floor count times three metres (`levels`) and deterministic height guesses keyed by building ID and footprint area (`prior`). Road widths are inferred by class. Grade separation is omitted. Names come from the mapped features. Labels for polygons use an interior point and roads use a representative point. Names can be missing or repeated in source data.
 
-## Crop audit
+## HSR update on 21 December 2026
+
+The [Overture release](https://docs.overturemaps.org/blog/2026/12/16/release-notes/) has a 4 December OSM cutoff. The offline Overpass queries check ways with height or floor tags and ways edited since 1 December. Timestamps and raw response hashes are in [the release manifest](../public/atlas/accuracy.json). Keep the two input files together. A fresh request can return different data. The old `prepare.py` command alone recreates only the baseline.
+
+An unambiguous outline must share 90% of both areas, with less than 5% additional overlap. One HSR guess was replaced by a mapped floor count. No outline changed in this core. [Urban Vault 468](../data/place-supplement.json) has an approximate listing pin 10.37 m outside the closest mapped outline. [OSM address 468](https://www.openstreetmap.org/node/11478658769) alone cannot establish a tenant footprint or entrance. The search record remains independent.
+
+On prior-only footprints of at least 100 m² the offline sampler checks 25 evenly spaced positions in the bounding box, keeping interior samples. It requires at least nine usable points, 70% support, presence score at least 0.65 and a limited 10th–90th percentile spread. The median is rounded to half metres. These are model estimates using 2023 imagery. Pixel spacing does not imply survey accuracy. The crop SHA-256 was `a0c6dfac4a2e1bdef7ee71c43a115646183b7d6b44bcf46842c19da9f66ed362`.
+
+The resulting 27,154 rings have 11 source heights, 220 floor counts, 3,967 satellite estimates and 22,956 remaining procedural guesses. 3,761 numerical heights changed. There is no claim of parcel verification.
+
+© OpenStreetMap contributors, updated 21 December 2026, [ODbL 1.0](https://www.openstreetmap.org/copyright). Heights adapted from [Google Research Open Buildings 2.5D Temporal v1](https://sites.research.google/gr/open-buildings/temporal/) under ODbL 1.0. Contains modified Copernicus Sentinel data 2023. The combined database is offered under ODbL 1.0.
+
+## Baseline crop audit
 
 The 16.78 km² area contains 27,154 retained exterior building rings from 27,153 source IDs. A clipped multipart feature can produce several rings. The source counts by ring are 20,274 OpenStreetMap, 5,096 Google Open Buildings and 1,784 Microsoft ML Buildings. Heights include 11 source heights, 219 floor-based estimates and 26,924 seeded estimates (99.15%). There are 6,370 road and path segments totalling 480.4 km of centreline, counting both sides of divided roads where mapped, 107 green-space polygons, 69 water polygons including pools, 133 mapped trees and 727 unique names. The filtered elevation grid spans 872.58–912.58 m.
 

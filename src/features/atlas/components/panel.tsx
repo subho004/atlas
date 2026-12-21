@@ -108,7 +108,15 @@ export function Panel({ title: page }: { title: string }) {
           </p>
           <p>
             © OpenStreetMap contributors and Overture Maps Foundation. Includes
-            Google Open Buildings and Microsoft Global ML Building Footprints.{" "}
+            Google Open Buildings and Microsoft Global ML Building Footprints.
+            HSR height estimates use{" "}
+            <a
+              className="text-sun underline"
+              href="https://sites.research.google/gr/open-buildings/temporal/"
+            >
+              Google Research Open Buildings 2.5D Temporal
+            </a>
+            . Contains modified Copernicus Sentinel data (2023).{" "}
             <a
               className="text-sun underline"
               href="https://opendatacommons.org/licenses/odbl/1-0/"

@@ -17,7 +17,7 @@ import { ist } from "../climate";
 import { sunVisible } from "../engine/solar";
 import { patch, useAtlas, switchMode } from "../store";
 import { start } from "../engine/scene";
-import { Instruments } from "./instruments";
+import { Overview, Instruments } from "./instruments";
 import { RepositoryLink } from "./repository-link";
 import { Radio } from "./radio/radio";
 import { usePosition } from "./position";
@@ -118,6 +118,7 @@ export function Explorer() {
                   <path d="M4 33 20 5l16 28h-7L20 17l-4 7h5l3 5H13l-2 4Z" />
                 </svg>
                 <span className="sr-only md:not-sr-only">Atlas</span>
+                <span className="sr-only"> – Explore Bengaluru in 3D</span>
               </h1>
               {!status && !panel && <RepositoryLink />}
               <div className="h-4 border-r border-white/15" />
@@ -212,15 +213,15 @@ export function Explorer() {
       )}
       <Radio />
       {status && (
-        <div
-          className="absolute inset-0 grid place-content-center bg-ink/70 p-4 text-center"
-          role="status"
-        >
-          <div className="flex flex-col items-center gap-4 surface p-7">
+        <div className="absolute inset-0 grid place-content-center bg-ink/70 p-4 text-center">
+          <div className="flex max-h-[85dvh] max-w-sm flex-col items-center gap-4 overflow-auto surface p-6">
             {!failed && (
               <LoaderCircle size={30} className="animate-spin text-sun" />
             )}
-            {status}
+            <span role="status" data-nosnippet="">
+              {status}
+            </span>
+            <Overview />
             {failed && (
               <button className="tool px-6" onClick={() => location.reload()}>
                 Retry

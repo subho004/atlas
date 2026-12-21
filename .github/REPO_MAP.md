@@ -1,5 +1,5 @@
 ---
-verified_commit: ce20e52
+verified_commit: 60c87ef
 verified_date: 2026-12-21
 ---
 
@@ -9,6 +9,7 @@ Atlas is a Bengaluru 3D explorer with a detailed HSR core and streamed regional 
 
 | Looking for                                           | Go to                                                                                                                                                                                              |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public guide, recovery, metadata and crawl files      | `src/app/guide/page.tsx`, `src/app/not-found.tsx`, `src/app/site.tsx`, `src/app/robots.ts`, `src/app/sitemap.ts`                                                                                   |
 | Static public route `/` and page shell                | `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`                                                                                                                                    |
 | Bengaluru arrival missions and reload checks          | `src/features/atlas/missions/regional.ts`, `e2e/regional-missions.sh`                                                                                                                              |
 | Mission assistance and continuous route replay        | `src/features/atlas/missions/travel.ts`, `src/features/atlas/components/mission-travel.tsx`, `e2e/my-missions.sh` with `ATLAS_ROUTE_REPLAY=1`                                                      |
@@ -119,6 +120,7 @@ Build and verification run locally through `package.json`. This repository has n
 | `e2e/animals.sh`                    | Record and measure the cat, goat and cow at two street views                          | `sh e2e/animals.sh /tmp/atlas-animals`                                |
 | `e2e/street.sh`                     | Record shutter travel, display light and wet roads                                    | `sh e2e/street.sh /tmp/atlas-shops`                                   |
 | `e2e/steering.sh`                   | Capture three junction approaches                                                     | `sh e2e/steering.sh /tmp/atlas-steering`                              |
+| `e2e/seo.mjs`                       | Check public source, crawler files, links and error status                            | `node e2e/seo.mjs http://localhost:3000`                              |
 | `e2e/realism.sh`                    | Record four Walk views, native timings and fixed replay frames                        | `sh e2e/realism.sh /tmp/atlas-walk`                                   |
 | `e2e/realism-report.mjs`            | Validate a capture and export it for comparison                                       | `node e2e/realism-report.mjs /tmp/atlas-walk /tmp/atlas-export`       |
 | `e2e/descent.sh`                    | Cold and repeat Walk latency across tiers                                             | `sh e2e/descent.sh /tmp/atlas-descent`                                |

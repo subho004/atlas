@@ -1,6 +1,7 @@
 /** Export the client-only Atlas site after staging Cesium and search assets. */
 import { execFileSync } from "node:child_process";
 import {
+  appendFile,
   cp,
   mkdtemp,
   readdir,
@@ -37,6 +38,12 @@ async function prepare(dir: string, config: NextConfig) {
     join(dir, "src/features/atlas/search/mode.ts"),
     "export const STATIC_SEARCH = true;\n",
   );
+  for (const route of ["robots.ts", "sitemap.ts"]) {
+    await appendFile(
+      join(dir, "src/app", route),
+      '\nexport const dynamic = "force-static";\n',
+    );
+  }
   const settings = {
     output: "export",
     devIndicators: false,

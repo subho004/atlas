@@ -4,6 +4,7 @@ import { PlaceDetails } from "./place-details";
 import { RideControls } from "./ride-controls";
 import {
   Camera,
+  BookText,
   Waves,
   CircleHelp,
   Flag,
@@ -21,8 +22,36 @@ import { DistrictMap } from "./district-map";
 import { FlightControls } from "./flight-controls";
 import { Touch } from "./touch";
 
+export function Overview() {
+  return (
+    <section className="space-y-3 text-sm leading-relaxed text-mist">
+      <h2 className="text-lg font-semibold text-snow">
+        Explore Bengaluru in 3D
+      </h2>
+      <p>
+        Atlas is an interactive map of Bengaluru (Bangalore), India. Fly over
+        the city, walk its streets or search for a place and take an auto ride.
+      </p>
+      <p>
+        Traffic and street life are simulated. Building details may differ from
+        what you see on the ground.
+      </p>
+      <a
+        href="/guide"
+        target="_blank"
+        rel="noopener"
+        className="inline-block text-sun underline underline-offset-4"
+      >
+        Read the Atlas player guide
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    </section>
+  );
+}
+
 export function Instruments() {
   const {
+    status,
     worksite,
     ride,
     heading,
@@ -159,7 +188,26 @@ export function Instruments() {
           {blocked ? "Path blocked" : selection}
         </button>
       )}
-      <div className="pointer-events-auto absolute right-0 bottom-0 flex surface p-0.5 text-mist">
+      <div className="pointer-events-auto absolute right-0 bottom-0 flex surface p-0.5 text-mist max-[352px]:[&>.tool]:min-w-9">
+        {!status && (
+          <>
+            <button
+              className="tool"
+              popoverTarget="atlas-overview"
+              aria-label="About Atlas"
+              title="About Atlas and player guide"
+            >
+              <BookText size={16} />
+            </button>
+            <div
+              id="atlas-overview"
+              popover="auto"
+              className="fixed inset-auto right-3 bottom-16 m-0 max-h-[70dvh] w-[min(22rem,92vw)] overflow-auto surface bg-ink p-5 text-left"
+            >
+              <Overview />
+            </div>
+          </>
+        )}
         <button
           className="tool px-1 text-sun lg:px-2"
           aria-label="Missions"

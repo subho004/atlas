@@ -4,6 +4,7 @@ import { discover } from "@/features/atlas/search/retrieval";
 
 const headers = {
   "Cache-Control": "private, no-store",
+  "X-Robots-Tag": "noindex",
   Link: '</atlas/places/NOTICE.txt>; rel="describedby", </atlas/places/CDLA-Permissive-2.0.txt>; rel="license", </atlas/places/apache-2.0.txt>; rel="license"',
 };
 function error(status: number, message: string) {

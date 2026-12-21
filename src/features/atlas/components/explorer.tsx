@@ -20,6 +20,7 @@ import { start } from "../engine/scene";
 import { Instruments } from "./instruments";
 import { RepositoryLink } from "./repository-link";
 import { Radio } from "./radio/radio";
+import { usePosition } from "./position";
 import { Panel } from "./panel";
 import { useShortcuts } from "./shortcuts";
 
@@ -34,6 +35,8 @@ export function Explorer() {
   const [ready, setReady] = useState(false);
   useShortcuts();
   const {
+    x,
+    y,
     selectedPlace,
     walk,
     thirdPerson,
@@ -48,6 +51,10 @@ export function Explorer() {
     hidden,
     preferences,
   } = useAtlas();
+  const here = usePosition(x, y);
+  const mapTitle = selectedPlace?.id.startsWith("area:")
+    ? selectedPlace.name
+    : "Bengaluru";
   useEffect(() => {
     if (!ready || !root.current) return;
     try {
@@ -117,12 +124,21 @@ export function Explorer() {
               <button
                 className="tool px-1 sm:px-2"
                 title="Map & places (M)"
+                aria-describedby="map-position"
                 onClick={() => patch({ panel: "Places" })}
               >
-                <span className="max-w-24 truncate max-[360px]:max-w-16 sm:max-md:max-w-16 lg:max-w-52">
-                  {selectedPlace?.id.startsWith("area:")
-                    ? selectedPlace.name
-                    : "Bengaluru"}
+                <span className="grid max-w-24 min-w-0 text-left max-[360px]:max-w-16 sm:max-md:max-w-16 lg:max-w-52">
+                  <span className="truncate">{mapTitle}</span>
+                  <span
+                    data-location
+                    aria-hidden
+                    className="truncate text-[10px] leading-tight text-sun md:hidden pointer-coarse:block"
+                  >
+                    {here.marker.area === mapTitle ? here.bearing : here.label}
+                  </span>
+                </span>
+                <span hidden id="map-position">
+                  {here.offset} {here.marker.landmark}
                 </span>
                 <ChevronDown size={14} className="text-mist" />
               </button>

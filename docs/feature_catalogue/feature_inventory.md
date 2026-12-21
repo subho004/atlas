@@ -2,10 +2,11 @@
 
 [Player guide](player_feature_guide.md) · [Status and restrictions](feature_status.md) · [Control paths](feature_coverage.md)
 
-## Available (36)
+## Available (37)
 
 - `search` · Search for places — Find landmarks, shops and offices by name or number.
 - `regions` · Explore neighbourhoods — Choose a region and visit a locality on the map.
+- `position` · Where am I? — Check your heading, coordinates and distance from a nearby landmark.
 - `nearby` · Look nearby — Pick a map point or search around your position.
 - `tours` · Try a quick tour — Choose a viewpoint or let Surprise me pick one.
 - `details` · Check a place — Open a result to see details and sources.

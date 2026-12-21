@@ -67,3 +67,18 @@ it("jumps after a camera click and movement, but preserves keyboard camera activ
     input.destroy();
   }
 });
+
+it("opens Places from a live position even with the minimap disabled", async () => {
+  const user = userEvent.setup();
+  useAtlas.setState({
+    preferences: { ...useAtlas.getState().preferences, map: false },
+    x: 0,
+    y: 0,
+  });
+  render(<Instruments />);
+  const location = screen.getByRole("button", {
+    name: /Current location: .*HSR Layout BDA Complex/,
+  });
+  await user.click(location);
+  expect(useAtlas.getState().panel).toBe("Places");
+});

@@ -8,6 +8,7 @@ Try **Explore neighbourhoods**, pick a locality, then open **Features** again an
 
 - **Search for places** — Find landmarks, shops and offices by name or number. _Places → Search Bengaluru places._
 - **Explore neighbourhoods** — Choose a region and visit a locality on the map. _Places → Bengaluru._
+- **Where am I?** — Check your heading, coordinates and distance from a nearby landmark. _Places → You are here._
 - **Look nearby** — Pick a map point or search around your position. _Places → Find on map._
 - **Try a quick tour** — Choose a viewpoint or let Surprise me pick one. _Places → Quick tours._
 - **Check a place** — Open a result to see details and sources. _Places → Search results._

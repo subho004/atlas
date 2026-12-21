@@ -106,6 +106,14 @@ export const features: readonly Feature[] = [
     "Places",
   ),
   explore(
+    "position",
+    Compass,
+    "Where am I?",
+    "Check your heading, coordinates and distance from a nearby landmark.",
+    "Places → You are here",
+    "Places",
+  ),
+  explore(
     "nearby",
     MapPin,
     "Look nearby",

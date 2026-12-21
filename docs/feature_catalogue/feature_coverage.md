@@ -6,6 +6,7 @@ Each row links an activity to its location in the game. The shortcut opens the r
 | --------------------- | ------------------------------ | ------------ | --------------------------------------------------- | ------------ |
 | Explore Bengaluru     | Search for places              | search       | Places → Search Bengaluru places                    | Places       |
 | Explore Bengaluru     | Explore neighbourhoods         | regions      | Places → Bengaluru                                  | Places       |
+| Explore Bengaluru     | Where am I?                    | position     | Places → You are here                               | Places       |
 | Explore Bengaluru     | Look nearby                    | nearby       | Places → Find on map                                | Places       |
 | Explore Bengaluru     | Try a quick tour               | tours        | Places → Quick tours                                | Places       |
 | Explore Bengaluru     | Check a place                  | details      | Places → Search results                             | Places       |

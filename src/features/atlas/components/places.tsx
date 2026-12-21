@@ -1,3 +1,4 @@
+import { CurrentLocation } from "./current-location";
 import { RegionSelector } from "./region-selector";
 import { RidePicker } from "./ride-picker";
 import { type KeyboardEvent, memo, useMemo, useState } from "react";
@@ -151,6 +152,7 @@ export const Places = memo(function Places() {
             </button>
           )}
         </div>
+        {showMap && !picking && <CurrentLocation detailed />}
         {!riding &&
           !picking &&
           (scope === "auto" || scope === "city") &&

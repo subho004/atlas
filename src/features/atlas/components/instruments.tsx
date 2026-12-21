@@ -14,10 +14,9 @@ import {
   Navigation2,
   Info,
   EyeOff,
-  ChevronsUp,
 } from "lucide-react";
 import { patch, useAtlas } from "../store";
-import { coordinates } from "../data";
+import { CurrentLocation } from "./current-location";
 import { DistrictMap } from "./district-map";
 import { FlightControls } from "./flight-controls";
 import { Touch } from "./touch";
@@ -27,9 +26,6 @@ export function Instruments() {
     worksite,
     ride,
     heading,
-    altitude,
-    x,
-    y,
     nav,
     walk,
     thirdPerson,
@@ -39,7 +35,7 @@ export function Instruments() {
     preferences,
     fps,
   } = useAtlas();
-  const [lat, lon] = coordinates(x, y);
+
   return (
     <div className="pointer-events-none absolute inset-hud text-xs">
       {worksite && (
@@ -134,17 +130,7 @@ export function Instruments() {
       </div>
       <div className="pointer-events-auto absolute bottom-0 left-0 hidden items-end gap-2 md:flex pointer-coarse:hidden">
         {preferences.map && <DistrictMap />}
-        <div className="surface px-3 py-1.5 text-[11px]">
-          {walk && (
-            <div className="flex items-center gap-1 font-semibold">
-              <ChevronsUp size={13} className="text-sun" />
-              {altitude.toFixed(1)} m
-            </div>
-          )}
-          <span className="font-mono text-mist">
-            {lat}° N · {lon}° E
-          </span>
-        </div>
+        <CurrentLocation />
       </div>
       {walk && immersion > 0 && (
         <div className="absolute top-32 left-1/2 flex -translate-x-1/2 items-center gap-2 surface px-3 py-1.5 sm:top-14">

@@ -1,0 +1,7 @@
+# Static export browser QA
+
+Used agent-browser Chromium against the local HTTP export preview on port 3140 after startup. Inspected [rendered state](../evidence/qa-browser.log), console and page errors. The initial failed connection while waiting for the server was excluded. This preview tests static files and navigation, not edge configuration.
+
+- Opened About Atlas at [1366](../evidence/qa-desktop.jpg), [390](../evidence/qa-mobile.jpg) and [320](../evidence/qa-narrow.jpg) CSS pixels. The first two screenshots are desktop and mobile emulation, the third is a narrow fine-pointer viewport. [Touch controls](../evidence/qa-touch.jpg) show the 390px layout with the popover closed. The final log entry uses a separate Chromium device metric override to verify the coarse-pointer layout at 320px. The joystick ends at 108px and the toolbar starts at 125px.
+- Opened the guide in its own tab via the overview. Checked [desktop](../evidence/qa-guide.jpg), [390](../evidence/qa-guide-mobile.jpg) and [320](../evidence/qa-guide-narrow.jpg). Its 1440px image loaded. Neither route showed horizontal overflow. The log also contains intermediate viewport states.
+- Returned through Explore Bengaluru on desktop and the Atlas breadcrumb at 320px. Canvas appeared and both canonical links matched production. Both return checks had empty lists of recorded resource response statuses ≥400. No console or hydration errors observed. The checks cover Chromium emulation, not physical devices or Safari.

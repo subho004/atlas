@@ -1,0 +1,11 @@
+/ 200 text/html; charset=utf-8
+/guide 200 text/html; charset=utf-8
+/guide/ 307  http://localhost:3151/guide
+/guide.html 307  http://localhost:3151/guide
+/index.html 307  http://localhost:3151/
+/no-such-url 404 text/html; charset=utf-8
+/404 200 text/html; charset=utf-8
+/robots.txt 200 text/plain; charset=utf-8
+/sitemap.xml 200 application/xml
+/api/v1/places 404 text/html; charset=utf-8
+/?utm_source=test 200 text/html; charset=utf-8

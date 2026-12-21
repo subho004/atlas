@@ -1,0 +1,31 @@
+No known vulnerabilities found
+final-lint exit 0
+final-format exit 0
+final-type exit 0
+final-unit exit 0
+game3 exit 0
+ Test Files  139 passed (139)
+      Tests  908 passed (908)
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/v1/places
+├ ○ /guide
+├ ○ /icon.svg
+├ ○ /robots.txt
+└ ○ /sitemap.xml
+
+
+○  (Static)   prerendered as static content
+action=cloudflare.export step=start
+action=cloudflare.export step=validate layer=tiles tiles=192
+action=cloudflare.export step=validate layer=regions tiles=2296
+action=cloudflare.export outcome=ok files=14241 dur_ms=16192
+Node search response headers
+HTTP/1.1 200 OK
+cache-control: private, no-store
+x-robots-tag: noindex
+Wrangler 404 document directives
+<meta name="robots" content="noindex"/>
+Tracking parameter canonical
+<link rel="canonical" href="https://atlas.subhajithait.com"/>

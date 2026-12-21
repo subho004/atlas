@@ -1,0 +1,9 @@
+# F · What loads before play
+
+[Lighthouse 13.9.1](https://developer.chrome.com/docs/lighthouse/overview) measured one desktop preset and one mobile simulation per variant in headless Chrome. The [metrics](../evidence/lighthouse.json) use milliseconds, bytes and unitless CLS. Scores are fractions. PageSpeed Insights API returned 429 on its daily quota. No CrUX or field INP results. The server response audit measures document response latency and cannot isolate CDN or origin processing.
+
+Production mobile transferred 35.3 MB in the measured window. Regional elevation alone transferred 4.42 MB, the metro mesh 2.48 MB, regional cover 1.84 MB and Cesium JS 1.80 MB. Lighthouse attributed about 6.1 seconds of mobile boot work to a Next chunk and 1.27 seconds to Cesium. The fast loader paint does not indicate time to a usable world. Do not preload the entire scene. Profile cold time to controls and tile readiness on physical phones before moving engine startup or changing cache policy. Keep versioned search shards immutable and the manifest revalidated.
+
+For instructional intent, avoid loading the engine altogether. This medium-cost route split leaves game links unprefetched, retains self-hosted fonts and makes the screenshot discoverable in HTML with dimensions and high fetch priority. A 56,600-byte mobile WebP replaced the 189 KB JPEG for narrow displays. Local mobile guide LCP measured 3,687 ms then 2,179 ms with zero CLS in each run. Interpret single samples cautiously. Local static serving lacks production compression and concurrently running browser tasks add noise.
+
+[Web Vitals](https://web.dev/articles/vitals) uses field p75 targets of LCP ≤2.5s, INP ≤200ms and CLS ≤0.1. [LCP guidance](https://web.dev/articles/optimize-lcp) supports early image discovery. Lab blocking time is diagnostic only. Immediate play retains a costly mobile main thread. Collect real visits before claiming a field improvement.

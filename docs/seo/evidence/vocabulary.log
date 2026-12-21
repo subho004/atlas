@@ -1,0 +1,4 @@
+index WebSite @type @id name url OK
+index WebApplication @type @id name url description image OK
+index WebPage @type @id url name description isPartOf about OK
+guide WebPage @type @id url name description isPartOf about OK

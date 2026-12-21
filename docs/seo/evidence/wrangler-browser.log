@@ -1,0 +1,20 @@
+⚠ Chrome 158.0.8127.88 is behind the current stable release 159.0.8154.112, which fixes 754 CVEs (CVE-2026-141680, CVE-2026-141681, CVE-2026-141682, +751 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.
+[agent-browser] launched browser
+✓ Atlas player guide | How to explore Bengaluru in 3D
+  http://localhost:3151/guide
+✓ Done
+http://localhost:3151/guide
+✓ Done
+{
+  "canonical": "https://atlas.subhajithait.com/guide",
+  "width": 768
+}
+✓ Screenshot saved to /tmp/atlas-seo21/finalguide.png
+✓ Done
+true
+✓ Done
+{
+  "errors": [],
+  "text": "Explore Bengaluru in 3D\n\nAtlas is an interactive map of Bengaluru (Bangalore), India. Fly over the city, walk its streets or search for a place and take an auto ride.\n\nTraffic and street life are simulated. Building details may differ from what you see on the ground.\n\nRead the Atlas player guide\n(opens in a new tab)"
+}
+✓ Browser closed

@@ -1,0 +1,9 @@
+200 text/html  http://atlas.subhajithait.com/
+curl: (6) Could not resolve host: www.atlas.subhajithait.com
+000   https://www.atlas.subhajithait.com/
+200 text/plain; charset=utf-8  https://atlas.subhajithait.com/robots.txt
+404 text/html  https://atlas.subhajithait.com/sitemap.xml
+307  https://atlas.subhajithait.com/ https://atlas.subhajithait.com/index.html
+404 text/html  https://atlas.subhajithait.com/api/v1/places
+404 text/html  https://atlas.subhajithait.com/atlas-missing-seo-test
+200 text/html  https://atlas.subhajithait.com/?utm_source=qa

@@ -1,0 +1,173 @@
+{
+  "canonical": "https://atlas.subhajithait.com/",
+  "canvas": true,
+  "coarse": false,
+  "guide": "http://localhost:3140/guide",
+  "h": 820,
+  "heading": "Atlas – Explore Bengaluru in 3D",
+  "overflow": 0,
+  "overview": true,
+  "stickRight": 0,
+  "title": "Atlas | Explore Bengaluru in 3D",
+  "toolbarX": 1135.65625,
+  "url": "http://localhost:3140/",
+  "w": 1366
+}
+{
+  "canonical": "https://atlas.subhajithait.com/guide",
+  "canvas": false,
+  "coarse": false,
+  "h": 820,
+  "heading": "Your first trip through Bengaluru in Atlas",
+  "image": 1440,
+  "overflow": 0,
+  "overview": false,
+  "title": "Atlas player guide | How to explore Bengaluru in 3D",
+  "url": "http://localhost:3140/guide",
+  "w": 1366
+}
+{
+  "canonical": "https://atlas.subhajithait.com/",
+  "canvas": true,
+  "coarse": false,
+  "guide": "http://localhost:3140/guide",
+  "h": 820,
+  "heading": "Atlas – Explore Bengaluru in 3D",
+  "overflow": 0,
+  "overview": false,
+  "stickRight": 0,
+  "title": "Atlas | Explore Bengaluru in 3D",
+  "toolbarX": 1135.65625,
+  "url": "http://localhost:3140/",
+  "w": 1366
+}
+{
+  "canonical": "https://atlas.subhajithait.com/",
+  "canvas": true,
+  "coarse": true,
+  "guide": "http://localhost:3140/guide",
+  "h": 844,
+  "heading": "Atlas – Explore Bengaluru in 3D",
+  "overflow": 0,
+  "overview": true,
+  "stickRight": 108,
+  "title": "Atlas | Explore Bengaluru in 3D",
+  "toolbarX": 155,
+  "url": "http://localhost:3140/",
+  "w": 390
+}
+{
+  "canonical": "https://atlas.subhajithait.com/",
+  "canvas": true,
+  "coarse": false,
+  "guide": "http://localhost:3140/guide",
+  "h": 640,
+  "heading": "Atlas – Explore Bengaluru in 3D",
+  "overflow": 0,
+  "overview": true,
+  "stickRight": 108,
+  "title": "Atlas | Explore Bengaluru in 3D",
+  "toolbarX": 125,
+  "url": "http://localhost:3140/",
+  "w": 320
+}
+{
+  "canonical": "https://atlas.subhajithait.com/",
+  "canvas": true,
+  "coarse": false,
+  "guide": "http://localhost:3140/guide",
+  "h": 640,
+  "heading": "Atlas – Explore Bengaluru in 3D",
+  "overflow": 0,
+  "overview": false,
+  "stickRight": 108,
+  "title": "Atlas | Explore Bengaluru in 3D",
+  "toolbarX": 125,
+  "url": "http://localhost:3140/",
+  "w": 320
+}
+{
+  "canonical": "https://atlas.subhajithait.com/guide",
+  "canvas": false,
+  "coarse": false,
+  "h": 640,
+  "heading": "Your first trip through Bengaluru in Atlas",
+  "image": 1440,
+  "overflow": 0,
+  "overview": false,
+  "title": "Atlas player guide | How to explore Bengaluru in 3D",
+  "url": "http://localhost:3140/guide",
+  "w": 500
+}
+{
+  "canonical": "https://atlas.subhajithait.com/guide",
+  "canvas": false,
+  "coarse": false,
+  "h": 640,
+  "heading": "Your first trip through Bengaluru in Atlas",
+  "image": 1440,
+  "overflow": 0,
+  "overview": false,
+  "title": "Atlas player guide | How to explore Bengaluru in 3D",
+  "url": "http://localhost:3140/guide",
+  "w": 320
+}
+{
+  "canonical": "https://atlas.subhajithait.com/",
+  "canvas": true,
+  "coarse": false,
+  "guide": "http://localhost:3140/guide",
+  "h": 640,
+  "heading": "Atlas – Explore Bengaluru in 3D",
+  "overflow": 0,
+  "overview": false,
+  "stickRight": 108,
+  "title": "Atlas | Explore Bengaluru in 3D",
+  "toolbarX": 125,
+  "url": "http://localhost:3140/",
+  "w": 320
+}
+[]
+{
+  "canonical": "https://atlas.subhajithait.com/guide",
+  "canvas": false,
+  "coarse": true,
+  "h": 844,
+  "heading": "Your first trip through Bengaluru in Atlas",
+  "image": 1440,
+  "overflow": 0,
+  "overview": false,
+  "title": "Atlas player guide | How to explore Bengaluru in 3D",
+  "url": "http://localhost:3140/guide",
+  "w": 390
+}
+{
+  "canonical": "https://atlas.subhajithait.com/",
+  "canvas": true,
+  "coarse": true,
+  "guide": "http://localhost:3140/guide",
+  "h": 640,
+  "heading": "Atlas – Explore Bengaluru in 3D",
+  "overflow": 0,
+  "overview": false,
+  "stickRight": 108,
+  "title": "Atlas | Explore Bengaluru in 3D",
+  "toolbarX": 265,
+  "url": "http://localhost:3140/",
+  "w": 500
+}
+{
+  "canonical": "https://atlas.subhajithait.com/",
+  "canvas": true,
+  "coarse": true,
+  "guide": "http://localhost:3140/guide",
+  "h": 640,
+  "heading": "Atlas – Explore Bengaluru in 3D",
+  "overflow": 0,
+  "overview": false,
+  "stickRight": 108,
+  "title": "Atlas | Explore Bengaluru in 3D",
+  "toolbarX": 125,
+  "url": "http://localhost:3140/",
+  "w": 320
+}

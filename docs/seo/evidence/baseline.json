@@ -1,0 +1,28 @@
+[
+  {
+    "source": "production",
+    "title": "Atlas · Bengaluru",
+    "meta": [
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+      "<meta name=\"next-size-adjust\" content=\"\">",
+      "<meta name=\"description\" content=\"Explore Bengaluru and its outskirts in 3D on foot or from the air.\">"
+    ],
+    "canonical": null,
+    "schema": 0,
+    "links": ["https://github.com/subho004/atlas"],
+    "heading": "Atlas"
+  },
+  {
+    "source": "previous export",
+    "title": "Atlas · Bengaluru",
+    "meta": [
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+      "<meta name=\"description\" content=\"Explore Bengaluru and its outskirts in 3D on foot or from the air.\">",
+      "<meta name=\"next-size-adjust\" content=\"\">"
+    ],
+    "canonical": null,
+    "schema": 0,
+    "links": ["https://github.com/subho004/atlas"],
+    "heading": "Atlas"
+  }
+]

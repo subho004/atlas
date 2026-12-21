@@ -1,0 +1,80 @@
+⚠ Chrome 158.0.8127.88 is behind the current stable release 159.0.8154.112, which fixes 754 CVEs (CVE-2026-141680, CVE-2026-141681, CVE-2026-141682, +751 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.
+[agent-browser] launched browser
+✓ Atlas player guide | How to explore Bengaluru in 3D
+  http://127.0.0.1:3130/guide
+✓ Done
+http://127.0.0.1:3130/guide
+✓ Done
+{
+  "canonical": "https://atlas.subhajithait.com/guide",
+  "cesium": false,
+  "errors": [],
+  "image": "http://127.0.0.1:3130/bengaluru-atlas-768.webp",
+  "width": 768
+}
+✓ Page not found · Atlas
+  http://127.0.0.1:3130/atlas-missing-seo-test
+{
+  "links": [
+    "http://127.0.0.1:3130/",
+    "http://127.0.0.1:3130/guide"
+  ],
+  "robots": "noindex",
+  "title": "Page not found · Atlas"
+}
+✓ Done
+✓ Atlas | Explore Bengaluru in 3D
+  http://127.0.0.1:3130/
+true
+✓ Done
+{
+  "canonical": "https://atlas.subhajithait.com/",
+  "overview": "Explore Bengaluru in 3D\n\nAtlas is an interactive map of Bengaluru (Bangalore), India. Fly over the city, walk its streets or search for a place and take an auto ride.\n\nTraffic and street life are simulated. Building details may differ from what you see on the ground.\n\nRead the Atlas player guide\n(opens in a new tab)",
+  "schema": [
+    "WebSite",
+    "WebApplication",
+    "WebPage"
+  ],
+  "title": "Atlas | Explore Bengaluru in 3D"
+}
+✓ Browser closed
+⚠ Chrome 158.0.8127.88 is behind the current stable release 159.0.8154.112, which fixes 754 CVEs (CVE-2026-141680, CVE-2026-141681, CVE-2026-141682, +751 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.
+[agent-browser] launched browser
+✓ Atlas player guide | How to explore Bengaluru in 3D
+  http://127.0.0.1:3140/guide
+✓ Done
+http://127.0.0.1:3140/guide
+✓ Done
+{
+  "canonical": "https://atlas.subhajithait.com/guide",
+  "cesium": false,
+  "errors": [],
+  "image": "http://127.0.0.1:3140/bengaluru-atlas-768.webp",
+  "width": 768
+}
+✓ Page not found · Atlas
+  http://127.0.0.1:3140/atlas-missing-seo-test
+{
+  "links": [
+    "http://127.0.0.1:3140/",
+    "http://127.0.0.1:3140/guide"
+  ],
+  "robots": "noindex",
+  "title": "Page not found · Atlas"
+}
+✓ Done
+✓ Atlas | Explore Bengaluru in 3D
+  http://127.0.0.1:3140/
+true
+✓ Done
+{
+  "canonical": "https://atlas.subhajithait.com/",
+  "overview": "Explore Bengaluru in 3D\n\nAtlas is an interactive map of Bengaluru (Bangalore), India. Fly over the city, walk its streets or search for a place and take an auto ride.\n\nTraffic and street life are simulated. Building details may differ from what you see on the ground.\n\nRead the Atlas player guide\n(opens in a new tab)",
+  "schema": [
+    "WebSite",
+    "WebApplication",
+    "WebPage"
+  ],
+  "title": "Atlas | Explore Bengaluru in 3D"
+}
+✓ Browser closed

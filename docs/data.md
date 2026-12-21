@@ -58,13 +58,19 @@ Use the same Overpass files as the HSR step. The process needs the [original cel
 
 ```sh
 python pipeline/regional_refresh.py ~/.cache/atlas/building-update
+python pipeline/temporal_tiles.py
+python pipeline/regional_estimates.py
 python pipeline/regional_publish.py
 python -m unittest discover -s pipeline -p '*_test.py'
 ```
 
 The refresh stages all 1,148 cells under `~/.cache/atlas/regional-v1/reconciled`. It reconstructs per-ring height origins using the same clipping operation and checks them against baseline totals. It preserves existing ring order for the client and appends new rings. New geometry must fit one cell, clear existing buildings, mapped roads, green spaces and water and stay over 1.5 m from local street graph paths including neighbouring halos. Footprint changes cannot be inferred from a pin. Keep the original cache for routing and search. The publisher checks that roads and water match, recompiles cells with changed collision data, updates the tile hierarchy, compresses the meshes and regenerates the 128 m density grid. Publish the resulting files together. Running the original regional mesh or intelligence commands afterwards would restore the baseline.
 
-The December check used 29,885 unique building ways. It added 1,025 clear footprints, updated 187 existing heights from floor counts and four from tagged metres. Of 55 regional cells with new evidence, 54 needed new meshes. The unchanged geometry in one cell gained more specific provenance. Roads, terrain, transit, business records and routing were held fixed. This is a selective update. The queries exclude relation-only changes, removals and node-only moves. Conflicting shapes, partial cross-cell buildings and ambiguous replacements require review. No automatic demolition or tenant assignment occurs. The Google height crop only covers HSR.
+The December check used 29,885 unique building ways. It added 1,025 clear footprints, updated 187 existing heights from floor counts and four from tagged metres. Of 55 regional cells with new evidence, 54 needed new meshes. The unchanged geometry in one cell gained more specific provenance. Roads, terrain, transit, business records and routing were held fixed. This is a selective update. The queries exclude relation-only changes, removals and node-only moves. Conflicting shapes, partial cross-cell buildings and ambiguous replacements require review. No automatic demolition or tenant assignment occurs. The separate HSR crop stays in place.
+
+The regional pass reads the June 2023 Open Buildings Temporal v1 model across the whole release. The downloader verifies the Google manifest, then checks the first 131,072 header bytes and the two compressed model bands against SHA-256 pins in `pipeline/temporal-sources.json`. The 48 sparse raster files live under `~/.cache/atlas/temporal` and are unnecessary at runtime. In overlapping grids the higher valid building-presence score wins.
+
+The estimator writes `~/.cache/atlas/regional-v1/modelled`. It protects tagged heights and floor counts, skips clipped parts touching cell boundaries and applies the HSR sampling checks to remaining footprints of at least 100 m². A model estimate is historical evidence, not a measurement of a current roof. An unchanged number can still gain model provenance. The publisher checks that the only differences from reconciliation are flagged heights and their counts before rebuilding changed geometry.
 
 ## Baseline crop audit
 

@@ -1,4 +1,4 @@
-"""Use Google Research 2023 model heights only on sufficiently supported HSR roofs."""
+"""Use Google Research 2023 model heights only on sufficiently supported roofs."""
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +19,15 @@ def estimate(samples, presence):
     return round(float(mid) * 2) / 2
 
 
+def sample_grid(polygons):
+    west, south, east, north = geo.bounds(polygons).T[:, :, None]
+    u, v = np.meshgrid(np.arange(.1, 1, .2), np.arange(.1, 1, .2))
+    x = west + (east - west) * u.ravel()
+    y = south + (north - south) * v.ravel()
+    inside = geo.contains_xy(polygons[:, None], x, y)
+    return x, y, inside
+
+
 def refine(buildings, path: Path):
     indices = [i for i, b in enumerate(buildings) if b['flag'] == 'prior']
     polygons = np.array([geo.Polygon(buildings[i]['ring']) for i in indices])
@@ -27,11 +36,7 @@ def refine(buildings, path: Path):
     polygons = polygons[keep]
     if not len(polygons):
         return
-    west, south, east, north = geo.bounds(polygons).T[:, :, None]
-    u, v = np.meshgrid(np.arange(.1, 1, .2), np.arange(.1, 1, .2))
-    x = west + (east - west) * u.ravel()
-    y = south + (north - south) * v.ravel()
-    inside = geo.contains_xy(polygons[:, None], x, y)
+    x, y, inside = sample_grid(polygons)
     if not inside.any():
         return
     with rasterio.open(path) as f:

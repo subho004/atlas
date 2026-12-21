@@ -120,6 +120,8 @@ def stage(folder):
     report = json.loads((ROOT/'accuracy.json').read_bytes())
     if sources != report['sources']:
         raise ValueError('Rebuild HSR from these same snapshots first')
+    report.pop('satelliteMasks', None)
+    report.pop('temporal', None)
     report.update(cells={}, changes={'hsr':report['changes']['hsr']}, origins={})
     raw = evidence_index()
     STAGE.mkdir(exist_ok=True)

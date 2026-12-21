@@ -26,6 +26,8 @@ node pipeline/mesh-compress.mjs --regions
 python -m unittest discover -s pipeline -p 'regional_*test.py'
 ```
 
+These steps generate the baseline. Before release, run the [regional building refresh](data.md#updating-the-regional-release) to reconcile OSM updates and apply regional satellite heights to the meshes and Walk obstacles.
+
 The two Cesium tilesets share a local frame and material shader. Regional traversal descends through 4 by 4 clusters to additive base and detail GLBs. Meshopt compression and a shared atlas reduce transfer. The terrain grid stores signed two-centimetre units relative to HSR. Navigation samples the same diagonal as the terrain mesh. Walk lands at least two metres inside a validated regional cell. Movement then streams gzip obstacle files within a 168 m square, retaining up to four regional indices alongside HSR. Rapier rebuilds local colliders as neighbours enter and leave. A 40 cm perimeter check holds the walker at missing or unloaded edges. Failed loads can retry after five seconds on movement. Regional water follows the terrain with the same 14 cm offset as the mesh. Artificial cell cuts are excluded from shore distance, though narrow fragments and irregular banks can still change estimated depth. Where a flight would face a wall, the landing checks alternate headings for ten metres of sightline.
 
 The regional map uses the same metre bounds as navigation. Search uses a camera-local candidate pass followed by city expansion, independent of loaded geometry. See the [road audit](road_connectivity_audit.md) for the citywide passenger graph and the distinction between passenger itineraries and local ambient traffic.

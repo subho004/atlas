@@ -33,6 +33,8 @@ With the existing regional source cache, generated cells, district, place databa
 ```sh
 curl -fL https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2020/IND/ind_ppp_2020_1km_Aggregated.tif -o "$HOME/.cache/atlas/regional-v1/ind_ppp_2020_1km_Aggregated.tif"
 python pipeline/regional_refresh.py ~/.cache/atlas/building-update
+python pipeline/temporal_tiles.py
+python pipeline/regional_estimates.py
 python pipeline/regional_publish.py
 cd pipeline
 python land_activity.py
@@ -44,11 +46,11 @@ The main file has eight interleaved unsigned bytes per cell in the order buildin
 
 ## Building accuracy
 
-Open **City Intelligence**, enable **3D heights**, then **Building accuracy**. The local square uses blue for changes in the OSM pass, green for unchanged tagged heights, amber for estimates and purple for missing information. The ordinary density grid remains visible beyond this square. Updated footprints can still have inferred heights. The legend counts checked input rings, additions and matched height updates separately. A checked ring has been processed against the available extracts. This does not establish a recent field survey.
+Open **City Intelligence**, enable **3D heights**, then **Building accuracy**. The local square uses blue for changes in the OSM pass, green for unchanged tagged heights, cyan for 2023 satellite estimates, amber for floor-based and procedural estimates and purple for missing information. The ordinary density grid remains visible beyond this square. Updated footprints can still have inferred heights. The legend counts checked input rings, additions and matched height updates separately. A checked ring has been processed against the available extracts. This does not establish a recent field survey.
 
 Select a roof to inspect its evidence. Searching for a place also opens footprint details independently of the overlay. Point-in-polygon containment establishes a spatial match only. An existing matching building identifier is stronger evidence. Outside a footprint, the distance is measured to the nearest outline within the loaded tile. It is neither a walking distance nor an entrance.
 
-The evidence manifest is fetched on demand. It stores original height origins as sparse per-cell lists and updates by the collision ring index before display sorting. One session shares the validated response. If that response is unavailable, the map and place lookup continue to work.
+The evidence manifest is fetched on demand. It stores original height origins as sparse per-cell lists and updates by the collision ring index before display sorting. Regional satellite flags use one bit per ring in that same order, least significant bit first, encoded as base64. Empty masks are omitted. One session shares the validated response. If that response is unavailable, the map and place lookup continue to work.
 
 ## Refresh verification on 21 December 2026
 

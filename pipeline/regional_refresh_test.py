@@ -1,4 +1,5 @@
 """Cross-check published geometry against the matching evidence release."""
+from base64 import b64decode
 from collections import Counter
 import gzip
 import json
@@ -53,6 +54,21 @@ class RegionalRefreshTest(unittest.TestCase):
                         flags[i] = origin[0]
                     else:
                         flags[i] = 'source' if kind=='height' else 'levels'
+            if 'satelliteMasks' in report:
+                encoded = report['satelliteMasks'].get(key)
+                accepted = row['satellite']
+                self.assertLessEqual(accepted, row['evaluated'])
+                self.assertLessEqual(row['changed'], accepted)
+                self.assertEqual(bool(encoded), bool(accepted))
+                if encoded:
+                    bits = b64decode(encoded, validate=True)
+                    self.assertEqual(len(bits), (count+7)//8)
+                    self.assertEqual(sum(b.bit_count() for b in bits), accepted)
+                    self.assertFalse(int.from_bytes(bits, 'little') >> count)
+                    for i in range(count):
+                        if bits[i//8] & (1 << (i%8)):
+                            self.assertEqual(flags.get(i, 'prior'), 'prior')
+                            flags[i] = 'satellite'
             counts = Counter(flags.values())
             counts['prior'] += count - len(flags)
             self.assertEqual(counts,Counter(coverage[key]['heights']),key)

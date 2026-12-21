@@ -70,3 +70,17 @@ Five 210-frame samples on the test machine recorded 60 FPS and 16.7–16.8 ms p9
 Run `sh e2e/intelligence.sh /tmp/atlas-intel` with a fresh output directory and the production server on port 3130. The browser exercise covers the 17 selections, stacked overlays, a clicked HSR building, Yelahanka Lake, Whitefield, MG Road, band filtering, 35% opacity, altitude changes, mobile layout and exit. The final run had no console or page errors. A 210-frame HSR sample at 1360 × 860 with both overlays showed 60 FPS, 16.7 ms p95, 110 MiB JS heap and 306 WebGL calls per sampled frame. This short local Chromium sample does not establish mobile GPU performance. The small viewport was 390 × 844.
 
 At the initial HSR view the inspector returned 30 parts and a 12 m floor-based estimate at 12.91222°, 77.63624°. In a separate same-camera replay on 20 December 2026, setting Environment to 08:35 then 02:30 and closing the dialog showed 159 then 9 active simulated vehicles. These counts illustrate clock response and vary with the simulation.
+
+### Regional satellite check
+
+Run `sh e2e/regional-heights.sh /tmp/atlas-regional` with a new output directory. The five production searches below used the original place IDs as camera anchors. A pin inside a footprint does not confirm the tenant. The heights describe the footprint under the pin.
+
+| Search                          |                        Previous procedural height |                            2023 satellite estimate |
+| ------------------------------- | ------------------------------------------------: | -------------------------------------------------: |
+| SperogenX Biosciences           | [6 m](visuals/building-accuracy/south-before.png) | [8.5 m](visuals/building-accuracy/south-after.png) |
+| Sri Balaji Sunflower Apartments |                                              12 m |                                               18 m |
+| Vaastu Greens                   |                                              15 m |                                               19 m |
+| Vipfancynumber                  |                                              12 m |                                              5.5 m |
+| Bawars Inn                      |                                               6 m |                                               14 m |
+
+The two southern captures used the same camera and viewport at different local minutes. The production browser reported 57–60 FPS over the five short samples with no failed geometry requests. These samples describe one machine. The search benchmark returned all 24 targets in the first five results, including all three Urban Vault 468 variants at rank one.

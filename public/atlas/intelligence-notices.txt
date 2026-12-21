@@ -8,7 +8,7 @@ Microsoft ML Building Footprints and Google Open Buildings. Overture release
 The building count grid and accuracy.json include OSM building updates
 checked 2026-12-21. © OpenStreetMap contributors, ODbL 1.0.
 https://www.openstreetmap.org/copyright
-HSR modelled estimates adapted under ODbL 1.0 from Google Research
+Bengaluru modelled height estimates adapted under ODbL 1.0 from Google Research
 Open Buildings 2.5D Temporal v1. Contains modified Copernicus Sentinel
 data (2023). https://sites.research.google/gr/open-buildings/temporal/
 Metro features adapted from Vonter's OSM-derived bmrcl-gtfs snapshot b5c5a69.

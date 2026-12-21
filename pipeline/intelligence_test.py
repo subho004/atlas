@@ -1,5 +1,6 @@
 """Offline unit and release checks for the 128 m intelligence grid."""
 import gzip
+import json
 import unittest
 
 import numpy as np
@@ -55,7 +56,9 @@ class IntelligenceTest(unittest.TestCase):
         np.testing.assert_array_equal(grid[244, 227], [12, 2, 46, 0, 1, 18, 1, 1])
         self.assertEqual(grid[245, 218, 2], 100)  # Cubbon Park
         self.assertEqual(grid[363, 220, 3], 100)  # Yelahanka Lake
-        self.assertEqual(grid[:, :, 0].sum(), 2176122 + 27154)
+        report = json.loads((ATLAS/'accuracy.json').read_bytes())
+        added = sum(c['added'] for c in report['cells'].values())
+        self.assertEqual(grid[:, :, 0].sum(), 2176122 + added + 27154)
         self.assertEqual(grid[176:208, 240:272, 0].sum(), 27154)
         self.assertEqual(grid[:, :, 6].sum(), 83)
         self.assertEqual(grid[:, :, 7].sum(), 341)

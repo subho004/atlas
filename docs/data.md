@@ -52,6 +52,20 @@ The resulting 27,154 rings have 11 source heights, 220 floor counts, 3,967 satel
 
 © OpenStreetMap contributors, updated 21 December 2026, [ODbL 1.0](https://www.openstreetmap.org/copyright). Heights adapted from [Google Research Open Buildings 2.5D Temporal v1](https://sites.research.google/gr/open-buildings/temporal/) under ODbL 1.0. Contains modified Copernicus Sentinel data 2023. The combined database is offered under ODbL 1.0.
 
+## Updating the regional release
+
+Use the same Overpass files as the HSR step. The process needs the [original cell cache](city_streaming_architecture.md), the raw regional building subsets, terrain, published regional assets and local street graphs. Run from the project root after HSR. Keep the input directory and [manifest](../public/atlas/accuracy.json) with the release.
+
+```sh
+python pipeline/regional_refresh.py ~/.cache/atlas/building-update
+python pipeline/regional_publish.py
+python -m unittest discover -s pipeline -p '*_test.py'
+```
+
+The refresh stages all 1,148 cells under `~/.cache/atlas/regional-v1/reconciled`. It reconstructs per-ring height origins using the same clipping operation and checks them against baseline totals. It preserves existing ring order for the client and appends new rings. New geometry must fit one cell, clear existing buildings, mapped roads, green spaces and water and stay over 1.5 m from local street graph paths including neighbouring halos. Footprint changes cannot be inferred from a pin. Keep the original cache for routing and search. The publisher checks that roads and water match, recompiles cells with changed collision data, updates the tile hierarchy, compresses the meshes and regenerates the 128 m density grid. Publish the resulting files together. Running the original regional mesh or intelligence commands afterwards would restore the baseline.
+
+The December check used 29,885 unique building ways. It added 1,025 clear footprints, updated 187 existing heights from floor counts and four from tagged metres. Of 55 regional cells with new evidence, 54 needed new meshes. The unchanged geometry in one cell gained more specific provenance. Roads, terrain, transit, business records and routing were held fixed. This is a selective update. The queries exclude relation-only changes, removals and node-only moves. Conflicting shapes, partial cross-cell buildings and ambiguous replacements require review. No automatic demolition or tenant assignment occurs. The Google height crop only covers HSR.
+
 ## Baseline crop audit
 
 The 16.78 km² area contains 27,154 retained exterior building rings from 27,153 source IDs. A clipped multipart feature can produce several rings. The source counts by ring are 20,274 OpenStreetMap, 5,096 Google Open Buildings and 1,784 Microsoft ML Buildings. Heights include 11 source heights, 219 floor-based estimates and 26,924 seeded estimates (99.15%). There are 6,370 road and path segments totalling 480.4 km of centreline, counting both sides of divided roads where mapped, 107 green-space polygons, 69 water polygons including pools, 133 mapped trees and 727 unique names. The filtered elevation grid spans 872.58–912.58 m.

@@ -101,7 +101,7 @@ def maps(target, west, south, roads, green, water):
         target[:, :, channel] = np.rint(cover*100)
 
 
-def generate():
+def generate(cells=CELLS):
     grid = np.zeros(SHAPE, dtype=np.uint32)
     hsr = json.loads((ATLAS/'data.json').read_bytes())
     parcels(grid, (b['ring'] for b in hsr['buildings']))
@@ -111,7 +111,7 @@ def generate():
         for i in range(-16, 16):
             if i in (-1, 0) and j in (-1, 0):
                 continue
-            cell = json.loads((CELLS/f'{i}_{j}.json').read_bytes())
+            cell = json.loads((cells/f'{i}_{j}.json').read_bytes())
             parcels(grid, (ring for _, ring in cell['buildings']))
             y, x = (j+12)*16, (i+16)*16
             maps(grid[y:y+16, x:x+16], i*2048, j*2048,

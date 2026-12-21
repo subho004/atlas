@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { origin } from "./site";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -13,9 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Atlas · Bengaluru",
-  description:
-    "Explore Bengaluru and its outskirts in 3D on foot or from the air.",
+  metadataBase: new URL(origin),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,3 +1,5 @@
+import { MyMissions } from "./my-missions";
+import { isCustom } from "../missions/session";
 import { MissionBrowser } from "./mission-browser";
 import { useState } from "react";
 import { Flag, LockKeyhole, Medal } from "lucide-react";
@@ -7,8 +9,13 @@ import { features } from "../missions/types";
 import { MissionsCard } from "./missions-card";
 import { MissionsProfile } from "./missions-profile";
 
-export function Missions() {
-  const [profile, setProfile] = useState(false);
+type MissionsProps = { initialTab?: "mine" | "profile" };
+export function Missions({ initialTab }: MissionsProps) {
+  const [tab, setTab] = useState(
+    () =>
+      initialTab ??
+      (isCustom(useMissions.getState().active ?? "") ? "mine" : "list"),
+  );
   const [recent, setRecent] = useState(3);
   const state = useMissions();
   const { completed, unavailable, active, suggestion } = state;
@@ -38,7 +45,8 @@ export function Missions() {
           <span className="text-sun">{points(state)} pts</span>
         </div>
         <p className="mb-2 text-xs text-mist">
-          {completed.length} of {missions.length} missions completed
+          {completed.filter((id) => !isCustom(id)).length} of {missions.length}{" "}
+          missions completed
         </p>
         <progress
           aria-label="Feature discovery"
@@ -50,22 +58,31 @@ export function Missions() {
       <div className="flex rounded-xl bg-white/5 p-1 text-xs">
         <button
           className="tool flex-1"
-          aria-pressed={!profile}
-          onClick={() => setProfile(false)}
+          aria-pressed={tab === "list"}
+          onClick={() => setTab("list")}
         >
           <Flag size={14} />
           Missions list
         </button>
         <button
           className="tool flex-1"
-          aria-pressed={profile}
-          onClick={() => setProfile(true)}
+          aria-pressed={tab === "profile"}
+          onClick={() => setTab("profile")}
         >
           <Medal size={15} />
           Discovery profile
         </button>
+        <button
+          className="tool flex-1"
+          aria-pressed={tab === "mine"}
+          onClick={() => setTab("mine")}
+        >
+          My missions
+        </button>
       </div>
-      {profile ? (
+      {tab === "mine" ? (
+        <MyMissions />
+      ) : tab === "profile" ? (
         <MissionsProfile />
       ) : (
         <>

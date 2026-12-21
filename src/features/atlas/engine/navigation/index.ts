@@ -1,3 +1,9 @@
+import { emit } from "../../missions/events";
+import { walkWindow } from "./walk-window";
+import { streetHeading } from "./landing";
+import { destinationLoader } from "../region-request";
+import type { loadWalkCell } from "./regional-walk";
+import { clampEast, clampNorth, inCoverage, inDistrict } from "../../coverage";
 import { createResponse, createLook } from "./response";
 import { interpolate, wrap, type Pose, type Transition } from "./pose";
 import { createWalker } from "./walker";
@@ -37,6 +43,7 @@ export function createNavigation(
   initial?: Pose,
   movingObstacle?: (from: Point, to: Point) => boolean,
   onRide?: (ride: Ride, pose: Pose) => void,
+  loadRegion?: typeof loadWalkCell,
 ) {
   const reduced = window.matchMedia?.(
     "(prefers-reduced-motion: reduce)",
@@ -56,10 +63,20 @@ export function createNavigation(
   let orbit = 0,
     chase = false;
   let movement = defaultMovement;
-  const obstacles = indexObstacles(data);
+  const destination = loadRegion ? destinationLoader() : undefined;
+  const home = indexObstacles(data);
+  let obstacles = home;
+  const windowCells = loadRegion
+    ? walkWindow(home, data.ground, loadRegion, () => collision?.destroy())
+    : undefined;
+  let loading: AbortController | undefined;
+  function returnHome() {
+    windowCells?.clear();
+    obstacles = home;
+  }
   const walker = createWalker(
     (x, y) => ground(data.ground, x, y),
-    obstacles.surface,
+    (x, y) => obstacles.surface(x, y),
   );
   function jump() {
     if (walk && !flight && !ride.riding()) walker.jump();
@@ -72,6 +89,13 @@ export function createNavigation(
     pitch: -35,
   };
   let flight: Transition | undefined;
+  let replaying = false;
+  function interruptShot() {
+    if (!replaying) return;
+    replaying = false;
+    flight = undefined;
+    previousHeading = pose.heading;
+  }
   let collision: Awaited<ReturnType<typeof createCollision>> | undefined;
   let walk = false,
     destroyed = false,
@@ -85,6 +109,10 @@ export function createNavigation(
       if (!state.immersion && !state.airborne) return pose;
     },
     (target) => {
+      if (windowCells) {
+        windowCells.stream(target.x, target.y);
+        obstacles = windowCells.destination(target.x, target.y) ?? obstacles;
+      }
       pose = target;
     },
     (snapshot) => {
@@ -95,9 +123,28 @@ export function createNavigation(
       }
       onRide?.(snapshot, pose);
     },
+    windowCells
+      ? {
+          streets: () => obstacles,
+          ground: data.ground,
+          at: ({ x, y }) => windowCells.destination(x, y),
+          room: ({ x, y }) => {
+            const area = windowCells.destination(x, y);
+            return (
+              !!area && area.onRoad(x, y, -0.75) && !area.obstructed(x, y, 0.76)
+            );
+          },
+          ready: ({ x, y }) => {
+            windowCells.stream(x, y);
+            const area = windowCells.destination(x, y);
+            return !!area && !area.obstructed(x, y, 0.62);
+          },
+        }
+      : undefined,
   );
 
   function transition(target: Pose) {
+    replaying = false;
     stop();
     lift.stop();
     orbit = 0;
@@ -111,6 +158,7 @@ export function createNavigation(
   }
   function animate(dt: number) {
     if (flight && interpolate(pose, flight, dt)) {
+      replaying = false;
       pose = flight.target;
       previousHeading = pose.heading;
       flight = undefined;
@@ -123,10 +171,12 @@ export function createNavigation(
     pitch = 0,
     faceTarget = false,
   ) {
+    const district = inDistrict(x, y);
+    if (!inCoverage(x, y) || (walk && !district))
+      throw Error("Destination outside mode coverage");
     if (walk) {
-      const point = faceTarget
-        ? obstacles.approach(x, y)
-        : obstacles.spawn(x, y);
+      const point = faceTarget ? home.approach(x, y) : home.spawn(x, y);
+      returnHome();
       ride.cancel();
       stop();
       orbit = 0;
@@ -135,12 +185,13 @@ export function createNavigation(
         heading = Math.atan2(x - point.x, y - point.y) / rad;
       pose = { ...point, heading: wrap(heading), pitch, altitude: 1.7 };
       flight = undefined;
+      emit("relocate", { value: "jump" });
       return point;
     }
     if (faceTarget && y < -1700) heading = 180;
     const { east, north } = direction(heading);
-    const px = bound(x - east * 340),
-      py = bound(y - north * 340);
+    const px = (district ? bound : clampEast)(x - east * 340),
+      py = (district ? bound : clampNorth)(y - north * 340);
     transition({
       x: px,
       y: py,
@@ -156,38 +207,80 @@ export function createNavigation(
         ) / rad,
       altitude: 270,
     });
+    emit("relocate", { value: "jump" });
     return { x: px, y: py };
   }
-  async function mode(next: boolean) {
+  async function mode(next: boolean, lake?: Point, target?: Point) {
+    loading?.abort();
+    loading = undefined;
     const id = ++request;
     if (walk === next) return;
     if (next) {
-      const physics = await createCollision(obstacles);
-      if (destroyed || request !== id) {
-        physics.destroy();
-        return;
-      }
-      const aim = flight?.target ?? pose;
-      const { east, north } = direction(aim.heading);
-      const distance = aim.altitude / Math.tan(Math.max(20, -aim.pitch) * rad);
-      let point;
+      let controller: AbortController | undefined;
       try {
-        point = obstacles.spawn(
-          aim.x + distance * east,
-          aim.y + distance * north,
-        );
+        const aim = flight?.target ?? pose;
+        const { east, north } = direction(aim.heading);
+        const distance =
+          aim.altitude / Math.tan(Math.max(20, -aim.pitch) * rad);
+        if (target && !inCoverage(target.x, target.y))
+          throw new RangeError("Outside coverage");
+        const focus = target ?? aim;
+        let x = target?.x ?? clampEast(aim.x + distance * east),
+          y = target?.y ?? clampNorth(aim.y + distance * north);
+        let cell: District | undefined;
+        if (!lake && !inDistrict(focus.x, focus.y)) {
+          if (!loadRegion)
+            throw new RangeError("Walking requires district coverage");
+          if (inDistrict(x, y)) {
+            x = aim.x;
+            y = aim.y;
+          }
+          controller = loading = new AbortController();
+          cell = await loadRegion(x, y, data.ground, controller.signal);
+          if (destroyed || request !== id) return;
+        }
+        const nextIndex = cell ? indexObstacles(cell) : home;
+        let point: Point;
+        try {
+          point = lake ?? nextIndex.spawn(x, y);
+          if (cell && Math.hypot(point.x - x, point.y - y) > 300)
+            throw new RangeError("No nearby road");
+        } catch {
+          throw new RangeError("No clear landing nearby");
+        }
+        const physics = await createCollision({
+          ...home,
+          nearby: (a, b) => windowCells?.nearby(a, b) ?? home.nearby(a, b),
+        });
+        if (destroyed || request !== id) {
+          physics.destroy();
+          return;
+        }
+        obstacles = nextIndex;
+        windowCells?.enter(point, nextIndex, controller);
+        loading = undefined;
+        collision = physics;
+        const heading = cell
+          ? streetHeading(
+              point,
+              aim.heading,
+              (a, b) =>
+                !cell.inside?.(a, b) || nextIndex.obstructed(a, b, 0.45),
+            )
+          : aim.heading;
+        transition({ ...point, altitude: 1.7, heading, pitch: 0 });
       } catch (error) {
-        physics.destroy();
+        controller?.abort();
+        if (loading === controller) loading = undefined;
         throw error;
       }
-      collision = physics;
-      transition({ ...point, altitude: 1.7, heading: aim.heading, pitch: 0 });
     } else {
       ride.cancel();
       input.release();
       collision?.destroy();
       collision = undefined;
       goAbove();
+      returnHome();
     }
     walker.reset();
     walk = next;
@@ -195,8 +288,8 @@ export function createNavigation(
   function goAbove() {
     const { east, north } = direction(pose.heading);
     transition({
-      x: bound(pose.x - east * 340),
-      y: bound(pose.y - north * 340),
+      x: (obstacles !== home ? clampEast : bound)(pose.x - east * 340),
+      y: (obstacles !== home ? clampNorth : bound)(pose.y - north * 340),
       heading: pose.heading,
       pitch: -38,
       altitude: 270,
@@ -217,6 +310,7 @@ export function createNavigation(
         dy *= pace;
       }
     }
+    if (walk) windowCells?.stream(pose.x, pose.y);
     const p = collision?.sweep(pose.x, pose.y, dx, dy) ?? {
       x: pose.x + dx,
       y: pose.y + dy,
@@ -226,8 +320,22 @@ export function createNavigation(
       blocked = true;
       return;
     }
-    pose.x = bound(p.x);
-    pose.y = bound(p.y);
+    if (walk && windowCells) {
+      const next = windowCells.destination(p.x, p.y);
+      if (!next) {
+        blocked = true;
+        return;
+      }
+      obstacles = next;
+    }
+    const nextX = walk && !windowCells ? bound(p.x) : clampEast(p.x);
+    const nextY = walk && !windowCells ? bound(p.y) : clampNorth(p.y);
+    if (!inCoverage(nextX, nextY)) {
+      blocked = true;
+      return;
+    }
+    pose.x = nextX;
+    pose.y = nextY;
     blocked ||= p.blocked || pose.x !== p.x || pose.y !== p.y;
   }
   function look(dx: number, dy: number) {
@@ -241,6 +349,7 @@ export function createNavigation(
     pose.pitch = clamp(pose.pitch - dy * 0.2, -89, 85);
   }
   function pan(dx: number, dy: number) {
+    interruptShot();
     if (flight || (walk && !chase)) return;
     if (chase) {
       orbit = wrap(orbit - dx * 0.4 * movement.sensitivity);
@@ -251,6 +360,7 @@ export function createNavigation(
     translate(-dx * scale, dy * scale);
   }
   function zoom(steps: number) {
+    interruptShot();
     if (!walk && !flight) {
       lift.stop();
       pose.altitude = clamp(pose.altitude * Math.exp(-steps * 0.24), 4, 1400);
@@ -258,6 +368,7 @@ export function createNavigation(
   }
   const input = attachInput(canvas, {
     look(dx, dy) {
+      interruptShot();
       if (flight) return;
       const apply = reduced ? look : rotation.queue;
       apply(
@@ -317,23 +428,29 @@ export function createNavigation(
     translate(step.right, step.forward);
   }
   async function swim(x: number, y: number, heading: number) {
-    const { level, depth } = obstacles.surface(x, y);
-    if (depth < 0.9 || obstacles.clearance(x, y, 0.6) > -Infinity)
+    const { level, depth } = home.surface(x, y);
+    if (depth < 0.9 || home.clearance(x, y, 0.6) > -Infinity)
       throw new Error("Choose clear, deep water");
-    if (!walk) await mode(true);
+    if (!walk) await mode(true, { x, y });
     if (!walk || destroyed) return;
+    returnHome();
     ride.cancel();
     stop();
     flight = undefined;
     orbit = 0;
     pose = { x, y, heading: wrap(heading), pitch: 0, altitude: 1.7 };
     walker.enter(level);
+    emit("relocate", { value: "jump" });
   }
   function update(dtSeconds: number) {
     const dt = clamp(dtSeconds, 0, 0.1);
     const startX = pose.x,
       startY = pose.y;
     blocked = false;
+    if (replaying) {
+      const { forward, right, up, turn, tilt } = input.sample();
+      if (forward || right || up || turn || tilt) interruptShot();
+    }
     const controls = ride.riding() ? input.sample() : undefined;
     const drive = controls && ride.drive(controls.forward);
     const steering = !flight && !controls;
@@ -384,20 +501,40 @@ export function createNavigation(
     };
   }
   function destroy() {
+    destination?.cancel();
     destroyed = true;
+    windowCells?.clear();
+    loading?.abort();
     collision?.destroy();
     collision = undefined;
     input.destroy();
   }
   return {
     ride,
+    destination,
     go,
+    frame() {
+      if (!walk && !flight) return { ...pose };
+    },
+    get replaying() {
+      return replaying;
+    },
+    replayShot(start: Pose, end: Pose) {
+      if (walk || (flight && !replaying)) return;
+      pose = { ...start };
+      transition({ ...end });
+      replaying = !!flight;
+      emit("relocate", { value: "jump" });
+    },
+    interruptShot,
     scenic(target: Pose) {
-      if (!walk) transition(target);
+      if (walk) return;
+      transition(target);
+      emit("relocate", { value: "jump" });
     },
     swim,
     weather: walker.weather,
-    mode,
+    mode: (next: boolean, target?: Point) => mode(next, undefined, target),
     update,
     zoom,
     chase(on: boolean) {
@@ -405,12 +542,19 @@ export function createNavigation(
       if (!on && !ride.riding()) orbit = 0;
     },
     level(height: number) {
+      interruptShot();
       if (!walk && !flight) lift.level(height);
     },
     drop() {
+      interruptShot();
       if (!walk && !flight) lift.drop();
     },
-    footBlocked: obstacles.footBlocked,
+    districtAccess: {
+      footBlocked: home.footBlocked,
+      obstructed: home.obstructed,
+    },
+    footBlocked: (x: number, y: number, r: number) =>
+      obstacles.footBlocked(x, y, r),
     occupied: (x: number, y: number, margin: number) =>
       Number.isFinite(obstacles.clearance(x, y, margin)),
     terrain: (x: number, y: number) => ground(data.ground, x, y),
@@ -426,6 +570,7 @@ export function createNavigation(
     sprint: input.sprint,
     move: input.move,
     north: () => {
+      interruptShot();
       rotation.reset();
       orbit = 0;
       pose.heading = 0;

@@ -1,3 +1,6 @@
+import { respond } from "./encounters";
+import { spawn } from "./population";
+import { schedule } from "./schedule";
 import { roadUserHeight } from "./render";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
@@ -267,5 +270,88 @@ it.each(["dog", "cat"] as const)(
         expect(Math.abs(p.z)).toBeLessThan(0.002);
       }
     }
+  },
+);
+
+it.each(kinds)(
+  "braces %s away from a passing player without lifting a planted foot",
+  (kind) => {
+    const graph = network(
+      JSON.parse(readFileSync("public/atlas/life.json", "utf8")),
+    );
+    const edge = [...graph.nearby({ x: -1509, y: -328 }, 35)]
+      .map((id) => graph.edges[id])
+      .find((e) => e.kind === 1 && e.length > 5)!;
+    const plan = schedule({
+      ms: Date.parse("2026-12-18T11:35:00+05:30"),
+      profile: "Weekday",
+      rain: false,
+      density: 100,
+    });
+    const a = spawn(
+      {
+        edge,
+        s: edge.length / 2,
+        seed: 31,
+        group: 0,
+        lane: 2,
+        member: 0,
+        d: 0,
+      },
+      plan,
+      1,
+      graph,
+      undefined,
+      kind,
+    );
+    a.speed = 0;
+    const empty = { ...a };
+    const emptyFeet = supports(4);
+    const read = released(kind),
+      bind = anatomy(kind, read);
+    const feet = supports(4);
+    const scale = animalScale(kind, a.seed);
+    let last = 0,
+      drift = 0,
+      clearance = 0,
+      jump = 0;
+    const anchors: Array<ReturnType<typeof paw>> = [];
+    for (let i = 0; i <= 100; i++) {
+      const t = i / 20;
+      const side = 1 + 2 * Math.abs(1 - t);
+      const person = {
+        x: a.x + side * Math.cos(a.yaw),
+        y: a.y + side * Math.sin(a.yaw),
+      };
+      respond(a, [], person, plan, 0.05);
+      respond(empty, [], undefined, plan, 0.05);
+      const actor = { ...a, scale, width: 1 };
+      const p = quadrupedPose(bind, actor, feet(1, t, actor), t, false);
+      const control = quadrupedPose(
+        bind,
+        { ...empty, scale, width: 1 },
+        emptyFeet(1, t, actor),
+        t,
+        false,
+      );
+      const retreat = scale * (control.shift - p.shift);
+      clearance = Math.max(clearance, retreat);
+      jump = Math.max(jump, Math.abs(last - retreat));
+      last = retreat;
+      for (let n = 0; n < 4; n++) {
+        const point = paw(read, kind, p, n);
+        const first = (anchors[n] ??= point);
+        drift = Math.max(
+          drift,
+          scale * Math.hypot(first.x - point.x, first.y - point.y, point.z),
+        );
+      }
+    }
+    if (process.env.ATLAS_TRACES)
+      console.table([{ kind, clearance, jump, drift, last }]);
+    expect(clearance).toBeGreaterThan(0.003);
+    expect(jump).toBeLessThan(0.01);
+    expect(Math.abs(last)).toBeLessThan(0.001);
+    expect(drift).toBeLessThan(0.002);
   },
 );

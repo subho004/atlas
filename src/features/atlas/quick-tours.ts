@@ -1,3 +1,4 @@
+import { viewpoints } from "./construction";
 export const tours = [
   { name: "27th Main · shopfronts", x: 1298.03, y: -561.51, bearing: 268 },
   { name: "Auto-rickshaw route", x: 176.36, y: -49, bearing: 354 },
@@ -15,4 +16,5 @@ export const tours = [
     pitch: -15,
   },
   { name: "Park · birds", x: 44.4, y: -438.41, bearing: 182, pitch: -10 },
+  ...viewpoints,
 ];

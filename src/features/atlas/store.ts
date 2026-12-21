@@ -24,14 +24,20 @@ type Atlas = Conditions & {
   replay: number;
   preferences: Preferences;
   hidden: boolean;
+  radioOpen: boolean;
+  radioTab: "Stations" | "Personal" | "FM";
   panel:
+    | "Features"
     | "Settings"
     | "Places"
     | "Environment"
     | "Controls"
     | "Sources"
     | "Missions"
+    | "Profile"
+    | "MyMissions"
     | null;
+  worksite?: string;
   lastPlace?: string;
   selectedPlace?: SearchPlace;
   viewBounds?: [number, number, number, number];
@@ -62,6 +68,8 @@ export const useAtlas = create<Atlas>(() => ({
   preferences: defaults,
   replay: 0,
   hidden: false,
+  radioOpen: false,
+  radioTab: "Stations",
   panel: null,
   status: "Loading HSR Layout",
   failed: false,
@@ -91,16 +99,23 @@ export const useAtlas = create<Atlas>(() => ({
   selection: "",
 }));
 export const patch = useAtlas.setState;
-export async function switchMode(walk: boolean) {
+export async function switchMode(
+  walk: boolean,
+  target?: { x: number; y: number },
+) {
   const { nav, switching } = useAtlas.getState();
   if (!nav || switching) return;
   patch({ switching: true, panel: null, selection: "" });
   try {
-    await nav.mode(walk);
+    if (target) await nav.mode(walk, target);
+    else await nav.mode(walk);
     patch({ walk });
-  } catch {
+  } catch (error) {
     patch({
-      selection: "Walking unavailable. Retry after checking your connection.",
+      selection:
+        error instanceof RangeError
+          ? "No clear landing nearby. Fly closer to a mapped street and try again."
+          : "Walking unavailable. Retry after checking your connection.",
     });
   } finally {
     patch({ switching: false });

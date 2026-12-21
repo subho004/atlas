@@ -1,14 +1,9 @@
-import { z } from "zod";
+import type { Shop } from "../shopfronts";
 import type { CustomShader, Matrix4 } from "cesium";
 import type { Library } from "../environment";
 import type { Actor, Point } from "./types";
 import { fleetStyle } from "./fleet-style";
 
-const finite = z.number().finite();
-const shops = z.object({
-  shopLights: z.array(z.tuple([finite, finite, finite, finite])),
-});
-type Shop = z.infer<typeof shops>["shopLights"][number];
 export const shopKeys = ["u_shop0", "u_shop1", "u_shop2", "u_shop3"];
 export const beamCount = 5;
 
@@ -44,10 +39,8 @@ export function streetLight(
   C: Library,
   frame: Matrix4,
   shader: CustomShader,
-  extras: unknown,
+  panels: readonly Shop[],
 ) {
-  const result = shops.safeParse(extras);
-  const panels = result.success ? result.data.shopLights : [];
   const nearby: Shop[] = [];
   const strength = shopKeys.map(() => 0);
   const gains = new C.Cartesian4();

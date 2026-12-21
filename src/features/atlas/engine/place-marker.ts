@@ -1,3 +1,4 @@
+import { clampEast, clampNorth } from "../coverage";
 import type { Matrix4, Scene } from "cesium";
 import type { District } from "../data";
 import { useAtlas } from "../store";
@@ -66,17 +67,17 @@ export function highlight(
 
 type Ray = { x: number; y: number; z: number };
 type Bounds = [number, number, number, number];
-// Ground projection of the viewport, clipped at the horizon and the district.
+// Ground projection of the viewport, clipped at the horizon and the regional extent.
 export function projectedBounds(
   x: number,
   y: number,
   height: number,
   rays: Ray[],
 ): Bounds | undefined {
-  let west = 2048,
-    south = 2048,
-    east = -2048,
-    north = -2048;
+  let west = Infinity,
+    south = Infinity,
+    east = -Infinity,
+    north = -Infinity;
   const reach = Math.min(6000, Math.max(350, height * 8));
   for (const ray of rays) {
     const t = ray.z < 0 ? Math.min(reach, Math.max(1, height) / -ray.z) : reach;
@@ -87,10 +88,10 @@ export function projectedBounds(
     south = Math.min(south, py);
     north = Math.max(north, py);
   }
-  west = Math.max(-2048, west);
-  south = Math.max(-2048, south);
-  east = Math.min(2048, east);
-  north = Math.min(2048, north);
+  west = clampEast(west);
+  south = clampNorth(south);
+  east = clampEast(east);
+  north = clampNorth(north);
   if (west < east && south < north) return [west, south, east, north];
 }
 

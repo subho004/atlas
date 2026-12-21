@@ -4,6 +4,7 @@ import {
   contactFunctions,
   contactFragment,
 } from "./living/contact";
+import { bankProfile } from "./lake-shader";
 import { reflections } from "./reflections";
 import { finishes, frontageFunctions } from "./finishes";
 import {
@@ -38,6 +39,7 @@ export function surfaces(C: Library, frame: Matrix4) {
       u_wind: { ...scalar },
       u_elapsed: { ...scalar },
       u_fog: { ...scalar },
+      u_rain: { ...scalar },
       u_night: { ...scalar },
       u_silhouette: texture("/atlas/skyline.png"),
       u_trace: { ...scalar },
@@ -58,6 +60,7 @@ export function surfaces(C: Library, frame: Matrix4) {
         ),
       },
       u_bark: texture("/atlas/materials/bark_brown_02.webp"),
+      u_landcover: texture("/atlas/regional-cover.webp"),
       u_ground: texture("/atlas/materials/grass_ground.webp"),
       u_concrete: texture("/atlas/materials/dirty_concrete.webp"),
       u_leaves: texture("/atlas/materials/leafy_grass.webp"),
@@ -76,7 +79,9 @@ export function surfaces(C: Library, frame: Matrix4) {
    v_location=tile+u_enu*(mat3(czm_model)*vsOutput.positionMC);
    // Each wall section owns four consecutive vertices in its indexed
    // primitive. Keep the same key across triangles, views and levels of detail.
-   v_surfaceId=1.+float(gl_VertexID/4)+dot(floor(tile.xy/512.)+4.,vec2(313.,1733.));
+   // Signed ENU cells can hash below zero. Reserve negative IDs for wire vertices.
+   float cellKey=dot(floor(tile.xy/512.)+4.,vec2(313.,1733.));
+   v_surfaceId=1.+float(gl_VertexID/4)+mod(cellKey,262144.);
    // street.py encodes this linear RGB byte triplet exclusively on cables.
    // Each three-vertex ring has two shoulders and one lower vertex.
    if(all(lessThan(abs(c*255.-vec3(5.,4.,4.)),vec3(.4)))){
@@ -94,8 +99,18 @@ export function surfaces(C: Library, frame: Matrix4) {
  }`,
     fragmentShaderText: `
  ${reflections}
+ ${bankProfile}
  ${contactFunctions}
  ${frontageFunctions}
+ float extinction(float metres){
+   // Keep near wet surfaces legible. Let the rain veil converge to the
+   // original horizon colour and extinction for long sight lines.
+   float depth=mix(1.,.43+.57*smoothstep(240.,1900.,metres),u_rain);
+   return 1.-exp(-metres*u_fog*depth);
+ }
+ vec3 veil(){
+   return mix(mix(vec3(.57,.72,.85),vec3(.29,.36,.42),u_rain),vec3(.025,.05,.11),u_night);
+ }
  float matches(vec3 c,vec3 rgb){
    return 1.-step(.006,length(c-pow(rgb/255.,vec3(2.2))));
  }
@@ -106,7 +121,7 @@ export function surfaces(C: Library, frame: Matrix4) {
      // Rubber insulation catches a small amount of ambient light from
      // the street. Avoid the specular flashes of the triangular end caps.
      float range=length(fsInput.attributes.positionEC);
-     float haze=1.-exp(-range*u_fog);
+     float haze=extinction(range);
      material.diffuse=vec3(.009,.008,.007)*(1.-u_night);
      material.roughness=.96;
      material.specular=vec3(.001);
@@ -115,7 +130,7 @@ export function surfaces(C: Library, frame: Matrix4) {
      vec3 sky=vec3(.012,.016,.02)*(.89+.97*crown);
      vec3 local=lamp*vec3(.022,.013,.006)*(1.-.54*crown);
      vec3 ambient=mix(vec3(.003),sky+local,u_night);
-     material.emissive=mix(ambient,mix(vec3(.57,.72,.85),vec3(.025,.05,.11),u_night),haze);
+     material.emissive=mix(ambient,veil(),haze);
      return;
    }
    vec2 xy=v_location.xy;
@@ -123,6 +138,7 @@ export function surfaces(C: Library, frame: Matrix4) {
    float d=length(fsInput.attributes.positionEC);
    vec3 base=material.diffuse;
    float relief=0.;
+   float stucco=1.;
    float closeup=1.-smoothstep(9.,40.,d);
 
    float grass=matches(c,vec3(137,149,95));
@@ -138,12 +154,23 @@ export function surfaces(C: Library, frame: Matrix4) {
    float glass=hasAtlas ? step(base.r+0.012,base.b)*step(base.g,base.b+.02) : 0.;
    bool portal=length(vec2(dFdx(sheet.y),dFdy(sheet.y)))>
       .09*length(vec2(dFdx(v_location.z),dFdy(v_location.z)));
-   vec3 street=texture(u_street,xy/4096.+.5).rgb;
+   bool district=max(abs(xy.x),abs(xy.y))<=2048.;
+   vec3 street=district?texture(u_street,xy/4096.+.5).rgb:vec3(.86,0.,0.);
+   float bankFilm=0.;
    if(grass+dirt>0.){
      vec3 lawn=texture(u_ground,xy/8.).rgb;
      vec3 patches=texture(u_ground,xy/73.).rgb;
      base=mix(vec3(.28,.224,.155),vec3(.19,.237,.092),grass);
      base*=pow(max(lawn*vec3(2.28,2.63,4.),.01),vec3(1.55))*pow(max(patches.g*2.6,.01),1.8);
+     if(!district){
+       vec2 st=clamp((xy+vec2(32768.,24576.))/vec2(65536.,73728.),.001,.999);
+       float cover=texture(u_landcover,st).r;
+       float canopy=smoothstep(.58,.98,cover);
+       float leaf=texture(u_leaves,(xy+patches.rg*7.)/32.).g;
+       vec3 growth=mix(vec3(.235,.247,.105),vec3(.045,.091,.034),canopy);
+       growth*=clamp(.49+leaf*1.32+.41*(patches.g-.4),.42,1.25);
+       base=mix(base,growth,max(.34*grass,.9*smoothstep(.09,.64,cover)));
+     }
      if(grass>0. && d<55.){
        float sward=texture(u_leaves,xy/2.2).g;
        float blades=texture(u_ground,(xy.yx+.37*xy)/1.85).g;
@@ -154,7 +181,8 @@ export function surfaces(C: Library, frame: Matrix4) {
      }
      float gravel=texture(u_road,xy/2.6).r;
      float margin=smoothstep(.15,.83,street.b*(1.+.74*(lawn.g-.4)+.31*(patches.g-.4)));
-     float damp=smoothstep(.68,.94,street.b);
+     float damp=bankDamp(street.b,u_wet);
+     bankFilm=damp*damp*margin*clamp(.56+.8*(gravel-.2),.22,1.);
      vec3 soil=mix(vec3(.23,.166,.092),vec3(.073,.062,.036),damp);
      base=mix(base,soil*clamp(4.7*gravel,.32,1.75),margin);
      relief=mix(relief,gravel*.024,margin);
@@ -183,13 +211,14 @@ export function surfaces(C: Library, frame: Matrix4) {
    }else{
      float weathered=texture(u_concrete,uv/10.).g;
      float broad=texture(u_concrete,uv/45.).r;
-     base*=clamp(weathered*1.15+broad*.94-.14,.36,1.34);
+     stucco=clamp(weathered*1.15+broad*.94-.14,.36,1.34);
      if(d<40.){
        float grain=texture(u_concrete,uv/1.18).g;
        float plaster=closeup*(1.-glass);
-       base*=1.+plaster*clamp((grain-.52)*.84,-.25,.26);
+       stucco*=1.+plaster*clamp((grain-.52)*.84,-.25,.26);
        relief=plaster*(grain*.0026+weathered*.004);
      }
+     base*=stucco;
      material.roughness=mix(.9,.19,glass);
    }
    vec3 roomLight=vec3(0.);
@@ -216,11 +245,11 @@ export function surfaces(C: Library, frame: Matrix4) {
    if(relief>0. && closeup>0.){
      material.normalEC=normalize(n-closeup*slope/max(1.,length(slope)*3.));
    }
-   if(grass+dirt+asphalt+pavement+paint>0.){
+   if(district && grass+dirt+asphalt+pavement+paint>0.){
      float occlusion=texture(u_shade,xy/4096.+.5).r;
      base*=.16+.84*occlusion;
    }
-   if (grass+pavement+asphalt+paint>0. && d<54. && u_night<.1 && u_wet<.3){
+   if (district && grass+pavement+asphalt+paint>0. && d<54. && u_night<.1 && u_wet<.3){
      // Opaque tile casters have solid silhouettes. Approximate transmitted
      // light beneath foliage using projections at two crown heights.
      vec3 sun=u_enu*czm_inverseViewRotation*czm_sunDirectionEC;
@@ -237,6 +266,10 @@ export function surfaces(C: Library, frame: Matrix4) {
    material.emissive+=base*street.g*u_night*vec3(1.25,.83,.42);
    // The sky is brightest at grazing angles on the tinted window panes.
    float incidence=abs(dot(normalize(material.normalEC),normalize(fsInput.attributes.positionEC)));
+   // A diffuse sky sheen bridges damp soil and water at grazing angles.
+   // Use existing grain and normals without another reflection trace.
+   material.emissive+=bankFilm*(1.-incidence)*(1.-incidence)
+      *mix(vec3(.018,.039,.05),vec3(.002,.004,.007),u_night);
    float reflection=.035+.24*pow(1.-min(1.,incidence),3.);
    material.emissive+=glass*(1.-u_night)*vec3(.46,.68,.94)*reflection;
    material.emissive+=roomLight*u_night;
@@ -257,13 +290,13 @@ export function surfaces(C: Library, frame: Matrix4) {
      // rough film reflects the diffuse sky between the individual stones.
      vec4 hit=vec4(0.);
      float fresnel=film*pow(1.-min(1.,incidence),2.);
-     if(fresnel>.025 && u_trace>.5){
+     if(district && fresnel>.025 && u_trace>.5){
         hit=reflectedDistrict(u_silhouette,streetPosition,ray,1.-u_night,18.+28.*puddle);
         hit.a*=smoothstep(.025,.061,fresnel);
      }
      vec3 sky=mix(vec3(.19,.235,.27),vec3(.011,.02,.046),u_night);
      vec3 image=mix(sky,hit.rgb,hit.a);
-     float lampTrail=texture(u_street,(xy+ray.xy*6.)/4096.+.5).g;
+     float lampTrail=district?texture(u_street,(xy+ray.xy*6.)/4096.+.5).g:0.;
      image+=lampTrail*u_night*vec3(.96,.54,.18);
      material.emissive+=image*fresnel;
      base*=1.-.34*u_wet;
@@ -271,15 +304,16 @@ export function surfaces(C: Library, frame: Matrix4) {
    }
    material.roughness=mix(material.roughness,.42,u_wet*(1.-glass));
    material.roughness=mix(material.roughness,.34,streetFilm);
+   material.roughness=mix(material.roughness,.51,bankFilm);
    material.specular*=1.-.82*streetFilm;
    ${contactFragment}
    vec3 offset=streetPosition-u_contact;
    float contact=dot(offset.xy,offset.xy)*8.+offset.z*offset.z*16.;
    base*=1.-.64*max(0.,1.-contact*.25)*max(0.,1.-contact*.25);
    material.diffuse=base*(1.-u_wet*.24)*mix(vec3(1.),vec3(.035,.072,.16),u_night);
-   float fog=1.-exp(-d*u_fog);
+   float fog=extinction(d);
    material.diffuse*=1.-fog;
-   material.emissive=mix(material.emissive,mix(vec3(.57,.72,.85),vec3(.025,.05,.11),u_night),fog);
+   material.emissive=mix(material.emissive,veil(),fog);
  }`,
   });
 }

@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Atlas · HSR Layout",
-  description: "Explore Bengaluru’s HSR Layout in 3D on foot or from the air.",
+  title: "Atlas · Bengaluru",
+  description:
+    "Explore Bengaluru and its outskirts in 3D on foot or from the air.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

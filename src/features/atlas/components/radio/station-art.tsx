@@ -7,13 +7,58 @@ const scenes: Record<string, string> = {
   "easy-lemon": "bg-gradient-to-br from-yellow-100 to-amber-400",
 };
 
+const palettes = [
+  "bg-gradient-to-tr from-cyan-900 to-cyan-300",
+  "bg-gradient-to-tr from-indigo-950 to-fuchsia-400",
+  "bg-gradient-to-br from-yellow-200 to-rose-600",
+  "bg-gradient-to-tr from-violet-900 to-orange-300",
+  "bg-gradient-to-br from-lime-200 to-emerald-800",
+  "bg-gradient-to-tr from-blue-950 to-sky-300",
+];
+
 export function StationArt({ id }: { id?: string }) {
-  if (!id || !scenes[id])
+  if (!id)
     return (
       <span className="grid size-full place-items-center rounded-lg bg-lake/60">
         <RadioTower size={18} />
       </span>
     );
+  if (!Object.hasOwn(scenes, id)) {
+    const seed = Array.from(id).reduce(
+      (n, ch) => (31 * n + ch.charCodeAt(0)) >>> 0,
+      0,
+    );
+    return (
+      <svg
+        aria-hidden
+        viewBox="0 0 64 64"
+        className={palettes[seed % palettes.length]}
+        fill="currentColor"
+      >
+        <circle
+          cx={17 + (seed % 31)}
+          cy={15 + ((seed >> 8) & 15)}
+          r={10 + ((seed >> 16) & 7)}
+          className="text-snow/80"
+        />
+        <path
+          d={
+            seed % 2
+              ? "M0 41L18 19L39 42L58 27L64 31V64H0Z"
+              : "M0 24L23 43L46 21L64 40V64H0Z"
+          }
+          className="text-ink/65"
+        />
+        <path d="M0 48Q16 37 32 48T64 48V64H0Z" className="text-ink" />
+        <path
+          d="M18 54H46 M24 58H40"
+          stroke="currentColor"
+          strokeWidth="2"
+          className="text-sun"
+        />
+      </svg>
+    );
+  }
   return (
     <svg
       aria-hidden

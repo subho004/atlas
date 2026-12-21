@@ -80,10 +80,10 @@ agent-browser keyup w
 agent-browser keydown c
 agent-browser wait --fn 'document.body.innerText.includes("1.1 m")'
 agent-browser keyup c
-button 'HSR Layout'
+button 'Bengaluru'
 button 'Agara Lake Trail'
 agent-browser wait --fn 'document.body.innerText.includes("12.92015") && performance.getEntriesByType("resource").some(r=>r.name.endsWith("-near.glb"))'
-button 'HSR Layout'
+button 'Bengaluru'
 button 'Auto-rickshaw route'
 agent-browser wait --fn 'performance.getEntriesByType("resource").some(r=>r.name.includes("/atlas/fleet-") || r.name.endsWith("/atlas/rickshaw.glb"))'
 button Environment
@@ -91,7 +91,7 @@ agent-browser select 'dialog label.grid select:not([aria-label])' Cloudy
 button Close
 agent-browser wait 1500
 agent-browser wait --fn '!document.querySelector("dialog,[role=status]")'
-button 'HSR Layout'
+button 'Bengaluru'
 button 'Agara Lake · swim'
 agent-browser wait --fn 'document.body.innerText.includes("Floating") && performance.getEntriesByType("resource").some(r=>r.name.endsWith("/atlas/walker.glb"))'
 agent-browser press b
@@ -101,7 +101,7 @@ agent-browser wait --fn '!document.querySelector("[role=status]") && document.qu
 agent-browser set viewport 667 320
 agent-browser wait --fn 'Array.from(document.querySelectorAll("button")).every(b=>{const r=b.getBoundingClientRect();return !r.width || b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})'
 agent-browser set viewport 390 844
-button 'HSR Layout'
+button 'Bengaluru'
 agent-browser fill 'input[type=search]' 'Agara Lake'
 agent-browser wait 'button[data-hit="place"]'
 button 'Agara Lake'

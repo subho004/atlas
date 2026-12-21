@@ -1,6 +1,6 @@
 import { solarTracker } from "./solar";
 import { shadowDistance } from "./quality";
-import { openingMotion } from "./shop-hours";
+import { dayType, openingMotion } from "./shop-hours";
 import { atmosphere, daylightProfile } from "./atmosphere";
 import { surfaces } from "./surfaces";
 import type { CesiumWidget, Matrix4 } from "cesium";
@@ -11,7 +11,10 @@ import { lakeShader } from "./lake-shader";
 import { weatherDynamics, type WaterMotion } from "./weather-dynamics";
 
 export type Library = typeof import("cesium");
-type Settings = Conditions & { walk: boolean };
+type Settings = Conditions & {
+  walk: boolean;
+  preferences: { profile: import("./living/types").Profile };
+};
 
 function lake(
   C: Library,
@@ -141,7 +144,10 @@ export function environment(
     );
     shader.setUniform("u_wet", fx.wet);
     shader.setUniform("u_elapsed", fx.elapsed);
-    shader.setUniform("u_open", open(hour, dt));
+    shader.setUniform(
+      "u_open",
+      open(hour, dt, dayType(ms, state.preferences.profile)),
+    );
     C.Matrix4.multiplyByPoint(toLocal, scene.camera.positionWC, camera);
     shader.setUniform("u_eye", camera);
     if (state.water) {
@@ -175,7 +181,7 @@ export function environment(
     cloud = profile.cover;
     const warm = profile.gold;
     material.uniforms.twilight = warm;
-    hour = (((ms / 3600000 + 5.5) % 24) + 24) % 24;
+    hour = ((((ms + 19800000) % 86400000) + 86400000) % 86400000) / 3600000;
     shader.setUniform("u_hour", hour);
     shader.setUniform("u_warm", warm);
     material.uniforms.direct = Math.max(0, Math.min(1, elevation / 4));
@@ -199,6 +205,7 @@ export function environment(
     scene.shadowMap.darkness = 0.48 + 0.35 * cloud;
     scene.shadowMap.softShadows = state.quality !== "Eco";
     shader.setUniform("u_wind", reduced.matches ? 0 : state.wind * 1.3);
+    shader.setUniform("u_rain", Number(state.weather === "Rain"));
     shader.setUniform(
       "u_fog",
       0.00013 + cloud * 0.00062 + (state.weather === "Haze" ? 0.00046 : 0),

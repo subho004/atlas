@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import {
+  BookOpen,
   Footprints,
   Navigation,
   ChevronDown,
@@ -33,6 +34,7 @@ export function Explorer() {
   const [ready, setReady] = useState(false);
   useShortcuts();
   const {
+    selectedPlace,
     walk,
     thirdPerson,
     switching,
@@ -69,7 +71,7 @@ export function Explorer() {
       />
       <div
         ref={root}
-        aria-label="HSR Layout 3D view"
+        aria-label="Bengaluru 3D view"
         className="absolute inset-0"
       />
 
@@ -117,7 +119,11 @@ export function Explorer() {
                 title="Map & places (M)"
                 onClick={() => patch({ panel: "Places" })}
               >
-                HSR Layout
+                <span className="max-w-24 truncate max-[360px]:max-w-16 sm:max-md:max-w-16 lg:max-w-52">
+                  {selectedPlace?.id.startsWith("area:")
+                    ? selectedPlace.name
+                    : "Bengaluru"}
+                </span>
                 <ChevronDown size={14} className="text-mist" />
               </button>
             </div>
@@ -127,7 +133,7 @@ export function Explorer() {
                 return (
                   <button
                     key={String(onFoot)}
-                    className="tool px-3"
+                    className="tool px-2 md:px-3"
                     disabled={!nav || switching}
                     aria-pressed={walk === onFoot}
                     title="Switch mode (V)"
@@ -139,12 +145,25 @@ export function Explorer() {
                     {switching && walk !== onFoot ? (
                       <LoaderCircle className="animate-spin" size={15} />
                     ) : (
-                      <Icon size={15} />
+                      <Icon size={15} className="max-[370px]:hidden" />
                     )}
                     {onFoot ? "Walk" : "Fly"}
                   </button>
                 );
               })}
+              <button
+                className="tool gap-1 px-2 text-sun"
+                aria-haspopup="dialog"
+                aria-expanded={panel === "Features"}
+                onClick={() => patch({ panel: "Features" })}
+              >
+                <BookOpen
+                  size={15}
+                  className="max-[370px]:hidden"
+                  aria-hidden
+                />
+                Features
+              </button>
             </div>
             <div className="pointer-events-auto flex items-center surface p-1">
               <button
@@ -194,7 +213,7 @@ export function Explorer() {
           </div>
         </div>
       )}
-      {panel && <Panel title={panel} />}
+      {panel && <Panel key={panel} title={panel} />}
     </main>
   );
 }

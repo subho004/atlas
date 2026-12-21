@@ -52,6 +52,13 @@ const schema = z.object({
   applicationPlayback: z.literal(true),
   distribution: z.boolean(),
   attributionRequired: z.boolean(),
+  attribution: text,
+  download: z.boolean(),
+  modification: z.boolean(),
+  originalSha256: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
   changes: text,
   restrictions: text,
   verification: z.literal("verified"),
@@ -107,7 +114,14 @@ export function readCatalogue(input: unknown, now: number) {
       )
         continue;
     } else {
-      if (a.fm || !a.distribution || a.kind === "live") continue;
+      if (
+        a.fm ||
+        !a.distribution ||
+        !a.download ||
+        !a.modification ||
+        a.kind === "live"
+      )
+        continue;
       if (a.kind === "ambience") {
         if (
           a.provider !== "original" ||
@@ -129,7 +143,10 @@ export function readCatalogue(input: unknown, now: number) {
         if (a.licence === "CC BY 4.0") {
           if (
             a.licenceUrl !== "https://creativecommons.org/licenses/by/4.0/" ||
-            !a.attributionRequired
+            !a.attributionRequired ||
+            ![a.artist, a.title, a.sourceUrl, a.licenceUrl, a.changes].every(
+              (value) => a.attribution.includes(value),
+            )
           )
             continue;
         } else if (
@@ -179,5 +196,20 @@ export function filterChannels(
       (!only || favourites.includes(a.id)) &&
       terms.every((t) => haystack.includes(t))
     );
+  });
+}
+
+// A station keeps its first catalogue ID across track changes and filtered views.
+export function stationId(track: Approved) {
+  return (
+    channels.find((item) => item.station === track.station)?.id ?? track.id
+  );
+}
+export function stationHeads(items: Approved[]) {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (seen.has(item.station)) return false;
+    seen.add(item.station);
+    return true;
   });
 }

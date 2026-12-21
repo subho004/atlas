@@ -1,3 +1,4 @@
+import { destinationOn, visitingTime } from "./destinations";
 import { followTrip, type Trip } from "./trip";
 import { followPass, type Pass } from "./passing";
 import { animalPosition, steerAnimal } from "./animal-motion";
@@ -16,6 +17,13 @@ import { destination, hash, random, type Plan } from "./schedule";
 
 export type Rider = Actor & {
   trip?: Trip;
+  offDuty?: boolean;
+  visit?: import("./outings").Visit;
+  considered?: Edge;
+  period?: number;
+  resume?: number;
+  walkMate?: number;
+  recent?: number[];
   edge: Edge;
   s: number;
   motor: boolean;
@@ -31,6 +39,7 @@ export type Rider = Actor & {
   life: number;
   waiting: number;
   committed: boolean;
+  redGap?: number;
   envelope: number;
   pass?: Pass;
   escapeUntil: number;
@@ -52,9 +61,21 @@ export type Rider = Actor & {
 
 // Short collections are inferred on long, clear stretches. Only use the
 // lateral space that was checked against parked cars and walls in life.py.
-export function collection(a: Rider) {
+export function collection(a: Rider, plan?: Plan) {
   a.pickup = Infinity;
   a.pullout = 0;
+  if (
+    !a.motor &&
+    (a.kind === "newspaper" || a.kind === "milk") &&
+    a.edge.kind === 1 &&
+    a.edge.zone === 0
+  ) {
+    const spacing = a.kind === "milk" ? 18 : 11;
+    const stop =
+      a.s + spacing * (0.65 + 0.7 * random(a.seed + a.stops + Math.floor(a.s)));
+    if (stop < a.edge.length - 2) a.pickup = stop;
+    return;
+  }
   if (!a.motor || a.edge.length < 38 || a.edge.width < 5.6) return;
   const { zone, length } = a.edge;
   const commercial = zone === 1 || zone === 6 || zone === 2;
@@ -69,9 +90,20 @@ export function collection(a: Rider) {
     a.kind === "eauto" ||
     a.kind === "taxi" ||
     a.kind === "cab";
-  if (!courier && !hire) return;
+  const parking =
+    plan &&
+    !plan.rush &&
+    (zone === 0 || commercial) &&
+    a.edge.width >= 7 &&
+    a.width < 1 &&
+    ["bike", "scooter", "commuter", "electric", "retro"].includes(a.kind);
+  if (!courier && !hire && !parking) return;
   const seed = a.seed + 709 * a.stops;
-  if (random(seed + 313) > (commercial ? 0.58 : courier ? 0.29 : 0.12)) return;
+  if (
+    random(seed + 313) >
+    (parking ? 0.14 : commercial ? 0.58 : courier ? 0.29 : 0.12)
+  )
+    return;
   const stop = length * (0.43 + 0.28 * random(seed - 7));
   if (stop < a.s + 11 || stop > length - 10) return;
   a.pickup = stop;
@@ -88,6 +120,19 @@ export function collect(a: Rider, plan: Plan, network: Network) {
     return;
   }
   const d = a.pickup - a.s;
+  if (!a.motor) {
+    if (plan.phase !== 1) {
+      a.pickup = Infinity;
+      return;
+    }
+    if (d < 0.08) {
+      a.pause =
+        (a.kind === "milk" ? 3.8 : 1.1) + random(a.seed + Math.floor(a.s));
+      a.speed = a.desired = 0;
+      collection(a);
+    }
+    return;
+  }
   if (d < 10) {
     const t = Math.max(0, Math.min(1, (10 - d) / 8));
     a.lateral = -a.pullout * t * t * (3 - 2 * t);
@@ -95,7 +140,10 @@ export function collect(a: Rider, plan: Plan, network: Network) {
   if (d < 0.08) {
     a.speed = a.desired = 0;
     a.waiting = 0;
-    a.pause = 2.2 + random(a.seed + a.stops) * 4;
+    a.pause =
+      a.width < 1 && a.kind !== "courier"
+        ? 12 + random(a.seed + a.stops) * 13
+        : 2.2 + random(a.seed + a.stops) * 4;
     a.pickup = Infinity;
     if (a.kind === "courier") {
       const previous = a.goal;
@@ -131,7 +179,21 @@ export function choose(a: Rider, network: Network, plan: Plan) {
       continue;
     const shop =
       b.kind === 3 && (a.kind === "shopper" || a.goal === 1 || a.goal === 6);
+    const stop =
+      !a.motor &&
+      !isAnimal(a.kind) &&
+      a.kind !== "runner" &&
+      b.kind === 1 &&
+      (a.kind === "office" || a.kind === "student" || a.goal === 2)
+        ? destinationOn(b)
+        : undefined;
     const score =
+      (stop && stop.purpose !== "photo" && visitingTime(plan, stop.purpose)
+        ? plan.rush
+          ? 1.25
+          : 0.58
+        : 0) -
+      (a.recent?.includes(id) ? 1.4 : 0) +
       random(a.lane + id * 31 + a.stops * 713) +
       (a.motor
         ? Math.min(2.6, network.remaining(minLane(a.width, a.length), id) / 94)
@@ -160,6 +222,8 @@ export function position(a: Rider, s: number) {
   return p;
 }
 function advanceEdge(a: Rider, network: Network, plan: Plan) {
+  if (a.target?.kind === 3 && !plan.shops && a.edge.kind === 1)
+    choose(a, network, plan);
   const { edge, link, target } = a;
   a.escapeUntil = 0;
   if (!target || !link) {
@@ -195,13 +259,18 @@ function advanceEdge(a: Rider, network: Network, plan: Plan) {
       return;
     }
   }
+  if (!a.motor && !isAnimal(a.kind)) {
+    const recent = (a.recent ??= []);
+    recent.push(a.edge.id < 0 ? a.last : a.edge.id);
+    if (recent.length > 5) recent.shift();
+  }
   a.edge = target;
   a.committed = a.committed && throughExit(target, a.length) !== undefined;
   a.stops++;
   if (a.kind === "delivery" && edge.kind === 3 && target.kind === 3)
     a.goal = destination(plan, a.kind, edge.zone, a.seed + a.stops);
   choose(a, network, plan);
-  if (a.motor && !a.trip) collection(a);
+  if (!a.trip) collection(a, plan);
   if (a.motor || edge.kind === 2 || a.edge.kind === 2 || a.pass) return;
   if (edge.kind === 3 && target.kind === 3) {
     a.pause = 3 + 9 * random(a.lane + a.stops);

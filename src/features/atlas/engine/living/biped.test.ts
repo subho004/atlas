@@ -90,14 +90,16 @@ it("keeps a curved backward step continuous at the same contact boundaries as fo
 });
 
 it("uses the same contact mechanics for children, adult runners and hiker boots", () => {
-  for (const [kind, speed, scale] of [
+  for (const [kind, speed, scale, articulatedShoe] of [
     ["child", 1.15, 0.65],
     ["senior", 0.88, 0.89],
     ["runner", 3.1, 1.05],
     ["hiker", 5.5, 1],
+    ["hiker", 5.5, 1, true],
   ] as const) {
     const get = supports(2);
-    const boot = kind === "hiker";
+    const player = kind === "hiker";
+    const boot = player && !articulatedShoe;
     for (let n = 0; n < 160; n++) {
       const t = n / 80;
       const a = {
@@ -105,12 +107,18 @@ it("uses the same contact mechanics for children, adult runners and hiker boots"
         kind,
         speed,
         scale,
-        travel: (t * speed) / (boot ? strideGain(speed) : 1),
+        travel: (t * speed) / (player ? strideGain(speed) : 1),
         y: t * speed,
       };
       const step = gait(a, scale * 1.755);
       const anchors = get(1, t, a);
-      const pose = biped(a, anchors, t, false, boot ? hike : undefined);
+      const pose = biped(
+        a,
+        anchors,
+        t,
+        false,
+        player ? { ...hike, articulatedShoe } : undefined,
+      );
       for (const side of [-1, 1]) {
         const world = ankle(pose, side, boot ? 0.093 : 0.091);
         const pitch = (side > 0 ? pose.right : pose.left).pitch;
@@ -230,3 +238,84 @@ it.each(["sideways", "diagonal"])(
     }
   },
 );
+
+// Reconstruct the floor point under the ankle, removing heel/toe roll from
+// the measured position. A change of roll pivot alone isn't a sliding boot.
+function bootTrace(
+  hz: number,
+  speed: number,
+  turn: number,
+  terrain: (x: number, y: number) => number,
+  stop = 2,
+) {
+  const walker = createWalker(terrain, () => ({ level: -Infinity, depth: 0 }));
+  const footwork = createFootwork(terrain);
+  const contacts = supports(2);
+  const body = { x: 0, y: 0, heading: 0, pitch: 0 };
+  const planted: ({ x: number; y: number } | undefined)[] = [];
+  let slip = 0,
+    penetration = 0,
+    samples = 0;
+  for (let i = 0; i < (stop + 0.8) * hz; i++) {
+    const t = i / hz;
+    const yaw = turn * Math.min(t, stop);
+    body.heading = (-yaw * 180) / Math.PI;
+    walker.step(1 / hz, body, 0, t < stop ? 1 : 0, false, speed, (_, dy) => {
+      body.x -= dy * Math.sin(yaw);
+      body.y += dy * Math.cos(yaw);
+    });
+    const { human, action } = footwork(
+      { ...body, ...walker.state(0) },
+      t * 1000,
+    );
+    const feet = contacts(1, t, human);
+    const pose = biped(human, feet, t, false, action);
+    const c = Math.cos(human.yaw),
+      s = Math.sin(human.yaw);
+    for (const j of [0, 1]) {
+      const p = ankle(pose, j ? 1 : -1, 0.093);
+      const pitch = (j ? pose.right : pose.left).pitch;
+      const pivot = pitch >= 0 ? -0.077 : 0.199;
+      const local =
+        p.y - pivot * (1 - Math.cos(pitch)) + 0.09324 * Math.sin(pitch);
+      const x = body.x + c * p.x - s * local;
+      const y = body.y + s * p.x + c * local;
+      const clearance =
+        human.z - 0.077 + p.z - soleHeight(pitch, true) - terrain(x, y);
+      penetration = Math.max(penetration, -clearance);
+      if (clearance > 0.002) {
+        planted[j] = undefined;
+        continue;
+      }
+      samples++;
+      const anchor = (planted[j] ??= { x, y });
+      slip = Math.max(slip, Math.hypot(x - anchor.x, y - anchor.y));
+    }
+  }
+  return { slip, samples, penetration };
+}
+
+it.each([30, 60])(
+  "plants boots through player starts, bends and stops at %i Hz",
+  (hz) => {
+    for (const speed of [1.4, 2.2, 5.5]) {
+      for (const turn of [0, 1, 2]) {
+        for (const stop of [1.41, 1.58, 2]) {
+          const { slip, samples } = bootTrace(hz, speed, turn, () => 0, stop);
+          expect(samples).toBeGreaterThan(hz);
+          expect(
+            slip,
+            "speed " + speed + " turn " + turn + " stop " + stop,
+          ).toBeLessThan(0.05);
+        }
+      }
+    }
+  },
+);
+
+it.each([30, 60])("clears a sampled 15 cm step at %i Hz", (hz) => {
+  const { penetration } = bootTrace(hz, 2.2, 0, (_, y) =>
+    y >= 0.65 ? 0.15 : 0,
+  );
+  expect(penetration).toBeLessThan(0.001);
+});

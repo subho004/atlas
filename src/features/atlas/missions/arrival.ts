@@ -46,6 +46,7 @@ export function arrive(position: Point, selected?: SearchPlace) {
   }
   if (Math.hypot(position.x - toward.x, position.y - toward.y) < 3) {
     const tags = searchTags(selected);
+    tags.push("site/" + selected.id);
     if (toward.number) tags.push("number");
     toward = undefined;
     emit("search", { value: selected.name, tags });

@@ -1,8 +1,9 @@
+import { respond } from "./encounters";
 import { expect, it, vi } from "vitest";
 import { junctionLimit } from "./junctions";
 import { network } from "./network";
 import { spawn } from "./population";
-import { schedule } from "./schedule";
+import { random, schedule } from "./schedule";
 import { overlaps, safeSpeed } from "./spacing";
 import { move } from "./routing";
 
@@ -286,4 +287,66 @@ it("credits a yielding interaction only when both actors are in frame", () => {
   expect(emit).toHaveBeenCalledWith("crossing", { value: "person" });
   expect(emit).toHaveBeenCalledWith("traffic", { value: "car" });
   expect(emit).toHaveBeenCalledWith("pedestrian", { value: "person" });
+});
+
+it("gives an approaching ambulance early merge priority without overriding a committed car", () => {
+  const taxi = approach(0, 16);
+  const ambulance = approach(1, 16, "ambulance");
+  expect(junctionLimit(taxi, [ambulance], 4)).toBe(0);
+  expect(junctionLimit(ambulance, [taxi], 4)).toBe(4);
+  ambulance.committed = false;
+  taxi.committed = true;
+  expect(junctionLimit(ambulance, [taxi], 4)).toBe(0);
+});
+
+it("checks the occupied stripe then reaches the far kerb across 20 seeded gaps", () => {
+  const traces = [];
+  for (let seed = 1; seed <= 20; seed++) {
+    const { walker, driver } = pair();
+    driver.y = -0.5 * driver.length + random(seed);
+    driver.s = 30 + driver.y;
+    walker.x = -0.5 * driver.width - 0.45;
+    walker.s = 5 + walker.x;
+    walker.speed = driver.speed = 0;
+    const hold = 10 + Math.floor(random(seed + 51) * 30);
+    let glance = 0,
+      release = -1,
+      gap = 0;
+    for (let t = 0; t < 240 && walker.x < 4.95; t++) {
+      respond(walker, [driver], undefined, plan, 0.05);
+      if (t < hold) glance = Math.max(glance, Math.abs(walker.attention ?? 0));
+      for (const a of [driver, walker]) {
+        const other = a.motor ? walker : driver;
+        const limit = a.motor
+          ? t < hold
+            ? 0
+            : 2 + random(seed + 32) * 2
+          : 1.1 + random(seed + 65) * 0.55;
+        const speed = safeSpeed(a, [other], undefined, limit, false, 0.05);
+        a.speed = Math.min(speed, a.speed + 0.1);
+        if (
+          !move(
+            a,
+            a.speed * 0.05,
+            net,
+            plan,
+            (p, yaw) => !overlaps({ ...a, ...p, yaw }, other),
+          )
+        )
+          a.speed = 0;
+      }
+      if (walker.speed > 0.1 && release === -1) {
+        release = t;
+        gap = driver.y - driver.length * 0.5;
+      }
+      expect(overlaps(driver, walker)).toBe(false);
+    }
+    traces.push({ seed, hold, release, gap, glance });
+    expect(release).toBeGreaterThan(hold);
+    expect(gap).toBeGreaterThan(0);
+    expect(Math.abs(walker.attention ?? 0)).toBeLessThan(0.1);
+    expect(walker.x).toBeGreaterThanOrEqual(4.95);
+  }
+  if (process.env.ATLAS_TRACES) console.table(traces);
+  expect(traces.every((t) => t.glance > 0.25)).toBe(true);
 });

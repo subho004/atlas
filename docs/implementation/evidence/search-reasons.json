@@ -1,0 +1,807 @@
+{
+  "result": {
+    "names": 50,
+    "queries": 57,
+    "walkReasons": 135,
+    "rideReasons": 135,
+    "walkFirst": 53,
+    "rideFirst": 53,
+    "mismatch": []
+  },
+  "walk": [
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Urban Vault 468",
+      "top": "cityinfo-8d4ig27",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "UrbanVault-468",
+      "top": "cityinfo-8d4ig27",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "urbanvault468",
+      "top": "cityinfo-8d4ig27",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Urban Vault 477",
+      "top": "20ed2736-7447-4371-b9b4-461e07a832bd",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "urbanvault477",
+      "top": "20ed2736-7447-4371-b9b4-461e07a832bd",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "1781 vault urban",
+      "top": "7ea10673-d198-4255-8772-06ba91366706",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Urban Vault 1515",
+      "top": "4503b63c-2754-4f22-a966-e1bc4667061b",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Urban Vault 780",
+      "top": "91c605e4-af45-4b96-9370-15084d1ad804",
+      "rank": 1
+    },
+    {
+      "explained": 3,
+      "fallback": false,
+      "query": "Axis Bank 468",
+      "top": "b8525b20-dfa9-408b-8666-08be9b870d86",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Cafe579",
+      "top": "3fd0c611-7029-43a5-a2ac-9b2d42589af4",
+      "rank": 1
+    },
+    {
+      "explained": 3,
+      "fallback": false,
+      "query": "MK Ahmed grocery",
+      "top": "1b502442-5215-44b8-acb7-fc91259974e6",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "ನಾರಾಯಣ ಆಸ್ಪತ್ರೆ",
+      "top": "4b30be6e-e08a-4abc-87a1-f6e0cffb97dc",
+      "rank": 1
+    },
+    {
+      "explained": 2,
+      "fallback": false,
+      "query": "೧೭ನೇ ಅಡ್ಡ ರಸ್ತೆ",
+      "top": "road-00fb96190b3ea439d623736c",
+      "rank": 1
+    },
+    {
+      "explained": 10,
+      "fallback": false,
+      "query": "HSR layout bda comp",
+      "top": "geometry-bb7a8cbd11f5bf2aaa196ec0",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Madiwala Kere",
+      "top": "geometry-f88a3a28b1c390b3a8a62ecf",
+      "rank": 1
+    },
+    {
+      "explained": 2,
+      "fallback": false,
+      "query": "Nandni Milk Shop",
+      "top": "5713f944-3072-4c47-8def-280c9a4db1d5",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Agrawla Sweets",
+      "top": "fdc3ff17-03eb-462f-b0e1-44180e5816f1",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Sri Primus Apt",
+      "top": "393ecfed-42c1-43ca-bad2-504adf68bd22",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Adamas Tech Consulting Private Limited",
+      "top": "5da045dd-fc72-42d4-99a6-bbe67bfc5877",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Lalbagh Botanical Garden Gate 3",
+      "top": "dcd91fba-ca2a-4b27-83c3-76345328d98b",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "Bengaluru Palace",
+      "top": "a3a06f59-680c-4a10-bc56-ddc0d6aae91e",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "Whitefield Railway Station",
+      "top": "f427713e-4008-40f3-8817-58530ef7146f",
+      "rank": 1
+    },
+    {
+      "explained": 8,
+      "fallback": false,
+      "query": "Art of Living Intl Ctr",
+      "top": "e77af7d7-9eda-43ff-92e2-8edc4dce06dd",
+      "rank": 2
+    },
+    {
+      "explained": 2,
+      "fallback": false,
+      "query": "Bannerghata Biological Park",
+      "top": "f56a48c4-6b58-4931-a604-3deb70702fc2",
+      "rank": 1
+    },
+    {
+      "explained": 8,
+      "fallback": false,
+      "query": "Apartment",
+      "top": "e1de27bc-f8aa-4782-859b-e05fb8209f72",
+      "rank": 1
+    },
+    {
+      "explained": 8,
+      "fallback": false,
+      "query": "Apartments",
+      "top": "82d40292-66c8-4e2e-9d44-3b0983140227",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Alpine Park Apartment",
+      "top": "0653fc38-3152-4716-b8a5-5e2b6302a71d",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Sri Sai Ram Apartment",
+      "top": "48b9fcad-b3dc-4180-b40c-e909bc0fa580",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Alpine Park Apartments",
+      "top": "geometry-c78c62b044e561d489ec7acd",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Adarsh Esplanade Apartment",
+      "top": "4691e8fd-5493-4c89-b907-60c32fd93b36",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "SNN Raj Graandeur Apartment Parking",
+      "top": "acbacfb6-0d69-4ddd-967c-bd7fa871c04d",
+      "rank": 1
+    },
+    {
+      "explained": 3,
+      "fallback": false,
+      "query": "Royal Green Apartment",
+      "top": "8a0e1a49-0b2e-4317-8ade-02d1e77490a5",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Golden Lake View Apartment",
+      "top": "94bdcc6b-153b-4835-b835-42fd3c34e48c",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "SLV Galaxy Apartments",
+      "top": "17942b79-a7df-44ba-bee1-0b45899a1328",
+      "rank": 1
+    },
+    {
+      "explained": 6,
+      "fallback": false,
+      "query": "hospital",
+      "top": "cfa8971c-dfb7-4e04-ab8f-04f9ff88e297",
+      "rank": 1
+    },
+    {
+      "explained": 6,
+      "fallback": false,
+      "query": "Hospital",
+      "top": "256fd426-0b51-46fd-b353-505865d6443a",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Blossom Multispeciality Hospital",
+      "top": "7470d442-40b7-457b-9492-2f8f003a5784",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Prashanth Multispeciality Hospital",
+      "top": "fc95917b-849b-48cc-936e-add7315dc0a5",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "Shankar Hospital",
+      "top": "fbf0b420-6e76-41d7-bbe3-9ad29b0236ef",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "The Oxford Dental College Hospital",
+      "top": "1dbf36c9-e80d-49f3-953d-1dcc6f5cbbc1",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Oxford Dental College Hospital",
+      "top": "bad9d18c-e601-4833-b6eb-f86446bba133",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Dr. Heal Pain Cure Hospital",
+      "top": "d9037b70-549a-4b7c-adc5-aea7d350d1a1",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "# Coffee",
+      "top": "daa6918a-3cab-48b0-8ac5-1cacee020b56",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Sendhoor Coffee",
+      "top": "4976f1cd-51e4-4166-a7f0-5894cc84fe55",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "JUNO Coffee Club",
+      "top": "b026b2f1-19d8-43d0-907b-4cba06290056",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Café Coffee Day",
+      "top": "4cad44e2-fbcd-4d75-8e95-b651aef9e799",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Cafe Coffee Day",
+      "top": "175e5792-01d3-4467-878d-94fea33cdced",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "Mara coffee",
+      "top": "f49f6b51-f82f-40c4-bd38-7225e923d8cb",
+      "rank": 1
+    },
+    {
+      "explained": 2,
+      "fallback": false,
+      "query": "Third Wave Coffee Roasters",
+      "top": "1014e4e7-e1ae-4203-8922-0b9fdf5be0d6",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Karadi Coffee",
+      "top": "1b1bdbcf-eece-4f53-8435-03348436fe47",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "Cafe Coffee Day - HSR Layout",
+      "top": "167ad7bf-8514-4327-9afa-b95b0220405a",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Sas Bakery Equipments",
+      "top": "4c2de5de-e41d-4883-b8c3-0b5eafb39c7c",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Ganesh Bakery and Sweets",
+      "top": "f66067f7-2cc6-410a-9a86-c86c313a4a97",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Lulu Bakery and Sweets",
+      "top": "3df4f3cc-0d89-4275-8afb-8e512aaa78fd",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": true,
+      "query": "Urban Vault 99999",
+      "top": "91c605e4-af45-4b96-9370-15084d1ad804"
+    },
+    {
+      "explained": 0,
+      "fallback": true,
+      "query": "UrbanVault-99999",
+      "top": "91c605e4-af45-4b96-9370-15084d1ad804"
+    },
+    {
+      "explained": 0,
+      "fallback": true,
+      "query": "urbanvault99999",
+      "top": "91c605e4-af45-4b96-9370-15084d1ad804"
+    }
+  ],
+  "ride": [
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Urban Vault 468",
+      "top": "cityinfo-8d4ig27",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "UrbanVault-468",
+      "top": "cityinfo-8d4ig27",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "urbanvault468",
+      "top": "cityinfo-8d4ig27",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Urban Vault 477",
+      "top": "20ed2736-7447-4371-b9b4-461e07a832bd",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "urbanvault477",
+      "top": "20ed2736-7447-4371-b9b4-461e07a832bd",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "1781 vault urban",
+      "top": "7ea10673-d198-4255-8772-06ba91366706",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Urban Vault 1515",
+      "top": "4503b63c-2754-4f22-a966-e1bc4667061b",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Urban Vault 780",
+      "top": "91c605e4-af45-4b96-9370-15084d1ad804",
+      "rank": 1
+    },
+    {
+      "explained": 3,
+      "fallback": false,
+      "query": "Axis Bank 468",
+      "top": "b8525b20-dfa9-408b-8666-08be9b870d86",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Cafe579",
+      "top": "3fd0c611-7029-43a5-a2ac-9b2d42589af4",
+      "rank": 1
+    },
+    {
+      "explained": 3,
+      "fallback": false,
+      "query": "MK Ahmed grocery",
+      "top": "1b502442-5215-44b8-acb7-fc91259974e6",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "ನಾರಾಯಣ ಆಸ್ಪತ್ರೆ",
+      "top": "4b30be6e-e08a-4abc-87a1-f6e0cffb97dc",
+      "rank": 1
+    },
+    {
+      "explained": 2,
+      "fallback": false,
+      "query": "೧೭ನೇ ಅಡ್ಡ ರಸ್ತೆ",
+      "top": "road-00fb96190b3ea439d623736c",
+      "rank": 1
+    },
+    {
+      "explained": 10,
+      "fallback": false,
+      "query": "HSR layout bda comp",
+      "top": "geometry-bb7a8cbd11f5bf2aaa196ec0",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Madiwala Kere",
+      "top": "geometry-f88a3a28b1c390b3a8a62ecf",
+      "rank": 1
+    },
+    {
+      "explained": 2,
+      "fallback": false,
+      "query": "Nandni Milk Shop",
+      "top": "5713f944-3072-4c47-8def-280c9a4db1d5",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Agrawla Sweets",
+      "top": "fdc3ff17-03eb-462f-b0e1-44180e5816f1",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Sri Primus Apt",
+      "top": "393ecfed-42c1-43ca-bad2-504adf68bd22",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Adamas Tech Consulting Private Limited",
+      "top": "5da045dd-fc72-42d4-99a6-bbe67bfc5877",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Lalbagh Botanical Garden Gate 3",
+      "top": "dcd91fba-ca2a-4b27-83c3-76345328d98b",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "Bengaluru Palace",
+      "top": "a3a06f59-680c-4a10-bc56-ddc0d6aae91e",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "Whitefield Railway Station",
+      "top": "f427713e-4008-40f3-8817-58530ef7146f",
+      "rank": 1
+    },
+    {
+      "explained": 8,
+      "fallback": false,
+      "query": "Art of Living Intl Ctr",
+      "top": "e77af7d7-9eda-43ff-92e2-8edc4dce06dd",
+      "rank": 2
+    },
+    {
+      "explained": 2,
+      "fallback": false,
+      "query": "Bannerghata Biological Park",
+      "top": "f56a48c4-6b58-4931-a604-3deb70702fc2",
+      "rank": 1
+    },
+    {
+      "explained": 8,
+      "fallback": false,
+      "query": "Apartment",
+      "top": "e1de27bc-f8aa-4782-859b-e05fb8209f72",
+      "rank": 1
+    },
+    {
+      "explained": 8,
+      "fallback": false,
+      "query": "Apartments",
+      "top": "82d40292-66c8-4e2e-9d44-3b0983140227",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Alpine Park Apartment",
+      "top": "0653fc38-3152-4716-b8a5-5e2b6302a71d",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Sri Sai Ram Apartment",
+      "top": "48b9fcad-b3dc-4180-b40c-e909bc0fa580",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Alpine Park Apartments",
+      "top": "geometry-c78c62b044e561d489ec7acd",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Adarsh Esplanade Apartment",
+      "top": "4691e8fd-5493-4c89-b907-60c32fd93b36",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "SNN Raj Graandeur Apartment Parking",
+      "top": "acbacfb6-0d69-4ddd-967c-bd7fa871c04d",
+      "rank": 1
+    },
+    {
+      "explained": 3,
+      "fallback": false,
+      "query": "Royal Green Apartment",
+      "top": "8a0e1a49-0b2e-4317-8ade-02d1e77490a5",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Golden Lake View Apartment",
+      "top": "94bdcc6b-153b-4835-b835-42fd3c34e48c",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "SLV Galaxy Apartments",
+      "top": "17942b79-a7df-44ba-bee1-0b45899a1328",
+      "rank": 1
+    },
+    {
+      "explained": 6,
+      "fallback": false,
+      "query": "hospital",
+      "top": "cfa8971c-dfb7-4e04-ab8f-04f9ff88e297",
+      "rank": 1
+    },
+    {
+      "explained": 6,
+      "fallback": false,
+      "query": "Hospital",
+      "top": "256fd426-0b51-46fd-b353-505865d6443a",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Blossom Multispeciality Hospital",
+      "top": "7470d442-40b7-457b-9492-2f8f003a5784",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Prashanth Multispeciality Hospital",
+      "top": "fc95917b-849b-48cc-936e-add7315dc0a5",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "Shankar Hospital",
+      "top": "fbf0b420-6e76-41d7-bbe3-9ad29b0236ef",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "The Oxford Dental College Hospital",
+      "top": "1dbf36c9-e80d-49f3-953d-1dcc6f5cbbc1",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Oxford Dental College Hospital",
+      "top": "bad9d18c-e601-4833-b6eb-f86446bba133",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Dr. Heal Pain Cure Hospital",
+      "top": "d9037b70-549a-4b7c-adc5-aea7d350d1a1",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "# Coffee",
+      "top": "daa6918a-3cab-48b0-8ac5-1cacee020b56",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Sendhoor Coffee",
+      "top": "4976f1cd-51e4-4166-a7f0-5894cc84fe55",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "JUNO Coffee Club",
+      "top": "b026b2f1-19d8-43d0-907b-4cba06290056",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Café Coffee Day",
+      "top": "4cad44e2-fbcd-4d75-8e95-b651aef9e799",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Cafe Coffee Day",
+      "top": "175e5792-01d3-4467-878d-94fea33cdced",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "Mara coffee",
+      "top": "f49f6b51-f82f-40c4-bd38-7225e923d8cb",
+      "rank": 1
+    },
+    {
+      "explained": 2,
+      "fallback": false,
+      "query": "Third Wave Coffee Roasters",
+      "top": "1014e4e7-e1ae-4203-8922-0b9fdf5be0d6",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Karadi Coffee",
+      "top": "1b1bdbcf-eece-4f53-8435-03348436fe47",
+      "rank": 1
+    },
+    {
+      "explained": 9,
+      "fallback": false,
+      "query": "Cafe Coffee Day - HSR Layout",
+      "top": "167ad7bf-8514-4327-9afa-b95b0220405a",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Sas Bakery Equipments",
+      "top": "4c2de5de-e41d-4883-b8c3-0b5eafb39c7c",
+      "rank": 1
+    },
+    {
+      "explained": 1,
+      "fallback": false,
+      "query": "Ganesh Bakery and Sweets",
+      "top": "f66067f7-2cc6-410a-9a86-c86c313a4a97",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": false,
+      "query": "Lulu Bakery and Sweets",
+      "top": "3df4f3cc-0d89-4275-8afb-8e512aaa78fd",
+      "rank": 1
+    },
+    {
+      "explained": 0,
+      "fallback": true,
+      "query": "Urban Vault 99999",
+      "top": "91c605e4-af45-4b96-9370-15084d1ad804"
+    },
+    {
+      "explained": 0,
+      "fallback": true,
+      "query": "UrbanVault-99999",
+      "top": "91c605e4-af45-4b96-9370-15084d1ad804"
+    },
+    {
+      "explained": 0,
+      "fallback": true,
+      "query": "urbanvault99999",
+      "top": "91c605e4-af45-4b96-9370-15084d1ad804"
+    }
+  ]
+}

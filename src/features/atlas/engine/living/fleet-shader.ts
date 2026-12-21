@@ -112,6 +112,9 @@ const auto = `
  bool amber=source.r>.9&&source.g<.31&&source.b<.022;
  bool enamel=source.g>.16&&source.r<.035&&source.b<.12;
  bool glass=material.alpha<.5;
+ // Only the occupied auto sheds its canopy, glazing and near rear curtain.
+ // Keep the driver, frame, handrails and dashboard visible from the bench.
+ if(u_cutaway>.5&&(glass||local.z>1.54||(local.y<-.71&&local.z>1.04)))discard;
  if(enamel||glass){
    vec3 sight=normalize(fsInput.attributes.positionEC);
    vec3 normal=normalize(material.normalEC);
@@ -153,6 +156,7 @@ export function lacquer(C: Library, autoBody: boolean, courier = false) {
   return new C.CustomShader({
     uniforms: {
       ...(courier ? printUniforms(C) : {}),
+      ...(autoBody ? { u_cutaway: { type: type.FLOAT, value: 0 } } : {}),
       u_bounce: vec3(),
       u_paint: vec3(),
       u_cloth: vec3(),

@@ -6,7 +6,9 @@ Select **Radio** below the Atlas name or press **I**. Playback starts only when 
 
 ## Ways to listen
 
-- **Stations** offers Canopy FM, Afterglow, Terrace Jazz and Open Window. These are local, looping recordings. Search, use the filters or tap the hearts to choose favourites. The links under the current title show the artist, source and licence.
+- **Stations** offers 39 tracks across 15 playlists, totalling 2 h 6 min 53 s before crossfades. Search by track, station, genre or artist. The heart saves the station. The current song links to its source and licence.
+- Open **Tracks** to choose a song, or use the skip icons to move through the playlist. **Shuffle** favours unheard songs. **Recent** replays any of the last 12 distinct catalogue selections. Bracket keys change stations.
+- Enable **Music during camera replays** to keep listening through a shot. The default silences the radio during replay and restores the chosen volume afterward. Pause and resume retain the offset within this session. Reloading restores the last approved selection silently. Press Play to start from the beginning.
 - **FM** opens on Bengaluru 91.9 MHz. Use the slider, arrows or a listed frequency. **Near me** matches a single browser position to the nearest listed city within 50 km. Choose **Use map** for HSR Layout, select another city manually or choose Manual anywhere. Choose a preset, use the arrows or release the slider to start audio. The Play button starts the displayed frequency. When the dial says **Atlas music**, the sound is an original Atlas recording. There are currently no approved live station feeds.
 - For over-the-air audio use a compatible RTL2832U USB receiver, antenna and a WebUSB browser on HTTPS or localhost. Open **Optional USB receiver**, choose **Connect USB**, select your receiver and tune. The radio hears broadcasts where the antenna is located. Closing the chooser, disconnecting or switching sources releases the session. Some systems require driver configuration. If the browser lacks WebUSB the frequency guide still works.
 - Without hardware, **Listen on Indigo** opens the [station’s own player](https://www.indigomusic.com/listen) for 91.9 in Bengaluru. **Listen on Akashvani** opens the [official live player](https://akashvani.gov.in/radio/live.php). Other links may be informational. No third-party station is rebroadcast or automatically played by Atlas.
@@ -17,10 +19,26 @@ Select **Radio** below the Atlas name or press **I**. Playback starts only when 
 
 1. Document ownership or the actual grant, commercial use, embedding, spatial playback, distribution where needed, covered territories, expiry, attribution and any restrictions. Verify the recording and underlying works individually. Keep incomplete evidence outside the approved list.
 2. Extend [catalogue.json](../src/features/atlas/radio/catalogue.json) following the matching provider. Use a unique identifier, display metadata, original URL, licence evidence URL and verification date. A live addition needs the direct station agreement, mandatory station credit, HTTPS media and successful playback test. For automatic tuning add an fm object containing city and integer khz matching the local guide and use the exact guide label in station. Keep geographically restricted material out until enforceable. Do not add external live URLs to the cache policy.
-3. For a cleared download, place the approved unmodified bytes under `public/radio/`, record the SHA-256 and update [credits](../public/radio/provenance.txt). The bundled asset test deliberately requires review when the selection changes. When adding a live station, split its transport test from the local file integrity loop. The catalogue supports pending recording checks during development. Only ship tested entries. A successful decode never approves rights.
+3. For a cleared download, verify permission for changes, preserve the source hash, place the final bytes under `public/radio/`, record their SHA-256 and edits and update [credits](../public/radio/provenance.txt). The bundled asset test deliberately requires review when the selection changes. When adding a live station, split its transport test from the local file integrity loop. The catalogue supports pending recording checks during development. Only ship tested entries. A successful decode never approves rights.
 4. Run the checks below. Regenerate only the three project scores with `python pipeline/radio.py` from the mesh environment with FFmpeg and libmp3lame. Never replace an asset automatically when its digest changes.
 
-## Browser verification, 19 December 2026
+## Playlist verification, 20 December 2026
+
+[Watch the gameplay recording and see the desktop and mobile controls](visuals/radio/README.md). Run the production app and point both commands at it from the repository root. The second script expects an unused output path.
+
+```sh
+ATLAS_URL=http://localhost:3130 sh e2e/radio-playlists.sh
+ATLAS_URL=http://localhost:3130 sh e2e/radio.sh /tmp/atlas-radio-$(date +%s)
+```
+
+- All 39 distributed files passed full decoding, inventory and hash checks. In production Chromium, the playlist script confirmed each asset path, displayed title, advancing playback clock and nonzero mixed audio. These are short playback samples. The analyser measures the output bus, so during overlap it cannot isolate the two recordings.
+- No recording was requested on page load. A next-track command produced two playing elements at 113 ms of incoming audio, returning to one. A separate test sought to two seconds before the end and observed automatic overlap and release.
+- One run across the catalogue created 44 elements. After settling and explicit collection, one remained and was playing. World-inclusive JS heap measured 116.5 MiB after first play and 101.8 MiB at the end. This short sample excludes native decoder and GPU allocations.
+- History stopped at 12 entries. Shuffle survived reload with playback off. The ride suite covered cabin and roadside playback, mute, city volume, personal files, FM fallback and recovery from intentional stream failures. USB and location checks use test doubles.
+- A separate browser check saved two flight views and sampled final gain every 25 ms. Replay went from 0.45 to zero and back to 0.45. Reverse replay with music enabled stayed at 0.45. Speech and gameplay notice priority have unit coverage. There is no voiced dialogue campaign or saved-game loader to test.
+- The full suite passed 888 tests across 136 files. Device speakers, physical USB reception, real mobile Safari, prolonged memory stability and gapless playback on slow networks remain unverified.
+
+## Original browser verification, 19 December 2026
 
 Run from the repository root with a fresh output directory. Chrome’s device, location and audio permissions can vary. The tests use an isolated agent-browser session.
 

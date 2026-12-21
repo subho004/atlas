@@ -28,7 +28,7 @@ button Walk
 ab wait --fn 'document.body.innerText.includes("1.7 m")'
 visit(){
  place=$1 time=$2 animal=$3 x=$4 y=$5
- button 'HSR Layout'
+ button 'Bengaluru'
  button "$place"
  ab wait 480
  if [ "$animal" = goat ] || [ "$animal" = cat ]; then

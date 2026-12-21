@@ -1,6 +1,6 @@
 # Mission category coverage
 
-The release contains 155 missions, including all 20 earlier missions. Each row counts a mission once by its primary category. Multi-step counts include optional steps. Field locations are mandatory target areas. Suggested viewpoints for portable observations are counted separately.
+The original catalogue below contains 155 missions, including all 20 earlier missions. Five [regional missions](expanded_mission_catalogue.md#regional-journeys) bring the total to 160, adding two City, two Travel and one Environment mission. Each row below counts a mission once by its primary category. Multi-step counts include optional steps. Field locations are mandatory target areas. Suggested viewpoints for portable observations are counted separately.
 
 | Category     | Target | Included | Stage one | Multi-step | Field locations required | Viewpoint suggested | Points |
 | ------------ | -----: | -------: | --------: | ---------: | -----------------------: | ------------------: | -----: |

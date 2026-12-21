@@ -166,3 +166,33 @@ it("keeps USB opt-in after cancelling the hardware picker", () => {
     status: "playing",
   });
 });
+
+it("advances within a station, restores the last recording silently and keeps history bounded", () => {
+  const radio = mount();
+  const first = channels[0];
+  const playlist = channels.filter((item) => item.station === first.station);
+  expect(playlist.length).toBeGreaterThan(1);
+  radio.select(first);
+  const source = hooks.play.mock.lastCall?.[0];
+  expect(source.crossfade).toBe(true);
+  source.next();
+  expect(radio.snapshot().current).toBe(playlist[1]);
+  radio.track(-1);
+  expect(radio.snapshot().current).toBe(first);
+  radio.track(1);
+  radio.step(1);
+  expect(radio.snapshot().current).toBe(channels[1]);
+  for (const item of channels.slice(0, 16)) radio.select(item);
+  radio.save({ shuffle: true, duringShots: true });
+  expect(radio.snapshot().recent).toHaveLength(12);
+  const last = radio.snapshot().current;
+  disconnect?.();
+  hooks.play.mockClear();
+  expect(mount().snapshot()).toMatchObject({
+    current: last,
+    shuffle: true,
+    duringShots: true,
+    status: "off",
+  });
+  expect(hooks.play).not.toHaveBeenCalled();
+});

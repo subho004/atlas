@@ -44,9 +44,10 @@ export function createPlayback(
     window.clearTimeout(tail);
     retiring?.dispose();
     retiring = undefined;
+    tail = undefined;
   }
 
-  function detach(fade = false) {
+  function detach(fade = false, overlap = false) {
     tuner?.dispose();
     tuner = undefined;
     window.clearTimeout(reconnect);
@@ -55,8 +56,11 @@ export function createPlayback(
     releaseTail();
     if (current && audible && fade) {
       retiring = current;
-      retiring.fade();
-      tail = window.setTimeout(releaseTail, 150);
+      retiring.retire();
+      if (!overlap) {
+        retiring.ramp(0, 0.024);
+        tail = window.setTimeout(releaseTail, 150);
+      }
     } else current?.dispose();
     current = undefined;
     audible = false;
@@ -198,6 +202,12 @@ export function createPlayback(
           return;
         window.clearTimeout(timeout);
         timeout = undefined;
+        // Hold the outgoing mix until the new stream has actually started.
+        if (retiring && tail === undefined) {
+          retiring.ramp(0, 0.15);
+          deck.ramp(1, 0.15);
+          tail = window.setTimeout(releaseTail, 1050);
+        } else deck.ramp(1, 0.045);
         audible = true;
         onStatus("playing");
       }
@@ -229,7 +239,7 @@ export function createPlayback(
 
   function play(next: PlaybackSource) {
     if (disposed) return;
-    detach(true);
+    detach(true, !!source?.crossfade && !!next.crossfade);
     source = next;
     offset = next.offset ?? 0;
     retry = 0;

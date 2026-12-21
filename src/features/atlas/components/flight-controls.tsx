@@ -1,9 +1,27 @@
+import { useState } from "react";
+import type { Pose } from "../engine/navigation/pose";
 import { Camera, ArrowDownToLine, ChevronsUp } from "lucide-react";
 import { levels } from "../engine/navigation/lift";
 import { patch, useAtlas } from "../store";
 
 export function FlightControls() {
   const { thirdPerson, nav, altitude, falling, switching } = useAtlas();
+  const [frames, setFrames] = useState<Pose[]>([]);
+  function select(value: string) {
+    if (!nav) return;
+    const [start, end] = frames;
+    if (value === "mark") {
+      const frame = nav.frame();
+      if (frame) setFrames(start && !end ? [start, frame] : [frame]);
+    } else if (value === "stop") nav.interruptShot();
+    else if (value === "play" && start && end) nav.replayShot(start, end);
+    else if (value === "reverse" && start && end) nav.replayShot(end, start);
+    else if (value === "clear") {
+      nav.interruptShot();
+      setFrames([]);
+    } else if (levels.some((height) => height === Number(value)))
+      nav.level(Number(value));
+  }
   return (
     <div className="pointer-events-auto absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-0.5 surface p-0.5 max-sm:bottom-28 max-sm:left-0 max-sm:translate-x-0">
       <button
@@ -30,7 +48,7 @@ export function FlightControls() {
           className="absolute inset-0 w-full cursor-pointer opacity-0"
           value=""
           onChange={(e) => {
-            nav?.level(Number(e.target.value));
+            select(e.target.value);
             e.currentTarget
               .closest("main")
               ?.querySelector("canvas")
@@ -45,6 +63,21 @@ export function FlightControls() {
               {["Street", "Rooftops", "District", "Skyline"][i]} · {n} m
             </option>
           ))}
+          <optgroup label="Camera shot · this flight">
+            <option value="mark">
+              {frames.length === 1 ? "Save end view" : "Save start view"}
+            </option>
+            {frames.length === 2 && (
+              <>
+                <option value="play">Replay shot</option>
+                <option value="reverse">Reverse shot</option>
+                <option value="stop">Stop shot</option>
+              </>
+            )}
+            {!!frames.length && (
+              <option value="clear">Clear saved views</option>
+            )}
+          </optgroup>
         </select>
       </label>
       <button

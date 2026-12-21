@@ -1,3 +1,4 @@
+import { sites } from "./regional";
 import { expect, it } from "vitest";
 import { missions } from "./catalogue";
 import { dependencies } from "./define";
@@ -23,6 +24,9 @@ const targets = {
 };
 const tags: Partial<Record<Signal, readonly string[]>> = {
   search: [
+    ...Object.values(sites)
+      .flat()
+      .map((id) => "site/" + id),
     "exact",
     "partial",
     "joined",
@@ -38,7 +42,7 @@ const tags: Partial<Record<Signal, readonly string[]>> = {
   inspect: inspectValues,
   destination: ["map", "shortcut"],
   dropoff: ["map", "shortcut"],
-  walk: ["first", "third", "Rain"],
+  walk: ["first", "third", "Rain", "dawn-bank", "back-at-pavement"],
   fly: ["low", "high", "first", "third", "Rain"],
 };
 function signature(m: Mission) {

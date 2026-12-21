@@ -1,3 +1,4 @@
+import { inCoverage, inDistrict } from "../coverage";
 import { survey } from "../missions/geo-survey";
 import { emit } from "../missions/events";
 import type { Matrix4, Scene } from "cesium";
@@ -24,6 +25,7 @@ export function picking(
   frame: Matrix4,
   data: District & { trunks?: number[][] },
   signal: AbortSignal,
+  inspect?: (x: number, y: number) => boolean,
 ) {
   const inverse = C.Matrix4.inverseTransformation(frame, new C.Matrix4());
   let startX = 0,
@@ -70,7 +72,9 @@ export function picking(
       patch({ selectedPlace: undefined, selection: "" });
       if (!pos) return;
       const local = C.Matrix4.multiplyByPoint(inverse, pos, new C.Cartesian3());
-      const building = buildingAt(data, local.x, local.y);
+      const { x, y } = local;
+      if (!inCoverage(x, y) || inspect?.(x, y)) return;
+      const building = inDistrict(x, y) ? buildingAt(data, x, y) : undefined;
       if (building)
         emit("inspect", {
           x: local.x,
@@ -87,8 +91,6 @@ export function picking(
       patch({
         selection: building ? `Building · ${building.height} m · ${label}` : "",
       });
-      const { x, y } = local;
-      if (Math.max(Math.abs(x), Math.abs(y)) > 2048) return;
       pending = new AbortController();
       const controller = pending;
       void findPlaces(

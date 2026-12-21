@@ -1,8 +1,13 @@
+import type { Shop } from "../shopfronts";
+import { cellSize } from "../../coverage";
 import { landing, nearest } from "./landing";
 import { envelope, type Deck } from "./viaduct";
 import { waterLevel } from "../hydrology";
 import { ground } from "../terrain";
 export type District = {
+  regionalWater?: boolean;
+  inside?: (x: number, y: number) => boolean;
+  shops?: readonly Shop[];
   fixtures?: [number, number, number, number, number, number][];
   trunks: number[][];
   poles?: number[][];
@@ -31,7 +36,7 @@ type Box = [
 type Obstacle = Polygon | Box;
 export type Point = { x: number; y: number };
 const cell = (n: number) => Math.floor(n / 64);
-const key = (x: number, y: number) => 128 * x + y;
+const key = (x: number, y: number) => 2048 * x + y;
 
 // Store small colliders as oriented boxes. Only the active Rapier region
 // needs the four corners, while flight and spawn queries use distances.
@@ -145,6 +150,13 @@ export function indexObstacles(data: District) {
   }
   for (const points of [data.trunks, data.poles ?? []])
     for (const [x, y] of points) box(x, y, 0.19, 0, 0.19, 10);
+  // Keep the eye back from the simulated room plane only at display bays.
+  // The existing capsule supplies another 0.37 m, including its skin.
+  for (const [x, y, u, v] of data.shops ?? []) {
+    const depth = 0.43;
+    const scale = depth / Math.hypot(u, v);
+    box(x + v * scale, y - u * scale, u, v, depth, 2.2);
+  }
   for (const fixture of data.fixtures ?? []) box(...fixture);
   for (const ring of data.water) {
     const twiceArea = ring.reduce((sum, [x, y], i) => {
@@ -154,7 +166,7 @@ export function indexObstacles(data: District) {
     add({
       ring,
       top: -Infinity,
-      water: waterLevel(data.ground, ring),
+      water: data.regionalWater ? 0 : waterLevel(data.ground, ring),
       lake: Math.abs(twiceArea) > 2000,
     });
   }
@@ -165,16 +177,25 @@ export function indexObstacles(data: District) {
       if (
         Array.isArray(o) ||
         o.water === undefined ||
-        o.water <= level ||
+        (!data.regionalWater && o.water <= level) ||
         !intersects(o, x, y, 0)
       )
         continue;
-      level = o.water;
+      level = data.regionalWater ? ground(data.ground, x, y) + 0.14 : o.water;
       depth = 0;
       if (!o.lake) continue;
       let squared = 16;
       for (let i = 0; i < o.ring.length; i++) {
-        const p = nearest(x, y, o.ring[i], o.ring[(i + 1) % o.ring.length]);
+        const a = o.ring[i],
+          b = o.ring[(i + 1) % o.ring.length];
+        // Regional rings are clipped at grid edges. A cut is not a bank.
+        if (
+          data.regionalWater &&
+          ((a[0] === b[0] && a[0] % cellSize === 0) ||
+            (a[1] === b[1] && a[1] % cellSize === 0))
+        )
+          continue;
+        const p = nearest(x, y, a, b);
         squared = Math.min(squared, (x - p.x) ** 2 + (y - p.y) ** 2);
       }
       const t = Math.sqrt(squared) / 4;
@@ -215,6 +236,8 @@ export function indexObstacles(data: District) {
       y,
       data.roads,
       (px, py) => obstructed(px, py, 0.6) || !!occupied?.({ x: px, y: py }),
+      12,
+      data.inside,
     );
   }
   function approach(x: number, y: number) {
@@ -263,6 +286,9 @@ export function indexObstacles(data: District) {
   const projection = { x: 0, y: 0 };
   function footBlocked(x: number, y: number, radius: number) {
     if (obstructed(x, y, radius)) return true;
+    return onRoad(x, y, radius);
+  }
+  function onRoad(x: number, y: number, radius: number) {
     for (const { a, b, half } of streets.get(key(cell(x), cell(y))) ?? []) {
       nearest(x, y, a, b, projection);
       if (
@@ -280,6 +306,7 @@ export function indexObstacles(data: District) {
     approach,
     surface,
     footBlocked,
+    onRoad,
     obstructed,
   };
 }

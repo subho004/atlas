@@ -24,7 +24,7 @@ button Walk
 ab wait --fn 'document.body.innerText.includes("1.7 m")'
 for cycle in 1 2 3 4;do
  for place in 'Park · benches' 'Residential · zebra' 'Neighbourhood · verge' 'Service Road · crossing' 'Swabhiman Park';do
-  button 'HSR Layout'
+  button 'Bengaluru'
   button "$place"
   ab wait 2200
  done
@@ -43,7 +43,7 @@ ab screenshot "$d/tablet.png"
 ab set viewport 390 844
 button Walk
 ab wait --fn 'Array.from(document.querySelectorAll("button")).some(b=>b.textContent.trim()==="Walk" && b.getAttribute("aria-pressed")==="true")'
-button 'HSR Layout'
+button 'Bengaluru'
 button 'Park · benches'
 ab wait 2600
 ab screenshot "$d/mobile.png"

@@ -81,3 +81,9 @@ Use `sh e2e/visual.sh /tmp/atlas-capture` from the root on the production server
 ## Radio field checks
 
 Test the [optional tuner](radio_architecture.md) with an RTL2832U and antenna on supported desktop and Android browsers. Measure retune latency, dropouts, thermal load and decoder cost in traffic. Test interruption and resume on physical iOS devices with the built-in tracks. Require station-specific evidence before adding any direct commercial broadcaster.
+
+## Rooftop follow-up
+
+1. Measure frame stalls while moving over dense blocks on a phone and integrated graphics. Compare the [settled baselines](visual_quality_tracker.md#bengaluru-rooftops) with transitions.
+2. Replace the reserved first-generation regional huts when regenerating the regional GLBs and retire the corresponding placement guard in the same release.
+3. Incorporate reliable roof shapes and building-use attributes when available. Keep ambiguous footprints conservative and measure the change in inferred coverage.

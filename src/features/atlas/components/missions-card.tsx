@@ -1,3 +1,6 @@
+import { useState, useRef, useEffect } from "react";
+import { patch } from "../store";
+import { entry } from "../missions/library";
 import { area, missionKind } from "../missions/discovery";
 import {
   ArrowRight,
@@ -11,6 +14,7 @@ import {
   abandonMission,
   dismissSuggestion,
   startMission,
+  startCustom,
   useMissions,
 } from "../missions/engine";
 import { features, type Mission } from "../missions/types";
@@ -22,15 +26,42 @@ export function MissionsCard({
   pinned = false,
 }: MissionsCardProps) {
   const state = useMissions();
+  const saved = entry(m.id);
+  const [error, report] = useState("");
+  const [busy, setBusy] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
   const active = state.active === m.id;
   const done = state.completed.includes(m.id);
   const unavailable =
     state.unavailable.includes(m.id) ||
     m.requires.some((f) => state.unavailable.includes(f));
-  const start = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const start = async (event: React.MouseEvent<HTMLButtonElement>) => {
     const dialog = event.currentTarget.closest("dialog");
-    startMission(m.id);
-    if (useMissions.getState().active === m.id) dialog?.close();
+    if (saved) {
+      report("");
+      setBusy(true);
+      request.current = new AbortController();
+      try {
+        await startCustom(m.id, request.current.signal);
+      } catch (err) {
+        report(
+          err instanceof Error ? err.message : "Cannot start this mission.",
+        );
+        return;
+      } finally {
+        setBusy(false);
+      }
+    } else startMission(m.id);
+    if (dialog && useMissions.getState().active === m.id) {
+      // The native close event is queued. Restore shortcut ownership now.
+      dialog.close();
+      patch({ panel: null });
+      dialog
+        .closest("main")
+        ?.querySelector("canvas")
+        ?.focus({ preventScroll: true });
+    }
   };
   const action = active ? (
     <button className="tool px-2 text-mist" onClick={() => abandonMission()}>
@@ -44,9 +75,10 @@ export function MissionsCard({
     <button
       aria-label={`${done ? "Replay" : "Start"} ${m.title}`}
       className="tool bg-sun px-3 text-ink hover:bg-snow hover:text-ink"
+      disabled={busy}
       onClick={start}
     >
-      {done ? "Replay" : "Start"}{" "}
+      {busy ? "Checking…" : done ? "Replay" : "Start"}{" "}
       {done ? <RotateCcw size={14} /> : <ArrowRight size={14} />}
     </button>
   );
@@ -65,17 +97,27 @@ export function MissionsCard({
       <div className="flex items-center justify-between gap-2 text-xs">
         <div>
           <p className="text-mist">
-            {m.category} · {m.minutes} min · {m.difficulty}
+            {saved
+              ? saved.draft.limit
+                ? saved.draft.limit + " min limit"
+                : "Untimed"
+              : m.category + " · " + m.minutes + " min"}{" "}
+            · {m.difficulty}
           </p>
           <h4 className="mt-1 text-sm font-semibold">{m.title}</h4>
         </div>
         {!active && !state.active && action}
       </div>
+      {error && <p role="alert">{error}</p>}
       <details open={pinned} className="group mt-2 text-xs">
         <summary className="flex min-h-7 cursor-pointer items-center justify-between gap-2 rounded text-mist focus-visible:outline-2 focus-visible:outline-sun">
           <span className="flex items-center gap-1.5">
             {done && <Check size={14} className="text-sun" />}
-            {m.badge} · {m.points} pts
+            {saved
+              ? (done ? "Completed · " : "") +
+                saved.draft.stops.length +
+                " places"
+              : m.badge + " · " + m.points + " pts"}
           </span>
           <ChevronDown size={15} className="group-open:rotate-180" />
         </summary>
@@ -108,7 +150,8 @@ export function MissionsCard({
           })}
         </ol>
         <p className="border-t border-white/10 pt-2 text-mist">
-          Stage {m.stage} · {m.requires.map((f) => features[f]).join(" · ")}
+          {saved ? "Custom" : "Stage " + m.stage} ·{" "}
+          {m.requires.map((f) => features[f]).join(" · ")}
         </p>
         {state.active && <div className="mt-2">{action}</div>}
         {pinned && !active && (

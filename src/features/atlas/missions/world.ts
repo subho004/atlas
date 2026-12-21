@@ -1,3 +1,4 @@
+import { nearShore } from "./shore";
 import { recommend } from "./discovery";
 import { useAtlas } from "../store";
 import { tours } from "../quick-tours";
@@ -10,6 +11,7 @@ import {
   track,
   useMissions,
 } from "./engine";
+import { missions } from "./catalogue";
 import { registry } from "./session";
 import { emit } from "./events";
 import { arrive } from "./arrival";
@@ -29,7 +31,7 @@ export function missing(s: World, pick: boolean) {
   if (!s.data) disabled.push("parks");
   else {
     const known = new Set([...s.data.places, ...tours].map((p) => p.name));
-    for (const m of registry.values()) {
+    for (const m of missions) {
       if (
         m.steps.some(
           (step) =>
@@ -57,6 +59,7 @@ function hour(s: World) {
   return Number(ist(s.now).slice(11, 13));
 }
 function environment(s: World, old: World) {
+  if (s.walk !== old.walk) emit("relocate", { value: "mode" });
   if (
     s.thirdPerson !== old.thirdPerson &&
     !s.switching &&
@@ -167,11 +170,27 @@ export function discover(signal: AbortSignal, pick: boolean) {
     if (s.panel) return;
     if (s.immersion > 0.25) emit("swim");
     if (distance < 110 && dz < 100) {
-      if (s.walk && !s.ride?.riding && s.immersion < 0.1 && travel > 0.015)
+      if (s.walk && !s.ride?.riding && s.immersion < 0.1 && travel > 0.015) {
+        const tags = [s.thirdPerson ? "third" : "first", s.weather];
+        if (
+          useMissions.getState().active === "city-dawn" &&
+          s.data &&
+          hour(s) === 6 &&
+          nearShore(s.data.water, x, y)
+        )
+          tags.push("dawn-bank");
+        if (
+          useMissions.getState().active === "city-basket" &&
+          x >= 1293 &&
+          x < 1299 &&
+          Math.abs(y + 561.6) < 3
+        )
+          tags.push("back-at-pavement");
         emit("walk", {
           amount: travel,
-          tags: [s.thirdPerson ? "third" : "first", s.weather],
+          tags,
         });
+      }
       if (!s.walk && (dz > 0.2 || travel > 0.18))
         emit("fly", {
           amount: altitude,
@@ -228,7 +247,7 @@ export function discover(signal: AbortSignal, pick: boolean) {
     ids.push(s.walk ? "wildlife" : "facade", "lens");
     first = false;
     next = performance.now() + 12000;
-    const pool = [...registry.values()].filter(
+    const pool = missions.filter(
       (m) =>
         !p.completed.includes(m.id) &&
         !p.shown.includes(m.id) &&

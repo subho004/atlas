@@ -3,7 +3,12 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { MeshoptEncoder, MeshoptDecoder } from "meshoptimizer";
 
-const root = new URL("../public/atlas/tiles/", import.meta.url);
+const root = new URL(
+  process.argv.includes("--regions")
+    ? "../public/atlas/regions/"
+    : "../public/atlas/tiles/",
+  import.meta.url,
+);
 const extension = "EXT_meshopt_compression";
 
 function verify(input, encoded, count, stride, mode) {

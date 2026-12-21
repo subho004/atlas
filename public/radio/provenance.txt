@@ -8,15 +8,213 @@ The Atlas original designation describes production history and intended
 in-application use. It does not grant a standalone licence to third parties
 or make a claim of exclusive copyright.
 
+The Atlas Noncommercial License 1.0 covers original project material for downstream users.
+The music permissions below do not license Atlas itself for commercial distribution.
+Station illustrations are original Atlas interface graphics. No third-party covers are included.
+Retain creator credits, source and licence links, and change notes when sharing footage.
+No endorsement or warranty is implied. Separate music licences remain in effect.
+
 "Easy Lemon" Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License
 https://creativecommons.org/licenses/by/4.0/
 https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1200076
-ISRC USUAN1200076. Original MP3 unchanged. Atlas synchronizes the music
-with its interactive scene and adjusts level and stereo position during playback.
-No endorsement is implied. The licence includes a disclaimer of warranties.
-If sharing footage containing the track, retain the attribution, source,
-licence link and change notes in the description or accompanying credits.
+Original file, synchronized and spatially mixed in Atlas.
+
+Machines With Feelings — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/waves-of-nostalgia-2/machines-with-feelings/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Night Life — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/waves-of-nostalgia-2/night-life/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Cyber Anxiety — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/waves-of-nostalgia-2/cyber-anxiety/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Internal Panic — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/waves-of-nostalgia-2/internal-panic/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Mushrooms — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/chill-out/mushrooms-1/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Chills — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/sad-beats/chills/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Peace — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/townies/peace/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Wooden Castles — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/townies/wooden-castles/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Red Skies — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/chiptunes/red-skies/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Sunny Afternoon — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/chiptunes/sunny-afternoon/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Kodama — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/nature-spirit/kodama/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Kitsune — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/nature-spirit/kitsune/
+https://creativecommons.org/publicdomain/zero/1.0/
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+DreamScape — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/dreamscape/
+https://creativecommons.org/publicdomain/zero/1.0/
+Five-minute excerpt with fade. Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+Rain _ Sleep _ Meditation — HoliznaCC0 · CC0 1.0
+https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/rain-sleep-meditation/
+https://creativecommons.org/publicdomain/zero/1.0/
+Five-minute excerpt with fade. Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Dhaka" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400003
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Jalandhar" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400018
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Vadodora" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400049
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Metalmania" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1700023
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Take the Lead" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100695
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Gearhead" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100221
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Hard Boiled" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1700076
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Cool Vibes" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100863
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Night in Venice" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1900056
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Nile's Blues" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100610
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Porch Blues" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100108
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Volatile Reaction" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400039
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Heroic Age" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100848
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Griphop" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100413
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Chillin Hard" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1600028
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Carefree" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400037
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Life of Riley" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400054
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Dreams Become Real" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1500027
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Chill Wave" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1600048
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Cipher" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100844
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
+
+"Furious Freak" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1600021
+Level adjusted, converted to MP3 without artwork, synced and mixed in Atlas.
 
 Optional FM receiver software by Jacobo Tarrío
 https://github.com/jtarrio/webrtlsdr

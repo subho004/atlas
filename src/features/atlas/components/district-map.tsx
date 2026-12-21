@@ -1,3 +1,8 @@
+import { routeFrame } from "./ride-map";
+import { YellowTrains } from "./yellow-trains";
+import { lines, metroPlace, useMetro } from "./metro";
+import { PlaceResult } from "./place-result";
+import { cityBounds, clampEast, clampNorth, inDistrict } from "../coverage";
 import { Destination } from "./destination";
 import { RideLine } from "./ride-line";
 import { missions } from "../missions/catalogue";
@@ -12,12 +17,59 @@ type DistrictMapProps = {
 export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
   const { x, y, heading, data, nav, selectedPlace, ride } = useAtlas();
   const choose = useContext(Destination);
-  const [district, setDistrict] = useState(false);
-  const nearby = choose && !district;
-  const span = nearby ? 600 : large ? 4096 : 1300;
-  const scale = nearby ? 0.22 : large ? 1.6 : 1;
-  const cx = large && !nearby ? 0 : x,
-    cy = large && !nearby ? 0 : y;
+  const [view, setView] = useState<"local" | "district" | "city" | "route">(
+    "local",
+  );
+  const auto = !!choose && ride?.vehicle === "auto";
+  const { x: goalX, y: goalY, line } = ride?.destination ?? {};
+  const fit = useMemo(
+    () =>
+      view === "route" && line && goalX !== undefined && goalY !== undefined
+        ? routeFrame(goalX, goalY, line)
+        : undefined,
+    [view, line, goalX, goalY],
+  );
+  const away = !inDistrict(x, y);
+  const [overview, setOverview] = useState(away);
+  const nearby = !!choose && (view === "local" || (view === "route" && !fit));
+  const regional = choose
+    ? (fit?.regional ?? (view === "city" || (nearby && away)))
+    : large
+      ? overview
+      : away;
+  const metro = useMetro(large && regional && !nearby && !fit);
+  const [code, setCode] = useState("");
+  const selected = metro?.stations.find((s) => s.code === code);
+  const tracks = useMemo(
+    () =>
+      metro?.routes.map((r) => (
+        <polyline
+          key={r.source}
+          fill="none"
+          stroke={lines[r.line]}
+          strokeWidth={300}
+          points={r.points.map(([a, b]) => a + "," + -b).join(" ")}
+        />
+      )),
+    [metro],
+  );
+  const { west, east, south, north } = cityBounds;
+  const span =
+    fit?.span ??
+    (nearby
+      ? 600
+      : regional
+        ? large
+          ? Math.max(east - west, north - south)
+          : 3200
+        : large
+          ? 4096
+          : 1300);
+  const scale = large ? Math.min(13, span / 2560) : regional ? 2 : 1;
+  const cx =
+      fit?.x ?? (large && !nearby ? (regional ? (west + east) / 2 : 0) : x),
+    cy =
+      fit?.y ?? (large && !nearby ? (regional ? (north + south) / 2 : 0) : y);
   const stops =
     nearby && !onExplore
       ? ride?.options?.filter(
@@ -29,7 +81,7 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
       missions.find((m) => m.id === state.active)?.steps[state.step]?.target,
   );
   const layers = useMemo(() => {
-    if (!data) return;
+    if (!data || regional) return;
     const path = (line: number[][]) =>
       "M" +
       line.map(([a, b]) => Math.round(a) + " " + Math.round(-b)).join("L");
@@ -54,20 +106,56 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
         />
       </>
     );
-  }, [data]);
+  }, [data, regional]);
+
   return (
     <>
-      {choose && (
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-mist">
-            {nearby ? "600 m across" : "HSR Layout · 4.1 km"}
-          </span>
+      {large && !choose && (
+        <div className="flex items-center justify-between text-xs text-mist">
+          <span>{regional ? "Bengaluru · 74 km" : "HSR Layout · 4.1 km"}</span>
           <button
-            className="tool bg-white/5 px-2 text-sun"
-            onClick={() => setDistrict(!district)}
+            className="tool px-2 text-sun"
+            onClick={() => setOverview(!overview)}
           >
-            {nearby ? "Show whole district" : "Zoom to vehicle"}
+            {regional ? "Show HSR Layout" : "Show Bengaluru"}
           </button>
+        </div>
+      )}
+      {choose && (
+        <div className="flex flex-wrap items-center gap-1 text-xs">
+          <span className="mr-auto text-mist">
+            {nearby
+              ? "600 m across"
+              : fit
+                ? "Whole route"
+                : regional
+                  ? "Bengaluru · 74 km"
+                  : "HSR Layout · 4.1 km"}
+          </span>
+          {(!nearby || !away) && (
+            <button
+              className="tool bg-white/5 px-2 text-sun"
+              onClick={() => setView(nearby ? "district" : "local")}
+            >
+              {nearby ? "Show whole district" : "Zoom to vehicle"}
+            </button>
+          )}
+          {auto && view !== "city" && (
+            <button
+              className="tool bg-white/5 px-2 text-sun"
+              onClick={() => setView("city")}
+            >
+              Show Bengaluru
+            </button>
+          )}
+          {line && !fit && (
+            <button
+              className="tool bg-white/5 px-2 text-sun"
+              onClick={() => setView("route")}
+            >
+              Fit route
+            </button>
+          )}
         </div>
       )}
       <button
@@ -91,14 +179,16 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
             return;
           }
           const b = e.currentTarget.getBoundingClientRect();
-          const east =
+          const rawEast =
             e.detail && b.width
               ? cx + span * ((e.clientX - b.left) / b.width - 0.5)
               : cx;
-          const north =
+          const rawNorth =
             e.detail && b.height
               ? cy + span * (0.5 - (e.clientY - b.top) / b.height)
               : cy;
+          const east = clampEast(rawEast),
+            north = clampNorth(rawNorth);
           if (onExplore) return onExplore(east, north);
           if (choose) {
             const stop =
@@ -122,8 +212,41 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
           className="size-full"
           viewBox={`${cx - span / 2} ${-cy - span / 2} ${span} ${span}`}
         >
+          {regional && (
+            <>
+              <image
+                href="/atlas/regional-map.png"
+                x={west}
+                y={-north}
+                width={east - west}
+                height={north - south}
+                preserveAspectRatio="none"
+              />
+              {tracks}
+              {metro && <YellowTrains map={metro} />}
+              {metro?.stations.map((s) => (
+                <circle
+                  key={s.code}
+                  cx={s.x}
+                  cy={-s.y}
+                  r={s.code === code ? 690 : s.lines.length > 1 ? 345 : 265}
+                  fill={s.code === code ? "white" : lines[s.lines[0]]}
+                  stroke="black"
+                  strokeWidth={78}
+                />
+              ))}
+              <rect
+                x={-2048}
+                y={-2048}
+                width={4096}
+                height={4096}
+                className="fill-none stroke-sun"
+                strokeWidth={span / 600}
+              />
+            </>
+          )}
           {layers}
-          <RideLine scale={nearby ? 0.155 : 1} />
+          <RideLine scale={span / 4096} />
           {stops?.map((p) => (
             <circle
               key={p.name}
@@ -168,6 +291,42 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
           )}
         </svg>
       </button>
+      {metro && !onExplore && (
+        <div className="grid gap-1 text-xs">
+          <span className="text-mist">
+            White dots · simulated Yellow Line trains
+          </span>
+          <select
+            aria-label="Metro station"
+            className="field w-full"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          >
+            <option value="">Explore metro stations</option>
+            {Object.keys(lines).map((line) => (
+              <optgroup key={line} label={line + " Line"}>
+                {metro.stations
+                  .filter((s) => s.lines.some((l) => l === line))
+                  .map((s) => (
+                    <option key={s.code} value={s.code}>
+                      {s.name}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+          {selected && (
+            <PlaceResult
+              key={code}
+              place={metroPlace(selected, { x, y })}
+              nameOnly={false}
+            />
+          )}
+          <small className="text-mist">
+            © OpenStreetMap contributors · Vonter/bmrcl-gtfs
+          </small>
+        </div>
+      )}
       {choose && !!stops?.length && (
         <div className="flex flex-wrap items-center gap-1 text-xs">
           <span className="mr-auto text-sun">● Reachable stops</span>

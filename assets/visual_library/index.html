@@ -1,0 +1,4698 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atlas · Bengaluru field recordings</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --gold: #ffc65a;
+      --line: #354148;
+      --grey: #a7b8c1;
+    }
+    body {
+      background: #0c1319;
+      color: #f3f6f8;
+      margin: 0;
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+    }
+    header,
+    main,
+    nav,
+    footer {
+      width: min(94%, 1500px);
+      margin: auto;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    b {
+      color: var(--gold);
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      margin-right: auto;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    nav a:hover,
+    footer a:hover {
+      text-decoration: underline;
+    }
+    header {
+      padding: 42px 0 28px;
+    }
+    h1 {
+      font:
+        normal clamp(40px, 6vw, 84px)/1.1 Georgia,
+        serif;
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+    p {
+      color: var(--grey);
+      margin: 10px 0;
+      max-width: 76ch;
+    }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 16px 0;
+      background: #0c1319;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    input,
+    select,
+    button {
+      padding: 12px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      font: inherit;
+      background: #15212a;
+      min-width: 0;
+    }
+    input {
+      flex: 1 1 290px;
+    }
+    select,
+    button {
+      cursor: pointer;
+    }
+    :focus-visible {
+      outline: 2px solid var(--gold);
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      padding: 0 10px;
+    }
+    section {
+      display: grid;
+      gap: 25px 18px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    }
+    article {
+      background: #121e26;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    article:hover {
+      border-color: var(--gold);
+    }
+    figure {
+      margin: 0;
+      position: relative;
+    }
+    img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16/9;
+      object-fit: contain;
+      background: #080d11;
+    }
+    em {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: #090d13df;
+      padding: 3px 9px;
+      border-radius: 5px;
+      color: white;
+      font:
+        13px/1.45 ui-monospace,
+        monospace;
+    }
+    div {
+      padding: 15px 17px;
+    }
+    small {
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    h2 {
+      font-size: 19px;
+      line-height: 1.25;
+      margin: 7px 0;
+      font-weight: 600;
+    }
+    article p {
+      font-size: 14px;
+      margin: 6px 0;
+    }
+    footer {
+      padding: 40px 0;
+      color: var(--grey);
+    }
+    @media (max-width: 640px) {
+      nav {
+        gap: 10px;
+        font-size: 13px;
+      }
+      header {
+        padding: 20px 0 0;
+      }
+      select {
+        flex: 1;
+      }
+      form {
+        position: static;
+      }
+      output {
+        padding: 0;
+      }
+      input {
+        flex-basis: 100%;
+      }
+    }
+  </style>
+  <nav>
+    <b>◭ ATLAS</b><a href="manifests/catalogue.csv" download>Download index</a
+    ><a href="../../docs/visual_evidence/known_visual_limitations.md"
+      >Field notes</a
+    >
+  </nav>
+  <header>
+    <h1>Bengaluru, in motion.</h1>
+    <p>
+      Explore seven regions, from the streets of Jayanagar to the Nandi Hills
+      approach. These silent recordings show the running simulation. The HSR
+      archive preserves the earlier build.
+    </p>
+  </header>
+  <main>
+    <form onsubmit="return false;">
+      <input
+        type="search"
+        aria-label="Search the collection"
+        placeholder="Search a place, feature or camera view"
+      />
+      <select aria-label="Area or collection">
+        <option value="">All collections</option>
+        <option>Bengaluru</option>
+        <option>Bengaluru Outskirts</option>
+        <option>Central Bengaluru</option>
+        <option>East Bengaluru</option>
+        <option>Environment</option>
+        <option>Features</option>
+        <option>HSR archive</option>
+        <option>Nandi Hills approach</option>
+        <option>North Bengaluru</option>
+        <option>South Bengaluru</option>
+        <option>Southeast Bengaluru</option>
+        <option>West Bengaluru</option>
+      </select>
+      <select aria-label="Media">
+        <option value="">All media</option>
+        <option value="Film">Films</option>
+        <option value="Still">Stills</option>
+      </select>
+      <button type="reset">Reset</button>
+      <output aria-live="polite"></output>
+    </form>
+    <section aria-label="Media library">
+      <article
+        data-search="videos/bengaluru/bengaluru_map_to_skyline.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Bengaluru"
+      >
+        <a href="videos/bengaluru/bengaluru_map_to_skyline.mp4"
+          ><figure>
+            <img
+              src="thumbnails/bengaluru_map_to_skyline.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:18</em>
+          </figure>
+          <div>
+            <small>Bengaluru · Film</small>
+            <h2>From the Bengaluru map to the skyline</h2>
+            <p>
+              City overview in Places, then a continuous HSR climb and aerial
+              character view. The 3D camera covers part of the city.
+            </p>
+            <p>
+              Map to first and third person Fly · 18 Dec 2026 · noon IST · clear
+              winter · paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/bengaluru/hsr_locality_tour.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Bengaluru"
+      >
+        <a href="videos/bengaluru/hsr_locality_tour.mp4"
+          ><figure>
+            <img
+              src="thumbnails/hsr_locality_tour.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:18</em>
+          </figure>
+          <div>
+            <small>Bengaluru · Film</small>
+            <h2>From Places to the roofs of HSR</h2>
+            <p>
+              Select HSR Layout in South Bengaluru and descend near the BDA
+              Complex anchor
+            </p>
+            <p>Places → Fly · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/environment/agara_monsoon.mp4 18 Dec 2026 15:30 IST · Monsoon · Rain Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Environment"
+      >
+        <a href="videos/environment/agara_monsoon.mp4"
+          ><figure>
+            <img src="thumbnails/agara_monsoon.jpg" alt="" loading="lazy" /><em
+              >▶ 0:09</em
+            >
+          </figure>
+          <div>
+            <small>Environment · Film</small>
+            <h2>Changing the weather at Agara Lake</h2>
+            <p>Manual change from clear winter afternoon to monsoon rain</p>
+            <p>Swim · third person · 18 Dec 2026 15:30 IST · Monsoon · Rain</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/environment/outer_ring_road_commute.mp4 18 Dec 2026 08:35 IST · Winter · Clear Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Environment"
+      >
+        <a href="videos/environment/outer_ring_road_commute.mp4"
+          ><figure>
+            <img
+              src="thumbnails/outer_ring_road_commute.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:11</em>
+          </figure>
+          <div>
+            <small>Environment · Film</small>
+            <h2>Outer Ring Road commute</h2>
+            <p>Bus, motorcycle and car movement by the pavement</p>
+            <p>Walk · first person · 18 Dec 2026 08:35 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/environment/shopfronts_day_night.mp4 18 Dec 2026 21:55 IST · Winter · Clear Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Environment"
+      >
+        <a href="videos/environment/shopfronts_day_night.mp4"
+          ><figure>
+            <img
+              src="thumbnails/shopfronts_day_night.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:13</em>
+          </figure>
+          <div>
+            <small>Environment · Film</small>
+            <h2>One day on 27th Main</h2>
+            <p>
+              Clock jumps from 06:25 to noon, dusk and night. Simulated shutters
+              and lighting.
+            </p>
+            <p>Walk · first person · 18 Dec 2026 21:55 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/features/auto_to_bilbao.mp4 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Features"
+      >
+        <a href="videos/features/auto_to_bilbao.mp4"
+          ><figure>
+            <img src="thumbnails/auto_to_bilbao.jpg" alt="" loading="lazy" /><em
+              >▶ 0:29</em
+            >
+          </figure>
+          <div>
+            <small>Features · Film</small>
+            <h2>Service Road auto ride</h2>
+            <p>
+              Hail, choose a destination and experience the start of a journey.
+              Partial trip
+            </p>
+            <p>
+              Walk → vehicle chase → rear seat · 18 Dec 2026 · 11:35 IST · Clear
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/features/city_intelligence.mp4 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Features"
+      >
+        <a href="videos/features/city_intelligence.mp4"
+          ><figure>
+            <img
+              src="thumbnails/city_intelligence.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:15</em>
+          </figure>
+          <div>
+            <small>Features · Film</small>
+            <h2>Layer comparison</h2>
+            <p>Toggle 3D heights and simulated traffic in HSR</p>
+            <p>Fly · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/features/create_a_mission.mp4 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Features"
+      >
+        <a href="videos/features/create_a_mission.mp4"
+          ><figure>
+            <img
+              src="thumbnails/create_a_mission.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:17</em>
+          </figure>
+          <div>
+            <small>Features · Film</small>
+            <h2>Build a two-stop mission</h2>
+            <p>
+              Search both endpoints, set a weather objective and save locally.
+              No completion claimed
+            </p>
+            <p>Fly · panel · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/features/east_day_shift.mp4 18 Dec 2026 · 10:00 IST · Clear to Rain Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Features"
+      >
+        <a href="videos/features/east_day_shift.mp4"
+          ><figure>
+            <img src="thumbnails/east_day_shift.jpg" alt="" loading="lazy" /><em
+              >▶ 0:16</em
+            >
+          </figure>
+          <div>
+            <small>Features · Film</small>
+            <h2>Construction in changing weather</h2>
+            <p>Day shift to rain hold at a fictional worksite</p>
+            <p>
+              Walk · East demo site · 18 Dec 2026 · 10:00 IST · Clear to Rain
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/features/flight_replay.mp4 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Features"
+      >
+        <a href="videos/features/flight_replay.mp4"
+          ><figure>
+            <img src="thumbnails/flight_replay.jpg" alt="" loading="lazy" /><em
+              >▶ 0:19</em
+            >
+          </figure>
+          <div>
+            <small>Features · Film</small>
+            <h2>Reverse a rooftop descent</h2>
+            <p>
+              Save both views, reverse, replay and reverse again. Native select
+              menus are outside the recording
+            </p>
+            <p>Fly · 245 to 60 m · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/features/fruit_counter_pickup.mp4 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Features"
+      >
+        <a href="videos/features/fruit_counter_pickup.mp4"
+          ><figure>
+            <img
+              src="thumbnails/fruit_counter_pickup.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:20</em>
+          </figure>
+          <div>
+            <small>Features · Film</small>
+            <h2>A basket on 27th Main</h2>
+            <p>
+              Find a mission, approach the simulated stall, collect the basket
+              and retreat to earn Market runner
+            </p>
+            <p>Walk · first person · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/features/urban_vault_search.mp4 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Features"
+      >
+        <a href="videos/features/urban_vault_search.mp4"
+          ><figure>
+            <img
+              src="thumbnails/urban_vault_search.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:13</em>
+          </figure>
+          <div>
+            <small>Features · Film</small>
+            <h2>Finding Urban Vault 468</h2>
+            <p>
+              Search a numbered place and follow the flight on a warm revisit.
+              Cold arrival showed a temporary tile gap
+            </p>
+            <p>Fly · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/nandi_hills/nandigunda_aerial_approach.mp4 18 Dec 2026, noon IST, Clear Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Nandi Hills approach"
+      >
+        <a href="videos/nandi_hills/nandigunda_aerial_approach.mp4"
+          ><figure>
+            <img
+              src="thumbnails/nandigunda_aerial_approach.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:12</em>
+          </figure>
+          <div>
+            <small>Nandi Hills approach · Film</small>
+            <h2>Nandigunda · village fly-in</h2>
+            <p>
+              Local approach over the mapped settlement. No summit or climbing
+              road shown.
+            </p>
+            <p>Fly from 270 to 60 m · 18 Dec 2026, noon IST, Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/nandi_hills/nandigunda_village_walk.mp4 18 Dec 2026, noon IST, Clear Reviewed with caveat 2026-12-20"
+        data-media="Film"
+        data-group="Nandi Hills approach"
+      >
+        <a href="videos/nandi_hills/nandigunda_village_walk.mp4"
+          ><figure>
+            <img
+              src="thumbnails/nandigunda_village_walk.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:14</em>
+          </figure>
+          <div>
+            <small>Nandi Hills approach · Film</small>
+            <h2>Nandigunda · a walk along the verge</h2>
+            <p>
+              Continuous short walk beside a road, including the camera toggle.
+              A tree trunk briefly passes close to the camera. No climb.
+            </p>
+            <p>First to third person · 18 Dec 2026, noon IST, Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/central_cubbon_park_walk.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Central Bengaluru"
+      >
+        <a href="videos/regions/central_cubbon_park_walk.mp4"
+          ><figure>
+            <img
+              src="thumbnails/central_cubbon_park_walk.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Film</small>
+            <h2>Cubbon Park on foot</h2>
+            <p>Walking and change of perspective near Cubbon Park</p>
+            <p>
+              Walk · camera switch · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/central_overview_flight.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Central Bengaluru"
+      >
+        <a href="videos/regions/central_overview_flight.mp4"
+          ><figure>
+            <img
+              src="thumbnails/central_overview_flight.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Film</small>
+            <h2>Central Bengaluru from above</h2>
+            <p>
+              Regional overview near Cubbon Park with the controls tucked away
+            </p>
+            <p>
+              Fly · overhead descent · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/east_overview_flight.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="East Bengaluru"
+      >
+        <a href="videos/regions/east_overview_flight.mp4"
+          ><figure>
+            <img
+              src="thumbnails/east_overview_flight.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Film</small>
+            <h2>East Bengaluru from above</h2>
+            <p>
+              Regional overview near Brookefield with the controls tucked away
+            </p>
+            <p>
+              Fly · overhead descent · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/east_whitefield_walk.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed with caveat 2026-12-20"
+        data-media="Film"
+        data-group="East Bengaluru"
+      >
+        <a href="videos/regions/east_whitefield_walk.mp4"
+          ><figure>
+            <img
+              src="thumbnails/east_whitefield_walk.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:11</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Film</small>
+            <h2>Whitefield on foot</h2>
+            <p>
+              Walking and change of perspective near Whitefield Railway Station
+            </p>
+            <p>
+              Walk · camera switch · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/north_hebbal_walk.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="North Bengaluru"
+      >
+        <a href="videos/regions/north_hebbal_walk.mp4"
+          ><figure>
+            <img
+              src="thumbnails/north_hebbal_walk.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Film</small>
+            <h2>Hebbal on foot</h2>
+            <p>Walking and change of perspective near Hebbal Flyover</p>
+            <p>
+              Walk · camera switch · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/north_overview_flight.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="North Bengaluru"
+      >
+        <a href="videos/regions/north_overview_flight.mp4"
+          ><figure>
+            <img
+              src="thumbnails/north_overview_flight.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Film</small>
+            <h2>North Bengaluru from above</h2>
+            <p>Regional overview near Jakkur with the controls tucked away</p>
+            <p>
+              Fly · overhead descent · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/outskirts_devanahalli_walk.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="videos/regions/outskirts_devanahalli_walk.mp4"
+          ><figure>
+            <img
+              src="thumbnails/outskirts_devanahalli_walk.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Film</small>
+            <h2>Devanahalli on foot</h2>
+            <p>Walking and change of perspective near Devanahalli</p>
+            <p>
+              Walk · camera switch · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/outskirts_overview_flight.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="videos/regions/outskirts_overview_flight.mp4"
+          ><figure>
+            <img
+              src="thumbnails/outskirts_overview_flight.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Film</small>
+            <h2>Bengaluru Outskirts from above</h2>
+            <p>
+              Regional overview near Devanahalli with the controls tucked away
+            </p>
+            <p>
+              Fly · overhead descent · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/south_jayanagar_walk.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed with caveat 2026-12-20"
+        data-media="Film"
+        data-group="South Bengaluru"
+      >
+        <a href="videos/regions/south_jayanagar_walk.mp4"
+          ><figure>
+            <img
+              src="thumbnails/south_jayanagar_walk.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Film</small>
+            <h2>Jayanagar on foot</h2>
+            <p>
+              Walking and change of perspective near Jayanagar Metro Station
+            </p>
+            <p>
+              Walk · camera switch · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/south_overview_flight.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="South Bengaluru"
+      >
+        <a href="videos/regions/south_overview_flight.mp4"
+          ><figure>
+            <img
+              src="thumbnails/south_overview_flight.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Film</small>
+            <h2>South Bengaluru from above</h2>
+            <p>
+              Regional overview near Jayanagar with the controls tucked away
+            </p>
+            <p>
+              Fly · overhead descent · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/southeast_koramangala_walk.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Southeast Bengaluru"
+      >
+        <a href="videos/regions/southeast_koramangala_walk.mp4"
+          ><figure>
+            <img
+              src="thumbnails/southeast_koramangala_walk.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:11</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Film</small>
+            <h2>Koramangala on foot</h2>
+            <p>Walking and change of perspective near Nexus Mall Koramangala</p>
+            <p>
+              Walk · camera switch · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/southeast_overview_flight.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="Southeast Bengaluru"
+      >
+        <a href="videos/regions/southeast_overview_flight.mp4"
+          ><figure>
+            <img
+              src="thumbnails/southeast_overview_flight.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Film</small>
+            <h2>Southeast Bengaluru from above</h2>
+            <p>Regional overview near Domlur with the controls tucked away</p>
+            <p>
+              Fly · overhead descent · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/west_overview_flight.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Film"
+        data-group="West Bengaluru"
+      >
+        <a href="videos/regions/west_overview_flight.mp4"
+          ><figure>
+            <img
+              src="thumbnails/west_overview_flight.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Film</small>
+            <h2>West Bengaluru from above</h2>
+            <p>
+              Regional overview near Rajajinagar with the controls tucked away
+            </p>
+            <p>
+              Fly · overhead descent · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="videos/regions/west_rajajinagar_walk.mp4 18 Dec 2026 · noon IST · clear winter · paused Reviewed with caveat 2026-12-20"
+        data-media="Film"
+        data-group="West Bengaluru"
+      >
+        <a href="videos/regions/west_rajajinagar_walk.mp4"
+          ><figure>
+            <img
+              src="thumbnails/west_rajajinagar_walk.jpg"
+              alt=""
+              loading="lazy"
+            /><em>▶ 0:10</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Film</small>
+            <h2>Rajajinagar on foot</h2>
+            <p>Walking and change of perspective near Rajajinagar</p>
+            <p>
+              Walk · camera switch · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../videos/advanced-features/08-lakeside-radio.mp4 Original session · see shot list Reviewed 2026-12-19"
+        data-media="Film"
+        data-group="HSR archive"
+      >
+        <a href="../videos/advanced-features/08-lakeside-radio.mp4"
+          ><figure>
+            <img src="../thumbnails/08.jpg" alt="" loading="lazy" /><em
+              >▶ 0:54</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Film</small>
+            <h2>Radio on the lakeshore</h2>
+            <p>
+              Change stations, browse the FM guide and swim to the bank. Silent
+              film.
+            </p>
+            <p>Walk and swim · Original session · see shot list</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../videos/environment/06-light-and-rain.mp4 Original session · see shot list Reviewed 2026-12-19"
+        data-media="Film"
+        data-group="HSR archive"
+      >
+        <a href="../videos/environment/06-light-and-rain.mp4"
+          ><figure>
+            <img src="../thumbnails/06.jpg" alt="" loading="lazy" /><em
+              >▶ 1:18</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Film</small>
+            <h2>One crossing, four skies</h2>
+            <p>Solar angle, rain and wind changes at 19th Main and Agara</p>
+            <p>Walk · Original session · see shot list</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../videos/living-city/03-street-rhythms.mp4 Original session · see shot list Reviewed 2026-12-19"
+        data-media="Film"
+        data-group="HSR archive"
+      >
+        <a href="../videos/living-city/03-street-rhythms.mp4"
+          ><figure>
+            <img src="../thumbnails/03.jpg" alt="" loading="lazy" /><em
+              >▶ 1:47</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Film</small>
+            <h2>From rush hour to the park</h2>
+            <p>Outer Ring Road buses, weekend demand, dog and cattle</p>
+            <p>Walk · Original session · see shot list</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../videos/missions/05-first-badges.mp4 Original session · see shot list Reviewed 2026-12-19"
+        data-media="Film"
+        data-group="HSR archive"
+      >
+        <a href="../videos/missions/05-first-badges.mp4"
+          ><figure>
+            <img src="../thumbnails/05.jpg" alt="" loading="lazy" /><em
+              >▶ 1:00</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Film</small>
+            <h2>Three first badges</h2>
+            <p>Accept and complete perspective, search and walking missions</p>
+            <p>Fly and Walk · Original session · see shot list</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../videos/overview/01-district-tour.mp4 Original session · see shot list Reviewed 2026-12-19"
+        data-media="Film"
+        data-group="HSR archive"
+      >
+        <a href="../videos/overview/01-district-tour.mp4"
+          ><figure>
+            <img src="../thumbnails/01.jpg" alt="" loading="lazy" /><em
+              >▶ 1:55</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Film</small>
+            <h2>Across HSR Layout</h2>
+            <p>District streets, Swabhiman Park and Agara Lake at dusk</p>
+            <p>Fly and Walk · Original session · see shot list</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../videos/place-search/07-place-finder.mp4 Original session · see shot list Reviewed with caveat 2026-12-19"
+        data-media="Film"
+        data-group="HSR archive"
+      >
+        <a href="../videos/place-search/07-place-finder.mp4"
+          ><figure>
+            <img src="../thumbnails/07.jpg" alt="" loading="lazy" /><em
+              >▶ 0:50</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Film</small>
+            <h2>Finding Urban Vault 468</h2>
+            <p>
+              Approximate branch pin, source inspection and search variants.
+              Temporary streaming gap.
+            </p>
+            <p>Fly and Walk · Original session · see shot list</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../videos/transportation/04-auto-ride.mp4 Original session · see shot list Reviewed 2026-12-19"
+        data-media="Film"
+        data-group="HSR archive"
+      >
+        <a href="../videos/transportation/04-auto-ride.mp4"
+          ><figure>
+            <img src="../thumbnails/04.jpg" alt="" loading="lazy" /><em
+              >▶ 1:10</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Film</small>
+            <h2>An auto ride and the Yellow Line</h2>
+            <p>
+              Auto selection through arrival and exit, followed by an
+              independent metro shot
+            </p>
+            <p>Ride and Fly · Original session · see shot list</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../videos/world-exploration/02-four-views.mp4 Original session · see shot list Reviewed with caveat 2026-12-19"
+        data-media="Film"
+        data-group="HSR archive"
+      >
+        <a href="../videos/world-exploration/02-four-views.mp4"
+          ><figure>
+            <img src="../thumbnails/02.jpg" alt="" loading="lazy" /><em
+              >▶ 1:19</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Film</small>
+            <h2>Four ways to see the street</h2>
+            <p>
+              Fly, gravity, Walk and crouch. The lens briefly faces an alley
+              wall.
+            </p>
+            <p>First and third person · Original session · see shot list</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/bengaluru_pilot.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru"
+      >
+        <a href="screenshots/bengaluru/bengaluru_pilot.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_bengaluru_pilot.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Bengaluru · Still</small>
+            <h2>Above the city</h2>
+            <p>Pilot at skyline height after leaving HSR</p>
+            <p>
+              Third-person Fly · 18 Dec 2026 · noon IST · clear winter · paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/bengaluru_world_map.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru"
+      >
+        <a href="screenshots/bengaluru/bengaluru_world_map.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_bengaluru_world_map.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Bengaluru · Still</small>
+            <h2>Bengaluru regional map</h2>
+            <p>Region list and map before the flight</p>
+            <p>
+              Places · city view · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/brigade_road_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/brigade_road_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_brigade_road_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>Brigade Road</h2>
+            <p>Representative view near Brigade Road</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/central_bengaluru_overview.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/central_bengaluru_overview.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_central_bengaluru_overview.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>Central Bengaluru</h2>
+            <p>Regional street pattern from the overview anchor</p>
+            <p>
+              Fly · 1,300 m · 18 Dec 2026 · noon IST · clear winter · paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/church_street_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/church_street_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_church_street_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>Church Street</h2>
+            <p>Representative view near Church Street Social</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/cubbon_park_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/cubbon_park_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_cubbon_park_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>Cubbon Park</h2>
+            <p>Representative view near Cubbon Park</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/cubbon_park_street.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/cubbon_park_street.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_cubbon_park_street.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>Cubbon Park at street level</h2>
+            <p>Landing near Cubbon Park on mapped terrain</p>
+            <p>Walk · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/mg_road_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/mg_road_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_mg_road_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>MG Road</h2>
+            <p>Representative view near MG Road Metro Station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/mg_road_street.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed with caveat 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/mg_road_street.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_mg_road_street.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>MG Road at street level</h2>
+            <p>Landing near MG Road Metro Station on mapped terrain</p>
+            <p>Walk · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/residency_road_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/residency_road_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_residency_road_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>Residency Road</h2>
+            <p>Representative view near Residency Road</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/richmond_town_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/richmond_town_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_richmond_town_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>Richmond Town</h2>
+            <p>Representative view near Richmond Town Park</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/ulsoor_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/ulsoor_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_ulsoor_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>Ulsoor</h2>
+            <p>Representative view near Ulsoor Market</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/central/vidhana_soudha_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Central Bengaluru"
+      >
+        <a href="screenshots/bengaluru/central/vidhana_soudha_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_vidhana_soudha_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Central Bengaluru · Still</small>
+            <h2>Vidhana Soudha</h2>
+            <p>Representative view near Vidhana Soudha Gate 2</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/bellandur_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/bellandur_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_bellandur_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>Bellandur</h2>
+            <p>Representative view near Bellandur Gate</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/brookefield_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/brookefield_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_brookefield_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>Brookefield</h2>
+            <p>Representative view near Brookefield Mall</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/east_bengaluru_overview.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/east_bengaluru_overview.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_east_bengaluru_overview.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>East Bengaluru</h2>
+            <p>Regional street pattern from the overview anchor</p>
+            <p>
+              Fly · 1,300 m · 18 Dec 2026 · noon IST · clear winter · paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/hoodi_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/hoodi_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hoodi_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>Hoodi</h2>
+            <p>Representative view near Hoodi Metro Station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/itpl_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/itpl_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_itpl_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>ITPL</h2>
+            <p>Representative view near ITPL</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/kadubeesanahalli_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/kadubeesanahalli_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_kadubeesanahalli_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>Kadubeesanahalli</h2>
+            <p>Representative view near Kadubeesanahalli Circle</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/kr_puram_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/kr_puram_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_kr_puram_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>KR Puram</h2>
+            <p>Representative view near Kr Puram</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/mahadevapura_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/mahadevapura_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_mahadevapura_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>Mahadevapura</h2>
+            <p>Representative view near Mahadevapura Bus Stop</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/marathahalli_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/marathahalli_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_marathahalli_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>Marathahalli</h2>
+            <p>Representative view near Marathahalli</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/varthur_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/varthur_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_varthur_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>Varthur</h2>
+            <p>Representative view near Varthur</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/whitefield_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/whitefield_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_whitefield_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>Whitefield</h2>
+            <p>Representative view near Whitefield Railway Station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/east/whitefield_street.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="East Bengaluru"
+      >
+        <a href="screenshots/bengaluru/east/whitefield_street.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_whitefield_street.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>East Bengaluru · Still</small>
+            <h2>Whitefield at street level</h2>
+            <p>Landing near Whitefield Railway Station on mapped terrain</p>
+            <p>Walk · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/hebbal_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/hebbal_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hebbal_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>Hebbal</h2>
+            <p>Representative view near Hebbal Flyover</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/hebbal_street.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/hebbal_street.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hebbal_street.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>Hebbal at street level</h2>
+            <p>Landing near Hebbal Flyover on mapped terrain</p>
+            <p>Walk · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/hennur_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/hennur_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hennur_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>Hennur</h2>
+            <p>Representative view near Hennur Cross</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/hunasamaranahalli_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/hunasamaranahalli_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hunasamaranahalli_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>Hunasamaranahalli</h2>
+            <p>Representative view near Hunasamaranahalli</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/jakkur_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/jakkur_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_jakkur_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>Jakkur</h2>
+            <p>Representative view near Jakkur</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/kadiganahalli_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/kadiganahalli_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_kadiganahalli_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>Kadiganahalli</h2>
+            <p>Representative view near Kadiganahalli</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/manyata_tech_park_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/manyata_tech_park_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_manyata_tech_park_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>Manyata Tech Park</h2>
+            <p>Representative view near Manyata Bird Park</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/nagawara_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/nagawara_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_nagawara_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>Nagawara</h2>
+            <p>Representative view near Nagawara Bus Stop</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/north_bengaluru_overview.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/north_bengaluru_overview.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_north_bengaluru_overview.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>North Bengaluru</h2>
+            <p>Regional street pattern from the overview anchor</p>
+            <p>
+              Fly · 1,300 m · 18 Dec 2026 · noon IST · clear winter · paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/thanisandra_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/thanisandra_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_thanisandra_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>Thanisandra</h2>
+            <p>Representative view near Thanisandra Ward 6</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/north/yelahanka_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="North Bengaluru"
+      >
+        <a href="screenshots/bengaluru/north/yelahanka_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_yelahanka_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>North Bengaluru · Still</small>
+            <h2>Yelahanka</h2>
+            <p>Representative view near Yelahanka Lake</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/anekal_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/anekal_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_anekal_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Anekal</h2>
+            <p>Representative view near Anekal</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/arshakunti_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/arshakunti_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_arshakunti_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Arshakunti</h2>
+            <p>Representative view near Arshakunti</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/attibele_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/attibele_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_attibele_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Attibele</h2>
+            <p>Representative view near Attibele</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/bashettihalli_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/bashettihalli_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_bashettihalli_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Bashettihalli</h2>
+            <p>Representative view near Bashettihalli</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/bengaluru_outskirts_overview.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a
+          href="screenshots/bengaluru/outskirts/bengaluru_outskirts_overview.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_bengaluru_outskirts_overview.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Bengaluru Outskirts</h2>
+            <p>Regional street pattern from the overview anchor</p>
+            <p>
+              Fly · 1,300 m · 18 Dec 2026 · noon IST · clear winter · paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/bidadi_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/bidadi_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_bidadi_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Bidadi</h2>
+            <p>Representative view near Bidadi</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/devanahalli_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/devanahalli_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_devanahalli_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Devanahalli</h2>
+            <p>Representative view near Devanahalli</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/devanahalli_street.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/devanahalli_street.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_devanahalli_street.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Devanahalli at street level</h2>
+            <p>Landing near Devanahalli on mapped terrain</p>
+            <p>Walk · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/doddaballapur_corridor_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a
+          href="screenshots/bengaluru/outskirts/doddaballapur_corridor_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_doddaballapur_corridor_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Doddaballapur corridor</h2>
+            <p>Representative view near Doddaballapura</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/hoskote_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/hoskote_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hoskote_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Hoskote</h2>
+            <p>Representative view near Hoskote</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/jigani_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/jigani_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_jigani_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Jigani</h2>
+            <p>Representative view near Jigani</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/kempegowda_international_airport_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a
+          href="screenshots/bengaluru/outskirts/kempegowda_international_airport_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_kempegowda_international_airport_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Kempegowda International Airport</h2>
+            <p>Representative view near Kempegowda International Airport</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/kumbalgod_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/kumbalgod_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_kumbalgod_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Kumbalgod</h2>
+            <p>Representative view near Kumbalgod</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/madanayakahalli_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/madanayakahalli_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_madanayakahalli_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Madanayakahalli</h2>
+            <p>Representative view near Madanayakahalli</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/malur_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/malur_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_malur_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Malur</h2>
+            <p>Representative view near Malur</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/nelamangala_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/nelamangala_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_nelamangala_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Nelamangala</h2>
+            <p>Representative view near Nelamangala</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/sarjapur_outskirts_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a
+          href="screenshots/bengaluru/outskirts/sarjapur_outskirts_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_sarjapur_outskirts_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Sarjapur outskirts</h2>
+            <p>Representative view near Sarjapur</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/sulibele_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/sulibele_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_sulibele_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Sulibele</h2>
+            <p>Representative view near Sulibele</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/outskirts/vijayapura_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Bengaluru Outskirts"
+      >
+        <a href="screenshots/bengaluru/outskirts/vijayapura_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_vijayapura_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Bengaluru Outskirts · Still</small>
+            <h2>Vijayapura</h2>
+            <p>Representative view near Vijayapura</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/banashankari_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/banashankari_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_banashankari_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Banashankari</h2>
+            <p>Representative view near Banashankari Metro Station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/basavanagudi_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/basavanagudi_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_basavanagudi_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Basavanagudi</h2>
+            <p>Representative view near Bull Temple Selfie Point</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/begur_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/begur_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_begur_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Begur</h2>
+            <p>Representative view near Begur Fort</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/bommanahalli_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/bommanahalli_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_bommanahalli_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Bommanahalli</h2>
+            <p>Representative view near Bommanahalli</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/bommasandra_industrial_area_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a
+          href="screenshots/bengaluru/south/bommasandra_industrial_area_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_bommasandra_industrial_area_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Bommasandra Industrial Area</h2>
+            <p>Representative view near Bommasandra Industrial Area</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/btm_layout_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/btm_layout_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_btm_layout_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>BTM Layout</h2>
+            <p>Representative view near Btm Layout Metro Station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/electronic_city_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/electronic_city_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_electronic_city_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Electronic City</h2>
+            <p>Representative view near Electronic City Park</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/electronic_city_phase_i_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a
+          href="screenshots/bengaluru/south/electronic_city_phase_i_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_electronic_city_phase_i_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Electronic City Phase I</h2>
+            <p>Representative view near Electronic City Phase I</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/hebbagodi_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/hebbagodi_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hebbagodi_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Hebbagodi</h2>
+            <p>Representative view near Hebbagodi</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/hsr_layout_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/hsr_layout_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hsr_layout_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>HSR Layout</h2>
+            <p>Representative view near HSR Layout BDA Complex</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/hsr_layout_roofs.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/hsr_layout_roofs.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hsr_layout_roofs.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Near the BDA Complex anchor</h2>
+            <p>
+              Looking down over the HSR neighbourhood after choosing the
+              locality
+            </p>
+            <p>
+              Fly · low overhead · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/jayanagar_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/jayanagar_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_jayanagar_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Jayanagar</h2>
+            <p>Representative view near Jayanagar Metro Station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/jayanagar_street.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/jayanagar_street.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_jayanagar_street.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Jayanagar at street level</h2>
+            <p>Landing near Jayanagar Metro Station on mapped terrain</p>
+            <p>Walk · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/jp_nagar_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/jp_nagar_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_jp_nagar_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>JP Nagar</h2>
+            <p>Representative view near JP nagar</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/kanakapura_road_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/kanakapura_road_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_kanakapura_road_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Kanakapura Road</h2>
+            <p>Representative view near Thalaghattapura Metro Station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/koppana_agrahara_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/koppana_agrahara_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_koppana_agrahara_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Koppana Agrahara</h2>
+            <p>Representative view near koppana Agrahara</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/maragondahalli_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/maragondahalli_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_maragondahalli_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Maragondahalli</h2>
+            <p>Representative view near Maragondahalli</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/south_bengaluru_overview.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/south_bengaluru_overview.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_south_bengaluru_overview.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>South Bengaluru</h2>
+            <p>Regional street pattern from the overview anchor</p>
+            <p>
+              Fly · 1,300 m · 18 Dec 2026 · noon IST · clear winter · paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/south/uttarahalli_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="South Bengaluru"
+      >
+        <a href="screenshots/bengaluru/south/uttarahalli_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_uttarahalli_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>South Bengaluru · Still</small>
+            <h2>Uttarahalli</h2>
+            <p>Representative view near Uttarahalli Circle</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/southeast/domlur_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Southeast Bengaluru"
+      >
+        <a href="screenshots/bengaluru/southeast/domlur_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_domlur_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Still</small>
+            <h2>Domlur</h2>
+            <p>Representative view near Domlur Bus Stop</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/southeast/dommasandra_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Southeast Bengaluru"
+      >
+        <a href="screenshots/bengaluru/southeast/dommasandra_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_dommasandra_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Still</small>
+            <h2>Dommasandra</h2>
+            <p>Representative view near Dommasandra</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/southeast/hal_bangalore_airport_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Southeast Bengaluru"
+      >
+        <a
+          href="screenshots/bengaluru/southeast/hal_bangalore_airport_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hal_bangalore_airport_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Still</small>
+            <h2>HAL Bangalore Airport</h2>
+            <p>Representative view near HAL Bangalore Airport</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/southeast/hal_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Southeast Bengaluru"
+      >
+        <a href="screenshots/bengaluru/southeast/hal_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hal_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Still</small>
+            <h2>HAL</h2>
+            <p>Representative view near HAL Aerospace Museum</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/southeast/indiranagar_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Southeast Bengaluru"
+      >
+        <a href="screenshots/bengaluru/southeast/indiranagar_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_indiranagar_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Still</small>
+            <h2>Indiranagar</h2>
+            <p>Representative view near Indiranagar metro station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/southeast/koramangala_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Southeast Bengaluru"
+      >
+        <a href="screenshots/bengaluru/southeast/koramangala_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_koramangala_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Still</small>
+            <h2>Koramangala</h2>
+            <p>Representative view near Nexus Mall Koramangala</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/southeast/koramangala_street.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Southeast Bengaluru"
+      >
+        <a href="screenshots/bengaluru/southeast/koramangala_street.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_koramangala_street.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Still</small>
+            <h2>Koramangala at street level</h2>
+            <p>Landing near Nexus Mall Koramangala on mapped terrain</p>
+            <p>Walk · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/southeast/sarjapur_road_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Southeast Bengaluru"
+      >
+        <a href="screenshots/bengaluru/southeast/sarjapur_road_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_sarjapur_road_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Still</small>
+            <h2>Sarjapur Road</h2>
+            <p>Representative view near Sarjapur Road</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/southeast/southeast_bengaluru_overview.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Southeast Bengaluru"
+      >
+        <a
+          href="screenshots/bengaluru/southeast/southeast_bengaluru_overview.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_southeast_bengaluru_overview.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Southeast Bengaluru · Still</small>
+            <h2>Southeast Bengaluru</h2>
+            <p>Regional street pattern from the overview anchor</p>
+            <p>
+              Fly · 1,300 m · 18 Dec 2026 · noon IST · clear winter · paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/basaveshwaranagar_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/basaveshwaranagar_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_basaveshwaranagar_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Basaveshwaranagar</h2>
+            <p>Representative view near Basaveshwaranagar Post Office</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/chik_banavar_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/chik_banavar_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_chik_banavar_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Chik Banavar</h2>
+            <p>Representative view near Chik Banavar</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/chikkabidarakallu_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/chikkabidarakallu_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_chikkabidarakallu_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Chikkabidarakallu</h2>
+            <p>Representative view near Chikkabidarakallu</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/kengeri_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/kengeri_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_kengeri_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Kengeri</h2>
+            <p>Representative view near Kengeri Metro Station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/malleshwaram_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/malleshwaram_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_malleshwaram_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Malleshwaram</h2>
+            <p>Representative view near Malleshwaram</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/nagarbhavi_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/nagarbhavi_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_nagarbhavi_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Nagarbhavi</h2>
+            <p>Representative view near Nagarbhavi</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/peenya_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/peenya_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_peenya_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Peenya</h2>
+            <p>Representative view near Peenya</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/rajajinagar_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/rajajinagar_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_rajajinagar_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Rajajinagar</h2>
+            <p>Representative view near Rajajinagar</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/rajajinagar_street.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/rajajinagar_street.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_rajajinagar_street.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Rajajinagar at street level</h2>
+            <p>Landing near Rajajinagar on mapped terrain</p>
+            <p>Walk · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/vijayanagar_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/vijayanagar_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_vijayanagar_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Vijayanagar</h2>
+            <p>Representative view near Vijayanagar metro station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/west_bengaluru_overview.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/west_bengaluru_overview.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_west_bengaluru_overview.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>West Bengaluru</h2>
+            <p>Regional street pattern from the overview anchor</p>
+            <p>
+              Fly · 1,300 m · 18 Dec 2026 · noon IST · clear winter · paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/bengaluru/west/yeshwanthpur_district.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="West Bengaluru"
+      >
+        <a href="screenshots/bengaluru/west/yeshwanthpur_district.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_yeshwanthpur_district.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>West Bengaluru · Still</small>
+            <h2>Yeshwanthpur</h2>
+            <p>Representative view near Yeshwanthpur metro station</p>
+            <p>Fly · 270 m · 18 Dec 2026 · noon IST · clear winter · paused</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/agara_lakeside.jpg 18 Dec 2026 08:35 IST · Winter · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/agara_lakeside.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_agara_lakeside.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>Agara Lake Trail</h2>
+            <p>Lakeside walkway and barrier</p>
+            <p>Walk · first person · 18 Dec 2026 08:35 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/agara_monsoon_swim.jpg 18 Dec 2026 15:30 IST · Monsoon · Rain Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/agara_monsoon_swim.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_agara_monsoon_swim.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>Monsoon at Agara</h2>
+            <p>Simulated rain and water surface</p>
+            <p>Swim · third person · 18 Dec 2026 15:30 IST · Monsoon · Rain</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/agara_water.jpg 18 Dec 2026 08:35 IST · Winter · Clear Reviewed with caveat 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/agara_water.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_agara_water.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>Agara Lake surface</h2>
+            <p>Water at swimming height</p>
+            <p>Swim · third person · 18 Dec 2026 08:35 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/hsr_low_sun.jpg 18 Dec 2026 08:35 IST · Winter · Clear Reviewed with caveat 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/hsr_low_sun.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hsr_low_sun.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>HSR Layout in morning light</h2>
+            <p>Long building shadows along the arterial</p>
+            <p>Fly · 245 m · 18 Dec 2026 08:35 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/hsr_park_path.jpg 18 Dec 2026 08:35 IST · Winter · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/hsr_park_path.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hsr_park_path.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>HSR park</h2>
+            <p>Path, canopy and shadows</p>
+            <p>Walk · first person · 18 Dec 2026 08:35 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/hsr_terraces.jpg 18 Dec 2026 08:35 IST · Winter · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/hsr_terraces.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_hsr_terraces.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>HSR terraces</h2>
+            <p>Rooftops at low altitude</p>
+            <p>Fly · 60 m · 18 Dec 2026 08:35 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/outer_ring_road_traffic.jpg 18 Dec 2026 08:35 IST · Winter · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/outer_ring_road_traffic.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_outer_ring_road_traffic.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>Outer Ring Road morning</h2>
+            <p>Morning road traffic and roadside buildings</p>
+            <p>Walk · first person · 18 Dec 2026 08:35 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/service_road_zebra.jpg 18 Dec 2026 08:35 IST · Winter · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/service_road_zebra.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_service_road_zebra.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>Service Road crossing</h2>
+            <p>Painted crossing and elevated road</p>
+            <p>Walk · first person · 18 Dec 2026 08:35 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/shopfronts_dawn.jpg 18 Dec 2026 06:25 IST · Winter · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/shopfronts_dawn.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_shopfronts_dawn.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>27th Main at dawn</h2>
+            <p>Early light before the shops open</p>
+            <p>Walk · third person · 18 Dec 2026 06:25 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/shopfronts_night.jpg 18 Dec 2026 21:55 IST · Winter · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/shopfronts_night.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_shopfronts_night.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>27th Main at night</h2>
+            <p>Shop shutters after hours and street lighting</p>
+            <p>Walk · third person · 18 Dec 2026 21:55 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/shopfronts_rain.jpg 18 Dec 2026 15:30 IST · Monsoon · Rain Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/shopfronts_rain.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_shopfronts_rain.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>27th Main in rain</h2>
+            <p>Storefronts and wet ground</p>
+            <p>Walk · third person · 18 Dec 2026 15:30 IST · Monsoon · Rain</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/shopfronts_sunset.jpg 18 Dec 2026 17:50 IST · Winter · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/shopfronts_sunset.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_shopfronts_sunset.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>27th Main at dusk</h2>
+            <p>Evening light at the market</p>
+            <p>Walk · third person · 18 Dec 2026 17:50 IST · Winter · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/environment/viaduct_animals.jpg 18 Dec 2026 11:35 IST · Winter · Clear · High Reviewed with caveat 2026-12-20"
+        data-media="Still"
+        data-group="Environment"
+      >
+        <a href="screenshots/environment/viaduct_animals.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_viaduct_animals.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Environment · Still</small>
+            <h2>Cow beside the Yellow Line</h2>
+            <p>Roadside cattle and a passing auto. Faceted flank visible.</p>
+            <p>
+              Walk · first person · 18 Dec 2026 11:35 IST · Winter · Clear ·
+              High
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/auto_chase.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/auto_chase.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_auto_chase.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Behind the auto</h2>
+            <p>Route selected on Service Road</p>
+            <p>Vehicle chase · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/auto_destination.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/auto_destination.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_auto_destination.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Choose an auto stop</h2>
+            <p>
+              Search the road destination list for Stanza Living Bilbao House
+            </p>
+            <p>Walk · ride menu · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/auto_passenger.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/auto_passenger.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_auto_passenger.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>View from the rear bench</h2>
+            <p>Street visible alongside the driver</p>
+            <p>Auto passenger · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/city_density.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/city_density.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_city_density.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>City Intelligence density</h2>
+            <p>View the thematic legend and overlay</p>
+            <p>Fly · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/city_heights.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/city_heights.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_city_heights.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Height and activity overlays</h2>
+            <p>Building colours with simulated traffic enabled</p>
+            <p>Fly · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/crane_frame.jpg 18 Dec 2026 · 10:00 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/crane_frame.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_crane_frame.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Concrete frame</h2>
+            <p>Simulated construction viewed from above</p>
+            <p>Fly · East demo site · 18 Dec 2026 · 10:00 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/crane_rain.jpg 18 Dec 2026 · 10:00 IST · Rain Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/crane_rain.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_crane_rain.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Rain hold</h2>
+            <p>Work paused for simulated rain</p>
+            <p>Walk · East demo site · 18 Dec 2026 · 10:00 IST · Rain</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/crew_shift.jpg 18 Dec 2026 · 10:00 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/crew_shift.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_crew_shift.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Day shift</h2>
+            <p>Simulated activity at the worksite</p>
+            <p>Walk · East demo site · 18 Dec 2026 · 10:00 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/environment_controls.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/environment_controls.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_environment_controls.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Environment controls</h2>
+            <p>Time, lighting and simulation controls</p>
+            <p>Fly · panel · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/flight_endpoint.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/flight_endpoint.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_flight_endpoint.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Lower camera mark</h2>
+            <p>Lower endpoint of the reversible HSR shot</p>
+            <p>Fly · 60 m · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/fm_guide.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/fm_guide.jpg"
+          ><figure>
+            <img src="thumbnails/still_fm_guide.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Bengaluru FM dial</h2>
+            <p>Frequency guide only. No live FM service claimed</p>
+            <p>Fly · radio panel · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/fruit_display.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed with caveat 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/fruit_display.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_fruit_display.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Fruit basket pickup</h2>
+            <p>
+              Collect action at a simulated outdoor display, with visibly flat
+              shelf art
+            </p>
+            <p>Walk · first person · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/fruit_objective.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/fruit_objective.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_fruit_objective.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Fruit counter objective</h2>
+            <p>Filtered mission entry against the target storefront</p>
+            <p>Walk · first person · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/inspect_layer.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/inspect_layer.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_inspect_layer.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Inspect local activity</h2>
+            <p>Inspection panel over height colours and simulated activity</p>
+            <p>Fly · map layer · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/madavara_gates.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/madavara_gates.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_madavara_gates.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Madavara entrances</h2>
+            <p>
+              Three mapped entrances with a warning about unverified walking
+              links
+            </p>
+            <p>Fly · station details · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/market_runner.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/market_runner.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_market_runner.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Market runner</h2>
+            <p>Reward after returning to the street from the counter</p>
+            <p>Walk · first person · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/metro_map.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/metro_map.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_metro_map.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Metro network map</h2>
+            <p>Bengaluru map with transit lines and region shortcuts</p>
+            <p>Fly · map panel · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/mission_builder.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/mission_builder.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_mission_builder.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Two-stop custom mission</h2>
+            <p>
+              Draft from Cubbon Park to Urban Vault 468 with a five-minute limit
+            </p>
+            <p>Fly · panel · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/mission_catalogue.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/mission_catalogue.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_mission_catalogue.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Mission centre</h2>
+            <p>Browse the mission catalogue from 27th Main</p>
+            <p>Walk · first person · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/places_map.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/places_map.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_places_map.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Places and overview map</h2>
+            <p>Locality controls and map inset from HSR</p>
+            <p>Fly · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/radio.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/radio.jpg"
+          ><figure>
+            <img src="thumbnails/still_radio.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Radio and ambience</h2>
+            <p>Canopy FM playback and independent ambience volume</p>
+            <p>Fly · panel · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/saved_mission.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/saved_mission.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_saved_mission.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Saved local mission</h2>
+            <p>Garden to office after saving to the browser</p>
+            <p>Fly · mission centre · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/settings.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/settings.jpg"
+          ><figure>
+            <img src="thumbnails/still_settings.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Explore settings</h2>
+            <p>Movement and interaction preferences</p>
+            <p>Fly · panel · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/south_localities.jpg 18 Dec 2026 · noon IST · clear winter · paused Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/south_localities.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_south_localities.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>South Bengaluru localities</h2>
+            <p>Choose an area within South Bengaluru</p>
+            <p>
+              Places · region selector · 18 Dec 2026 · noon IST · clear winter ·
+              paused
+            </p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/urban_vault_arrival.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/urban_vault_arrival.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_urban_vault_arrival.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Urban Vault 468 arrival</h2>
+            <p>Place details following the flight to the selected result</p>
+            <p>Fly · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/features/urban_vault_results.jpg 18 Dec 2026 · 11:35 IST · Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Features"
+      >
+        <a href="screenshots/features/urban_vault_results.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_urban_vault_results.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Features · Still</small>
+            <h2>Urban Vault 468 results</h2>
+            <p>Search returns the numbered branch</p>
+            <p>Fly · 18 Dec 2026 · 11:35 IST · Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/nandi_hills/nandigunda_arrival.jpg 18 Dec 2026, noon IST, Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Nandi Hills approach"
+      >
+        <a href="screenshots/nandi_hills/nandigunda_arrival.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_nandigunda_arrival.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Nandi Hills approach · Still</small>
+            <h2>Nandi Hills approach · arrival</h2>
+            <p>
+              Outskirts place panel identifies Nandigunda. The summit is outside
+              the release.
+            </p>
+            <p>Fly at 270 m · 18 Dec 2026, noon IST, Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/nandi_hills/nandigunda_road_first_person.jpg 18 Dec 2026, noon IST, Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Nandi Hills approach"
+      >
+        <a href="screenshots/nandi_hills/nandigunda_road_first_person.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_nandigunda_road_first_person.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Nandi Hills approach · Still</small>
+            <h2>Nandigunda · roadside</h2>
+            <p>
+              Verge, pedestrian and inferred facades. No verified historic
+              structures.
+            </p>
+            <p>First-person Walk, HUD hidden · 18 Dec 2026, noon IST, Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/nandi_hills/nandigunda_rooftops.jpg 18 Dec 2026, noon IST, Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Nandi Hills approach"
+      >
+        <a href="screenshots/nandi_hills/nandigunda_rooftops.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_nandigunda_rooftops.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Nandi Hills approach · Still</small>
+            <h2>Nandigunda · roofscape</h2>
+            <p>
+              Water tanks, sparse unmarked road and repeated facades near the
+              village marker.
+            </p>
+            <p>Fly at 60 m · 18 Dec 2026, noon IST, Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/nandi_hills/nandigunda_third_person.jpg 18 Dec 2026, noon IST, Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Nandi Hills approach"
+      >
+        <a href="screenshots/nandi_hills/nandigunda_third_person.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_nandigunda_third_person.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Nandi Hills approach · Still</small>
+            <h2>Nandigunda · off the pavement</h2>
+            <p>
+              Character and shadows on an unpaved section near 13.33966 N,
+              77.64656 E.
+            </p>
+            <p>Third-person Walk, HUD hidden · 18 Dec 2026, noon IST, Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/nandi_hills/nandigunda_village_aerial.jpg 18 Dec 2026, noon IST, Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Nandi Hills approach"
+      >
+        <a href="screenshots/nandi_hills/nandigunda_village_aerial.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_nandigunda_village_aerial.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Nandi Hills approach · Still</small>
+            <h2>Nandigunda · settlement pattern</h2>
+            <p>
+              Road junction, low blocks and repeated ground texture. Village
+              only.
+            </p>
+            <p>Fly at 270 m, HUD hidden · 18 Dec 2026, noon IST, Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="screenshots/nandi_hills/nandigunda_walk_landing.jpg 18 Dec 2026, noon IST, Clear Reviewed 2026-12-20"
+        data-media="Still"
+        data-group="Nandi Hills approach"
+      >
+        <a href="screenshots/nandi_hills/nandigunda_walk_landing.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_nandigunda_walk_landing.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1920 × 1080</em>
+          </figure>
+          <div>
+            <small>Nandi Hills approach · Still</small>
+            <h2>Nandigunda · on foot</h2>
+            <p>Walk landing and place card at 13.33951 N, 77.64647 E.</p>
+            <p>First-person Walk at 1.7 m · 18 Dec 2026, noon IST, Clear</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/arrived.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/arrived.jpg"
+          ><figure>
+            <img src="thumbnails/still_arrived.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Auto arrival</h2>
+            <p>Original HSR collection · Auto arrival</p>
+            <p>Walk · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/badges.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/badges.jpg"
+          ><figure>
+            <img src="thumbnails/still_badges.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Mission badges</h2>
+            <p>Original HSR collection · Mission badges</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/cattle.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/cattle.jpg"
+          ><figure>
+            <img src="thumbnails/still_cattle.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Cattle</h2>
+            <p>Original HSR collection · Cattle</p>
+            <p>Walk · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/coverage-boundary.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/coverage-boundary.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_coverage-boundary.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Search coverage boundary</h2>
+            <p>Original HSR collection · Search coverage boundary</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/flight-first.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/flight-first.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_flight-first.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Flight first</h2>
+            <p>Original HSR collection · Flight first</p>
+            <p>Fly · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/flight-third.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/flight-third.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_flight-third.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Flight third</h2>
+            <p>Original HSR collection · Flight third</p>
+            <p>Fly · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/fm.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/fm.jpg"
+          ><figure>
+            <img src="thumbnails/still_fm.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>FM guide</h2>
+            <p>Original HSR collection · FM guide</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/local-missions.png Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/local-missions.png"
+          ><figure>
+            <img
+              src="thumbnails/still_local-missions.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Mission progress</h2>
+            <p>Original HSR collection · Mission progress</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/mobile.png Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/mobile.png"
+          ><figure>
+            <img src="thumbnails/still_mobile.jpg" alt="" loading="lazy" /><em
+              >390 × 844</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Mobile controls</h2>
+            <p>Original HSR collection · Mobile controls</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/nearby.png Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/nearby.png"
+          ><figure>
+            <img src="thumbnails/still_nearby.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Nearby results</h2>
+            <p>Original HSR collection · Nearby results</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/night.jpg Night Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/night.jpg"
+          ><figure>
+            <img src="thumbnails/still_night.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Night</h2>
+            <p>Original HSR collection · Night</p>
+            <p>Interface / scene · Night</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/noon.jpg Noon Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/noon.jpg"
+          ><figure>
+            <img src="thumbnails/still_noon.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Noon</h2>
+            <p>Original HSR collection · Noon</p>
+            <p>Interface / scene · Noon</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/park-dog.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/park-dog.jpg"
+          ><figure>
+            <img src="thumbnails/still_park-dog.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Dog on a park trail</h2>
+            <p>Original HSR collection · Dog on a park trail</p>
+            <p>Walk · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/performance.png Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/performance.png"
+          ><figure>
+            <img
+              src="thumbnails/still_performance.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Rendering telemetry</h2>
+            <p>Original HSR collection · Rendering telemetry</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/picked.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/picked.jpg"
+          ><figure>
+            <img src="thumbnails/still_picked.jpg" alt="" loading="lazy" /><em
+              >1280 × 800</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Building inspection</h2>
+            <p>Original HSR collection · Building inspection</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/preferences.png Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/preferences.png"
+          ><figure>
+            <img
+              src="thumbnails/still_preferences.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Preferences</h2>
+            <p>Original HSR collection · Preferences</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/rain.jpg Rain Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/rain.jpg"
+          ><figure>
+            <img src="thumbnails/still_rain.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Rain</h2>
+            <p>Original HSR collection · Rain</p>
+            <p>Interface / scene · Rain</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/related.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/related.jpg"
+          ><figure>
+            <img src="thumbnails/still_related.jpg" alt="" loading="lazy" /><em
+              >1280 × 800</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Related numbers</h2>
+            <p>Original HSR collection · Related numbers</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/route-picker.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/route-picker.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_route-picker.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Auto destination picker</h2>
+            <p>Original HSR collection · Auto destination picker</p>
+            <p>Walk · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/shortcuts.png Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/shortcuts.png"
+          ><figure>
+            <img
+              src="thumbnails/still_shortcuts.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Keyboard guide</h2>
+            <p>Original HSR collection · Keyboard guide</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/sources.png Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/sources.png"
+          ><figure>
+            <img src="thumbnails/still_sources.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Data sources</h2>
+            <p>Original HSR collection · Data sources</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/typo-result.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/typo-result.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_typo-result.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Misspelling recovery</h2>
+            <p>Original HSR collection · Misspelling recovery</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/urban-vault-468.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/urban-vault-468.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_urban-vault-468.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Urban vault 468</h2>
+            <p>Original HSR collection · Urban vault 468</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/walk-first.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/walk-first.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_walk-first.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Walk first</h2>
+            <p>Original HSR collection · Walk first</p>
+            <p>Walk · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/walk-third.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/walk-third.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_walk-third.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Walk third</h2>
+            <p>Original HSR collection · Walk third</p>
+            <p>Walk · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/features/yellow-line.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/features/yellow-line.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_yellow-line.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Yellow line</h2>
+            <p>Original HSR collection · Yellow line</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/locations/19th-main.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/locations/19th-main.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_19th-main.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>19th main</h2>
+            <p>Original HSR collection · 19th main</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/locations/agara-lake.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/locations/agara-lake.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_agara-lake.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Agara lake</h2>
+            <p>Original HSR collection · Agara lake</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/locations/swabhiman-park.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/locations/swabhiman-park.jpg"
+          ><figure>
+            <img
+              src="thumbnails/still_swabhiman-park.jpg"
+              alt=""
+              loading="lazy"
+            /><em>1440 × 810</em>
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>Swabhiman park</h2>
+            <p>Original HSR collection · Swabhiman park</p>
+            <p>Interface / scene · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+      <article
+        data-search="../screenshots/overview/flight.jpg Original still · exact clock unlogged Reviewed 2026-12-19"
+        data-media="Still"
+        data-group="HSR archive"
+      >
+        <a href="../screenshots/overview/flight.jpg"
+          ><figure>
+            <img src="thumbnails/still_flight.jpg" alt="" loading="lazy" /><em
+              >1440 × 810</em
+            >
+          </figure>
+          <div>
+            <small>HSR archive · Still</small>
+            <h2>HSR aerial overview</h2>
+            <p>Original HSR collection · HSR aerial overview</p>
+            <p>Fly · Original still · exact clock unlogged</p>
+          </div></a
+        >
+      </article>
+    </section>
+  </main>
+  <footer>
+    Captured in Atlas · 19–20 December 2026 · Simulated times in IST ·
+    <a href="manifests/catalogue.json">JSON manifest</a>
+  </footer>
+  <script>
+    const form = document.querySelector("form"),
+      [search, group, media] = form.elements;
+    const all = Array.from(document.querySelectorAll("article"), (a) => [
+      a,
+      (a.textContent + " " + a.dataset.search).normalize("NFKC").toLowerCase(),
+    ]);
+    function filter() {
+      const words = search.value.trim().toLowerCase().split(/\s+/);
+      let n = 0;
+      for (const [a, s] of all) {
+        a.hidden = Boolean(
+          (group.value && group.value !== a.dataset.group) ||
+          (media.value && media.value !== a.dataset.media) ||
+          !words.every((w) => s.includes(w)),
+        );
+        if (!a.hidden) n++;
+      }
+      document.querySelector("output").textContent = n + " of " + all.length;
+    }
+    form.addEventListener("input", filter);
+    form.addEventListener("change", filter);
+    window.addEventListener("pageshow", () => requestAnimationFrame(filter));
+    form.addEventListener("reset", () => requestAnimationFrame(filter));
+    filter();
+  </script>
+</html>

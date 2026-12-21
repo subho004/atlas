@@ -8,7 +8,7 @@ ab(){ agent-browser "$@"; }
 button(){ ab find role button click --exact --name "$1"; }
 snap(){ ab screenshot "$out/$1.png"; }
 view(){
-  button 'HSR Layout'
+  button 'Bengaluru'
   button "$1"
   ab wait 2000
   snap "$2"

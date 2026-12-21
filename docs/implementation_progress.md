@@ -383,3 +383,9 @@ Frozen install, production audit, lint, type checking, build, 66 Vitest tests an
 ## Radio and vehicle integration
 
 [Controls, measurements and browser captures](radio_implementation.md) cover the four approved recordings, optional city sound, frequency guide, USB signal path, user stream mappings and route-assisted rides. Physical reception and native mobile-device behaviour remain unverified.
+
+## Citywide rooftop release
+
+The [rooftop comparison](visual_quality_tracker.md#bengaluru-rooftops) covers HSR Layout, BTM and Whitefield. A separate offline pass evaluated the arrangement rules over 27,154 HSR footprints and 2,176,122 regional building parts. The rules produced equipment on 20,884 HSR footprints before excluding station podiums and 1,263,944 regional parts in 1,146 of 1,148 regional cells. The two remaining cells, `-16_-12` and `-2_-12`, have six building parts in total and received no new equipment. These counts exclude previously baked regional fixtures and parapets. They measure deterministic layout eligibility, not surveyed installations or simultaneous GPU objects.
+
+The production build, static export, Wrangler dry run, 723 application tests and 19 rooftop and mesh pipeline tests passed. The browser comparison completed without reported errors or failed resources. The mobile GPU budget and sustained streaming costs still need hardware testing.

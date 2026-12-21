@@ -25,6 +25,8 @@ export type Action = {
   pitch: number;
   // Unit vector of motion in the horizontal plane of the torso.
   reverse: boolean;
+  braking?: boolean;
+  articulatedShoe?: boolean;
   right: number;
   forward: number;
 };
@@ -59,14 +61,18 @@ type Stride = ReturnType<typeof gait>;
 function target(
   a: Human,
   pose: Stride,
-  state: Anchor,
+  feet: Anchor[],
   side: number,
   body: { shift: number; yaw: number; roll: number },
   tread: number,
+  seconds: number,
   action?: Action,
 ) {
   const t = side === 1 ? pose.right : pose.left;
-  const hipX = side * (action ? 0.093 : 0.091);
+  const state = feet[side === 1 ? 1 : 0];
+  const other = feet[side === 1 ? 0 : 1];
+  const rigid = !!action && !action.articulatedShoe;
+  const hipX = side * (rigid ? 0.093 : 0.091);
   const low = action?.low ?? a.rest ?? 0,
     wet = action?.wet ?? 0,
     jump = action?.jump ?? 0;
@@ -75,27 +81,32 @@ function target(
     forward = action?.forward ?? 1;
   const reach = t.forward * grounded * (1 - 0.46 * low);
   const pitch = t.pitch * grounded * (1 - 0.54 * low) * forward;
+  // Treat the last 3 mm of travel as sole contact. During braking the
+  // swing can die out mid-cycle and never reach its nominal stance phase.
+  const boot = action && grounded === 1 && low === 0;
   const s = support(
     a,
     state,
     hipX + (right * reach) / a.width,
     a.seated ? 0.455 + side * 0.022 : reach * forward,
-    t.swing,
+    boot && t.lift <= 0.003 ? 0 : t.swing,
     grounded * pose.move * (1 - low),
     action?.reverse,
+    boot ? seconds : undefined,
+    boot && other.settle === undefined && (action?.braking || a.speed < 0.15),
   );
   const lateral =
     s.right - body.shift - hipX * Math.cos(body.roll) * Math.cos(body.yaw);
   const y =
     s.forward +
-    soleOffset(pitch, !!action) +
+    soleOffset(pitch, rigid) +
     side * 0.1 * jump -
     hipX * Math.cos(body.roll) * Math.sin(body.yaw) +
     0.17 * low +
     wet * side * tread * 0.12;
   const z =
     s.ground * grounded +
-    soleHeight(pitch, !!action) +
+    soleHeight(pitch, rigid) +
     grounded * t.lift +
     (0.105 + side * 0.031) * jump +
     0.13 * wet;
@@ -150,8 +161,8 @@ export function biped(
     breath * 0.014 * (1 - move) -
     0.026 * settle;
   const pelvis = { shift, yaw, roll };
-  const left = target(a, stride, feet[0], -1, pelvis, breath, action);
-  const right = target(a, stride, feet[1], 1, pelvis, breath, action);
+  const left = target(a, stride, feet, -1, pelvis, breath, seconds, action);
+  const right = target(a, stride, feet, 1, pelvis, breath, seconds, action);
   const natural = a.seated
     ? 0.466 / a.scale + 0.084
     : 0.936 + (stride.hip - 0.936) * grounded - 0.44 * low - 0.084 * jump;

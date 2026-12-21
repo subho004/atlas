@@ -22,7 +22,7 @@ ab wait --fn 'document.body.innerText.includes("1.7 m")'
 for i in 1 2 3; do
  for place in '27th Main · shopfronts' 'Swabhiman Park' 'Agara Lake Trail' 'Auto-rickshaw route'; do
  echo "Lap $i · $place"
- button 'HSR Layout'
+ button 'Bengaluru'
  button "$place"
  ab wait 2250
  ab wait --fn '!document.querySelector("[role=status]")'

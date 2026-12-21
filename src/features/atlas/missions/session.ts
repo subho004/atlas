@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { recordsTravel, travelLabel } from "./travel";
 import { missions } from "./catalogue";
 import { features, type Mission } from "./types";
 
 export const registry = new Map(missions.map((m) => [m.id, m]));
+export const isCustom = (id: string) => id.startsWith("local-");
 const key = "atlas.discovery";
 const version = 1;
 const ids = z
@@ -11,6 +13,8 @@ const ids = z
   .refine((a) => new Set(a).size === a.length);
 const schema = z.object({
   version: z.literal(version),
+  travel: travelLabel.optional(),
+  deadline: z.number().int().positive().optional(),
   active: z.string().optional(),
   step: z.int().nonnegative(),
   metres: z.number().nonnegative().max(10000),
@@ -19,6 +23,7 @@ const schema = z.object({
     .array(
       z.object({
         id: z.string().max(100),
+        travel: travelLabel.optional(),
         action: z.enum([
           "Started",
           "Completed",
@@ -61,7 +66,9 @@ export function empty(): Progress {
 }
 export function eligible(m: Mission, s: Progress) {
   return (
-    (s.completed.length + s.retired >= m.stage - 1 || s.shown.includes(m.id)) &&
+    (s.completed.filter((id) => !isCustom(id)).length + s.retired >=
+      m.stage - 1 ||
+      s.shown.includes(m.id)) &&
     (m.after ?? []).every((id) => s.completed.includes(id))
   );
 }
@@ -98,6 +105,7 @@ export function readProgress(): Progress {
     for (const id of s.completed) {
       const m = registry.get(id);
       if (!m) {
+        if (isCustom(id)) continue;
         s.retired = Math.min(5, s.retired + 1);
         continue;
       }
@@ -106,10 +114,16 @@ export function readProgress(): Progress {
     }
     if (!prior.length && !s.active) s.retired = 0;
     s.completed = prior;
-    if (!s.active) return { ...s, step: 0, metres: 0 };
+    if (!s.active) return { ...s, travel: undefined, step: 0, metres: 0 };
     const m = registry.get(s.active);
     if (!m || !eligible(m, s) || !m.steps[s.step])
-      return { ...s, active: undefined, step: 0, metres: 0 };
+      return { ...s, active: undefined, travel: undefined, step: 0, metres: 0 };
+    // Reload resets the world position, even when the same step is recovered.
+    s.travel = recordsTravel(m)
+      ? s.travel === "Assisted"
+        ? "Assisted"
+        : "Resumed"
+      : undefined;
     if (s.objective && s.objective !== signature(m, s.step)) {
       s.step = 0;
       s.metres = 0;
@@ -146,10 +160,12 @@ export function saveProgress(s: Progress) {
       key,
       JSON.stringify({
         history: s.history,
+        travel: active ? s.travel : undefined,
         retired: s.retired,
         objective: active ? signature(registry.get(active)!, step) : undefined,
         version,
         active,
+        deadline: active ? s.deadline : undefined,
         step,
         metres,
         completed,

@@ -2,6 +2,12 @@
 @import "cesium/Build/Cesium/Widgets/CesiumWidget/CesiumWidget.css";
 @source not "../../public";
 @theme {
+  --color-heat-low: #1fc2c9;
+  --color-heat-mid: #ffc43b;
+  --color-heat-high: #ff5c38;
+  --color-roof-low: #57f5a3;
+  --color-roof-mid: #86adff;
+  --color-roof-high: #de61ff;
   --color-ink: #101920;
   --color-mist: #c3cdd3;
   --color-sun: #ffc558;

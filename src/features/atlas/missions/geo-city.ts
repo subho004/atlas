@@ -97,6 +97,26 @@ function city(
 }
 export const cityRoutes = [
   city(
+    "basket",
+    "Fruit counter pickup",
+    2,
+    "Collect a basket at a fictional outdoor stall on 27th Main and return to the pavement.",
+    [
+      at(market, {
+        text: "Collect the simulated order",
+        hint: "Set noon. Walk forward from the shopfronts tour until the counter is within reach.",
+        any: [{ event: "pickup" }],
+      }),
+      at(market, {
+        text: "Back away from the display to the pavement",
+        hint: "Hold S to return toward the shopfronts tour starting point.",
+        any: [{ event: "walk", value: "back-at-pavement", min: 1 }],
+      }),
+    ],
+    "Market runner",
+    1,
+  ),
+  city(
     "street",
     "Coffee on the corner",
     1,
@@ -256,7 +276,15 @@ export const cityRoutes = [
     "Before the city wakes",
     3,
     "Watch the light return on the path by Agara Lake.",
-    [at(lake, night), at(lake, light("06:20")), at(lake, walk(10))],
+    [
+      at(lake, night),
+      at(lake, light("06:20")),
+      at(lake, {
+        text: "Walk 10 m beside the bank during the 06:00 hour",
+        hint: "Stay on the dry trail within 45 m of the water. Look for the simulated reed fringe and compare the wet edge in Monsoon and Winter. Reset to 06:20 if needed.",
+        any: [{ event: "walk", min: 10, value: "dawn-bank" }],
+      }),
+    ],
     "Dawn rambler",
   ),
   city(

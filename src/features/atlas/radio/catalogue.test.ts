@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import records from "./catalogue.json";
 import {
@@ -28,9 +28,25 @@ describe("radio rights manifest", () => {
       "Easy Lemon · Kevin MacLeod",
     );
   });
+  it("lists every music asset and includes the exact credits", () => {
+    const credits = readFileSync("public/radio/provenance.txt", "utf8");
+    expect(
+      readdirSync("public/radio")
+        .filter((file) => file.endsWith(".mp3"))
+        .sort(),
+    ).toEqual(channels.map((t) => t.asset?.split("/").at(-1)).sort());
+    for (const item of channels) {
+      if (item.attributionRequired) expect(credits).toContain(item.attribution);
+      if (item.provider === "catalogue")
+        expect(credits).toContain(item.sourceUrl);
+    }
+  });
   it("rejects insufficient permissions even for working media", () => {
     for (const entry of [
       { commercial: false },
+      { download: false },
+      { modification: false },
+      { attribution: "missing" },
       { applicationPlayback: false },
       { verification: "unverified" },
       { expiresAt: new Date(now).toISOString() },

@@ -1,22 +1,6 @@
 import { z } from "zod";
 import { isPoint } from "../../data";
 import type { Point } from "./types";
-const path = z.custom<number[][]>((value) => {
-  if (!Array.isArray(value) || value.length < 2) return false;
-  for (const p of value)
-    if (!isPoint(p) || Math.abs(p[0]) > 2100 || Math.abs(p[1]) > 2100)
-      return false;
-  return true;
-});
-const fields = [
-  z.int().min(0).max(3),
-  z.int().min(0).max(6),
-  z.number().positive(),
-  path,
-  z.array(z.int().nonnegative()),
-] as const;
-const row = z.tuple(fields),
-  extra = z.tuple([...fields, z.int()]);
 export const distance = (a: Point, b: Point) =>
   Math.hypot(a.x - b.x, a.y - b.y);
 export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -34,11 +18,22 @@ export type Edge = {
   ends: number[];
   length: number;
   headings?: number[];
+  mergeSetback?: number;
 };
-export function at(edge: Edge, s: number, steering = false) {
+export function segment(edge: Edge, s: number) {
   const { line, ends } = edge;
   let i = 1;
-  while (i + 1 < line.length && s > ends[i]) i++;
+  let hi = line.length - 1;
+  while (i < hi) {
+    const mid = (i + hi) >>> 1;
+    if (s > ends[mid]) i = mid + 1;
+    else hi = mid;
+  }
+  return i;
+}
+export function at(edge: Edge, s: number, steering = false) {
+  const { line, ends } = edge,
+    i = segment(edge, s);
   const [x, y] = line[i - 1],
     dx = line[i][0] - x,
     dy = line[i][1] - y;
@@ -110,7 +105,31 @@ export function connect(a: Edge, b: Edge): Edge {
     next: [b.id],
   };
 }
-function* compile(input: unknown) {
+function* compile(input: unknown, center?: Point) {
+  const cx = center?.x ?? 0,
+    cy = center?.y ?? 0,
+    radius = center ? 1360 : 2100;
+  const path = z.custom<number[][]>((value) => {
+    if (!Array.isArray(value) || value.length < 2) return false;
+    for (const p of value)
+      if (
+        !isPoint(p) ||
+        Math.abs(p[0] - cx) > radius ||
+        Math.abs(p[1] - cy) > radius
+      )
+        return false;
+    return true;
+  });
+  const fields = [
+    z.int().min(0).max(3),
+    z.int().min(0).max(6),
+    z.number().positive(),
+    path,
+    z.array(z.int().nonnegative()),
+  ] as const;
+  const row = z.tuple(fields),
+    extra = z.tuple([...fields, z.int()]);
+
   const bins = new Map<number, number[]>();
   if (!Array.isArray(input) || !input.length) throw Error("No street network");
   const edges: Edge[] = [];
@@ -178,7 +197,13 @@ function* compile(input: unknown) {
       }
     return ids;
   }
-  return { edges, nearby, remaining: continuation(edges) };
+  // Use mapped road length per buffered cell to thin incidental foot
+  // traffic on rural verges. Keep arterial traffic and POI demand intact.
+  let metres = 0;
+  if (center)
+    for (const edge of edges) if (edge.kind === 0) metres += edge.length;
+  const settlement = center ? Math.max(0.22, Math.min(1, metres / 60000)) : 1;
+  return { edges, nearby, remaining: continuation(edges), settlement };
 }
 export type Network = ReturnType<typeof network>;
 
@@ -222,8 +247,12 @@ export function network(input: unknown) {
     if (part.done) return part.value;
   }
 }
-export async function prepareNetwork(input: unknown, signal: AbortSignal) {
-  const rows = compile(input);
+export async function prepareNetwork(
+  input: unknown,
+  signal: AbortSignal,
+  center?: Point,
+) {
+  const rows = compile(input, center);
   let start = performance.now();
   for (;;) {
     if (signal.aborted) throw signal.reason;

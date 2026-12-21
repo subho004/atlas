@@ -1,3 +1,4 @@
+import { Intelligence } from "./intelligence";
 import { MissionsHud } from "./missions-hud";
 import { PlaceDetails } from "./place-details";
 import { RideControls } from "./ride-controls";
@@ -23,6 +24,7 @@ import { Touch } from "./touch";
 
 export function Instruments() {
   const {
+    worksite,
     ride,
     heading,
     altitude,
@@ -40,6 +42,14 @@ export function Instruments() {
   const [lat, lon] = coordinates(x, y);
   return (
     <div className="pointer-events-none absolute inset-hud text-xs">
+      {worksite && (
+        <div
+          aria-label="Simulated construction"
+          className="absolute bottom-20 left-1/2 -translate-x-1/2 surface rounded-lg px-3 py-1 text-center text-xs whitespace-nowrap max-sm:bottom-44"
+        >
+          <span className="text-sun">Simulation</span> · {worksite}
+        </div>
+      )}
       <div className="pointer-events-auto absolute right-0 bottom-28 flex flex-col items-center gap-2 sm:bottom-1/2 sm:translate-y-1/2 [@media(max-height:480px)]:bottom-28 [@media(max-height:480px)]:translate-y-0 [@media(max-height:480px)]:flex-row">
         <button
           aria-label="Face north"
@@ -63,7 +73,15 @@ export function Instruments() {
               }
               aria-pressed={thirdPerson}
               title="Switch camera (B)"
-              onClick={() => patch({ thirdPerson: !thirdPerson })}
+              onClick={(event) => {
+                patch({ thirdPerson: !thirdPerson });
+                // Keep keyboard focus on the toggle for subsequent Space/Enter.
+                if (event.detail > 0)
+                  event.currentTarget
+                    .closest("main")
+                    ?.querySelector("canvas")
+                    ?.focus({ preventScroll: true });
+              }}
             >
               <Camera size={17} />
             </button>
@@ -136,7 +154,10 @@ export function Instruments() {
       )}
       <PlaceDetails />
       <MissionsHud />
-      {walk && <RideControls />}
+      <div className="absolute top-30 right-0 flex w-full max-w-80 flex-col items-end gap-2 sm:top-15 sm:max-w-[min(20rem,calc(100%-20.5rem))]">
+        {walk && <RideControls />}
+        <Intelligence />
+      </div>
       <Touch />
       {!walk && <FlightControls />}
       {preferences.showFps && (

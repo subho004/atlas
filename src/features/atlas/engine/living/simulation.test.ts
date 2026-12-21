@@ -332,3 +332,23 @@ it("keeps the occupied car when changing the date into the monsoon", () => {
   expect(next.actors.some((a) => a.id === drive.id)).toBe(true);
   expect(next.seconds).toBeCloseTo(0.2);
 });
+
+it("keeps the street clock and nearby walkers through a profile change, then clears the overnight surplus", () => {
+  const sim = simulation(
+    network(JSON.parse(readFileSync("public/atlas/life.json", "utf8"))),
+  );
+  const morning = sim.advance(frame, 0.2);
+  const ids = morning.actors.map((a) => a.id);
+  const night = {
+    ...frame,
+    profile: "Holiday" as const,
+    ms: frame.ms - 6 * 3600000,
+  };
+  const first = sim.advance(night, 0.1);
+  expect(first.seconds).toBeCloseTo(0.3);
+  expect(first.actors.filter((a) => ids.includes(a.id)).length).toBeGreaterThan(
+    ids.length * 0.65,
+  );
+  for (let i = 0; i < 100; i++) sim.advance(night, 0.1);
+  expect(first.actors.length).toBeLessThan(ids.length * 0.45);
+});

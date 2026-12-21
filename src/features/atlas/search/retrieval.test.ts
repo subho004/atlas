@@ -42,9 +42,9 @@ it("keeps address numbers precise and labels alternatives as unverified", () => 
     "UrbanVault HSR Layout 1781",
   );
 });
-it("expands beyond the scene, resolves source IDs and constrains explicit searches", () => {
+it("expands beyond the district, resolves source IDs and constrains explicit searches", () => {
   const p = find("Sakra World Hospital").items[0];
-  expect(p?.inScene).toBe(false);
+  expect(p?.inScene).toBe(true);
   expect(
     discover({ q: p.name, x: 0, y: 0, scope: "district" }).page.items.some(
       (r) => r.id === p.id,
@@ -139,4 +139,15 @@ it("keeps punctuation in ordinary address searches separate from source keys", (
   expect(
     find("Amontron").items.filter((p) => p.name === "Amontron"),
   ).toHaveLength(1);
+});
+
+it("ranks nearby regional prefixes before the city candidate cutoff and keeps distant exact matches", () => {
+  const camera = { x: 11900, y: 8500 };
+  const hits = discover({ ...camera, q: "school" }).page.items;
+  expect(hits.some((p) => p.name === "Edify World School Whitefield")).toBe(
+    true,
+  );
+  expect(
+    discover({ ...camera, q: "Urban Vault 468" }).page.items[0]?.name,
+  ).toBe("Urban Vault 468");
 });

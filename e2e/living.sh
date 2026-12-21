@@ -7,7 +7,7 @@ mkdir -p "$out"
 ab(){ agent-browser "$@"; }
 trap 'ab console > "$out/console.txt"; ab errors > "$out/errors.txt"; ab close >/dev/null' EXIT
 button(){ ab find role button click --exact --name "$1"; }
-visit(){ button 'HSR Layout'; button "$1"; ab wait 1150; }
+visit(){ button 'Bengaluru'; button "$1"; ab wait 1150; }
 capture(){
  ab wait --fn '!document.querySelector("dialog,[role=status]")'
  ab wait 2300

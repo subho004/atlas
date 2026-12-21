@@ -175,3 +175,35 @@ The left image is the previous release. The right image is the revised scene. Bo
 ## Radio controls
 
 The [vehicle replay](visuals/radio/cabin.jpg) and [narrow layout](visuals/radio/ride-mobile.jpg) cover communication between the radio and driving controls. The phone panel originally covered the brake. It now sits below both controls, with a centre-point hit test in [the browser journey](../e2e/radio.sh). The [FM guide](visuals/radio/fm.jpg) scrolls independently of the 3D view.
+
+## Bengaluru rooftops
+
+[Close inspection in BTM Layout](visuals/rooftops/close.jpg) · [Mesh build and placement](mesh.md#rooftop-release) · [Runtime budgets](technical_decisions.md#bengaluru-rooftop-rendering)
+
+Compare the [Bangalore Mirror residential terraces](https://bangaloremirror.indiatimes.com/bangalore/others/150-house-owners-get-a-jolt-from-bda/articleshow/67663318.cms) with the pedestal heights, water lines, grouped tanks, laundry and roof access in BTM. The [Vision Solar heater photo](https://visionsolarsystems.com/) shows the raised cylinder and steep collectors that distinguish thermosiphon water heaters from flatter PV arrays. The images inform proportions and layout. They do not establish equipment at any Atlas address.
+
+Run `sh e2e/rooftops.sh /tmp/atlas-rooftop-run` on the local production build at port 3130 with a new output directory. The two runs used the same place searches, 1280 × 800 viewport, 10:16 IST and 20 December 2026. Each pair shows before → after for a settled 3.5 second sample. Heap readings are snapshots between collections. Calls and triangles cover the full rendered frame, including shadows.
+
+| View              | Before                                              | After                                       | FPS     | p95 ms      | Draw calls | JS heap MiB | Triangles (M) |
+| ----------------- | --------------------------------------------------- | ------------------------------------------- | ------- | ----------- | ---------- | ----------- | ------------- |
+| HSR · 60 m        | [Before](visuals/rooftops/hsr-60-before.jpg)        | [After](visuals/rooftops/hsr-60.jpg)        | 59 → 58 | 16.8 → 16.8 | 179 → 219  | 181 → 173   | 5.92 → 6.28   |
+| BTM · 700 m       | [Before](visuals/rooftops/btm-700-before.jpg)       | [After](visuals/rooftops/btm-700.jpg)       | 60 → 60 | 16.7 → 16.7 | 54 → 108   | 193 → 170   | 2.85 → 3.23   |
+| BTM · 270 m       | [Before](visuals/rooftops/btm-before.jpg)           | [After](visuals/rooftops/btm.jpg)           | 60 → 60 | 16.7 → 16.8 | 77 → 138   | 206 → 229   | 3.99 → 4.30   |
+| BTM · 60 m        | [Before](visuals/rooftops/btm-60-before.jpg)        | [After](visuals/rooftops/btm-60.jpg)        | 60 → 59 | 16.7 → 16.8 | 178 → 232  | 183 → 182   | 4.99 → 5.98   |
+| Whitefield · 60 m | [Before](visuals/rooftops/whitefield-60-before.jpg) | [After](visuals/rooftops/whitefield-60.jpg) | 60 → 60 | 16.8 → 16.8 | 34 → 85    | 160 → 174   | 1.04 → 1.25   |
+| Whitefield · Walk | [Before](visuals/rooftops/street-before.jpg)        | [After](visuals/rooftops/street.jpg)        | 60 → 60 | 16.7 → 16.8 | 157 → 180  | 182 → 187   | 2.22 → 2.35   |
+
+The BTM view exposes the largest visible change in parapets, tank banks, collector frames and occupied terraces. At 15 m the angled close-up measured 59 FPS, 16.7 ms p95, 264 calls and 215 MiB JS heap. A first pass showed square concrete grain, faceted tank highlights and repeated corner layouts. The revised shader interpolates tank azimuth and blends finer plaster grain. The placement pass also varies the distance along each wall. Whitefield Station looks over open ground, so these captures chiefly exercise sparse terrain and the transition to Walk.
+
+The added draws and temporary heap use matter on slower devices. These samples do not cover sustained mobile performance, GPU memory or stalls during a long flight. At high altitude only part of the skyline receives extra geometry. Compare distant transitions during panning before increasing the radius.
+
+### Afternoon regional checks
+
+The Places selector was used at 16:10 IST, then the Rooftops flight level. The first Hebbal altitude command arrived during the camera transition. Waiting for the flight to settle allowed the repeat to reach 60 m. Electronic City Park faces a clearing, so it tests sparse coverage. MG Road and Koramangala provide clearer views of fan banks and solar rows.
+
+- [Peenya](visuals/rooftops/peenya.jpg) · 58 FPS · 16.8 ms p95
+- [Devanahalli](visuals/rooftops/devanahalli.jpg) · 53 FPS · 33.3 ms p95
+- [Hebbal](visuals/rooftops/hebbal.jpg) · 60 FPS · 16.8 ms p95
+- [Electronic City](visuals/rooftops/electronic-city.jpg) · 60 FPS · 16.8 ms p95
+- [MG Road](visuals/rooftops/mg-road.jpg) · 58 FPS · 16.8 ms p95
+- [Koramangala](visuals/rooftops/koramangala.jpg) · 60 FPS · 16.7 ms p95

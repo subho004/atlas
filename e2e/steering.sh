@@ -7,7 +7,7 @@ mkdir "$out"
 export AGENT_BROWSER_SESSION="wheel-steering-$$"
 ab(){ agent-browser "$@"; }
 button(){ ab find role button click --exact --name "$1"; }
-place(){ button 'HSR Layout'; button "$1"; }
+place(){ button 'Bengaluru'; button "$1"; }
 clock(){ ab fill 'input[type=time]' "$1"; }
 trap 'ab close >/dev/null' EXIT
 ab open "${ATLAS_URL:-http://localhost:3130/}"

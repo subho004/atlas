@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { it, expect, afterEach } from "vitest";
 import { ConditionsPanel } from "./conditions";
@@ -121,4 +121,63 @@ it("explains why there are no departures before passenger service began", () => 
   render(<ConditionsPanel />);
   expect(screen.getByText(/Passenger service began/)).toBeVisible();
   expect(screen.queryByRole("table", { name: /Yellow Line/i })).toBeNull();
+});
+
+it("seeks across day periods without requesting a population replay", async () => {
+  const user = userEvent.setup();
+  useAtlas.setState({ now: Date.parse("2026-12-18T08:35+05:30") });
+  const replay = useAtlas.getState().replay;
+  render(<ConditionsPanel />);
+  await user.tripleClick(screen.getByLabelText("Time"));
+  await user.paste("02:15");
+  expect(screen.getByLabelText("Time")).toHaveValue("02:15");
+  expect(useAtlas.getState().replay).toBe(replay);
+});
+
+it("reports stopped traffic separately from the signal subset", () => {
+  useAtlas.setState({
+    activity: {
+      people: 3,
+      motors: 12,
+      near: 4,
+      crossings: 0,
+      queued: 5,
+      activities: "2 at bus stops",
+      atSignal: 2,
+      pool: 20,
+      phase: "Morning rush",
+      district: "Main road",
+      tickMs: 1,
+      drawMs: 1,
+      loaded: true,
+    },
+  });
+  render(<ConditionsPanel />);
+  expect(screen.getByLabelText("Local activity")).toHaveTextContent(
+    "5 waiting · 2 on signal approaches",
+  );
+  expect(screen.getByLabelText("Local activity")).toHaveTextContent(
+    "2 at bus stops",
+  );
+});
+
+it("offers dated stage replays only near a simulated yard and keeps manual rain", async () => {
+  const user = userEvent.setup();
+  render(<ConditionsPanel />);
+  expect(screen.queryByRole("group", { name: /Construction demo/ })).toBeNull();
+  act(() =>
+    useAtlas.setState({
+      worksite: "Off shift",
+      x: 1780,
+      y: -831,
+      weather: "Rain",
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: /Concrete frame/ }));
+  expect(screen.getByLabelText("Weather")).toHaveValue("Rain");
+  expect(screen.getByRole("button", { name: "1×" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(screen.getByLabelText("Time of day")).toHaveValue("600");
 });

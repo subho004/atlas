@@ -1,3 +1,5 @@
+import { advance, priorityGain } from "./playlist";
+import { useMissions } from "../missions/engine";
 import { programme } from "./fm-programme";
 import { radioChange } from "../missions/sound";
 import { createDial, initialDial, type Dial } from "./fm-dial";
@@ -5,6 +7,7 @@ import { z } from "zod";
 import {
   authorised,
   channels,
+  stationHeads,
   city,
   personal,
   streamUrl,
@@ -22,12 +25,18 @@ const prefsSchema = z.object({
   muted: z.boolean(),
   favourites: z.array(z.string()).max(100),
   last: z.string(),
+  recent: z.array(z.string()).max(12).default([]),
+  shuffle: z.boolean().default(false),
+  duringShots: z.boolean().default(false),
 });
 type Preferences = z.infer<typeof prefsSchema>;
 const defaults: Preferences = {
   volume: 0.45,
   ambient: 0.26,
   muted: false,
+  recent: [],
+  shuffle: false,
+  duringShots: false,
   favourites: [],
   last: channels[0]?.id ?? "",
 };
@@ -40,6 +49,12 @@ function read() {
       const saved = result.data;
       return {
         ...saved,
+        recent: saved.recent.filter((id) =>
+          channels.some(
+            (t) =>
+              t.id === id && t.kind === "track" && authorised(t, Date.now()),
+          ),
+        ),
         favourites: saved.favourites.filter((id) =>
           channels.some((a) => a.id === id),
         ),
@@ -144,7 +159,15 @@ export function createReceiver() {
     attached = ride?.source?.id;
     engine.mix({
       ...location,
-      volume: state.volume,
+      volume:
+        state.volume *
+        priorityGain(
+          !!world.nav?.replaying,
+          state.duringShots,
+          !!window.speechSynthesis?.speaking,
+          !!world.ride?.notice ||
+            (!!useMissions.getState().notice && !world.panel),
+        ),
       muted: state.muted,
       ambient: state.ambient,
       wind: world.wind / 18,
@@ -173,11 +196,30 @@ export function createReceiver() {
     patch(read());
     refresh();
     engine = createPlayback(
-      (status, message) => patch({ status, message }),
+      (status, message) => {
+        patch({ status, message });
+        const a = state.current;
+        if (status === "playing" && a && !personal(a) && !state.onDial) {
+          save({
+            last: a.id,
+            ...(a.kind === "track"
+              ? {
+                  recent: [
+                    a.id,
+                    ...state.recent.filter((id) => id !== a.id),
+                  ].slice(0, 12),
+                }
+              : {}),
+          });
+        }
+      },
       () => patch({ cityOn: false, cityError: true }),
     );
     mix(useAtlas.getState());
     const unsubscribe = useAtlas.subscribe(mix);
+    const unlisten = useMissions.subscribe((next, previous) => {
+      if (next.notice !== previous.notice) mix(useAtlas.getState());
+    });
     try {
       if (typeof BroadcastChannel !== "undefined") {
         focus = new BroadcastChannel("atlas.audio");
@@ -198,6 +240,7 @@ export function createReceiver() {
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", away);
       unsubscribe();
+      unlisten();
       focus?.close();
       focus = undefined;
       window.clearTimeout(expiry);
@@ -258,7 +301,7 @@ export function createReceiver() {
     if (state.current !== item) releaseFile();
     if (position(useAtlas.getState()).distance >= 42) portable();
     patch({ current: item, status: "loading", onDial, message: undefined });
-    if (!onDial && !personal(item)) save({ last: item.id });
+
     focus?.postMessage("play");
     if (item.provider === "fm") engine?.fm(item.khz);
     else if (personal(item))
@@ -269,7 +312,9 @@ export function createReceiver() {
         live: item.kind === "live",
         ...(onDial && item.provider === "original"
           ? { offset, next: playProgramme }
-          : {}),
+          : !onDial && item.kind === "track"
+            ? { crossfade: true, next: () => track(1) }
+            : {}),
       });
   }
   function toggle() {
@@ -284,15 +329,36 @@ export function createReceiver() {
       engine?.resume();
     } else tune(item);
   }
+  function track(direction: number) {
+    const item = state.current;
+    if (!item || personal(item) || item.kind !== "track" || state.onDial)
+      return;
+    const next = advance(
+      state.stations,
+      item,
+      direction,
+      state.shuffle,
+      state.recent,
+      Date.now(),
+    );
+    if (next) tune(next);
+    else refresh();
+  }
   function step(direction: number) {
     if (
       state.onDial &&
       (state.current?.provider !== "fm" || active(state.status))
     )
       return dial.step(direction);
-    const channels = state.stations.filter((a) => authorised(a, Date.now()));
+    const channels = stationHeads(
+      state.stations.filter((a) => authorised(a, Date.now())),
+    );
     if (!channels.length) return refresh();
-    const i = channels.findIndex((a) => a === state.current);
+    const current = state.current;
+    const i =
+      current && !personal(current)
+        ? channels.findIndex((a) => a.station === current.station)
+        : -1;
     tune(
       channels[
         i < 0
@@ -346,6 +412,7 @@ export function createReceiver() {
     stop,
     toggle,
     step,
+    track,
     custom,
     ambience,
     portable,

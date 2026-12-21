@@ -1,3 +1,6 @@
+import type { Shop } from "../shopfronts";
+import { activitySummary } from "./outings";
+import { streetRegions } from "./regions";
 import type { Streetscape } from "./skyline";
 import { isAnimal } from "./animals";
 import type { Deck } from "../navigation/viaduct";
@@ -17,16 +20,20 @@ export function cityLife(
   signal: AbortSignal,
   deck: Deck,
   shader: CustomShader,
-  extras: unknown,
+  panels: readonly Shop[],
 ) {
-  const draw = renderer(C, scene, frame, signal, data, shader, extras);
+  const draw = renderer(C, scene, frame, signal, data, shader, panels);
   const trains = metro(C, scene, frame, signal, deck);
   let sim: ReturnType<typeof simulation> | undefined;
+  let home: typeof sim;
+  const regions = streetRegions(signal);
   let summary: Counts = {
     people: 0,
     motors: 0,
     near: 0,
     crossings: 0,
+    queued: 0,
+    atSignal: 0,
     pool: 0,
     phase: "Preparing streets",
     district: "",
@@ -39,7 +46,7 @@ export function cityLife(
     if (!response.ok) throw Error("Street network unavailable");
     const input: unknown = await response.json();
     if (!signal.aborted)
-      sim = simulation(await prepareNetwork(input, signal), data.fixtures);
+      home = simulation(await prepareNetwork(input, signal), data.fixtures);
   }
   void init().catch((error: unknown) => {
     if (signal.aborted) return;
@@ -53,6 +60,7 @@ export function cityLife(
     tickCount = 0;
   function advance(elapsed: number, view: Frame) {
     const start = performance.now();
+    sim = regions.current(view, elapsed, home);
     if (!sim) return;
     const traffic = sim.advance(view, elapsed);
     if (traffic.steps) {
@@ -68,27 +76,65 @@ export function cityLife(
     day: number,
   ) {
     trains(view, day);
-    if (!traffic || !sim) return;
+    if (!traffic || !sim) {
+      if (summary.loaded) {
+        draw([], 0, view, 0, day);
+        summary = {
+          ...summary,
+          loaded: false,
+          people: 0,
+          motors: 0,
+          crossings: 0,
+          queued: 0,
+          atSignal: 0,
+          near: 0,
+          pool: 0,
+          district: "",
+          phase: "Preparing streets",
+        };
+      }
+      if (regions.failed() && summary.phase !== "Street activity unavailable")
+        summary = { ...summary, phase: "Street activity unavailable" };
+      return;
+    }
     const { actors, plan, alpha, seconds, pool } = traffic;
     const start = performance.now();
-    const near = draw(actors, alpha, view, seconds, day);
+    const near = draw(
+      actors,
+      alpha,
+      view,
+      seconds,
+      day,
+      traffic.flow?.vehicles,
+    );
     drawCost += performance.now() - start;
     drawCount++;
     if (last > 0.35 || !summary.loaded) {
       let animals = 0,
         motors = 0,
-        crossings = 0;
+        crossings = 0,
+        queued = 0,
+        atSignal = 0;
       for (const a of actors) {
         if (isAnimal(a.kind)) animals++;
-        if (a.motor) motors++;
+        if (a.motor) {
+          motors++;
+          if (!a.exit && !a.pause && a.waiting > 0.5) {
+            queued++;
+            if (Number.isFinite(a.redGap)) atSignal++;
+          }
+        }
         if (a.edge.kind === 2) crossings++;
       }
       summary = {
-        people: actors.length - motors - animals,
-        motors,
+        people: traffic.flow?.people ?? actors.length - motors - animals,
+        motors: traffic.flow?.motors ?? motors,
         near,
+        activities: view.walk ? activitySummary(actors, view) : undefined,
         crossings,
-        phase: plan.name,
+        queued,
+        atSignal,
+        phase: traffic.flow ? plan.name + " · Estimated" : plan.name,
         district: sim.district(view),
         pool,
         drawMs: drawCost / drawCount,

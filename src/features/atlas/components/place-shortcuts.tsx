@@ -1,3 +1,4 @@
+import { viewpoints } from "../construction";
 import { Destination } from "./destination";
 import { useContext, useMemo } from "react";
 import { Shuffle, MapPin, Waves } from "lucide-react";
@@ -46,7 +47,19 @@ export function PlaceShortcuts({ query }: PlaceShortcutsProps) {
     const tour = tours.find((t) => t.name === p.name);
     const view =
       useAtlas.getState().walk && walkViews.find((v) => v.name === p.name);
-    if (view)
+    if (
+      tour &&
+      viewpoints.some((v) => v.name === tour.name) &&
+      !useAtlas.getState().walk
+    ) {
+      nav?.scenic({
+        x: tour.x + 19,
+        y: tour.y - 23,
+        altitude: 54,
+        heading: 330,
+        pitch: -35,
+      });
+    } else if (view)
       nav?.go(
         view.x,
         view.y,
@@ -61,7 +74,7 @@ export function PlaceShortcuts({ query }: PlaceShortcutsProps) {
         pitch: -11,
         altitude: 52,
       });
-    } else if (tour?.pitch !== undefined)
+    } else if (tour && "pitch" in tour && tour.pitch !== undefined)
       nav?.go(p.x, p.y, tour.bearing, tour.pitch);
     else nav?.go(p.x, p.y, tour?.bearing ?? bearings[p.name] ?? 0);
     patch({

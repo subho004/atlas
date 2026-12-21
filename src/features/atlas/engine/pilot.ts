@@ -1,6 +1,7 @@
 import type { Matrix4, Scene, Model } from "cesium";
 import type { Library } from "./environment";
 import type { createNavigation } from "./navigation";
+import { wardrobe } from "./living/wardrobe";
 import { humanPoses } from "./living/poses";
 import { walkCamera } from "./navigation/walk-camera";
 import { createFootwork } from "./navigation/footwork";
@@ -20,12 +21,39 @@ export function pilot(
 ) {
   let model: Model | undefined;
   let loading = false;
+  // A fixed trial per page load avoids switching skeletons mid-stride.
+  let trial =
+    walking && new URLSearchParams(location.search).get("walker") === "skinned";
+  let shader: ReturnType<typeof wardrobe> | undefined;
+  let failed = false;
+  function release() {
+    shader?.destroy();
+    shader = undefined;
+    trial = false;
+  }
+  if (trial) signal.addEventListener("abort", release, { once: true });
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   async function load() {
     loading = true;
     try {
+      if (trial) {
+        // Match the baseline teal jacket and dark trousers in linear RGB.
+        shader = wardrobe(C);
+        shader.setUniform("u_top", new C.Cartesian3(0.044, 0.074, 0.092));
+        shader.setUniform("u_bottom", new C.Cartesian3(0.052, 0.044, 0.04));
+        shader.setUniform("u_skin", new C.Cartesian3(0.36, 0.164, 0.083));
+        shader.setUniform("u_hair", new C.Cartesian3(0.027, 0.016, 0.012));
+        shader.setUniform("u_accent", new C.Cartesian3(0.33, 0.14, 0.038));
+        shader.setUniform("u_fabric", new C.Cartesian3(0, 9, 0.1));
+        shader.setUniform("u_fill", 0.16);
+      }
       const suit = await C.Model.fromGltfAsync({
-        url: walking ? "/atlas/walker.glb" : "/atlas/pilot.glb",
+        customShader: shader,
+        url: trial
+          ? "/atlas/people-casual.glb"
+          : walking
+            ? "/atlas/walker.glb"
+            : "/atlas/pilot.glb",
         upAxis: C.Axis.Z,
         forwardAxis: C.Axis.X,
         allowPicking: false,
@@ -36,11 +64,16 @@ export function pilot(
         suit.destroy();
         return;
       }
+      if (trial)
+        suit.errorEvent.addEventListener(() => {
+          failed = true;
+        });
       suit.show = false;
       scene.primitives.add(suit);
       model = suit;
     } catch {
-      if (!signal.aborted)
+      if (trial) release();
+      else if (!signal.aborted)
         patch({
           thirdPerson: false,
           selection: "Character unavailable. Try switching view again.",
@@ -111,7 +144,10 @@ export function pilot(
   function onFoot(body: Model, p: Motion, time: number) {
     if (!body.ready || !walkPose) return;
     const { human, action } = footwork(p, time);
-    walkPose(body, human, time * 0.001, { action });
+    walkPose(body, human, time * 0.001, {
+      shader,
+      action: shader ? { ...action, articulatedShoe: true } : action,
+    });
   }
   function trail(body: Model, p: Motion) {
     const heading = p.heading + p.orbit;
@@ -148,6 +184,14 @@ export function pilot(
     return view;
   }
   return (p: Motion, active: boolean, time: number) => {
+    // Cesium can report texture errors during traversal. Retire the trial
+    // between frames and let the normal lazy loader request the rigid GLB.
+    if (failed && model) {
+      scene.primitives.remove(model);
+      model = undefined;
+      release();
+      failed = false;
+    }
     if (active && !model && !loading) void load();
     if (model) model.show = active;
     if (!active || !model) return p;

@@ -1,3 +1,4 @@
+import { RegionSelector } from "./region-selector";
 import { RidePicker } from "./ride-picker";
 import { type KeyboardEvent, memo, useMemo, useState } from "react";
 import { MapPin, Search, X } from "lucide-react";
@@ -23,19 +24,18 @@ function navigate(event: KeyboardEvent<HTMLDivElement>) {
   )
     return;
   const target = event.target;
-  if (
-    !(target instanceof HTMLElement) ||
-    !target.matches("input,button[data-hit]:enabled,button[data-tour]")
-  )
-    return;
+  const selector =
+    "input,button[data-hit]:enabled,button[data-tour],[data-regions] button:enabled";
+  if (!(target instanceof HTMLElement) || !target.matches(selector)) return;
   const targets = Array.from(
-    event.currentTarget.querySelectorAll<HTMLElement>(
-      "input,button[data-hit]:enabled,button[data-tour]",
-    ),
+    event.currentTarget.querySelectorAll<HTMLElement>(selector),
   );
   if (event.key === "Enter" && target === targets[0]) {
     event.preventDefault();
-    const first = targets[1];
+    const first =
+      targets.find(
+        (t) => t.dataset.hit === "place" && !t.closest("[data-regions]"),
+      ) ?? targets[1];
     if (first?.dataset.hit === "place") first.click();
     else first?.focus();
   } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
@@ -54,6 +54,7 @@ export const Places = memo(function Places() {
     const { x, y, viewBounds } = useAtlas.getState();
     return { x, y, viewBounds };
   });
+  const riding = useAtlas((s) => s.ride?.riding);
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<Scope>("auto");
   const [picking, setPicking] = useState(false);
@@ -97,7 +98,7 @@ export const Places = memo(function Places() {
             aria-describedby="place-search-help"
             type="search"
             className="field w-full pl-9 text-base sm:text-sm"
-            aria-label="Search HSR Layout"
+            aria-label="Search Bengaluru places"
             placeholder="Places, streets or addresses"
             maxLength={200}
             enterKeyHint="search"
@@ -150,6 +151,10 @@ export const Places = memo(function Places() {
             </button>
           )}
         </div>
+        {!riding &&
+          !picking &&
+          (scope === "auto" || scope === "city") &&
+          q.length !== 1 && <RegionSelector query={q} />}
         {showMap ? (
           <>
             {picking && (

@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Heart, Search, SlidersHorizontal } from "lucide-react";
-import { filterChannels, categories } from "../../radio/catalogue";
+import {
+  filterChannels,
+  categories,
+  stationId,
+  stationHeads,
+  personal,
+} from "../../radio/catalogue";
 import type { Receiver, RadioState } from "../../radio/receiver";
 import { StationArt } from "./station-art";
 
@@ -10,12 +16,19 @@ export function StationDirectory({ radio, state }: DirectoryProps) {
   const [only, setOnly] = useState(false);
   const [filtering, setFiltering] = useState(false);
   const [filter, setFilter] = useState<Record<string, string>>({});
-  const items = filterChannels(query, state.favourites, only, state.stations);
-  const stations = items.filter((a) =>
-    Object.entries(filter).every(
-      ([key, v]) => !v || a[key as keyof typeof a] === v,
-    ),
+  const items = filterChannels(query, state.favourites, false, state.stations);
+  const current =
+    state.current && !personal(state.current) && !state.onDial
+      ? state.current
+      : undefined;
+  const matches = items.filter(
+    (a) =>
+      (!only || state.favourites.includes(stationId(a))) &&
+      Object.entries(filter).every(
+        ([key, v]) => !v || a[key as keyof typeof a] === v,
+      ),
   );
+  const stations = stationHeads(matches);
   return (
     <div className="grid gap-2">
       <div className="flex gap-1">
@@ -24,7 +37,7 @@ export function StationDirectory({ radio, state }: DirectoryProps) {
           <input
             aria-label="Search stations"
             type="search"
-            placeholder="Station, artist or genre"
+            placeholder="Station, track, artist or genre"
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
             className="w-full min-w-0 py-2"
@@ -83,22 +96,42 @@ export function StationDirectory({ radio, state }: DirectoryProps) {
       )}
       <ul className="divide-y divide-white/10">
         {stations.map((a) => {
-          const liked = state.favourites.includes(a.id);
+          const id = stationId(a);
+          const liked = state.favourites.includes(id);
+          const tuned = a.station === current?.station;
+          const selected =
+            tuned && current && matches.includes(current) ? current : a;
           return (
-            <li key={a.id} className="flex items-center gap-2 py-0.5">
+            <li key={id} className="flex items-center gap-2 py-0.5">
               <button
-                aria-current={state.current === a || undefined}
+                aria-current={tuned || undefined}
                 aria-label={"Tune to " + a.station}
-                onClick={() => radio.select(a)}
+                onClick={(event) => {
+                  radio.select(selected);
+                  const panel =
+                    event.currentTarget.closest<HTMLElement>(
+                      "[data-radio-open]",
+                    );
+                  if (panel) {
+                    panel.scrollTop = 0;
+                    panel
+                      .querySelector<HTMLButtonElement>(
+                        '[aria-label="Pause radio"],[aria-label="Play radio"]',
+                      )
+                      ?.focus({ preventScroll: true });
+                  }
+                }}
                 className="flex min-w-0 flex-1 items-center gap-3 py-1 text-left hover:text-sun aria-current:text-sun"
               >
                 <span className="size-8 shrink-0 overflow-hidden rounded-lg">
-                  <StationArt id={a.id} />
+                  <StationArt id={id} />
                 </span>
                 <span className="truncate font-semibold">
                   {a.station}
                   <span className="block truncate text-[11px] font-normal text-mist">
-                    {a.genre} · {a.country}
+                    {query.trim()
+                      ? selected.title + " · " + selected.artist
+                      : a.genre + " · " + a.country}
                   </span>
                 </span>
               </button>
@@ -106,7 +139,7 @@ export function StationDirectory({ radio, state }: DirectoryProps) {
                 className="tool"
                 aria-label={"Favourite " + a.station}
                 aria-pressed={liked}
-                onClick={() => radio.favourite(a.id)}
+                onClick={() => radio.favourite(id)}
               >
                 <Heart size={15} fill={liked ? "currentColor" : "none"} />
               </button>

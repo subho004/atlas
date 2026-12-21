@@ -1,3 +1,4 @@
+import type { Rider } from "./routing";
 export type Actor = {
   group: number;
   id: number;
@@ -14,6 +15,9 @@ export type Actor = {
   attention?: number;
   talk?: number;
   checking?: number;
+  cameraLift?: number;
+  stretch?: number;
+  hail?: number;
   rest?: number;
   alert?: number;
   seated?: boolean;
@@ -25,11 +29,20 @@ export type Frame = Point & {
   height: number;
   heading: number;
   walk: boolean;
-  drive?: { id: number; pedal: number };
+  drive?: {
+    id: number;
+    pedal: number;
+    car?: Rider;
+    room?: (p: Point) => boolean;
+    ready?: (p: Point) => boolean;
+    canAlight?: (car: Rider) => boolean;
+  };
   camera?: Point;
+  seatedAuto?: number;
   footBlocked?: (x: number, y: number, radius: number) => boolean;
   ms: number;
   profile: Profile;
+  season?: import("../../climate").Season;
   rain: boolean;
   density: number;
   compact: boolean;
@@ -41,6 +54,9 @@ export type Counts = {
   motors: number;
   near: number;
   crossings: number;
+  queued: number;
+  atSignal: number;
+  activities?: string;
   pool: number;
   phase: string;
   district: string;

@@ -30,6 +30,7 @@ async function prepare(dir: string, config: NextConfig) {
     "tsconfig.json",
     "package.json",
     "pipeline/tree-forms.json",
+    "pipeline/construction-sites.json",
   ])
     await cp(file, join(dir, file));
   await writeFile(
@@ -93,6 +94,10 @@ async function check(dir: string) {
 
 async function main() {
   const start = performance.now();
+  const validator = "./validate-tiles.ts";
+  const { validateTiles }: typeof import("./validate-tiles") = await import(
+    validator
+  );
   console.info("action=cloudflare.export step=start");
   const dir = await mkdtemp("atlas-export-");
   try {
@@ -118,6 +123,12 @@ async function main() {
       force: false,
     });
     await writeFile(join(site, "_headers"), await headers(config));
+    for (const layer of ["tiles", "regions"]) {
+      const count = validateTiles(join(site, "atlas", layer));
+      console.info(
+        `action=cloudflare.export step=validate layer=${layer} tiles=${count}`,
+      );
+    }
     const files = await check(site);
     await rm(OUT, { recursive: true, force: true });
     await rename(site, OUT);

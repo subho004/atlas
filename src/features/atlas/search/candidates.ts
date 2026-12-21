@@ -1,4 +1,5 @@
 import "server-only";
+import { regionalBox } from "./plan";
 import { tile } from "./normalize";
 import { DatabaseSync } from "node:sqlite";
 import { placeSchema, type PlaceRecord, type SearchRequest } from "./contracts";
@@ -131,13 +132,24 @@ export function candidates(request: SearchRequest, trace: boolean) {
   }
   function prefix(text: string, local: boolean) {
     const words = expression(text);
-    const area = local ? "region:hsr" : box ? region(box) : "";
+    const camera = local ? regionalBox(request) : undefined;
+    const area = camera
+      ? region(camera)
+      : local
+        ? "region:hsr"
+        : box
+          ? region(box)
+          : "";
     const query = area ? area + " AND (" + words + ")" : words;
     collect(
       "SELECT id,payload FROM terms CROSS JOIN sites ON sites.n=terms.rowid WHERE terms MATCH ?" +
-        filter +
+        (camera ? " AND x BETWEEN ? AND ? AND y BETWEEN ? AND ?" : filter) +
         (local ? " ORDER BY " + d2 + ",id" : ""),
-      [query, ...params, ...(local ? focus : [])],
+      [
+        query,
+        ...(camera ? [camera[0], camera[2], camera[1], camera[3]] : params),
+        ...(local ? focus : []),
+      ],
       local ? 300 : 360,
     );
   }

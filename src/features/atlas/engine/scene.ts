@@ -1,5 +1,9 @@
+import { shopfronts } from "./shopfronts";
+import { intelOverlay } from "./intel-overlay";
+import { worksites } from "./worksites";
+import { perimeter } from "../construction";
 import { discover } from "../missions/world";
-import { clockTime, lastInstant } from "../clock";
+import { browserTime, clockTime, lastInstant } from "../clock";
 import { cityLife } from "./living";
 import { viaduct } from "./navigation/viaduct";
 import { createTelemetry } from "./telemetry";
@@ -12,15 +16,17 @@ import { climate } from "../climate";
 import { loadDistrict } from "../data";
 import { patch, useAtlas } from "../store";
 import { environment, type Library } from "./environment";
+import { streetDetail } from "./street-detail";
+import { roofLayer } from "./roof-layer";
 import { createNavigation } from "./navigation";
 import { vehicleCamera } from "./navigation/ride";
 import { governor } from "./quality";
-import { ground } from "./terrain";
+import { attachTerrain, ground } from "./terrain";
 
 export function start(element: HTMLElement, C: Library) {
   const controller = new AbortController();
   const { signal } = controller;
-  const now = Date.now();
+  const now = browserTime();
   patch({ ...climate(now), now, preferences: readPreferences() });
   C.CreditDisplay.cesiumCredit = new C.Credit("");
   const widget = new C.CesiumWidget(element, {
@@ -62,51 +68,74 @@ export function start(element: HTMLElement, C: Library) {
     fail();
   });
   async function mount() {
-    const [data, deck] = await Promise.all([
+    const [data, deck, heights] = await Promise.all([
       loadDistrict(signal),
       viaduct(signal),
+      fetch("/atlas/regional-height.bin", { signal }).then((r) => {
+        if (!r.ok || !r.body) throw Error("Missing elevation");
+        return new Response(
+          r.body.pipeThrough(new DecompressionStream("gzip")),
+        ).arrayBuffer();
+      }),
     ]);
     if (signal.aborted) return;
+    attachTerrain(data.ground, heights);
     patch({ data, status: "Preparing city tiles" });
     const env = environment(C, widget, frame, data);
     release = () => env.shader.destroy();
-    const tiles = await C.Cesium3DTileset.fromUrl("/atlas/tiles/tileset.json", {
+    const options = {
       modelMatrix: frame,
       shadows: C.ShadowMode.ENABLED,
       dynamicScreenSpaceError: true,
       dynamicScreenSpaceErrorDensity: 0.0016,
       dynamicScreenSpaceErrorFactor: 16,
       maximumScreenSpaceError: 12,
-      cacheBytes: 128 * 1048576,
-      maximumCacheOverflowBytes: 32 * 1048576,
-    });
+      cacheBytes: 64 * 1048576,
+      maximumCacheOverflowBytes: 16 * 1048576,
+    };
+    const tiles = await C.Cesium3DTileset.fromUrl(
+      "/atlas/tiles/tileset.json",
+      options,
+    );
     if (signal.aborted) {
       tiles.destroy();
       return;
     }
-    tiles.customShader = env.shader;
-    const skylight = new C.Cartesian2();
     scene.primitives.add(tiles);
+    const region = await C.Cesium3DTileset.fromUrl(
+      "/atlas/regions/tileset.json",
+      options,
+    );
+    if (signal.aborted) {
+      region.destroy();
+      return;
+    }
+    tiles.customShader = region.customShader = env.shader;
+    const skylight = new C.Cartesian2();
+    scene.primitives.add(region);
     let tileError = false;
-    tiles.tileFailed.addEventListener(() => {
-      if (!initialized && !tileError) {
-        tileError = true;
-        clearTimeout(watchdog);
-        watchdog = window.setTimeout(fail, 5000);
-      }
-      if (initialized)
-        patch({
-          selection: "Some city tiles could not load. Reload to retry.",
-        });
-    });
+    for (const layer of [tiles, region])
+      layer.tileFailed.addEventListener(() => {
+        if (!initialized && !tileError) {
+          tileError = true;
+          clearTimeout(watchdog);
+          watchdog = window.setTimeout(fail, 5000);
+        }
+        if (initialized)
+          patch({
+            selection: "Some city tiles could not load. Reload to retry.",
+          });
+      });
     const stats = createTelemetry();
     let visible = false;
+    region.tileVisible.addEventListener(stats.visible);
     tiles.tileVisible.addEventListener(
       (tile: import("cesium").Cesium3DTile) => {
         stats.visible(tile);
         visible = true;
       },
     );
+    const shops = shopfronts(tiles.extras);
     const life = cityLife(
       C,
       scene,
@@ -115,12 +144,14 @@ export function start(element: HTMLElement, C: Library) {
       signal,
       deck,
       env.shader,
-      tiles.extras,
+      shops,
     );
     let previousView = false;
+    const detail = streetDetail(C, scene, frame, data.ground);
+    const roofs = roofLayer(C, scene, frame, data, tiles, region);
     const nav = createNavigation(
       canvas,
-      { ...data, deck },
+      { ...data, shops, buildings: [...data.buildings, ...perimeter], deck },
       {
         x: -726,
         y: -399,
@@ -144,17 +175,22 @@ export function start(element: HTMLElement, C: Library) {
               : current.thirdPerson,
         });
       },
+      detail.load,
     );
     const follow = pilot(C, scene, frame, signal, nav, true);
     const chase = pilot(C, scene, frame, signal, nav);
-    picking(C, scene, frame, data, signal);
+    const intelligence = intelOverlay(C, scene, frame, data, signal);
+    picking(C, scene, frame, data, signal, intelligence.inspect);
     highlight(C, scene, frame, data, signal);
     const bounds = viewport(C, scene, frame);
+    const construction = worksites(C, scene, frame, signal);
     const leaves = foliage(C, scene, frame, data, nav.occupied);
     patch({ nav, ride: nav.ride.snapshot() });
     const sampleDiscovery = discover(signal, scene.pickPositionSupported);
     release = () => {
       nav.destroy();
+      detail.destroy();
+      roofs.destroy();
       env.shader.destroy();
     };
     let travel = 0;
@@ -181,7 +217,11 @@ export function start(element: HTMLElement, C: Library) {
       }
       last = timestamp;
       const state = useAtlas.getState();
-      const ms = clockTime(state.clock, timestamp, Date.now());
+      const ms = clockTime(
+        state.clock,
+        timestamp,
+        state.clock ? 0 : browserTime(),
+      );
       nav.configure(state.preferences);
       nav.chase(state.thirdPerson);
       nav.weather(state.water, state.wind);
@@ -203,6 +243,7 @@ export function start(element: HTMLElement, C: Library) {
         footBlocked: nav.footBlocked,
         ms,
         profile: state.preferences.profile,
+        season: state.season,
         rain: state.weather === "Rain",
         density: state.preferences.density,
         compact: narrow.matches,
@@ -211,6 +252,7 @@ export function start(element: HTMLElement, C: Library) {
       };
       // Resolve the car and camera against the same interpolated frame,
       // including at low frame rates and after traffic is regenerated.
+      detail.update(activity, nav.districtAccess);
       const traffic = life.advance(elapsed / 1000, activity);
       if (traffic) nav.ride.observe(traffic, elapsed / 1000);
       if (motion.drive) motion = nav.update(0);
@@ -231,6 +273,15 @@ export function start(element: HTMLElement, C: Library) {
         : state.walk
           ? walkingView
           : flyingView;
+      roofs.update(
+        view.x,
+        view.y,
+        activity.height,
+        activity.eco || activity.compact,
+        Number(activity.rain),
+        view.heading,
+        view.pitch,
+      );
       const destination = C.Matrix4.multiplyByPoint(
         frame,
         new C.Cartesian3(view.x, view.y, view.z),
@@ -262,6 +313,7 @@ export function start(element: HTMLElement, C: Library) {
           (0.025 + 0.975 * daylight) * (state.weather === "Rain" ? 0.58 : 1),
           skylight,
         );
+      region.imageBasedLighting.imageBasedLightingFactor = skylight;
       const height = z - ground(data.ground, x, y);
       life.render(
         traffic,
@@ -272,6 +324,10 @@ export function start(element: HTMLElement, C: Library) {
           height,
           heading: view.heading,
           camera: walkVisible || motion.drive ? view : undefined,
+          seatedAuto:
+            !state.thirdPerson && motion.drive?.seatHeading !== undefined
+              ? motion.drive.id
+              : undefined,
         },
         daylight,
       );
@@ -287,7 +343,18 @@ export function start(element: HTMLElement, C: Library) {
         compactGrass ? "Eco" : state.quality,
         state.weather,
       );
+      const worksite = construction(
+        {
+          ...activity,
+          heading: view.heading,
+          pitch: view.pitch,
+          stable: !motion.transitioning && !motion.drive,
+        },
+        daylight,
+        timestamp,
+      );
       widget.resize();
+      intelligence.update(x, y, timestamp, traffic?.actors);
       stats.begin(elapsed);
       widget.render();
       if (visible && !initialized) {
@@ -308,6 +375,7 @@ export function start(element: HTMLElement, C: Library) {
         patch({
           x,
           y,
+          worksite,
           heading: view.heading,
           viewBounds: bounds(
             view.x,
@@ -338,14 +406,23 @@ export function start(element: HTMLElement, C: Library) {
             3700000 / Math.max(1, canvas.clientWidth * canvas.clientHeight),
           ),
         );
-        tiles.maximumScreenSpaceError = quality.error;
-        tiles.cacheBytes = quality.bytes;
+        tiles.maximumScreenSpaceError = region.maximumScreenSpaceError =
+          quality.error;
+        const share = Math.max(
+          0.15,
+          Math.min(0.85, (3000 - Math.max(Math.abs(x), Math.abs(y))) / 2000),
+        );
+        tiles.cacheBytes = Math.round(quality.bytes * share);
+        region.cacheBytes = quality.bytes - tiles.cacheBytes;
         patch({
           fps,
           telemetry,
 
           scale: widget.resolutionScale,
-          memory: Math.round(tiles.totalMemoryUsageInBytes / 1048576),
+          memory: Math.round(
+            (region.totalMemoryUsageInBytes + tiles.totalMemoryUsageInBytes) /
+              1048576,
+          ),
         });
         start = timestamp;
         count = 0;

@@ -1,0 +1,32 @@
+# What works and where
+
+Use the [inventory](feature_inventory.md) for individual entries and the [coverage table](feature_coverage.md) to locate each control.
+
+**Available** means the player can perform the described action. **Limited** means a location, device, data gap or other restriction matters. **Coming soon** is reserved for confirmed plans and carries no playable action. A missing feature alone does not imply a release commitment.
+
+## Limits that matter during play
+
+| Area                                                                             | What to expect                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Places](../../src/features/atlas/components/places.tsx)                         | A result may be an approximate pin. Check its details and sources. A regional view does not establish a surveyed building or entrance.                                                                                                      |
+| [Nandi Hills](../implementation/SCOPE.md)                                        | The mapped approach reaches Nandigunda. Summit terrain, paths and collisions are incomplete. No playable climb is advertised.                                                                                                               |
+| [Walk and swim](../../src/features/atlas/store.ts)                               | Landing needs clear ground. Fly closer to a mapped street if landing fails. Use the Agara Lake swim shortcut for a known water entry.                                                                                                       |
+| [Camera shots](../../src/features/atlas/components/flight-controls.tsx)          | Save two views during the same flight. The replay controls use these temporary marks.                                                                                                                                                       |
+| [Rides](../../src/features/atlas/components/ride-controls.tsx)                   | Enter a nearby eligible vehicle or hail an auto in Walk. The driver follows roads. You can adjust pace. A stop may leave a final walk to the pin.                                                                                           |
+| [Metro](../../src/features/atlas/components/metro-times.tsx)                     | Yellow Line departures are estimates. Check station access warnings. Neither a passing train nor a bus stop offers passenger boarding.                                                                                                      |
+| [Street life](../../src/features/atlas/components/activity.tsx)                  | Encounters depend on place, time and population. Shop displays support specific tasks outside. East and North construction sites are fictional.                                                                                             |
+| [Environment](../../src/features/atlas/components/conditions.tsx)                | Live time follows the clock. Weather, street activity and lighting are simulated. A simulated shutter is no guide to real opening hours.                                                                                                    |
+| [Missions](../my_missions.md)                                                    | Progress unlocks more activities. Custom missions stay in this browser unless you export them. Assisted travel and continuous visits are tracked separately.                                                                                |
+| [City Intelligence](../../src/features/atlas/components/intelligence.tsx)        | Check sources and dates before comparing places. Simulated activity differs from measured traffic. Saved observations stay in this browser.                                                                                                 |
+| [Personal audio](../../src/features/atlas/components/radio/personal-sources.tsx) | Only use files or streams you have permission to play. Local files stay on the device. Use a direct HTTPS stream whose host allows browser playback from Atlas.                                                                             |
+| [FM dial](../../src/features/atlas/components/radio/fm-tuner.tsx)                | The frequency guide ships without approved Bengaluru simulcasts. Check the displayed source for Atlas music or a personal stream. Experimental hardware reception needs WebUSB, a compatible RTL-SDR receiver, an antenna and local signal. |
+
+If an action fails, report the location, mode, time and exact steps. Recheck against the [known visual gaps](../implementation/KNOWN_ISSUES.md) before treating a recording as evidence that an entire journey works.
+
+## Browser checks · 20 December 2026
+
+The [desktop toolbar](screenshots/world.jpg) opens [all nine categories](screenshots/features.jpg). Search and category filtering combine with Available only, which returned 35 of 50 activities. No matches showed a clear action to restore the list. The [phone toolbar](screenshots/phone.jpg) leaves room for Radio and City Intelligence. [Time & weather](screenshots/weather.jpg) shows a filtered phone view.
+
+Checked search, the mission list, Discovery profile, [My missions](screenshots/my-missions.jpg), settings, controls, sources, weather, City Intelligence and all three radio tabs. Switched from flight to [third-person walking](screenshots/walk.jpg), returned to flight and entered the water at Agara. On Outer Ring Road, boarded a passing car through Features, opened [Travel by road](screenshots/ride.jpg), selected Choose a stop and confirmed the [destination picker](screenshots/destination.jpg) before exiting. This checks the handoff to routing. It does not test an entire ride or external radio hardware.
+
+Toolbar hit tests covered widths from 320 through 1440 CSS pixels in Chromium. The browser checks used resized viewports. Physical phones and other browser engines remain unverified.

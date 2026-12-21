@@ -16,6 +16,14 @@ const queries: SearchRequest[] = [
   ...[
     ...cases.map(([q]) => q),
     ...negatives,
+    "Kempegowda International Airport",
+    "Devanahalli",
+    "Anekal",
+    "Hoskote",
+    "Sarjapur",
+    "Attibele",
+    "Doddaballapura",
+    "Nelamangala",
     "Urban Vault",
     "468 Urban Vault",
     "urban valt 477",
@@ -40,6 +48,9 @@ const queries: SearchRequest[] = [
   { q: "super market", scope: "district", x: 0, y: 0 },
   { q: "hdfc bank", scope: "city", x: 0, y: 0 },
   { q: "axis bank", scope: "city", x: 0, y: 0 },
+  { q: "school", x: 11900, y: 8500 },
+  { q: "school", x: 11900, y: 8500, scope: "city", offset: 10 },
+  { q: "Urban Vault 468", x: 11900, y: 8500 },
   { q: "pharmacy", scope: "city", x: 3000, y: 3000 },
 ];
 

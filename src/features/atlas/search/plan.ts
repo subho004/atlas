@@ -1,3 +1,4 @@
+import { inCoverage, inDistrict } from "../coverage";
 import { normalize } from "./normalize";
 import { rank } from "./rank";
 import type {
@@ -14,11 +15,15 @@ function score(place: PlaceRecord, request: SearchRequest, query: string) {
     ? rank(place, query)
     : { score: 0, reason: request.building ? "Same building" : "Distance" };
   if (!match) return;
-  const inScene = Math.max(Math.abs(x), Math.abs(y)) <= 2048;
+  const inScene = inCoverage(x, y);
   // Geographic and source evidence break ties within a relevance band.
   const nearby =
     12 / (1 + distance / 600) +
-    (inScene && (request.scope ?? "auto") === "auto" ? 3 : 0);
+    (inDistrict(x, y) &&
+    inDistrict(request.x, request.y) &&
+    (request.scope ?? "auto") === "auto"
+      ? 3
+      : 0);
   const quality =
     (place.confidence ?? 0) +
     Number(Boolean(place.address)) +
@@ -38,6 +43,13 @@ function compare(a: SearchPlace, b: SearchPlace) {
   return (
     b.score - a.score || a.distance - b.distance || a.id.localeCompare(b.id)
   );
+}
+
+// Use a bounded camera neighbourhood when there is no HSR district preference.
+// This filter applies to the first prefix pass only, never to exact names.
+export function regionalBox({ x, y, scope }: SearchRequest) {
+  if (scope === "district" || inDistrict(x, y)) return;
+  return [x - 1000, y - 1000, x + 1000, y + 1000];
 }
 
 // Both engines follow the same query plan. SQLite executes each step directly,
@@ -85,9 +97,10 @@ export function* plan(input: SearchRequest, index: CandidateIndex) {
     yield index.prefix(text, local);
     rankNew();
     if (
-      scope === "city" ||
-      (scope === "auto" &&
-        (hits.length < 16 || !hits.some((h) => h.score >= 620)))
+      local &&
+      (scope === "city" ||
+        (scope === "auto" &&
+          (hits.length < 16 || !hits.some((h) => h.score >= 620))))
     ) {
       yield index.prefix(text, false);
       rankNew();

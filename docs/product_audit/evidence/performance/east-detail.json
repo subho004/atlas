@@ -1,0 +1,13 @@
+{
+  "calls": 91,
+  "failed": [],
+  "fps": 60,
+  "frames": 210,
+  "glbP95ms": 94.1,
+  "glbRequests": 43,
+  "heapMiB": 258,
+  "medianMs": 16.7,
+  "p95Ms": 16.7,
+  "transferMiB": 18.8,
+  "triangles": 1071293
+}

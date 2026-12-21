@@ -1,3 +1,4 @@
+import { SiteReplay } from "./site-replay";
 import { MetroTimes } from "./metro-times";
 import { Activity } from "./activity";
 import { TimeControls } from "./time-controls";
@@ -10,6 +11,7 @@ export function ConditionsPanel() {
   return (
     <div className="grid gap-4">
       <TimeControls />
+      <SiteReplay />
       <div className="grid grid-cols-2 gap-2">
         <label className="grid min-w-0 gap-1">
           Season

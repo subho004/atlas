@@ -1,12 +1,16 @@
+import { StationAccess } from "./station-access";
+import { inDistrict } from "../coverage";
 import { MissionsInline } from "./missions-inline";
 import { ArrowUpRight, MapPin, X } from "lucide-react";
 import { coordinates } from "../data";
-import { patch, useAtlas } from "../store";
+import { patch, useAtlas, switchMode } from "../store";
 import { PlaceLabel } from "./place-label";
 
 export function PlaceDetails() {
   const place = useAtlas((s) => s.selectedPlace);
   const riding = useAtlas((s) => s.ride?.riding);
+  const walk = useAtlas((s) => s.walk);
+  const switching = useAtlas((s) => s.switching);
   if (!place || riding) return null;
   const [lat, lon] = coordinates(place.x, place.y);
   const metadata = [
@@ -23,7 +27,8 @@ export function PlaceDetails() {
   return (
     <section
       aria-label="Place details"
-      className="pointer-events-auto absolute top-32 right-14 max-h-[45dvh] w-72 max-w-[calc(100%-3.5rem)] overflow-y-auto overscroll-contain surface p-3 wrap-anywhere sm:top-28 sm:left-0 [@media(max-height:480px)]:top-14 [@media(max-height:480px)]:left-1/2 [@media(max-height:480px)]:-translate-x-1/2"
+      data-walk={walk}
+      className="pointer-events-auto absolute top-32 right-14 max-h-[45dvh] w-72 max-w-[calc(100%-3.5rem)] overflow-y-auto overscroll-contain surface p-3 wrap-anywhere max-sm:data-[walk=true]:top-46 sm:top-28 sm:left-0 [@media(max-height:480px)]:top-14 [@media(max-height:480px)]:left-1/2 [@media(max-height:480px)]:-translate-x-1/2"
       key={place.id}
     >
       <div className="flex items-start gap-2">
@@ -41,6 +46,21 @@ export function PlaceDetails() {
         </button>
       </div>
       <MissionsInline />
+      <StationAccess placeId={place.id} />
+      {place.inScene && !inDistrict(place.x, place.y) && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-mist">
+          <span>Regional view · {walk ? "On foot" : "Fly"}</span>
+          {!walk && (
+            <button
+              className="tool bg-white/5 px-2 text-sun"
+              disabled={switching}
+              onClick={() => void switchMode(true, place)}
+            >
+              Walk near mapped roads
+            </button>
+          )}
+        </div>
+      )}
       {!place.inScene && <p className="mt-2 text-sun">Outside 3D coverage</p>}
       <div className="mt-2 flex flex-wrap items-start justify-between gap-x-3 border-t border-white/15 pt-2">
         <details className="group min-w-0 open:order-last open:w-full">

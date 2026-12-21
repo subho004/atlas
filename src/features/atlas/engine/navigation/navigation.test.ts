@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { clampNorth } from "../../coverage";
+import { describe, it, expect, vi } from "vitest";
 import { createNavigation, defaultMovement } from "./index";
 import { indexObstacles } from "./obstacles";
 
@@ -146,6 +147,21 @@ describe("exploration", () => {
       nav.destroy();
     }
   });
+  it("flies beyond the district and only lands after returning", async () => {
+    const nav = createNavigation(document.createElement("canvas"), data);
+    try {
+      nav.go(4500, 3200, 0, 0, true);
+      await expect(nav.mode(true)).rejects.toThrow(/district/);
+      for (let i = 0; i < 15; i++) nav.update(0.1);
+      expect(nav.update(0)).toMatchObject({ x: 4500, y: 2860 });
+      expect(() => nav.go(50000, 0)).toThrow();
+      nav.go(0, 0);
+      await nav.mode(true);
+      expect(() => nav.go(4500, 3200)).toThrow();
+    } finally {
+      nav.destroy();
+    }
+  });
   it("clamps flight, ignores typing and releases keyboard input on blur", () => {
     const nav = createNavigation(document.createElement("canvas"), data);
     try {
@@ -159,8 +175,8 @@ describe("exploration", () => {
       field.remove();
       expect(nav.update(0.1).y).toBe(0);
       window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyW" }));
-      for (let i = 0; i < 200; i++) nav.update(0.1);
-      expect(nav.update(0.1).y).toBe(2046);
+      for (let i = 0; i < 5000; i++) nav.update(0.1);
+      expect(nav.update(0.1).y).toBe(clampNorth(Infinity));
       window.dispatchEvent(new Event("blur"));
       expect(nav.update(0.1).blocked).toBe(false);
     } finally {
@@ -296,4 +312,62 @@ describe("first-person inputs", () => {
       Reflect.deleteProperty(document, "exitPointerLock");
     }
   });
+});
+
+it("replays both directions without mutating the saved views and hands control back immediately", () => {
+  const nav = createNavigation(document.createElement("canvas"), data);
+  try {
+    const start = { x: 0, y: 0, altitude: 270, pitch: -38, heading: 359 };
+    const end = { ...start, x: 50, y: 60, altitude: 60, heading: 1 };
+    for (const [a, b] of [
+      [start, end],
+      [end, start],
+      [start, end],
+    ]) {
+      nav.replayShot(a, b);
+      expect(nav.replaying).toBe(true);
+      for (let i = 0; i < 15; i++) nav.update(0.1);
+      expect(nav.frame()).toEqual(b);
+      expect(nav.replaying).toBe(false);
+    }
+    nav.replayShot(end, start);
+    nav.update(0.1);
+    nav.move(0, 1);
+    expect(nav.update(0.1).transitioning).toBe(false);
+    expect(nav.frame()?.altitude).toBeLessThan(90);
+  } finally {
+    nav.destroy();
+  }
+});
+
+it("cuts to the saved endpoint when reduced motion is requested", () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  try {
+    const nav = createNavigation(document.createElement("canvas"), data);
+    try {
+      const start = { x: 0, y: 0, altitude: 270, pitch: -38, heading: 359 };
+      const end = { ...start, altitude: 60 };
+      nav.replayShot(start, end);
+      expect(nav.frame()).toEqual(end);
+      expect(nav.update(0).transitioning).toBe(false);
+    } finally {
+      nav.destroy();
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("hands a long skyline shot back without snapping down to the flight ceiling", () => {
+  const nav = createNavigation(document.createElement("canvas"), data);
+  try {
+    const start = { x: 0, y: 0, altitude: 1400, pitch: -38, heading: 359 };
+    nav.replayShot(start, { ...start, x: 16000 });
+    for (let i = 0; i < 19; i++) nav.update(0.1);
+    const before = nav.update(0);
+    nav.interruptShot();
+    expect(nav.update(0.05).z).toBeCloseTo(before.z);
+  } finally {
+    nav.destroy();
+  }
 });

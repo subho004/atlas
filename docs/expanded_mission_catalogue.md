@@ -1476,3 +1476,15 @@ Requires weather, flight, water.
 3. Float at Agara Lake
 4. Change weather to Clear
 5. Fly at 180 m or higher
+
+## Regional journeys
+
+Search in Bengaluru and select each named result in order. Wait for the camera to arrive before continuing. The [regional catalogue](../src/features/atlas/missions/regional.ts) records accepted place IDs.
+
+| Mission                  | Route and objective                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| From BTM to Koramangala  | BTM Layout Metro Station → Nexus Mall Koramangala                                  |
+| Along the Purple Line    | MG Road Metro Station → move in Fly at 100 m or higher → Indiranagar metro station |
+| From interchange to lake | Hebbal Flyover → set golden hour at 17:45 IST → Yelahanka Lake                     |
+| Parks across the city    | Electronic City Park → switch to Rain → Cubbon Park                                |
+| Two railway gateways     | Whitefield Railway Station → Madavara Metro Station → walk 12 m                    |

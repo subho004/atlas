@@ -1,0 +1,17 @@
+# Geographic release decisions
+
+These decisions apply to the checked-in [regional ledger](../../public/atlas/regions/coverage.json). The [export validator](../../scripts/validate-tiles.ts) checks local tile references, axis-aligned boxes and GLB headers. A passing export cannot certify ground accuracy, access, image rights or seam quality.
+
+## I34 · Keep Nandi Hills approach only
+
+**No-go for a summit mission.** The [W05 arrival](../product_audit/FUNCTIONAL_AUDIT.md) at Nandigunda falls in cell `0_22`. The [earlier audit](../product_audit/VISUAL_AUDIT.md) records a high DSM sample near 13.36972° N, 77.68528° E. Inverting [Atlas coordinates](../../src/features/atlas/data.ts) gives x 4,914.69 m and y 50,310.22 m. The [north edge](../../src/features/atlas/coverage.ts) is 49,152 m. The gap of 1,158.22 m is a northward offset, not a trail length. Cell `2_23` has 75 road and path parts. Cell `2_24` has no published geometry, collision or movement graph. A continuous climb cannot be tested.
+
+The audited surface sample of about 1,477 m differs by about 1 m from the [district description](https://chikkaballapur.nic.in/en/tourist-place/nandi-hills/). The points and datums are unpaired. Route vertical error, worst step and gradient remain unknown. The [32 m regional mesh](../bengaluru_coverage_matrix.md) cannot resolve stairs. Before extending coverage, check the [mapped trail](https://www.openstreetmap.org/relation/17919370) against dated access guidance and a connected, walkable trace. Record gates and restrictions, survey checkpoints in a common vertical datum, report residuals and test both directions across seams. Review the [existing map and elevation notices](../data.md) and record rights for any new trace or survey before distribution.
+
+One more full row would add 32 cells. As a sizing proxy, summing both regional GLBs and the obstacle and region-life binaries for row 23 gives 128 files and 15,930,390 bytes. This excludes changes to shared terrain, indexes, routing and overview assets. Rebuild and measure against [export limits](../../scripts/build-cloudflare.ts) of 20,000 files and 25 MiB per file. The local export snapshot counted 14,193 files. File count alone leaves room for that proxy.
+
+## I36 · Retain the existing MG Road scene
+
+**No-go for distributing or comparing a surveyed reconstruction.** The [MG Road Metro Station arrival](../../src/features/atlas/components/geography.ts) at x −3,586.24 m and y 6,679.83 m falls in cell `-2_3`. The ledger lists 7,052 building parts, with 6,790 inferred heights, 255 derived from levels and seven source heights. None of those counts establishes a surveyed facade. The existing overview GLB is 94,384 bytes and the urban GLB is 2,449,296 bytes. These are whole-cell disk sizes. Incremental bytes, landmark recognition and day/night seams for a replacement remain unmeasured.
+
+No site-specific capture set with survey control and documented reconstruction and redistribution rights was identified in the release. The [existing MG Road view](evidence/geography/mg.jpg) is a baseline only. Reopen with a dated, cleared capture set free of identifiable faces, control points and a matched hand-authored proxy. Stream one variant at a time through the same tile path. Compare blind landmark identification at identical Walk and Fly poses, inspect day and night edges for gaps, light mismatch and duplicate geometry, and record additional transfer, frame cost and export size. Reject a second renderer or a patch that fails the release checks.

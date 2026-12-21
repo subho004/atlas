@@ -49,7 +49,7 @@ Try Fly and Walk, open the map and search for Urban Vault 468. Check the approxi
 
 The generator reads the same staged rows as the local API. It writes compressed word, alias, source ID and trigram indexes, spatial pages and packs of frequently requested records to `.atlas/search-index/`. The browser fetches only the files it needs. The query plan, number fallback, ranking and pagination are shared with SQLite. A Web Worker decompresses the files and limits its decoded cache to 192 entries and 12 MiB of uncompressed input. Actual JavaScript heap use can be higher. Search requires a modern browser with Web Workers and gzip `DecompressionStream` support.
 
-Run `pnpm test` to compare complete browser-engine pages with SQLite using the real release. On this release 51 queries matched, including Kannada, reordered words, misspellings, identifiers, map bounds, nearby results, pagination and missing house numbers. The 24 labelled positive cases retained 23 first-place results and 24 top-five results. These checks cover a sample of 225,468 places.
+Run `pnpm test` to compare complete browser-engine pages with SQLite using the real release. On this release 51 queries matched, including Kannada, reordered words, misspellings, identifiers, map bounds, nearby results, pagination and missing house numbers. The 24 labelled positive cases retained 23 first-place results and 24 top-five results. These checks cover a sample of 225,530 places.
 
 | Cold query      | Files including manifest | Bytes read from disk |
 | --------------- | -----------------------: | -------------------: |
@@ -59,3 +59,9 @@ Run `pnpm test` to compare complete browser-engine pages with SQLite using the r
 | Pharmacy, city  |                       58 |              980,906 |
 
 These are local file reads before HTTP caching and transport compression. Broad prefixes and typo matches can need many requests on a cold cache. Test latency on the deployed hostname. The static deployment publishes the search data to anyone who can access the site. Only include releases approved for redistribution.
+
+## Bengaluru export
+
+The regional build emitted 14,178 files totalling 1,839,844,194 bytes. The largest file was the 10,036,165 byte passenger road graph. Wrangler's dry run reported 14,247 entries. The complete release fits the checked file limits. Allow additional space for the checkout and staging files. A local build does not test remote checkout time or the Workers Builds time quota.
+
+On macOS, if local Wrangler reports `spawn EBADF` while watching the export, run `CHOKIDAR_USEPOLLING=1 CHOKIDAR_INTERVAL=60000 pnpm exec wrangler dev --local --port 3131`. Restart the preview after each export.

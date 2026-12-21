@@ -3,7 +3,7 @@ import {
   type SearchRequest,
   type SearchPage,
 } from "./contracts";
-import { plan } from "./plan";
+import { plan, regionalBox } from "./plan";
 import { bucket, wordBucket } from "./shards";
 import { prefixes, fuzzyOrder } from "./static-postings";
 import { openStore, type Store } from "./static-store";
@@ -21,17 +21,23 @@ function candidates(input: SearchRequest, store: Store, signal: AbortSignal) {
   const records = new Map<string, PlaceRecord>();
   const pages = store.manifest.pages;
   const distance = (p: PlaceRecord) => (p.x - x) ** 2 + (p.y - y) ** 2;
-  function intersects(i: number) {
+  function intersects(i: number, boxOverride = box) {
     const [w, s, e, n] = pages[i];
-    return !box || (w <= box[2] && s <= box[3] && e >= box[0] && n >= box[1]);
-  }
-  function inside(p: PlaceRecord) {
     return (
-      !box ||
-      (p.x >= box[0] &&
-        p.x <= box[2] &&
-        p.y >= box[1] &&
-        p.y <= box[3] &&
+      !boxOverride ||
+      (w <= boxOverride[2] &&
+        s <= boxOverride[3] &&
+        e >= boxOverride[0] &&
+        n >= boxOverride[1])
+    );
+  }
+  function inside(p: PlaceRecord, bounds = box) {
+    return (
+      !bounds ||
+      (p.x >= bounds[0] &&
+        p.x <= bounds[2] &&
+        p.y >= bounds[1] &&
+        p.y <= bounds[3] &&
         (scope !== "nearby" || distance(p) <= 250000))
     );
   }
@@ -77,8 +83,11 @@ function candidates(input: SearchRequest, store: Store, signal: AbortSignal) {
     nearest: boolean,
     local = false,
   ) {
+    const camera = local ? regionalBox(input) : undefined;
     const filtered = refs.filter(
-      (r) => intersects(r % 10000) && (!local || pages[r % 10000][4]),
+      (r) =>
+        intersects(r % 10000, camera) &&
+        (!local || camera || pages[r % 10000][4]),
     );
     // For ordered lists, only advance past the cap when a boundary page
     // supplied candidates outside the exact viewport or radius.
@@ -96,7 +105,7 @@ function candidates(input: SearchRequest, store: Store, signal: AbortSignal) {
       for (const [ref, p] of found) loaded.set(ref, p);
       for (const id of batch) {
         const place = loaded.get(id);
-        if (place && inside(place)) matches.push(place);
+        if (place && inside(place, camera)) matches.push(place);
       }
       if (!nearest && matches.length >= limit) break;
       i += batch.length;
@@ -115,7 +124,9 @@ function candidates(input: SearchRequest, store: Store, signal: AbortSignal) {
     async map() {
       if (building) return collect(await ids(building, "@"), 526, true);
       if (scope === "nearby") {
-        const found = await read(pages.map((_, i) => i).filter(intersects));
+        const found = await read(
+          pages.map((_, i) => i).filter((i) => intersects(i)),
+        );
         add([...found.values()], 526, true);
       }
     },

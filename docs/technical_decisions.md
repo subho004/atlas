@@ -116,3 +116,9 @@ Use public [tile content](https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTile
 ## Radio and rides
 
 The [radio architecture](radio_architecture.md) separates verified files, personal sources and physical reception. The [licensing matrix](radio_licensing_matrix.md) documents the exclusions. One audio context follows the vehicle identity published by the street simulator. Switching device quality refreshes distant population without rebuilding that identity.
+
+## Bengaluru rooftop rendering
+
+The district and regional renderer share a static equipment library. The renderer batches by 128 m grid section and parent GLB. [Cesium tile visibility](https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTileset.html#tileVisible) is observed during traversal and applied on the following frame. This avoids mutating the scene during traversal. The grid follows the view direction within a bounded radius (410 m, 265 m in Eco or compact mode). The camera can see farther than the equipment radius. Full detail enters at 130 m and leaves at 165 m, subject to a 155 m altitude ceiling. Compact and Eco modes use the lighter meshes. Batches are built gradually, so details may fill in after a fast camera jump.
+
+The height plane matches the parent tile's 1 cm HSR or 4 cm regional quantization. The 3.7 m equipment envelope preserves the existing flight allowance. We reuse the regional obstacle data. A small opaque shader carries finish or tank azimuth in vertex alpha, with rain response, contact shading and sun highlights. This approximates surface roughness without a separate texture set per asset. The release contains no third-party rooftop meshes or copied photographs.

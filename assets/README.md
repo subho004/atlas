@@ -1,5 +1,9 @@
 # Atlas on film
 
+**Bengaluru visual library** · [Browse the films](../docs/visual_evidence/video_catalogue.md) · [Find a neighbourhood](../docs/visual_evidence/feature_coverage.md) · [See the full collection](../docs/visual_evidence/capture_completion_report.md)
+
+Open [the searchable gallery](visual_library/index.html) locally from a checkout. The original HSR collection follows below.
+
 Start above HSR Layout, follow the street traffic or go straight to a task. These are silent recordings of the running application. Click a still to open its MP4. If GitHub offers a download, save the file and play it locally.
 
 [Recording index](recording-notes/recording-index.md) · [Feature inventory](recording-notes/feature-inventory.md) · [Coverage matrix](recording-notes/coverage.md) · [Run Atlas](../README.md#quick-start)

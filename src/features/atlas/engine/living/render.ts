@@ -1,3 +1,4 @@
+import type { Shop } from "../shopfronts";
 import { observations, inView } from "./observations";
 import { birds } from "./birds";
 import { streetLight } from "./street-light";
@@ -43,10 +44,10 @@ export function renderer(
   signal: AbortSignal,
   data: Streetscape,
   shader: CustomShader,
-  extras: unknown,
+  panels: readonly Shop[],
 ) {
   const grid = data.ground;
-  const light = streetLight(C, frame, shader, extras);
+  const light = streetLight(C, frame, shader, panels);
   const shade = contacts(C, shader);
   const floor = (x: number, y: number) => ground(grid, x, y);
   const walkers = people(C, scene, frame, signal, floor, light.illuminate),
@@ -79,6 +80,7 @@ export function renderer(
     view: Frame,
     seconds: number,
     day: number,
+    flow?: Actor[],
   ) => {
     const now = performance.now();
     sample = now - last >= 500 && view.height < 42 && !document.hidden;
@@ -129,7 +131,8 @@ export function renderer(
         };
         poses.set(a, p);
       }
-      p.priority = priority(d, dx * ux + dy * uy, cosine);
+      p.priority =
+        a.id === view.seatedAuto ? -1 : priority(d, dx * ux + dy * uy, cosine);
       const far = view.height > 78 || d > (a.motor ? 100 : 53);
       if (a.seated && far) continue;
       const pose = interpolate(a, alpha);
@@ -137,7 +140,7 @@ export function renderer(
         pose.x += 0.21 * Math.sin(a.yaw);
         pose.y -= 0.21 * Math.cos(a.yaw);
       }
-      if (a.motor)
+      if (a.motor && a.id !== view.seatedAuto)
         pose.yaw = steeringYaw(a, alpha, pose.yaw, p.yaw, seconds - p.last);
       const z = roadUserHeight(
         ground(grid, pose.x, pose.y),
@@ -159,6 +162,9 @@ export function renderer(
       p.talk = a.talk;
       p.rest = a.rest;
       p.checking = a.checking;
+      p.hail = a.hail;
+      p.stretch = a.stretch;
+      p.cameraLift = a.cameraLift;
       p.alert = a.alert;
       // Head and shoulders anticipate the next path without snapping at a node.
       const elapsed = seconds - p.last;
@@ -193,11 +199,24 @@ export function renderer(
       detailedCars.push(cars[i]);
     const wild = animals(fauna, seconds, day);
     const near = walkers(pedestrians, seconds, day, view.rain);
-    const moving = vehicles(detailedCars, seconds, day, view.rain);
-    for (const a of cars) if (!moving.has(a.id)) sprites.show(a, true, day);
+    const moving = vehicles(
+      detailedCars,
+      seconds,
+      day,
+      view.rain,
+      view.seatedAuto,
+    );
+    for (const a of cars)
+      if (!moving.has(a.id) && a.id !== view.seatedAuto)
+        sprites.show(a, true, day);
     for (const a of crowd)
       if (!a.seated && !near.has(a.id) && !wild.has(a.id))
         sprites.show(a, false, day);
+    if (flow)
+      for (const car of flow) {
+        car.z = floor(car.x, car.y) + 0.08;
+        sprites.show(car, true, day);
+      }
     sprites.end();
     shade(cars, crowd, view, animals.steps);
     const count = flock(actors, view, seconds, day);

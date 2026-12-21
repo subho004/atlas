@@ -209,9 +209,29 @@ function clearTurn(a: Rider, b: Rider) {
 
 // Keep the same shoulder when returning from a pass as in ordinary traffic.
 export function footOffset(a: Rider, edge: Edge) {
+  if (a.visit && edge === a.edge && edge.kind === 1)
+    return Math.min(0.64, Math.max(0, (edge.width - a.width) * 0.5 - 0.05));
   if (a.abreast && edge === a.edge && edge.width >= 1.72) return -0.39;
   const offset = edge.kind === 3 || edge.width < 1.18 ? 0.09 : 0.272;
   return Math.min(offset, Math.max(0, (edge.width - a.width) / 2 - 0.035));
+}
+
+// Reserve reaction travel before braking. Compare stopping positions
+// using each vehicle's deceleration, including wet roads and heavy loads.
+export function followingSpeed(
+  a: Rider,
+  leader: Rider,
+  gap: number,
+  rain: boolean,
+) {
+  const b = driverLimits(a.kind, rain).decel * 0.78;
+  const tau =
+    (a.length > 5 ? 1.55 : a.width < 1 ? 0.85 : 1.15) +
+    (a.seed % 23) * 0.01 +
+    (rain ? 0.35 : 0);
+  const available =
+    gap + leader.speed ** 2 / (2 * driverLimits(leader.kind, rain).decel);
+  return Math.sqrt((b * tau) ** 2 + 2 * b * available) - b * tau;
 }
 
 // Relative heading distinguishes a lead vehicle from a crossing or merging actor.
@@ -235,7 +255,7 @@ export function safeSpeed(
         ? zebraSpeed(a, other, true, rain)
         : zebraSpeed(other, a, false, rain);
       if (speed !== undefined) {
-        if (a.motor && speed < limit) {
+        if (speed < limit) {
           zebraLimit = speed;
           a.yieldingTo = other.id;
         }
@@ -276,6 +296,21 @@ export function safeSpeed(
     if (!a.motor && other?.motor && other.speed < 0.45) return;
     if (a.motor && other?.motor && c < -0.8 && Math.abs(side) > width + 0.04)
       return;
+    // A shallow merge can put the waiting bonnet inside the winner's
+    // projected buffer. Keep checking actual footprints at every step.
+    if (
+      a.motor &&
+      a.committed &&
+      other?.motor &&
+      !other.committed &&
+      other.waiting > 0.5 &&
+      other.edge !== a.edge &&
+      a.target &&
+      a.target === other.target
+    ) {
+      limit = Math.min(limit, 1.05);
+      return;
+    }
     // The driver already in a curved connector owns its exit. A straight
     // braking envelope can hit a waiting car in the next approach even as
     // the turn takes us away from it. Creep, retaining the swept stop check.
@@ -320,6 +355,15 @@ export function safeSpeed(
     const stop = Math.max(0, gap - buffer);
     if (playerAhead && stop < 0.09) limit = 0;
     const brake = a.motor ? driverLimits(a.kind, rain).decel * 0.78 : 3;
+    if (
+      a.motor &&
+      other?.motor &&
+      c > 0.9 &&
+      conflict &&
+      a.edge === other.edge
+    ) {
+      limit = Math.min(limit, followingSpeed(a, other, stop, rain));
+    }
     const follow = front + stop / (a.motor ? 1.25 : 0.65);
     limit = Math.min(
       limit,
@@ -332,7 +376,44 @@ export function safeSpeed(
   if (player && !a.pass) yieldTo(player);
   for (const b of others) yieldTo(b, b);
   if (limit < zebraLimit) a.yieldingTo = undefined;
-  if (!a.motor && !escaping && !a.pass)
-    a.lateral += (footOffset(a, a.edge) - a.lateral) * (1 - Math.exp(-dt * 6));
+  if (!a.motor && !escaping && !a.pass) {
+    let shoulder = footOffset(a, a.edge);
+    if (
+      !a.visit &&
+      a.edge.kind === 1 &&
+      a.edge.width >= 1.2 &&
+      !isAnimal(a.kind) &&
+      a.edge.length - a.s > 1.4
+    ) {
+      // Step around a waiting walker only on their own clear footway.
+      // Opposing traffic keeps priority. move() checks the actual step.
+      let obstacle = false,
+        opposed = false;
+      for (const b of others) {
+        const dx = b.x - a.x,
+          dy = b.y - a.y;
+        if (dx * dx + dy * dy > 16) continue;
+        if (
+          b.edge === a.edge &&
+          b.visit?.stay === 0 &&
+          b.s - a.s > -0.8 &&
+          b.s - a.s < 2.8
+        )
+          obstacle = true;
+        else if (
+          !b.motor &&
+          Math.cos(b.yaw - a.yaw) < -0.6 &&
+          Math.abs(dx * u + dy * v) < 1.25
+        )
+          opposed = true;
+      }
+      if (obstacle && !opposed)
+        shoulder = -Math.min(0.38, (a.edge.width - a.width) * 0.5 - 0.04);
+    }
+    a.lateral += Math.max(
+      -dt * 0.86,
+      Math.min(dt * 0.86, (shoulder - a.lateral) * (1 - Math.exp(-dt * 6))),
+    );
+  }
   return limit;
 }

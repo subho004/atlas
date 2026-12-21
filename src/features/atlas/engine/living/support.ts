@@ -5,6 +5,7 @@ export type Anchor = {
   y: number;
   contact: boolean;
   reverse?: boolean;
+  settle?: number;
   turnRate: number;
   dx: number;
   dy: number;
@@ -39,12 +40,22 @@ export function support(
   swing: number,
   weight: number,
   reverse = false,
+  bootTime?: number,
+  canSettle = false,
 ) {
   const c = Math.cos(a.yaw),
     s = Math.sin(a.yaw);
   const x = a.x + a.scale * (right * a.width * c - forward * s);
   const y = a.y + a.scale * (right * a.width * s + forward * c);
-  if (swing === 0 && weight > 0.05) {
+  let lift = 0;
+  const boot = bootTime !== undefined;
+  if (!boot) state.settle = undefined;
+  // Keep the take-off point during the small recovery step, even if
+  // normal gait resumes before it lands.
+  if (boot && state.settle !== undefined) {
+    state.dx = state.x - x;
+    state.dy = state.y - y;
+  } else if (swing === 0 && (boot || weight > 0.05)) {
     if (!state.contact) {
       // Turning back mid-swing lands on the same side of the arc.
       const returning =
@@ -55,27 +66,60 @@ export function support(
     }
     const dx = state.x - x,
       dy = state.y - y;
-    const reach = 0.112 * a.scale;
+    // A braking boot can lag behind by a full stride. Once the ankle is
+    // outside comfortable reach or the player is at rest, bring one boot
+    // at a time under the pelvis instead of dragging both into idle.
+    if (
+      boot &&
+      canSettle &&
+      dx * dx + dy * dy > 0.001 &&
+      (weight < 0.05 || Math.hypot(a.x - state.x, a.y - state.y) > 0.43)
+    )
+      state.settle = bootTime;
+    const reach = (boot ? 0.56 : 0.112) * a.scale;
     const k = Math.min(1, reach / Math.max(0.00001, Math.hypot(dx, dy)));
     state.dx = dx * k;
     state.dy = dy * k;
     state.x = x + state.dx;
     state.y = y + state.dy;
   } else {
-    if (state.contact) state.reverse = reverse;
+    if (state.contact) {
+      state.reverse = reverse;
+      // On acceleration the nominal stride may have grown considerably
+      // since the last frame. Depart from the actual world anchor.
+      if (boot) {
+        state.dx = state.x - x;
+        state.dy = state.y - y;
+      }
+    }
     state.contact = false;
+    state.settle = undefined;
   }
   const phase = swing > 0 && state.reverse ? 1 - swing : swing;
-  const k = smooth(weight / 0.62) * (1 - smooth(phase / 0.63));
+  let k = (boot ? 1 : smooth(weight / 0.62)) * (1 - smooth(phase / 0.63));
+  if (boot && state.settle !== undefined) {
+    const progress = smooth((bootTime - state.settle) / 0.19);
+    lift = 0.065 * Math.sin(Math.PI * progress);
+    k = 1 - progress;
+    if (progress === 1) {
+      state.contact = true;
+      state.x = x;
+      state.y = y;
+      state.settle = state.reverse = undefined;
+      state.dx = state.dy = 0;
+    }
+  }
   const dx = state.dx * k,
     dy = state.dy * k;
+  // Use the same step tolerance as the player controller on dry ground.
+  const maxRise = boot ? 0.16 : 0.12;
   const h = a.floor
     ? (a.floor(x + dx, y + dy) - a.floor(a.x, a.y)) / a.scale
     : 0;
   return {
     right: right + (dx * c + dy * s) / (a.scale * a.width),
     forward: forward + (dy * c - dx * s) / a.scale,
-    ground: Math.max(-0.12, Math.min(0.12, h)),
+    ground: lift + Math.max(-maxRise, Math.min(maxRise, h)),
   };
 }
 
@@ -101,6 +145,7 @@ export function supports(count: number) {
         foot.contact = false;
         foot.reverse = undefined;
         foot.turnRate = 0;
+        foot.settle = undefined;
         foot.dx = foot.dy = 0;
       }
     } else if (pose.yaw !== undefined && time > last) {

@@ -19,3 +19,12 @@ export function atRate(clock: Clock, rate: Rate, tick: number, wall: number) {
   const instant = clockTime(clock, tick, wall);
   return { instant, started: tick, rate: instant === lastInstant ? 0 : rate };
 }
+
+// Interpret the browser's civil date and time on the Bengaluru clock, so
+// daylight, timetable and local day all refer to the same simulated instant.
+export function browserTime(
+  wall = Date.now(),
+  offset = new Date(wall).getTimezoneOffset(),
+) {
+  return wall - (offset + 330) * 60000;
+}

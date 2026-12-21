@@ -1,13 +1,17 @@
 import { RepositoryLink } from "./repository-link";
 import { Missions } from "./missions";
 import { Settings } from "./settings";
+import { FeatureGuide } from "./feature-guide";
 import { Controls } from "./controls";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { patch } from "../store";
 import { ConditionsPanel } from "./conditions";
 import { Places } from "./places";
-export function Panel({ title }: { title: string }) {
+export function Panel({ title: page }: { title: string }) {
+  const tab =
+    page === "Profile" ? "profile" : page === "MyMissions" ? "mine" : undefined;
+  const title = tab ? "Missions" : page;
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -46,14 +50,37 @@ export function Panel({ title }: { title: string }) {
           <X size={19} />
         </button>
       </div>
+      {title === "Features" && <FeatureGuide />}
       {title === "Environment" && <ConditionsPanel />}
       {title === "Places" && <Places />}
-      {title === "Missions" && <Missions />}
+      {title === "Missions" && <Missions initialTab={tab} />}
       {title === "Settings" && <Settings />}
       {title === "Controls" && <Controls />}
       {title === "Sources" && (
         <div className="grid gap-4 leading-relaxed">
           <p>HSR Layout · Bengaluru, India</p>
+          <details>
+            <summary className="cursor-pointer text-sun">
+              Construction demos and real projects
+            </summary>
+            <p>
+              East and North are fictional sites. Their 90-day construction
+              stages and work shifts are simulated. In Environment try 18
+              December 2026, Clear, 10:00 and 1×.
+            </p>
+            <p>
+              Separate public records from{" "}
+              <a
+                className="text-sun underline"
+                href="https://kride.in/awarded-tender/"
+              >
+                K-RIDE
+              </a>{" "}
+              cover station works on Bengaluru Suburban Rail packages C2B and
+              C4B in March and April 2025. These awards establish project scope
+              only. Atlas does not depict live progress on those contracts.
+            </p>
+          </details>
           <p>
             Rendered with{" "}
             <a className="text-sun underline" href="/cesium/LICENSE.md">
@@ -90,7 +117,29 @@ export function Panel({ title }: { title: string }) {
             </a>
           </p>
           <p>
-            Place discovery uses Overture Places, including Meta, Microsoft,
+            ©{" "}
+            <a
+              className="text-sun underline"
+              href="https://esa-worldcover.org/en/data-access"
+            >
+              ESA WorldCover project 2021
+            </a>{" "}
+            / Contains modified Copernicus Sentinel data (2021) processed by ESA
+            WorldCover consortium. Vegetation mix adapted under CC BY 4.0.
+          </p>
+          <p>
+            Settlement and airport coordinates adapted from{" "}
+            <a className="text-sun underline" href="https://www.geonames.org/">
+              GeoNames
+            </a>{" "}
+            (
+            <a
+              className="text-sun underline"
+              href="https://creativecommons.org/licenses/by/4.0/"
+            >
+              CC BY 4.0
+            </a>
+            ). Place discovery uses Overture Places, including Meta, Microsoft,
             DAC, Uberall, PinMeTo and OpenTravel ({" "}
             <a
               className="text-sun underline"

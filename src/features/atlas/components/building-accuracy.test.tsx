@@ -166,3 +166,74 @@ it("uses regional obstacle order and distinguishes missing coverage from sparse 
     )(1).flag,
   ).toBe("levels");
 });
+
+it("decodes little-endian regional masks across byte boundaries without overriding stronger evidence", () => {
+  const release = {
+    ...records,
+    cells: { "2_3": { checked: 9, updated: 1, added: 1, satellite: 6 } },
+    origins: {
+      "2_3": [
+        [0, "source"],
+        [1, "levels"],
+      ],
+    },
+    changes: {
+      "2_3": [
+        [2, "way/9", "height"],
+        [9, "way/12", "footprint", "prior"],
+      ],
+    },
+    satelliteMasks: { "2_3": btoa(String.fromCharCode(135, 3)) },
+  } satisfies import("../accuracy").Accuracy;
+  const read = roofEvidence(release, "2_3");
+  expect([0, 1, 2, 3, 7, 8, 9].map((i) => read(i).flag)).toEqual([
+    "source",
+    "levels",
+    "source",
+    "prior",
+    "satellite",
+    "satellite",
+    "satellite",
+  ]);
+  for (const bad of [
+    "!!!",
+    "AQ==",
+    btoa(String.fromCharCode(128, 3)),
+    btoa(String.fromCharCode(135, 9)),
+  ]) {
+    expect(
+      roofEvidence({ ...release, satelliteMasks: { "2_3": bad } }, "2_3")(7)
+        .flag,
+    ).toBe("prior");
+  }
+});
+
+it("shows the regional count once and preserves the separate inferred total", async () => {
+  setup();
+  useAtlas.setState({ x: 3100, y: 3100 });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      Response.json(
+        url.endsWith("accuracy.json")
+          ? {
+              ...records,
+              cells: { "1_1": hsr },
+              satelliteMasks: { "1_1": "AQ==" },
+            }
+          : {
+              "1_1": {
+                heights: { prior: 0, source: 1, levels: 0, satellite: 1 },
+              },
+            },
+      ),
+    ),
+  );
+  const user = userEvent.setup();
+  render(<BuildingAccuracy />);
+  await user.click(
+    await screen.findByRole("checkbox", { name: "Building accuracy" }),
+  );
+  await screen.findByText(/0 inferred/);
+  expect(screen.getAllByText(/1 satellite estimate/)).toHaveLength(1);
+});

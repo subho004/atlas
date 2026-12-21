@@ -33,6 +33,7 @@ export function BuildingAccuracy() {
     );
   const stats = key === "hsr" ? accuracy.hsr : accuracy.cells[key];
   const heights = coverage?.[key]?.heights;
+  const satellite = heights?.satellite ?? stats?.satellite;
   return (
     <div className="grid gap-1">
       <label className="flex items-center gap-1">
@@ -47,9 +48,10 @@ export function BuildingAccuracy() {
       {active && (
         <>
           <div className="flex flex-wrap gap-x-2">
-            <span className="text-roof-mid">Updated</span>
+            <span className="text-roof-mid">OSM update</span>
             <span className="text-roof-low">Source height</span>
-            <span className="text-heat-mid">Estimated</span>
+            <span className="text-heat-low">Satellite</span>
+            <span className="text-heat-mid">Other estimate</span>
             <span className="text-roof-high">Unknown</span>
           </div>
           {stats && (
@@ -57,10 +59,12 @@ export function BuildingAccuracy() {
               {key === "hsr" ? "HSR" : "Tile " + key} ·{" "}
               {stats.checked.toLocaleString("en-IN")} checked · {stats.updated}{" "}
               OSM heights updated · {stats.added} added
-              {stats.satellite
+              {satellite !== undefined
                 ? " · " +
-                  stats.satellite.toLocaleString("en-IN") +
-                  " satellite estimates (2023)"
+                  satellite.toLocaleString("en-IN") +
+                  (satellite === 1
+                    ? " satellite estimate (2023)"
+                    : " satellite estimates (2023)")
                 : null}
             </p>
           )}

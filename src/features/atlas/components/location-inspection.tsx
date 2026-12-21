@@ -1,4 +1,4 @@
-import { heightLabel, heightOrigin } from "../accuracy";
+import { heightLabel } from "../accuracy";
 import { X } from "lucide-react";
 import { coordinates } from "../data";
 import {
@@ -19,8 +19,7 @@ export function Inspection() {
         building details.
       </p>
     );
-  const { x, y, height, id, change } = probe;
-  const flag = heightOrigin(probe.flag, change);
+  const { x, y, height, id, change, flag } = probe;
   const value = reading(grid, cell(x, y), layer);
   return (
     <section

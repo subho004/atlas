@@ -24,7 +24,7 @@ const home: District = {
   parks: [],
   places: [],
 };
-function setup() {
+function setup(district = home) {
   const draw = {
     fillStyle: "",
     beginPath: vi.fn(),
@@ -37,7 +37,7 @@ function setup() {
   });
   const controller = new AbortController();
   return {
-    ...heightField(home, controller.signal),
+    ...heightField(district, controller.signal),
     controller,
     publish: vi.fn(),
     fail: vi.fn(),
@@ -139,4 +139,15 @@ it("keeps the source index when shading a refreshed roof", async () => {
   await vi.waitFor(() => expect(publish).toHaveBeenCalledOnce());
   expect(draw.fillStyle).toBe("rgb(13,255,0)");
   expect(inspect(19, 1)?.change).toEqual([0, "way/42", "levels"]);
+});
+
+it("gives satellite estimates their own colour distinct from mapped heights and guesses", async () => {
+  const { update, inspect, draw, publish, fail } = setup({
+    ...home,
+    buildings: [{ ...home.buildings[0], flag: "satellite", height: 10.5 }],
+  });
+  update(0, 0, true, publish, fail);
+  await vi.waitFor(() => expect(publish).toHaveBeenCalledOnce());
+  expect(draw.fillStyle).toBe("rgb(11,128,0)");
+  expect(inspect(19, 1)).toMatchObject({ height: 10.5, flag: "satellite" });
 });

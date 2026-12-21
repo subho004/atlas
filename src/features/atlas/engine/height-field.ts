@@ -62,7 +62,15 @@ function raster({ west, south }: Anchor, buildings: Building[]) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw Error("Canvas unavailable");
   for (const { height, ring, flag, change } of buildings) {
-    const evidence = change ? 255 : flag === "source" ? 170 : flag ? 85 : 0;
+    const evidence = change
+      ? 255
+      : flag === "source"
+        ? 170
+        : flag === "satellite"
+          ? 128
+          : flag
+            ? 85
+            : 0;
     ctx.fillStyle =
       "rgb(" +
       Math.max(1, Math.min(255, Math.round(height))) +

@@ -83,7 +83,8 @@ export function Legend() {
               </div>
               <p className="text-mist">
                 Overture and OSM · 16–21 Dec 2026 · 1 km square. Rounded heights
-                include estimates and 2023 satellite modelling in HSR.
+                include estimates from floors and 2023 satellite data across
+                Bengaluru.
               </p>
             </>
           )}

@@ -109,7 +109,7 @@ export function Panel({ title: page }: { title: string }) {
           <p>
             © OpenStreetMap contributors and Overture Maps Foundation. Includes
             Google Open Buildings and Microsoft Global ML Building Footprints.
-            HSR height estimates use{" "}
+            Satellite height estimates across Bengaluru use{" "}
             <a
               className="text-sun underline"
               href="https://sites.research.google/gr/open-buildings/temporal/"

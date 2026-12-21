@@ -5,7 +5,12 @@ import { nearest } from "./engine/navigation/landing";
 
 const count = z.int().nonnegative();
 const origin = z.enum(["prior", "levels", "source"]);
-const heights = z.object({ prior: count, levels: count, source: count });
+const heights = z.object({
+  prior: count,
+  levels: count,
+  source: count,
+  satellite: count.optional(),
+});
 const totals = z.object({
   updated: count,
   added: count,
@@ -29,6 +34,7 @@ const schema = z.object({
   sourceDate: z.iso.date(),
   osmDate: z.iso.date(),
   hsr: totals,
+  satelliteMasks: z.record(z.string(), z.string()).optional(),
   origins: z
     .record(z.string(), z.array(z.tuple([count, z.enum(["levels", "source"])])))
     .optional(),
@@ -66,11 +72,37 @@ export function heightOrigin(flag?: string, edit?: Change) {
   return edit?.[3] ?? flag;
 }
 
+// Decode only a requested tile. A corrupt bitset cannot establish provenance.
+function satelliteBits(accuracy: Accuracy | undefined, key: string) {
+  const encoded = accuracy?.satelliteMasks?.[key];
+  const totals = accuracy?.cells[key];
+  if (!encoded || !totals) return "";
+  try {
+    const bytes = atob(encoded);
+    const count = totals.checked + totals.added;
+    if (bytes.length !== Math.ceil(count / 8)) return "";
+    if (count % 8 && bytes.charCodeAt(bytes.length - 1) >> (count % 8))
+      return "";
+    let flagged = 0;
+    for (let i = 0; i < bytes.length; i++) {
+      let bits = bytes.charCodeAt(i);
+      while (bits) {
+        bits &= bits - 1;
+        flagged++;
+      }
+    }
+    return flagged === totals.satellite ? bytes : "";
+  } catch {
+    return "";
+  }
+}
+
 // The compiler validates every original ring and omits all-prior tiles from
 // the sparse index. Use indices before any display filtering or height sort.
 export function roofEvidence(accuracy: Accuracy | undefined, key: string) {
   const changes = new Map(accuracy?.changes[key]?.map((c) => [c[0], c]));
   const origins = new Map(accuracy?.origins?.[key]);
+  const bits = satelliteBits(accuracy, key);
   const checked = accuracy?.origins ? (accuracy.cells[key]?.checked ?? 0) : 0;
   return (index: number, original?: string) => {
     const change = changes.get(index);
@@ -78,6 +110,8 @@ export function roofEvidence(accuracy: Accuracy | undefined, key: string) {
       original ?? origins.get(index) ?? (index < checked ? "prior" : undefined),
       change,
     );
+    if (flag === "prior" && bits.charCodeAt(index >> 3) & (1 << (index % 8)))
+      return { change, flag: "satellite" };
     return { change, flag };
   };
 }

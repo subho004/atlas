@@ -50,7 +50,7 @@ void main(){
     float h=roof.r*255.;
     if(h>.5){
       tint=h>=29.5?vec3(.87,.38,1.):h>=11.5?vec3(.34,.54,1.):vec3(.34,.96,.64);
-      if(scope.w>1.5) tint=roof.g>.83?vec3(.53,.68,1.):roof.g>.5?vec3(.34,.96,.64):roof.g>.16?vec3(1.,.77,.23):vec3(.87,.38,1.);
+      if(scope.w>1.5) tint=roof.g>.83?vec3(.53,.68,1.):roof.g>.58?vec3(.34,.96,.64):roof.g>.42?vec3(.12,.76,.79):roof.g>.16?vec3(1.,.77,.23):vec3(.87,.38,1.);
       weight=.94;
     }
  }

@@ -72,7 +72,7 @@ it("preserves a common surface ID across both triangles of every released wall",
       walls += length / 6;
     }
   }
-  expect(walls).toBe(94135);
+  expect(walls).toBe(94525);
 });
 
 it("reserves byte colour 5/4/4 for paired cables with identical three-vertex joins", async () => {

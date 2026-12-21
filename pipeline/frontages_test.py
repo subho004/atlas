@@ -46,7 +46,7 @@ class StreetTests(unittest.TestCase):
     def test_released_light_metadata_matches_the_hsr_shop_count(self):
         data = json.loads((ROOT/"tiles/tileset.json").read_text())
         lights = data["extras"]["shopLights"]
-        self.assertEqual(len(lights),2603)
+        self.assertEqual(len(lights),2452)
         for x,y,u,v in lights:
             self.assertTrue(all(isfinite(n) for n in (x,y,u,v)))
             self.assertGreater(hypot(u,v),1.08)

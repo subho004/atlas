@@ -1,6 +1,6 @@
 # Recording Atlas
 
-Start with the [original HSR shot lists](../../assets/recording-notes/recording-index.md), [initial plan](../initial_plan.txt) and [regional selector](../../src/features/atlas/components/geography.ts). Use a production build with local tiles. The 20 December session ran at localhost port 3130, build `HOs9Y-nQPLiKju6X0WB6t`, Chromium 158 and agent-browser 0.45.0 on macOS. Use separate browser sessions for geography, environment, gameplay and the village. Serialize recordings. Parallel 1080p captures overran the encoder. The delivered films follow HSR's 1440 × 810 frame, with 15 or 20 fps for new video and 30 fps for the archive. Use the manifest for exact dimensions.
+Start with the [featured Bengaluru shot lists](../../assets/recording-notes/recording-index.md), [initial plan](../initial_plan.txt) and [regional selector](../../src/features/atlas/components/geography.ts). Use a production build with local tiles. The 20 December session ran at localhost port 3130, build `HOs9Y-nQPLiKju6X0WB6t`, Chromium 158 and agent-browser 0.45.0 on macOS. Use separate browser sessions for geography, environment, gameplay and the village. Serialize recordings. Parallel 1080p captures overran the encoder. The delivered films follow HSR's 1440 × 810 frame, with 15 or 20 fps for new video and 30 fps for the archive. Use the manifest for exact dimensions.
 
 ## Repeat a location
 

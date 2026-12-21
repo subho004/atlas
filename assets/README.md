@@ -1,60 +1,60 @@
-# Atlas on film
+# Bengaluru in Atlas
 
 **Bengaluru visual library** · [Browse the films](../docs/visual_evidence/video_catalogue.md) · [Find a neighbourhood](../docs/visual_evidence/feature_coverage.md) · [See the full collection](../docs/visual_evidence/capture_completion_report.md)
 
-Open [the searchable gallery](visual_library/index.html) locally from a checkout. The original HSR collection follows below.
+Open [the searchable gallery](visual_library/index.html) locally from a checkout. The eight featured demos below were recorded on 21 December 2026 using the updated Bengaluru building data.
 
-Start above HSR Layout, follow the street traffic or go straight to a task. These are silent recordings of the running application. Click a still to open its MP4. If GitHub offers a download, save the file and play it locally.
+Explore the seven [Bengaluru regions](../docs/README.md), follow an auto through traffic or try a mission. These are silent recordings of the running application. Click a still to open its MP4. If GitHub offers a download, save the file and play it locally.
 
 [Recording index](recording-notes/recording-index.md) · [Feature inventory](recording-notes/feature-inventory.md) · [Coverage matrix](recording-notes/coverage.md) · [Run Atlas](../README.md#quick-start)
 
-### 01 · [Across HSR Layout](videos/overview/01-district-tour.mp4) · 1:55
+### 01 · [From HSR across Bengaluru](videos/overview/01-district-tour.mp4) · 0:33
 
-[![Across HSR Layout](thumbnails/01.jpg)](videos/overview/01-district-tour.mp4)
+[![From HSR across Bengaluru](thumbnails/01.jpg)](videos/overview/01-district-tour.mp4)
 
-**For first-time visitors.** Climb above the district, drop to 19th Main, visit Swabhiman Park and finish over Agara Lake at dusk.
+Fly over HSR, then visit the rooftops around SperogenX Biosciences and Vaastu Greens. Both place cards show how Atlas estimates height.
 
-### 02 · [Four ways to see the street](videos/world-exploration/02-four-views.mp4) · 1:19
+### 02 · [Four ways to see the street](videos/world-exploration/02-four-views.mp4) · 0:30
 
 [![Four ways to see the street](thumbnails/02.jpg)](videos/world-exploration/02-four-views.mp4)
 
-**For players learning the controls.** Move in first and third person both in flight and on foot. Drop from roof level and recover, then change stance at a crossing.
+Switch between first and third person above the district, crouch on 19th Main Road and follow the path at Swabhiman Park.
 
-### 03 · [From rush hour to the park](videos/living-city/03-street-rhythms.mp4) · 1:47
+### 03 · [From rush hour to the park](videos/living-city/03-street-rhythms.mp4) · 0:40
 
 [![From rush hour to the park](thumbnails/03.jpg)](videos/living-city/03-street-rhythms.mp4)
 
-**For simulation designers.** Watch a bus pass on Outer Ring Road, compare two traffic profiles, then spot a dog on the trail and cattle at a zebra crossing.
+Watch traffic on Outer Ring Road, cross to the shops on 27th Main and follow pedestrians through Swabhiman Park.
 
-### 04 · [An auto ride and the Yellow Line](videos/transportation/04-auto-ride.mp4) · 1:10
+### 04 · [An auto ride and the Yellow Line](videos/transportation/04-auto-ride.mp4) · 1:27
 
 [![An auto ride and the Yellow Line](thumbnails/04.jpg)](videos/transportation/04-auto-ride.mp4)
 
-**For transit enthusiasts.** Board an auto, choose a nearby stop, turn with the traffic and step out on arrival. A separate aerial view shows a train leaving the platform.
+Hail an auto on Service Road, search for Stanza Living Bilbao House and ride to the stop. A separate shot shows the simulated Yellow Line.
 
-### 05 · [Three first badges](videos/missions/05-first-badges.mp4) · 1:00
+### 05 · [Three first badges](videos/missions/05-first-badges.mp4) · 0:34
 
 [![Three first badges](thumbnails/05.jpg)](videos/missions/05-first-badges.mp4)
 
-**For new players.** Start three missions in a fresh session, switch the camera, find Urban Vault 477 and walk far enough to earn the third badge.
+Switch cameras, find Urban Vault 468 and complete First footsteps. The three badges belong to this session.
 
-### 06 · [One crossing, four skies](videos/environment/06-light-and-rain.mp4) · 1:18
+### 06 · [One crossing, four skies](videos/environment/06-light-and-rain.mp4) · 0:29
 
 [![One crossing, four skies](thumbnails/06.jpg)](videos/environment/06-light-and-rain.mp4)
 
-**For lighting and world artists.** Watch pedestrians cross 19th Main at noon, compare late afternoon and night, then follow the rain to the lake.
+Compare midday, dusk and night on 19th Main Road. Switch to rain and finish on Agara Lake Trail.
 
-### 07 · [Finding Urban Vault 468](videos/place-search/07-place-finder.mp4) · 0:50
+### 07 · [Finding Urban Vault 468](videos/place-search/07-place-finder.mp4) · 0:29
 
 [![Finding Urban Vault 468](thumbnails/07.jpg)](videos/place-search/07-place-finder.mp4)
 
-**For people looking up an address.** Search for Urban Vault 468, inspect the [listing pin](screenshots/features/urban-vault-468.jpg) in Sector 2 and revisit it on foot. The pin is approximate.
+Check the 10.4 m gap between the approximate Urban Vault 468 pin and the nearest mapped building. Compare a 15.1 m mapped height at Astro Maison Douce with an 18 m satellite estimate at Sri Balaji Sunflower Apartments.
 
-### 08 · [Radio on the lakeshore](videos/advanced-features/08-lakeside-radio.mp4) · 0:54
+### 08 · [Radio on the lakeshore](videos/advanced-features/08-lakeside-radio.mp4) · 0:30
 
 [![Radio on the lakeshore](thumbnails/08.jpg)](videos/advanced-features/08-lakeside-radio.mp4)
 
-**For explorers and audio designers.** Tune a station, save a favourite, switch FM frequencies and walk out of Agara Lake. The player state is visible in this silent recording.
+Change tracks, browse the station playlist and swim at Agara Lake. The player controls are visible in this silent recording.
 
 ## Camera comparison
 

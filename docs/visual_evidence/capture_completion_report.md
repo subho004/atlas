@@ -4,6 +4,8 @@
 
 **206 originals, 170 screenshots, 36 silent MP4s, 16 minutes 21 seconds of footage.** This session contributed 140 screenshots and 28 films. It incorporates all 30 original stills and eight earlier HSR films by relative link. Open the gallery from a checkout with the entire assets directory intact. On GitHub use the Markdown catalogues. A video link may download the file.
 
+**21 December update.** The [eight featured demos](../../assets/README.md) were replaced in place after the building refresh. The collection now runs 11 minutes 21 seconds. The original duration above and the independent review below describe the 20 December session. See the [recording index](../../assets/recording-notes/recording-index.md) for the replacement footage.
+
 ## Suggested viewing order
 
 1. [Start on the Bengaluru map](../../assets/visual_library/videos/bengaluru/bengaluru_map_to_skyline.mp4), then [choose HSR and descend](../../assets/visual_library/videos/bengaluru/hsr_locality_tour.mp4).

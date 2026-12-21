@@ -1,4 +1,6 @@
-# Atlas filming inventory
+# Original HSR filming inventory
+
+For the current Bengaluru release, see the [featured demos](../README.md) and [coverage across seven regions](../../docs/visual_evidence/feature_coverage.md).
 
 Audited the HSR application at `4640f1a` with search updated at `b943e83` on 19 December 2026. This is the shot plan. Use the [recording index](recording-index.md) for the delivered takes and their limits. A scene suggestion here is not a claim that an encounter occurred.
 

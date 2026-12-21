@@ -1,4 +1,8 @@
-# HSR Layout implementation progress
+# Bengaluru implementation progress
+
+See the [citywide implementation log](bengaluru_implementation_progress.md) and [coverage matrix](bengaluru_coverage_matrix.md) for the current release. The measurements below document the original HSR test area.
+
+## HSR baseline
 
 ## Street interactions and articulated rigs
 

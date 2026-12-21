@@ -29,7 +29,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   patch({
-    status: "Loading HSR Layout",
+    status: "Loading Bengaluru",
     radioTab: "Stations",
     radioOpen: false,
   });

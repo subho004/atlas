@@ -1,5 +1,7 @@
 # Bengaluru expansion audit
 
+This audit describes the starting point before expansion. For current citywide coverage and remaining limits, see the [coverage matrix](bengaluru_coverage_matrix.md).
+
 Baseline on v2 at 5ec55c6. The [original plan](initial_plan.txt) and [research](technical_research_and_architecture.md) considered a backend and multiple engines. The running release uses Cesium, prebuilt GLBs, Rapier on demand and a local or browser search index. Preserve these choices and [shared simulation systems](technical_decisions.md).
 
 ## Spatial contracts

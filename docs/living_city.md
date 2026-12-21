@@ -1,4 +1,6 @@
-# HSR Layout street life
+# Street life across Bengaluru
+
+Traffic, pedestrians and animals use nearby road graphs throughout the mapped area. [Regional activity profiles](regional_simulation_profiles.md) explain how local streets, places and the clock shape the simulation. The HSR tours below provide repeatable test locations. See [citywide validation](day_cycle_validation.md) for comparisons across neighbourhoods.
 
 [Close-up benchmark](realism_benchmark.md) · [Matched car, face and gait recordings](visuals/realism/index.html)
 
@@ -10,7 +12,7 @@
 
 ## Reproduce a visit
 
-In **Environment**, select 18 December 2026, Winter, Clear, Weekday and 100% population. Choose a time in IST. Switch to Walk or Fly, open **HSR Layout**, and select a destination. Press **Replay** in Environment after the view settles. Replay restarts street activity from the current camera position. The metro keeps following the clock. A fixed date, minute, weather, profile, density, mode and device tier reproduce the same initial choices. Loading time and input affect the displayed frame.
+In **Environment**, select 18 December 2026, Winter, Clear, Weekday and 100% population. Choose a time in IST. Switch to Walk or Fly, open **Places** (M), and select a destination. Press **Replay** in Environment after the view settles. Replay restarts street activity from the current camera position. The metro keeps following the clock. A fixed date, minute, weather, profile, density, mode and device tier reproduce the same initial choices. Loading time and input affect the displayed frame.
 
 | View                                                       | Time                                             | What to watch                                                                                                                   |
 | ---------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -50,7 +52,7 @@ A pedestrian who stops for the player waits 0.60–1.15 seconds before checking 
 
 ## From source to movement
 
-- [Map methodology and attribution](data.md). The map is a 4.096 km square. The offline generator reads the same Overture segments used by the renderer, including directional access restrictions. Grade-separated and restricted vehicle segments are omitted conservatively. Buildings, land use, names, parks and inferred storefront approaches contribute to seven local activity types. Shops are fictional. A corridor label or pedestrian costume does not identify any occupant or business.
+- [Map methodology and attribution](data.md). The original HSR graph covers a 4.096 km square. The surrounding 1,148 cells have separate local graphs and share a [passenger road network](road_connectivity_audit.md). The offline generator reads the same Overture segments used by the renderer, including directional access restrictions. Grade-separated and restricted vehicle segments are omitted conservatively. Buildings, land use, names, parks and inferred storefront approaches contribute to seven local activity types. Shops are fictional. A corridor label or pedestrian costume does not identify any occupant or business.
 - [Street graph](../public/atlas/life.json) has 35,082 directed edges. Each row stores path type, activity type, usable width class in metres, local east/north coordinates, successor indices and an optional airport corridor hint. There are 7,076 vehicle directions, 23,258 footpath directions, 1,930 crossing directions and 2,818 shop directions. Vehicles use inferred left-side lanes. Paths are tested against buildings, water, trunks, poles, fixtures and the 75 rail piers. Six directed crossing rows lack a viable exit. Routing ignores them.
 - [Rail profile](../public/atlas/metro.json) follows the two mapped Yellow Line tracks. Platform locations use two large intersecting building footprints. The deck is about 17 m above smoothed terrain with level platform sections. A six-coach model samples the grade and tangent independently for each car. The [Yellow Line timetable](#yellow-line-timetable) controls which trips occupy the viaduct.
 - [Scheduler](../src/features/atlas/engine/living/schedule.ts) uses the [browser-local day cycle](day_cycle.md), or a user-selected time. Seven daily periods, school windows, calendar overrides and rain affect demand, destinations, activities, speed and braking. A manual clock freezes the lighting and activity window while movement continues. New batches receive independent seeds every six simulated seconds. A live clock rolls into a new quarter hour without restarting all actors.

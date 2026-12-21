@@ -1,5 +1,7 @@
 # Atlas research audit trail
 
+These reports describe the original HSR research phase. The [Bengaluru guide](../README.md) links to the current renderer, datasets and supported regions.
+
 Everything behind `docs/technical_research_and_architecture.md`. The Markdown files contain the research briefs and final reports. Raw transcripts stay local in `raw/` because they include session and machine details.
 
 | File                                               | What it is                                               |

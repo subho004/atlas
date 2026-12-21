@@ -1,6 +1,8 @@
-# HSR Layout data
+# Bengaluru map data and rebuilds
 
-The map covers a 4,096 m square near HSR Layout in Bengaluru. It includes portions of neighbouring districts. The boundary represents the render area, not a ward or survey boundary.
+Atlas covers a 65.536 × 73.728 km rectangle across Bengaluru and its outskirts. The [coverage matrix](bengaluru_coverage_matrix.md) records the limits of the data. The grid contains 1,152 cells at 2,048 m per side. Four central cells form the original 4,096 m HSR square, subdivided into 64 detail tiles.
+
+For a citywide rebuild, prepare the HSR core below, generate the [1,148 regional cells](city_streaming_architecture.md) and run the [regional refresh](#updating-the-regional-release). The HSR counts and crop checks below apply only to the core. [Place search](place_search_architecture.md) has its own data pipeline.
 
 ## Rebuild
 

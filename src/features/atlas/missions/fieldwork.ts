@@ -111,7 +111,7 @@ const traffic = task(
 );
 const search = task(
   "search",
-  "Search and reach an HSR result",
+  "Search for and reach a place in Bengaluru",
   "Use M and select a nearby result such as Urban Vault 477.",
 );
 const audio = task(

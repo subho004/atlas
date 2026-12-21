@@ -23,8 +23,8 @@ const walk: Step = {
   any: [{ event: "walk", min: 5 }],
 };
 const find: Step = {
-  text: "Search and reach a place in HSR",
-  hint: "Open HSR Layout (M). Try “urbanvault477” and choose an in-scene search result. Use Fly for a difficult landing.",
+  text: "Search for and reach a place in Bengaluru",
+  hint: "Open Places (M). Try “urbanvault477” and choose an in-scene search result. Use Fly for a difficult landing.",
   any: [{ event: "search" }],
 };
 const dark: Step = {
@@ -46,13 +46,13 @@ const park = visit(
   "Swabhiman Park",
   55.44,
   -431.6,
-  "In Walk, open HSR Layout (M) and choose Swabhiman Park from Quick tours.",
+  "In Walk, open Places (M) and choose Swabhiman Park from Quick tours.",
 );
 const crossing = visit(
   "Residential · zebra",
   -1573.768,
   169.226,
-  "Choose Walk, then HSR Layout → Residential · zebra at 08:15. " + replay,
+  "Choose Walk, then Places (M) → Residential · zebra at 08:15. " + replay,
 );
 
 export const missions: Mission[] = [
@@ -93,7 +93,7 @@ export const missions: Mission[] = [
   {
     id: "skyline",
     title: "Above the rooftops",
-    description: "Trace the long roads of HSR from above the district.",
+    description: "Follow Bengaluru’s main roads from above.",
     stage: 1,
     category: "Movement",
     difficulty: "Easy",
@@ -348,7 +348,7 @@ export const missions: Mission[] = [
     steps: [
       {
         text: "Float in the lake",
-        hint: "Choose HSR Layout → Agara Lake · swim. Once afloat, move towards shore.",
+        hint: "Choose Places (M) → Agara Lake · swim. Once afloat, move towards shore.",
         any: [{ event: "swim" }],
       },
     ],

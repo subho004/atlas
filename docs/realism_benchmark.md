@@ -1,5 +1,7 @@
 # Atlas Walk benchmark
 
+The HSR viewpoints below are repeatable local tests. Use [regional comparisons](bengaluru_quality_tracker.md) for street and aerial checks elsewhere in Bengaluru.
+
 [Open the visual comparison](visuals/realism/index.html) · [Baseline readings](visuals/realism/baseline/run.json) · [Revised readings](visuals/realism/revision/run.json)
 
 The benchmark asks whether a pedestrian standing on an HSR pavement can identify a believable car and a person walking past. At each stop inspect the normal walking view first. Then inspect the same scene at a narrower field of view. Drag the divider, switch between complete images and play both recordings at normal speed.

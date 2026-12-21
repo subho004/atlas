@@ -1,6 +1,8 @@
 # Bengaluru implementation log
 
-Local branch `v2` starts from `5ec55c6`. This is an offline-generated, bounded simulation. See the [coverage matrix](bengaluru_coverage_matrix.md) for scope and the [quality tracker](bengaluru_quality_tracker.md) for screenshots, browser commands and performance caveats.
+The expansion began on `v2` at `5ec55c6` and is now on `main`. This is an offline-generated, bounded simulation. See the [coverage matrix](bengaluru_coverage_matrix.md) for scope and the [quality tracker](bengaluru_quality_tracker.md) for screenshots, browser commands and performance caveats.
+
+The 21 December building refresh covered the entire grid. The [data guide](data.md) separates mapped heights, floor counts, satellite estimates and procedural guesses. The [recordings](../assets/recording-notes/recording-index.md) show the updated world.
 
 | Phase | Change                                                                                                                                   | Verification                                                                                                                                          |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |

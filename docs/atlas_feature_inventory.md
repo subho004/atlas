@@ -1,5 +1,7 @@
 # Atlas feature inventory
 
+For current Bengaluru coverage see the [city guide](README.md) and [coverage matrix](bengaluru_coverage_matrix.md). The inventory below is a historical snapshot.
+
 Audit of the HSR release at `ae72e00`, before mission integration. Paths below are relative to `src/features/atlas/`. **Functional** means implemented with an observable result. **Partial** describes a narrower working subset. **Experimental** depends on hardware or an unverified simulation. **Planned** refers to documented roadmap work. **Unavailable** means there is no action or result to count. A mission can require a working subset only when its data and runtime are available.
 
 ## World, travel and controls

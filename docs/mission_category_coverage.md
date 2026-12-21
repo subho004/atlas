@@ -1,6 +1,10 @@
 # Mission category coverage
 
-The original catalogue below contains 155 missions, including all 20 earlier missions. Five [regional missions](expanded_mission_catalogue.md#regional-journeys) bring the total to 160, adding two City, two Travel and one Environment mission. Each row below counts a mission once by its primary category. Multi-step counts include optional steps. Field locations are mandatory target areas. Suggested viewpoints for portable observations are counted separately.
+The current catalogue has 162 missions worth 4,215 points. The 155 missions in the original breakdown below are joined by five [regional journeys](expanded_mission_catalogue.md#regional-journeys) and two [street interactions](expanded_mission_catalogue.md#street-interactions). Together they add four City, two Travel and one Environment mission.
+
+## Original 155 missions
+
+Each row below counts a mission once by its primary category. Multi-step counts include optional steps. Field locations are mandatory target areas. Suggested viewpoints for portable observations are counted separately.
 
 | Category     | Target | Included | Stage one | Multi-step | Field locations required | Viewpoint suggested | Points |
 | ------------ | -----: | -------: | --------: | ---------: | -----------------------: | ------------------: | -----: |
@@ -16,7 +20,7 @@ The original catalogue below contains 155 missions, including all 20 earlier mis
 | Sound        |      8 |        8 |         2 |          5 |                        0 |                   0 |    155 |
 | Advanced     |      8 |        9 |         0 |          9 |                        4 |                   0 |    365 |
 
-## Distribution
+## Original distribution
 
 Advanced 19 · Easy 46 · Standard 90
 

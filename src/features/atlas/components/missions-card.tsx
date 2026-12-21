@@ -123,7 +123,7 @@ export function MissionsCard({
         </summary>
         <p className="mt-1 leading-relaxed text-mist">{m.description}</p>
         <p className="mt-1 text-sun">
-          {missionKind(m)} · {area(m)?.name ?? "Anywhere in HSR"}
+          {missionKind(m)} · {area(m)?.name ?? "No fixed starting point"}
         </p>
         <ol className="my-3 grid gap-3">
           {m.steps.map((step, i) => {

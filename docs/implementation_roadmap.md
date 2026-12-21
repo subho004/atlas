@@ -1,6 +1,6 @@
 # Atlas implementation roadmap
 
-The target is a credible HSR walk, flight and return to the same street after rain. Each stage needs evidence in the running renderer. See the [visual tracker](visual_quality_tracker.md), [decisions](technical_decisions.md) and [measurement log](implementation_progress.md).
+Use the [Bengaluru rollout gates](bengaluru_expansion_roadmap.md) to check travel across neighbourhoods, then repeat the HSR street tests below. Compare movement, weather and street detail at both ends of a trip. Each stage needs evidence in the running renderer. See the [visual tracker](visual_quality_tracker.md), [decisions](technical_decisions.md) and [measurement log](implementation_progress.md).
 
 1. **Functional** means a feature runs.
 2. **Correct** requires a coordinate, behavior or geometry test and recovery from relevant edge cases.
@@ -8,7 +8,7 @@ The target is a credible HSR walk, flight and return to the same street after ra
 4. **Optimized** requires measured budgets at the tested views without an objectionable change in silhouette or readability.
 5. **Production ready** additionally needs representative hardware, long sessions, accessible controls and verified release provenance.
 
-A score is provisional for the named scope. Stronger results in one view do not certify the district.
+A score is provisional for the named scope. Compare results across all seven regions before drawing citywide conclusions.
 
 ## Street simulation follow-up
 

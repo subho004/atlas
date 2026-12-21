@@ -1,5 +1,7 @@
 # Mission field guide
 
+Atlas has 162 built-in missions. Start with the [regional journeys](#regional-journeys) to explore more than one neighbourhood, or try the [street interactions](#street-interactions) at a specific site. Missions without a fixed starting point still require the activity described in the objective.
+
 Open Missions with N. Select a badge to see the steps and hints. Search within unlocked missions, filter by category or capability, or choose Nearby to see stops and suggested viewpoints within 750 m of where you opened the panel. Today’s picks uses the real Bengaluru date on opening, independently of the simulated clock. Only the active objective earns progress. All missions are optional and replayable. Each badge and point award counts once per tab session.
 
 Each new completion opens one stage through stage six. A suggestion can open an earlier opportunity through stage five. The original park circuit also requires First footsteps. The profile lists recent starts, completions, replays, interruptions and abandonments. A fresh session starts from zero.
@@ -1198,7 +1200,7 @@ Stage 2 · Introduction · Easy · 1 min · Place finder +15
 
 Requires places.
 
-1. Search and reach a place in HSR
+1. Search for and reach a place in Bengaluru
 
 ### A missing letter (`spell-check`)
 
@@ -1386,7 +1388,7 @@ Requires parks, places, movement, weather.
 2. Walk 5 m along a street
 3. Optional · Reach Agara Lake Trail (within 55 m of Agara Lake Trail)
 4. Change the weather to Rain
-5. Search and reach a place in HSR
+5. Search for and reach a place in Bengaluru
 
 ### The night shift (`night-shift`)
 
@@ -1394,7 +1396,7 @@ Stage 4 · Expedition · Standard · 4 min · Night porter +35
 
 Requires places, time, movement.
 
-1. Search and reach an HSR result
+1. Search for and reach a place in Bengaluru
 2. Set 18:00 IST
 3. Walk 8 m
 4. Set 21:00 IST
@@ -1488,3 +1490,8 @@ Search in Bengaluru and select each named result in order. Wait for the camera t
 | From interchange to lake | Hebbal Flyover → set golden hour at 17:45 IST → Yelahanka Lake                     |
 | Parks across the city    | Electronic City Park → switch to Rain → Cubbon Park                                |
 | Two railway gateways     | Whitefield Railway Station → Madavara Metro Station → walk 12 m                    |
+
+## Street interactions
+
+- **Fruit counter pickup** · Stage 1 · 20 points. In Walk, choose **27th Main · shopfronts** at noon. Approach the fictional stall, collect the order and step back to the pavement.
+- **From crane to kerb** · Stage 3 · 25 points. Choose **Construction demo · East** in Fly and frame the site from above. Return in Walk and look towards the structure from outside the barriers. The [construction site](construction.md) is simulated.

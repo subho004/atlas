@@ -71,7 +71,7 @@ export const useAtlas = create<Atlas>(() => ({
   radioOpen: false,
   radioTab: "Stations",
   panel: null,
-  status: "Loading HSR Layout",
+  status: "Loading Bengaluru",
   failed: false,
   thirdPerson: false,
   falling: false,

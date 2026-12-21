@@ -1,5 +1,7 @@
 # Visual quality tracker
 
+For citywide comparisons see the [Bengaluru quality tracker](bengaluru_quality_tracker.md) and [regional visual evidence](visual_evidence/feature_coverage.md). The HSR views below provide local regression checks.
+
 [Review anatomy, seated contact, bird landings and crossing priority](living_world_quality_tracker.md) · [Watch the recorded walkthrough](visuals/world/walk.mp4)
 
 [Compare cars and people in Walk](visuals/realism/index.html) · [Scoring criteria, references and results](realism_benchmark.md)

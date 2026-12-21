@@ -85,7 +85,7 @@ export function FmLocation({ radio, state }: LocationProps) {
               const { x, y } = useAtlas.getState();
               const [lat, lon] = coordinates(x, y);
               radio.dial.select(khz, nearest(Number(lat), Number(lon)));
-              setNote("Matched the HSR Layout map.");
+              setNote("Using the guide nearest your map position.");
             }}
           >
             Use map

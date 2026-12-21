@@ -1,4 +1,8 @@
-# HSR mesh pipeline
+# Bengaluru mesh generation
+
+Atlas combines the HSR detail pipeline below with the [regional mesh compiler](city_streaming_architecture.md). For a full release, follow the [citywide rebuild sequence](data.md) and verify that the published meshes and Walk obstacles agree.
+
+## HSR detail tiles
 
 After [preparing the data](data.md), install the locked JavaScript dependencies with `pnpm install --frozen-lockfile`. The mesh step also uses Python 3.12, NumPy, Shapely 2.1+, Pillow 13.0.0 and mapbox-earcut 2.1.0. Run from the project root in an offline build directory before copying the release into a running server.
 

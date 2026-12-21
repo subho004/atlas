@@ -1,6 +1,8 @@
 # Atlas — street-level realism and physical simulation
 
-Implement a substantial realism and physics upgrade in the existing Atlas repository. Make HSR Layout, Bengaluru, feel believable when someone stops to examine a drain from a metre away, walks along a lake, crosses a busy street in the rain, then takes off and looks back at the district. Deliver a working application, reproducible measurements and visual evidence.
+Implement a substantial realism and physics upgrade in the existing Atlas repository. Make Bengaluru and its outskirts feel believable when someone stops to examine a drain from a metre away, walks along a lake, crosses a busy street in the rain, then takes off and looks back at the district. Deliver a working application, reproducible measurements and visual evidence.
+
+Use HSR Layout as a repeatable starting point. Repeat the street and aerial checks in the [other regions](README.md), matching each location to its own references.
 
 ## Start with one continuous journey
 

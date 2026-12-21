@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Explore Bengaluru and its outskirts in 3D from your browser.</strong><br>
-  Fly over Agara Lake, walk down 19th Main or hail an auto and follow the traffic.
+  Fly over Whitefield, walk through Cubbon Park or hail an auto in Koramangala.
 </p>
 
 <p align="center">
@@ -28,14 +28,14 @@
   <a href="#contributing">Contributing</a>
 </p>
 
-![Aerial view of HSR Layout in Atlas](docs/visuals/after-fly.jpg)
+[![The seven Bengaluru regions in Places above MG Road](docs/visuals/bengaluru-places.png)](docs/README.md)
 
 ## What you can explore
 
-- **[4,831.84 km² of regional coverage](docs/bengaluru_coverage_matrix.md).** Start in the original 4.096 km × 4.096 km HSR district. Fly down to street level, inspect a rooftop, follow a lakeside path or swim to shore. Roads, footprints and lakes come from geographic data. Most building heights, street details and lake depths are estimates.
+- **[4,831.84 km² of regional coverage](docs/bengaluru_coverage_matrix.md).** Explore Central, North, South, East, Southeast and West Bengaluru, plus Bengaluru Outskirts. Atlas streams streets and buildings as you move. HSR Layout is the starting area. Roads, footprints and lakes come from geographic data. Most building heights, street details and lake depths are estimates.
 - **Bengaluru place search.** Look up a shop, address or street. Fly to results across the coverage area. Places beyond the 3D boundary include coordinates and a map link.
-- **A changing neighbourhood.** Compare rush hour with a quiet night, watch the Yellow Line or replay the same street with a different population density.
-- **161 built-in missions.** Open the [field guide](docs/expanded_mission_catalogue.md) for objectives, hints and badges. Progress lasts for the current tab session.
+- **Street life across Bengaluru.** Compare rush hour with a quiet night, watch the Yellow Line or replay the same street with a different population density.
+- **162 built-in missions.** Try the [regional journeys](docs/expanded_mission_catalogue.md#regional-journeys) between neighbourhoods or open the [field guide](docs/expanded_mission_catalogue.md) for objectives, hints and badges. Progress lasts for the current tab session.
 - **[My missions](docs/my_missions.md).** Create timed or untimed Bengaluru routes, save them locally and share JSON challenges. Try [Garden to office](docs/garden-to-office.json).
 
 ## Demo videos
@@ -81,12 +81,14 @@ Follow the [Workers Free dashboard guide](docs/cloudflare.md) to publish the int
 
 ## First trip
 
-1. Press **M** and choose **19th Main Road**. Use **V** to switch to walking if you're in flight.
-2. Approach an auto-rickshaw and press **J** to board. Choose a destination from the map or search. The driver follows the road network through traffic.
+1. Press **M** to open **Places**. Select **View** beside a region for an overview, or expand **Central Bengaluru** and choose **MG Road**. Press **V** to walk. For another trip, try **East Bengaluru → Whitefield** or **Bengaluru Outskirts → Devanahalli**.
+2. Near a passenger auto, press **J** to board. Choose a destination from the map or search. The driver follows connected roads through traffic. You may need to walk from the nearest reachable stop.
 3. Press **I** and tune the FM dial. Frequencies without an approved live feed play labelled Atlas originals. No USB receiver is needed for the music.
 4. Press **J** to step out, then **N** and choose **Nearby** to find a mission within 750 m.
 
 ## Controls
+
+**Where am I?** Check the location beside the minimap, or under the map button on mobile. Click the location or press **M** for **You are here**. It shows your in-game coordinates, facing direction and position relative to a mapped landmark. For example, “340 m S of Whitefield Railway Station” means the station is north of you. [How location works](docs/README.md#where-am-i).
 
 | Action                                     | Keys                     |
 | ------------------------------------------ | ------------------------ |
@@ -102,7 +104,7 @@ Follow the [Workers Free dashboard guide](docs/cloudflare.md) to publish the int
 <details>
 <summary>Map, flight, walking and swimming</summary>
 
-- **HSR Layout** or **Bengaluru** (M) opens [place discovery](docs/place_search_implementation.md). Search Bengaluru businesses, addresses or streets, filter by map area or choose **Find on map** to browse within 500 m. Use the arrow keys and Enter to visit. Results outside regional coverage include coordinates and a map link. **Surprise me** chooses a local tour.
+- **Places** (M) opens [place discovery](docs/place_search_implementation.md). Search Bengaluru businesses, addresses or streets, filter by map area or choose **Find on map** to browse within 500 m. Use the arrow keys and Enter to visit. Results outside regional coverage include coordinates and a map link. **Surprise me** chooses a local tour.
 - **Fly** uses WASD, Shift for speed, Q/E for down/up, drag to look, right-drag to pan and wheel or pinch for altitude. Tap a roof to inspect its height source. Use the compass to face north.
 - **Flight camera** (B) switches between first person and the Kestrel pilot. Right-drag in third person to orbit. Move forward or drag normally to return behind the pilot. Select the height readout or press 1–4 to fly to 15, 60, 245 or 700 m above terrain. Release climb or descent to hover. G toggles a gravity drop. Apply thrust to recover. Roof and terrain clearance take priority over the selected level.
 - **Walk** lands on a nearby clear road or path. Drag to look, or double-click to lock the mouse and press Escape to release. Use the joystick on touchscreens. Press B or tap the camera to follow the hiker. Right-drag to orbit. Buildings, railings, lamp posts and tree trunks block movement. Use Shift to sprint, Space to jump, C to crouch and F to toggle mouse lock. Try Agara Lake Trail and ITI Layout Lake for shoreline railings and seating, or 19th Main Road for crossings and parked cars. Street furniture and vehicles are inferred.
@@ -159,15 +161,18 @@ ATLAS_SOAK=1 pnpm exec vitest run src/features/atlas/engine/living/flow.test.ts 
 
 ## Documentation
 
-| Topic            | Guides                                                                                                                                               |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| World generation | [Data and rebuild checks](docs/data.md) · [Mesh generation](docs/mesh.md) · [Runtime](docs/runtime.md)                                               |
-| Exploration      | [Place search](docs/place_search_implementation.md) · [Living city](docs/living_city.md) · [Mission field guide](docs/expanded_mission_catalogue.md) |
-| Project progress | [Roadmap](docs/implementation_roadmap.md) · [Measurements](docs/implementation_progress.md) · [Visual comparisons](docs/visuals/index.html)          |
+Start with the [Bengaluru guide](docs/README.md) for the seven regions, map coverage, examples and known limits.
+
+| Topic            | Guides                                                                                                                                                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| City coverage    | [Coverage and data quality](docs/bengaluru_coverage_matrix.md) · [Streaming](docs/city_streaming_architecture.md) · [Street activity](docs/regional_simulation_profiles.md) · [Auto routes](docs/road_connectivity_audit.md) |
+| World generation | [Data and rebuild checks](docs/data.md) · [Mesh generation](docs/mesh.md) · [Runtime](docs/runtime.md)                                                                                                                       |
+| Exploration      | [Place search](docs/place_search_implementation.md) · [Living city](docs/living_city.md) · [Mission field guide](docs/expanded_mission_catalogue.md)                                                                         |
+| Project progress | [Roadmap](docs/implementation_roadmap.md) · [Bengaluru release log](docs/bengaluru_implementation_progress.md) · [City gallery](assets/visual_library/index.html)                                                            |
 
 ## Data and credits
 
-Open **Sources** in Atlas for credits and the derived district database. See [map provenance](docs/data.md) and the [radio licensing matrix](docs/radio_licensing_matrix.md) for source-specific permissions and restrictions.
+Open **Sources** for Bengaluru map credits and the downloadable HSR core database. The surrounding city uses [streamed regional tiles](docs/city_streaming_architecture.md). See [map provenance](docs/data.md) and the [radio licensing matrix](docs/radio_licensing_matrix.md) for source-specific permissions and restrictions.
 
 ## License
 

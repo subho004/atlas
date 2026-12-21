@@ -58,7 +58,7 @@ export function Panel({ title: page }: { title: string }) {
       {title === "Controls" && <Controls />}
       {title === "Sources" && (
         <div className="grid gap-4 leading-relaxed">
-          <p>HSR Layout · Bengaluru, India</p>
+          <p>Bengaluru and outskirts · India</p>
           <details>
             <summary className="cursor-pointer text-sun">
               Construction demos and real projects
@@ -166,7 +166,7 @@ export function Panel({ title: page }: { title: string }) {
             >
               Apache 2.0
             </a>
-            ). Records are filtered, normalized and linked to the district.
+            ). Records are filtered, normalized and indexed across Bengaluru.
           </p>
           <p>
             Building outlines and roads come from mapped data. Most heights,
@@ -181,11 +181,11 @@ export function Panel({ title: page }: { title: string }) {
             Place release and source terms
           </a>
           <a className="text-sun underline" href="/atlas/data.json" download>
-            Download district database
+            Download HSR district database
           </a>
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-sun underline">
             <a href="/atlas/life.json" download>
-              Street network
+              HSR street network
             </a>
             <a href="/atlas/metro.json" download>
               Rail alignment

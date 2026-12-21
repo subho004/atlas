@@ -1,5 +1,7 @@
 # Project Atlas: Technical Research and Architecture
 
+> **Historical research.** This study scoped the HSR prototype. For the current Bengaluru release, see [the city guide](README.md), [streaming architecture](city_streaming_architecture.md) and [coverage matrix](bengaluru_coverage_matrix.md).
+
 |              |                                                                                                                                                                                                             |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Status       | Research phase output. No application code written, no dependencies added.                                                                                                                                  |

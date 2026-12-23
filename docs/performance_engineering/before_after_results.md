@@ -45,3 +45,28 @@ The preloads help only where the network is the limit.
 - The first flight view measures 7.0 → 11.4 ms because four seconds after loading the old build still rendered at 896 × 532, having downgraded itself on loading stalls. The new one renders the full 1280 × 760.
 - The same street view selected identical tiles and triangles.
 - Screenshots: [walk before](visuals/walk-third-person-before.jpg), [after](visuals/walk-third-person-after.jpg); [700 m before](visuals/aerial-700-before.jpg), [after](visuals/aerial-700-after.jpg); [traffic before](visuals/traffic-ring-road-before.jpg), [after](visuals/traffic-ring-road-after.jpg). Moving actors differ between runs, so they were compared by eye, not by pixel.
+
+## Backlog round
+
+"Before" here is commit `a9f414a`.
+
+### Shadow cascade culling
+
+Frozen frames, identical with culling on and off (0 changed pixels):
+
+| View                         | Draws     | Triangles, millions | GPU ms      |
+| ---------------------------- | --------- | ------------------- | ----------- |
+| Flight 245 m                 | 349 → 181 | 10.8 → 4.5          | 17.3 → 13.9 |
+| Flight 700 m                 | 449 → 212 | 13.4 → 5.5          | 19.1 → 15.3 |
+| Straight down, 700 m         | 184 → 118 | 4.7 → 2.2           | 11.4 → 10.2 |
+| Walking, third-person flight | unchanged | unchanged           | unchanged   |
+
+GPU times are from paired samples on an Apple M4. CPU per frame in flight and on foot is unchanged ([run](after/backlog.json)).
+
+### Downloads
+
+| Item                                     | Saving                                               |
+| ---------------------------------------- | ---------------------------------------------------- |
+| Physics as `.wasm`, on first walk (gzip) | 444 KB                                               |
+| Three images as lossless WebP            | 2.9 MB                                               |
+| `.glb` compression on the live host      | about half of model and tile bytes, not yet deployed |

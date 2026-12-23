@@ -9,6 +9,6 @@ No new worker was added. Timings below are Node measurements of the real modules
 | Regional street networks   | 2–7 ms stages, compile already sliced                               | Stays. Result holds closures                                             |
 | Startup district data      | 10–21 ms one-off stages                                             | Stays. Results are needed on the main thread                             |
 | Rapier                     | about 2 µs sweep, 0.5 ms rebuild                                    | Stays. Queried synchronously                                             |
-| Height-intelligence raster | estimated 20–50 ms, opt-in layer                                    | Best future worker candidate; not done                                   |
+| Height-intelligence raster | 2–5 ms per rebuild, 47–59 ms first build, opt-in layer              | Stays. Canvas and upload cost not measured                               |
 
 `OffscreenCanvas` for the whole renderer would mean moving Cesium, its DOM input and widgets into a worker; see [research](research_findings.md). `SharedArrayBuffer` would require cross-origin isolation headers and nothing here needs shared memory.

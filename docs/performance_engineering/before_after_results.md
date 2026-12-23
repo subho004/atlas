@@ -70,3 +70,32 @@ GPU times are from paired samples on an Apple M4. CPU per frame in flight and on
 | Physics as `.wasm`, on first walk (gzip) | 444 KB                                               |
 | Three images as lossless WebP            | 2.9 MB                                               |
 | `.glb` compression on the live host      | about half of model and tile bytes, not yet deployed |
+
+## Load-time round
+
+Local production builds on an Apple M4; "before" is commit `17f59ad`. Medians of eight repeat loads.
+
+| Measure                             |    Before |       After |
+| ----------------------------------- | --------: | ----------: |
+| Repeat visit, view ready            |    0.90 s |      0.82 s |
+| Repeat visit, main thread blocked   |    0.38 s |      0.20 s |
+| Time in texture uploads             |    0.27 s |      0.10 s |
+| First visit, view ready (two runs)  | 1.3–1.5 s |       1.2 s |
+| Still of the opening view on screen |      none | about 0.1 s |
+
+- Only the custom shader textures decode off the main thread. Material textures (lake, street detail, fleet sheet) load as before: Cesium clones material uniforms, which drops the change.
+- Uploaded texture bytes match, and screenshots differ only in moving vehicles, trees and water.
+- Rejected: KTX2 (lossy, needs a new encoder) and reordering shader compilation (inside CesiumJS).
+
+### Exported site
+
+Both exports served locally with their own `_headers` and `_redirects` rules and 50 ms added to each request. "Before" is `17f59ad`; "after" adds versioned paths, background decoding and the still.
+
+| Repeat visit, median | Before |  After |
+| -------------------- | -----: | -----: |
+| View ready           | 1.10 s | 0.85 s |
+| Main thread blocked  | 0.45 s | 0.19 s |
+
+- On a repeat visit, 76 of 78 requests came from the browser cache with no server check; the other two were the still and the icon.
+- Walking and the map loaded with no failed requests. Old `/atlas/` and `/cesium/` links redirect.
+- This stand-in is not Cloudflare. Confirm the headers and redirects with `curl` after deploying.

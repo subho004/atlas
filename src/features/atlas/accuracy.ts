@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { z } from "zod";
 import { cellKey, inDistrict } from "./coverage";
 import { contains } from "./engine/street-detail-sites";
@@ -48,13 +49,15 @@ export function accuracyKey(x: number, y: number) {
 }
 const coverage = z.record(z.string(), z.object({ heights }));
 export async function loadTotals(signal: AbortSignal) {
-  const response = await fetch("/atlas/regions/coverage.json", { signal });
+  const response = await fetch(asset("/atlas/regions/coverage.json"), {
+    signal,
+  });
   if (!response.ok) throw Error("No totals");
   return coverage.parse(await response.json());
 }
 let pending: Promise<Accuracy> | undefined;
 export function loadAccuracy() {
-  pending ??= fetch("/atlas/accuracy.json", {
+  pending ??= fetch(asset("/atlas/accuracy.json"), {
     signal: AbortSignal.timeout(12000),
   })
     .then(async (response) => {

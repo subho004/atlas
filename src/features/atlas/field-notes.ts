@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { z } from "zod";
 import { ist } from "./climate";
 import { clampEast, clampNorth, inCoverage } from "./coverage";
@@ -113,7 +114,7 @@ export function comparisonView(note: Observation) {
 
 // Coordinates, scene time and camera history stay local.
 export async function summary({ name, source, value }: Observation) {
-  const response = await fetch("/atlas/intelligence-notices.txt", {
+  const response = await fetch(asset("/atlas/intelligence-notices.txt"), {
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw Error("Data credits unavailable.");

@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { oneSolve } from "./joints";
 import type { Matrix4, Scene, Model } from "cesium";
 import type { Library } from "./environment";
@@ -51,10 +52,10 @@ export function pilot(
       const suit = await C.Model.fromGltfAsync({
         customShader: shader,
         url: trial
-          ? "/atlas/people-casual.glb"
+          ? asset("/atlas/people-casual.glb")
           : walking
-            ? "/atlas/walker.glb"
-            : "/atlas/pilot.glb",
+            ? asset("/atlas/walker.glb")
+            : asset("/atlas/pilot.glb"),
         upAxis: C.Axis.Z,
         forwardAxis: C.Axis.X,
         allowPicking: false,

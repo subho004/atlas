@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { rollerVertex, rollerFragment } from "./roller";
 import {
   contactUniforms,
@@ -41,7 +42,7 @@ export function surfaces(C: Library, frame: Matrix4) {
       u_fog: { ...scalar },
       u_rain: { ...scalar },
       u_night: { ...scalar },
-      u_silhouette: texture("/atlas/skyline.webp"),
+      u_silhouette: texture(asset("/atlas/skyline.webp")),
       u_trace: { ...scalar },
       u_hour: { ...scalar },
       u_open: { ...scalar },
@@ -59,15 +60,15 @@ export function surfaces(C: Library, frame: Matrix4) {
           new C.Matrix3(),
         ),
       },
-      u_bark: texture("/atlas/materials/bark_brown_02.webp"),
-      u_landcover: texture("/atlas/regional-cover.webp"),
-      u_ground: texture("/atlas/materials/grass_ground.webp"),
-      u_concrete: texture("/atlas/materials/dirty_concrete.webp"),
-      u_leaves: texture("/atlas/materials/leafy_grass.webp"),
-      u_street: texture("/atlas/street.jpg"),
-      u_pavers: texture("/atlas/materials/concrete_pavers_02.webp"),
-      u_road: texture("/atlas/materials/worn_asphalt.webp"),
-      u_shade: texture("/atlas/shade.jpg"),
+      u_bark: texture(asset("/atlas/materials/bark_brown_02.webp")),
+      u_landcover: texture(asset("/atlas/regional-cover.webp")),
+      u_ground: texture(asset("/atlas/materials/grass_ground.webp")),
+      u_concrete: texture(asset("/atlas/materials/dirty_concrete.webp")),
+      u_leaves: texture(asset("/atlas/materials/leafy_grass.webp")),
+      u_street: texture(asset("/atlas/street.jpg")),
+      u_pavers: texture(asset("/atlas/materials/concrete_pavers_02.webp")),
+      u_road: texture(asset("/atlas/materials/worn_asphalt.webp")),
+      u_shade: texture(asset("/atlas/shade.jpg")),
     },
     varyings: {
       v_location: C.VaryingType.VEC3,

@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { solarTracker } from "./solar";
 import { shadowDistance } from "./quality";
 import { dayType, openingMotion } from "./shop-hours";
@@ -45,8 +46,8 @@ function lake(
     fabric: {
       type: "AtlasLake",
       uniforms: {
-        banks: "/atlas/street.jpg",
-        ripples: "/cesium/Assets/Textures/waterNormals.jpg",
+        banks: asset("/atlas/street.jpg"),
+        ripples: asset("/cesium/Assets/Textures/waterNormals.jpg"),
         localUp: C.Matrix4.multiplyByPointAsVector(
           frame,
           C.Cartesian3.UNIT_Z,
@@ -56,7 +57,7 @@ function lake(
         seconds: 0,
         drift: 0,
         cameraLocal: new C.Cartesian3(),
-        silhouette: "/atlas/skyline.webp",
+        silhouette: asset("/atlas/skyline.webp"),
         twilight: 0,
         direct: 0,
         traceRange: 0,

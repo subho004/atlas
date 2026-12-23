@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { oneSolve } from "../joints";
 import { animalLight } from "./animal-light";
 import type { Model, Scene, Matrix4 } from "cesium";
@@ -54,7 +55,7 @@ export function quadrupeds(
   async function load(slot: Slot) {
     try {
       const body = await C.Model.fromGltfAsync({
-        url: "/atlas/" + species[slot.kind].asset + ".glb",
+        url: asset("/atlas/") + species[slot.kind].asset + ".glb",
         upAxis: C.Axis.Z,
         customShader: shader,
         forwardAxis: C.Axis.X,

@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import type { Cartesian3, Matrix4, Scene } from "cesium";
 import type { Library } from "../environment";
 import { fleetKinds, fleetStyle, riderColor } from "./fleet-style";
@@ -102,7 +103,7 @@ export function vehicleBatch(
   const material = new C.Material({
     fabric: {
       type: "AtlasFleetViews",
-      uniforms: { fleetSheet: "/atlas/fleet-views.webp" },
+      uniforms: { fleetSheet: asset("/atlas/fleet-views.webp") },
       source: `vec4 fleetSample(vec2 uv){
      if(fleetSheetDimensions.x<=1)discard;
      return texture(fleetSheet,uv);

@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { RepositoryLink } from "./repository-link";
 import { Missions } from "./missions";
 import { Settings } from "./settings";
@@ -83,7 +84,10 @@ export function Panel({ title: page }: { title: string }) {
           </details>
           <p>
             Rendered with{" "}
-            <a className="text-sun underline" href="/cesium/LICENSE.md">
+            <a
+              className="text-sun underline"
+              href={asset("/cesium/LICENSE.md")}
+            >
               CesiumJS
             </a>
             . Surface textures by Charlotte Baglioni, Rob Tuytel and Amal Kumar
@@ -151,18 +155,21 @@ export function Panel({ title: page }: { title: string }) {
             DAC, Uberall, PinMeTo and OpenTravel ({" "}
             <a
               className="text-sun underline"
-              href="/atlas/places/CDLA-Permissive-2.0.txt"
+              href={asset("/atlas/places/CDLA-Permissive-2.0.txt")}
             >
               CDLA Permissive 2.0
             </a>
             ), AllThePlaces (CC0) and{" "}
-            <a className="text-sun underline" href="/atlas/places/NOTICE.txt">
+            <a
+              className="text-sun underline"
+              href={asset("/atlas/places/NOTICE.txt")}
+            >
               Foursquare OS Places
             </a>{" "}
             (
             <a
               className="text-sun underline"
-              href="/atlas/places/apache-2.0.txt"
+              href={asset("/atlas/places/apache-2.0.txt")}
             >
               Apache 2.0
             </a>
@@ -180,14 +187,18 @@ export function Panel({ title: page }: { title: string }) {
           >
             Place release and source terms
           </a>
-          <a className="text-sun underline" href="/atlas/data.json" download>
+          <a
+            className="text-sun underline"
+            href={asset("/atlas/data.json")}
+            download
+          >
             Download HSR district database
           </a>
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-sun underline">
-            <a href="/atlas/life.json" download>
+            <a href={asset("/atlas/life.json")} download>
               HSR street network
             </a>
-            <a href="/atlas/metro.json" download>
+            <a href={asset("/atlas/metro.json")} download>
               Rail alignment
             </a>
           </div>

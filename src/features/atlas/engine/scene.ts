@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { shopfronts } from "./shopfronts";
 import { intelOverlay } from "./intel-overlay";
 import { worksites } from "./worksites";
@@ -84,7 +85,7 @@ export function start(element: HTMLElement, C: Library) {
     const [data, deck, heights] = await Promise.all([
       loadDistrict(signal),
       viaduct(signal),
-      fetch("/atlas/regional-height.bin", { signal }).then((r) => {
+      fetch(asset("/atlas/regional-height.bin"), { signal }).then((r) => {
         if (!r.ok || !r.body) throw Error("Missing elevation");
         return new Response(
           r.body.pipeThrough(new DecompressionStream("gzip")),
@@ -109,7 +110,10 @@ export function start(element: HTMLElement, C: Library) {
     // The two tilesets are independent, so request them together.
     const loaded = await Promise.allSettled(
       ["tiles", "regions"].map((layer) =>
-        C.Cesium3DTileset.fromUrl("/atlas/" + layer + "/tileset.json", options),
+        C.Cesium3DTileset.fromUrl(
+          asset("/atlas/") + layer + "/tileset.json",
+          options,
+        ),
       ),
     );
     const [tiles, region] = loaded.flatMap((result) =>

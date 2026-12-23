@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import type { SearchPlace } from "../search/contracts";
@@ -28,7 +29,7 @@ export type MapData = z.infer<typeof metroSchema>;
 type Station = MapData["stations"][number];
 let loading: Promise<MapData> | undefined;
 async function readMetro() {
-  const res = await fetch("/atlas/metro-stations.json", {
+  const res = await fetch(asset("/atlas/metro-stations.json"), {
     signal: AbortSignal.timeout(12000),
   });
   if (!res.ok) throw Error("Station map unavailable");

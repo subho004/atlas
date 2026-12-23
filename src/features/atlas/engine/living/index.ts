@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import type { Shop } from "../shopfronts";
 import { activitySummary } from "./outings";
 import { streetRegions } from "./regions";
@@ -42,7 +43,7 @@ export function cityLife(
     loaded: false,
   };
   async function init() {
-    const response = await fetch("/atlas/life.json", { signal });
+    const response = await fetch(asset("/atlas/life.json"), { signal });
     if (!response.ok) throw Error("Street network unavailable");
     const input: unknown = await response.json();
     if (!signal.aborted)

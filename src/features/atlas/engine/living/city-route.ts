@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { cellKey, cellSize, inCoverage, inDistrict } from "../../coverage";
 import { fleetStyle } from "./fleet-style";
 import {
@@ -22,7 +23,7 @@ const radius = stopRadius(fleetStyle("auto", 0));
 async function load(signal: AbortSignal) {
   signal.throwIfAborted();
   if (cache) return cache;
-  const response = await fetch("/atlas/auto-roads.bin", { signal });
+  const response = await fetch(asset("/atlas/auto-roads.bin"), { signal });
   if (!response.ok || !response.body) throw Error("Auto roads unavailable");
   const data = await new Response(
     response.body.pipeThrough(new DecompressionStream("gzip")),

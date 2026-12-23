@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { cellSize, inDistrict, inCoverage } from "../../coverage";
 import { at, prepareNetwork } from "./network";
 import { simulation } from "./simulation";
@@ -5,7 +6,9 @@ import type { Frame, Point } from "./types";
 
 type Streets = ReturnType<typeof simulation>;
 export async function loadStreets(i: number, j: number, signal: AbortSignal) {
-  const response = await fetch(`/atlas/region-life/${i}_${j}.bin`, { signal });
+  const response = await fetch(asset(`/atlas/region-life/${i}_${j}.bin`), {
+    signal,
+  });
   if (!response.ok || !response.body) throw Error("Street network unavailable");
   const rows: unknown = await new Response(
     response.body.pipeThrough(new DecompressionStream("gzip")),

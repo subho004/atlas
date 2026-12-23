@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { routeFrame } from "./ride-map";
 import { YellowTrains } from "./yellow-trains";
 import { lines, metroPlace, useMetro } from "./metro";
@@ -223,7 +224,7 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
           {regional && (
             <>
               <image
-                href="/atlas/regional-map.webp"
+                href={asset("/atlas/regional-map.webp")}
                 x={west}
                 y={-north}
                 width={east - west}

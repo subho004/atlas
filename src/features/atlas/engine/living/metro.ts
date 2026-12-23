@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import type { Matrix4, Model, Scene } from "cesium";
 import type { Library } from "../environment";
 import type { Frame } from "./types";
@@ -90,7 +91,7 @@ export function metro(
   let deck: Model | undefined;
   async function load(name: string) {
     const model = await C.Model.fromGltfAsync({
-      url: "/atlas/" + name + ".glb",
+      url: asset("/atlas/") + name + ".glb",
       upAxis: C.Axis.Z,
       forwardAxis: C.Axis.X,
       allowPicking: false,

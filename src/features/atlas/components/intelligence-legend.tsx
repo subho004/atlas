@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { BuildingAccuracy } from "./building-accuracy";
 import { useIntel, bandCount, layers } from "../intelligence";
 export function Legend() {
@@ -42,7 +43,7 @@ export function Legend() {
       <p className="text-mist">
         {source.scope}. {notes}{" "}
         <a
-          href="/atlas/intelligence-notices.txt"
+          href={asset("/atlas/intelligence-notices.txt")}
           target="_blank"
           rel="noreferrer"
           className="text-sun underline"

@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { z } from "zod";
 const n = z.number();
 const xyz = z.tuple([n, n, n]);
@@ -9,7 +10,7 @@ const deck = z.object({
 });
 export type Deck = z.infer<typeof deck>;
 export async function viaduct(signal: AbortSignal) {
-  const res = await fetch("/atlas/metro.json", { signal });
+  const res = await fetch(asset("/atlas/metro.json"), { signal });
   if (!res.ok) throw Error("Rail geometry unavailable");
   return deck.parse(await res.json());
 }

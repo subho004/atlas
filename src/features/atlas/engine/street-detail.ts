@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import type { Matrix4, Primitive, Scene } from "cesium";
 import type { Library } from "./environment";
 import { crossingAprons, type Access } from "./crossing-aprons";
@@ -131,8 +132,8 @@ export function streetDetail(
     fabric: {
       type: "AtlasStreetDetail",
       uniforms: {
-        leafAtlas: "/atlas/materials/leafy_grass.webp",
-        paverAtlas: "/atlas/materials/concrete_pavers_02.webp",
+        leafAtlas: asset("/atlas/materials/leafy_grass.webp"),
+        paverAtlas: asset("/atlas/materials/concrete_pavers_02.webp"),
       },
       source: `
 float gardenSample(vec3 p){

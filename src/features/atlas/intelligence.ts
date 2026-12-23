@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import type { Accuracy, Change } from "./accuracy";
 import { create } from "zustand";
 import { cityBounds } from "./coverage";
@@ -200,7 +201,7 @@ export function compare(g: Grid, x: number, y: number, layer: number) {
   return isMean(layer) ? Math.round(total / 64) : total;
 }
 async function bytes(url: string, length: number, signal: AbortSignal) {
-  const response = await fetch("/atlas/" + url + ".bin", { signal });
+  const response = await fetch(asset("/atlas/") + url + ".bin", { signal });
   if (!response.ok || !response.body) throw Error("Layer unavailable");
   const raw = await new Response(
     response.body.pipeThrough(new DecompressionStream("gzip")),

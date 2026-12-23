@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { oneSolve } from "./joints";
 import type { Matrix4, Model, Scene } from "cesium";
 import {
@@ -126,7 +127,7 @@ export function worksites(
       if (file === "site-yard" || /^site-[0-3]$/.test(file))
         surface ??= constructionFinish(C);
       const model = await C.Model.fromGltfAsync({
-        url: "/atlas/" + file + ".glb",
+        url: asset("/atlas/") + file + ".glb",
         upAxis: C.Axis.Z,
         forwardAxis: C.Axis.X,
         allowPicking: false,

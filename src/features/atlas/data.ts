@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { z } from "zod";
 
 // JSON owns these dense, read-only tuples. Validate in place instead of
@@ -51,11 +52,11 @@ export type Place = District["places"][number];
 
 export async function loadDistrict(signal: AbortSignal) {
   const [response, trees, dimensions, posts, furniture] = await Promise.all([
-    fetch("/atlas/data.json", { signal }),
-    fetch("/atlas/tiles/trees.json", { signal }),
-    fetch("/atlas/sizes.bin", { signal }),
-    fetch("/atlas/tiles/poles.json", { signal }),
-    fetch("/atlas/tiles/fixtures.json", { signal }),
+    fetch(asset("/atlas/data.json"), { signal }),
+    fetch(asset("/atlas/tiles/trees.json"), { signal }),
+    fetch(asset("/atlas/sizes.bin"), { signal }),
+    fetch(asset("/atlas/tiles/poles.json"), { signal }),
+    fetch(asset("/atlas/tiles/fixtures.json"), { signal }),
   ]);
   if (!response.ok || !trees.ok || !dimensions.ok || !posts.ok || !furniture.ok)
     throw new Error("District unavailable");

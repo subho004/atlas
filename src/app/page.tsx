@@ -1,6 +1,7 @@
 import { preload } from "react-dom";
 import { Explorer } from "@/features/atlas/components/explorer";
 import { pageMetadata, PageSchema } from "./site";
+import { asset } from "@/lib/assets";
 
 export const metadata = pageMetadata("/");
 
@@ -19,7 +20,7 @@ const firstView = [
 
 export default function Home() {
   for (const url of firstView)
-    preload(url, { as: "fetch", crossOrigin: "anonymous" });
+    preload(asset(url), { as: "fetch", crossOrigin: "anonymous" });
   return (
     <>
       <PageSchema path="/" />

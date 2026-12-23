@@ -1,10 +1,13 @@
 /** Export the client-only Atlas site after staging Cesium and search assets. */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   appendFile,
   cp,
+  mkdir,
   mkdtemp,
   readdir,
+  readFile,
   rename,
   rm,
   stat,
@@ -19,7 +22,21 @@ const OUT = "out";
 const MAX_FILES = 20_000;
 const MAX_BYTES = 25 * 1024 * 1024;
 
-async function prepare(dir: string, config: NextConfig) {
+// Changes whenever any map or engine file does, and only then.
+async function release() {
+  const hash = createHash("sha256");
+  for (const root of ["public/atlas", "public/cesium"]) {
+    const files = await readdir(root, { recursive: true, withFileTypes: true });
+    const paths = files
+      .filter((file) => file.isFile())
+      .map((file) => join(file.parentPath, file.name));
+    for (const path of paths.sort())
+      hash.update(path + "\0").update(await readFile(path));
+  }
+  return hash.digest("hex").slice(0, 12);
+}
+
+async function prepare(dir: string, config: NextConfig, version: string) {
   await cp("src", join(dir, "src"), {
     recursive: true,
     // The request-dependent SQLite route cannot be prerendered.
@@ -35,6 +52,13 @@ async function prepare(dir: string, config: NextConfig) {
     "scripts/rapier-wasm-loader.cjs",
   ])
     await cp(file, join(dir, file));
+  const unversioned = 'ASSET_BASE: string = ""';
+  const assets = await readFile("src/lib/assets.ts", "utf8");
+  if (!assets.includes(unversioned)) throw Error("Missing asset prefix");
+  await writeFile(
+    join(dir, "src/lib/assets.ts"),
+    assets.replace(unversioned, `ASSET_BASE: string = "/v/${version}"`),
+  );
   await writeFile(
     join(dir, "src/features/atlas/search/mode.ts"),
     "export const STATIC_SEARCH = true;\n",
@@ -54,6 +78,19 @@ async function prepare(dir: string, config: NextConfig) {
     join(dir, "next.config.mjs"),
     "export default " + JSON.stringify(settings),
   );
+}
+
+// Moved, not copied: the file limit has no room for two of each. A tab left
+// open across a map release gets a 404 and has to reload, never mixed files.
+async function publish(site: string, version: string) {
+  const redirects = [];
+  await mkdir(join(site, "v", version), { recursive: true });
+  for (const folder of ["atlas", "cesium"]) {
+    await rename(join(site, folder), join(site, "v", version, folder));
+    // Old links keep working, and are never cached as permanent.
+    redirects.push(`/${folder}/* /v/${version}/${folder}/:splat 302`);
+  }
+  await writeFile(join(site, "_redirects"), redirects.join("\n") + "\n");
 }
 
 async function headers(config: NextConfig) {
@@ -76,13 +113,16 @@ async function headers(config: NextConfig) {
       );
   }
   lines.push(
-    // Cloudflare does not compress model/gltf-binary. This type is on its
-    // list, and the loaders read the bytes without looking at the type.
-    "/atlas/*.glb",
-    "  ! Content-Type",
-    "  Content-Type: application/x-protobuf",
     // Next names these files by content, so a new release uses new paths.
     "/_next/static/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+    // A new release of map or engine files gets new paths. Cloudflare does
+    // not compress model/gltf-binary; this type is on its list, and the
+    // loaders read the bytes without looking at the type.
+    "/v/*.glb",
+    "  ! Content-Type",
+    "  Content-Type: application/x-protobuf",
+    "/v/*",
     "  Cache-Control: public, max-age=31536000, immutable",
     "/search-index/manifest.json",
     "  Cache-Control: no-cache",
@@ -118,7 +158,8 @@ async function main() {
   const dir = await mkdtemp("atlas-export-");
   try {
     const config: NextConfig = (await import(CONFIG)).default;
-    await prepare(dir, config);
+    const version = await release();
+    await prepare(dir, config, version);
     execFileSync(
       process.execPath,
       ["node_modules/next/dist/bin/next", "build", dir],
@@ -139,12 +180,14 @@ async function main() {
       force: false,
     });
     await writeFile(join(site, "_headers"), await headers(config));
+
     for (const layer of ["tiles", "regions"]) {
       const count = validateTiles(join(site, "atlas", layer));
       console.info(
         `action=cloudflare.export step=validate layer=${layer} tiles=${count}`,
       );
     }
+    await publish(site, version);
     const files = await check(site);
     await rm(OUT, { recursive: true, force: true });
     await rename(site, OUT);

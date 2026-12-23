@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { z } from "zod";
 import { cellKey, cellSize, inCoverage, inDistrict } from "../../coverage";
 import { isPoint } from "../../data";
@@ -42,7 +43,7 @@ function schema(valid: (p: unknown) => p is [number, number]) {
 const cell = inFlight(async (key: string, signal: AbortSignal) => {
   // A stalled request must not be shared with every later retry. This ends
   // before the shortest caller deadline.
-  const response = await fetch("/atlas/obstacles/" + key + ".bin", {
+  const response = await fetch(asset("/atlas/obstacles/") + key + ".bin", {
     signal: AbortSignal.any([signal, AbortSignal.timeout(11_000)]),
   });
   if (!response.ok || !response.body) throw Error("Unavailable walk cell");

@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { oneSolve } from "../joints";
 import type { Illuminate } from "./street-light";
 import type { Matrix4, Scene, Model, CustomShader } from "cesium";
@@ -49,7 +50,7 @@ export function people(
   async function load(slot: Slot) {
     try {
       const body = await C.Model.fromGltfAsync({
-        url: "/atlas/people-" + slot.profile + ".glb",
+        url: asset("/atlas/people-") + slot.profile + ".glb",
         customShader: slot.shader,
         upAxis: C.Axis.Z,
         forwardAxis: C.Axis.X,

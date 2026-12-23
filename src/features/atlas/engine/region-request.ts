@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { cellKey, inCoverage, inDistrict } from "../coverage";
 
 // Fetch the selected cell before leaving the current camera. Cesium still owns
@@ -19,7 +20,7 @@ export function destinationLoader() {
       AbortSignal.timeout(20000),
     ]);
     try {
-      const url = "/atlas/regions/" + cellKey(x, y);
+      const url = asset("/atlas/regions/") + cellKey(x, y);
       const response = await fetch(url + ".glb", { signal: combined });
       if (!response.ok) throw Error("Regional terrain unavailable");
       const bytes = await response.arrayBuffer();

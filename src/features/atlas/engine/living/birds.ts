@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { oneSolve } from "../joints";
 import type { Matrix4, Model, Scene } from "cesium";
 import type { Library } from "../environment";
@@ -59,7 +60,7 @@ export function birds(
   async function index() {
     requested = true;
     try {
-      const res = await fetch("/atlas/bird-sites.json", { signal });
+      const res = await fetch(asset("/atlas/bird-sites.json"), { signal });
       if (!res.ok) return;
       const raw: unknown = await res.json();
       if (!signal.aborted) sites = habitats(raw, floor);
@@ -72,7 +73,9 @@ export function birds(
   async function load(slot: Slot) {
     try {
       const model = await C.Model.fromGltfAsync({
-        url: slot.crow ? "/atlas/bird-crow.glb" : "/atlas/bird-pigeon.glb",
+        url: slot.crow
+          ? asset("/atlas/bird-crow.glb")
+          : asset("/atlas/bird-pigeon.glb"),
         upAxis: C.Axis.Z,
         forwardAxis: C.Axis.X,
         shadows: C.ShadowMode.ENABLED,

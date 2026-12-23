@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { courierKit } from "./courier";
 import type { Illuminate } from "./street-light";
 import { probe, type cityHorizon } from "./skyline";
@@ -72,7 +73,7 @@ export function fleet(
     const name = fleetAsset(slot.asset);
     try {
       const body = await C.Model.fromGltfAsync({
-        url: "/atlas/" + name + ".glb",
+        url: asset("/atlas/") + name + ".glb",
         upAxis: C.Axis.Z,
         forwardAxis: C.Axis.X,
         customShader: slot.shader,

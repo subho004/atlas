@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/lib/assets";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -84,7 +85,7 @@ export function Explorer() {
   return (
     <main className="group/world relative h-dvh w-full overflow-hidden">
       <Script
-        src="/cesium/Cesium.js"
+        src={asset("/cesium/Cesium.js")}
         onReady={() => setReady(true)}
         onError={() =>
           patch({ failed: true, status: "Unable to load Cesium." })

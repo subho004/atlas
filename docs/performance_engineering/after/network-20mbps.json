@@ -1,0 +1,22 @@
+{
+  "cold-load": {
+    "blockingMs": 156,
+    "decodedMB": 39.9,
+    "fcpMs": 228,
+    "lcpMs": 228,
+    "longTasks": 6,
+    "readyMs": 6846,
+    "requests": 66,
+    "transferMB": 22
+  },
+  "warm-load": {
+    "blockingMs": 211,
+    "decodedMB": 31.5,
+    "fcpMs": 112,
+    "lcpMs": 112,
+    "longTasks": 3,
+    "readyMs": 1148,
+    "requests": 72,
+    "transferMB": 0.3
+  }
+}

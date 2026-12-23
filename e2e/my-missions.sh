@@ -5,7 +5,7 @@ out="${1:?Supply an unused capture directory}"
 mkdir "$out"
 export AGENT_BROWSER_SESSION="my-missions-$$"
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 ready(){ ab wait --fn '!!document.querySelector("[data-altitude]") && !document.querySelector("[role=status]")'; }
 progress(){ ab wait --fn "JSON.parse(sessionStorage.getItem('atlas.discovery')||'{}').$1"; }
 trap 'ab close >/dev/null' EXIT

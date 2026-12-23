@@ -6,7 +6,7 @@ out="${1:?supply a local capture folder}"
 mkdir -p "$out"
 ab(){ agent-browser "$@"; }
 trap 'ab console > "$out/console.txt"; ab errors > "$out/errors.txt"; ab close >/dev/null' EXIT
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 visit(){ button 'Bengaluru'; button "$1"; ab wait 1150; }
 capture(){
  ab wait --fn '!document.querySelector("dialog,[role=status]")'

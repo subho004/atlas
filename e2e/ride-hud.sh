@@ -5,7 +5,7 @@ out="${1:?Supply a fresh capture directory}"
 mkdir "$out"
 export AGENT_BROWSER_SESSION="atlas-ride-hud-$$"
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 trap 'ab close >/dev/null' EXIT
 world(){
   ab wait --fn '!!document.querySelector("[data-altitude]") && !document.querySelector("[role=status]")'

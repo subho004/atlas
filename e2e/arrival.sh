@@ -5,7 +5,7 @@ out=${1:?Supply a fresh folder}
 mkdir "$out"
 export AGENT_BROWSER_SESSION="atlas-arrival-$$"
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 snap(){ ab screenshot "$out/$1.png"; }
 trap 'ab close >/dev/null' EXIT
 ab open "${ATLAS_URL:-http://localhost:3130/}"

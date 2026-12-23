@@ -4,7 +4,7 @@ set -eu
 export AGENT_BROWSER_SESSION=atlas-cache-$$
 ab(){ agent-browser "$@"; }
 trap 'agent-browser close >/dev/null' EXIT
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 if [ "${ATLAS_COLLECT:-0}" = 1 ]; then
  ab --args "--enable-precise-memory-info,--js-flags=--expose-gc" open "${ATLAS_URL:-http://localhost:3130}"
 else

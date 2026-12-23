@@ -5,7 +5,7 @@ out="${1:?Supply a new capture directory}"
 mkdir "$out"
 export AGENT_BROWSER_SESSION="atlas-vegetation-$$"
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 snap(){ ab screenshot "$out/$1.png"; }
 view(){
   button 'Bengaluru'

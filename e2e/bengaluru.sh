@@ -39,6 +39,7 @@ if [ "${AUTO_SEAM:-0}" = 1 ]; then
   ab fill 'input[type=date]' 2026-12-20
   ab fill 'input[type=time]' "${RIDE_TIME:-10:16}"
   ab find role button click --exact --name Close
+  ab wait --fn '!document.querySelector("dialog")'
   visit pulse 08c805a0-25c7-458f-adc3-b6457917c7d7 'Pulse Axis Healthcare' -10371 4087.04
   ab find role button click --exact --name Walk
   ab wait --fn 'document.body.innerText.includes("1.7 m")'

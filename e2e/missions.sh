@@ -3,7 +3,7 @@
 set -eu
 export AGENT_BROWSER_SESSION="atlas-missions-$$"
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 ready(){ ab wait --fn 'document.querySelector("[data-altitude]") && !document.querySelector("[role=status]")'; }
 doneWith(){ ab wait --fn "JSON.parse(sessionStorage.getItem('atlas.discovery')||'{}').completed?.includes('$1')"; }
 open(){ ab open "${ATLAS_URL:-http://localhost:3130/}"; ready; }

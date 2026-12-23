@@ -5,7 +5,7 @@ out=${1:?Supply a fresh folder}
 mkdir "$out"
 export AGENT_BROWSER_SESSION="atlas-pw-$$" AGENT_BROWSER_SCREENSHOT_FORMAT=jpeg AGENT_BROWSER_SCREENSHOT_QUALITY=88
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --name "$1" --exact; }
+button(){ ab find role button click --name "$1" --exact; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 snap(){ ab wait 1000; ab screenshot "$out/$1.jpg"; }
 pose(){ ab eval 'document.body.innerText.slice(0,200)'; }
 turn(){

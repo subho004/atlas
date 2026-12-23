@@ -8,6 +8,7 @@ check_repo() {
 }
 button() {
   agent-browser find role button click --name "$1" --exact
+  [ "$1" != Close ] || agent-browser wait --fn '!document.querySelector("dialog")'
 }
 agent-browser open "${ATLAS_URL:-http://localhost:3000}"
 agent-browser set viewport 1280 760

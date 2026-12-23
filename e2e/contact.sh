@@ -7,7 +7,7 @@ mkdir "$out"
 export AGENT_BROWSER_SESSION="atlas-contact-$$"
 export AGENT_BROWSER_SCREENSHOT_FORMAT=jpeg AGENT_BROWSER_SCREENSHOT_QUALITY=90
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 trap 'ab close >/dev/null' EXIT
 open(){
  ab open "${ATLAS_URL:-http://localhost:3130/}"

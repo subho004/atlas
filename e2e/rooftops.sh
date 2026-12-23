@@ -38,6 +38,7 @@ ab find role button click --exact --name Environment
 ab fill 'input[type=date]' 2026-12-20
 ab fill 'input[type=time]' 10:16
 ab find role button click --exact --name Close
+ab wait --fn '!document.querySelector("dialog")'
 level(){
  ab select '[aria-label="Flight level"]' "$2"
  ab wait --fn "document.querySelector('[data-altitude]')?.dataset.altitude==='$2'"

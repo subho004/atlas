@@ -5,7 +5,7 @@ out="${1:?Supply a fresh capture directory}"
 mkdir "$out"
 export AGENT_BROWSER_SESSION="atlas-regions-$$"
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --name "$1" --exact; }
+button(){ ab find role button click --name "$1" --exact; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 shot(){ ab screenshot "$out/$1.png"; }
 places(){ ab press m; ab wait '[data-regions]'; }
 arrival(){

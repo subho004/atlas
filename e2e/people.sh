@@ -5,7 +5,7 @@ out="${1:-/tmp/atlas-people-$$}"
 trap 'agent-browser close >/dev/null' EXIT
 mkdir -p "$out"
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 ab --args "--enable-precise-memory-info,--js-flags=--expose-gc" open "${ATLAS_URL:-http://localhost:3130/}"
 ab reload
 ab set viewport 1440 864

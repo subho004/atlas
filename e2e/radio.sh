@@ -5,7 +5,7 @@ out="${1:?Supply an unused capture directory}"
 mkdir "$out"
 export AGENT_BROWSER_SESSION="atlas-radio-$$"
 ab(){ agent-browser "$@"; }
-btn(){ ab find role button click --exact --name "$1"; }
+btn(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 check(){ ab wait --fn "$1"; }
 ready(){ check '!!document.querySelector("[data-altitude]")&&!document.querySelector("[role=status]")'; }
 playing(){ check 'audioSample().status==="playing" && audioSample().time>.4 && audioSample().count===1 && audioSample().outputs[0]?.rms>0'; }

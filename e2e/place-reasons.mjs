@@ -47,6 +47,9 @@ function ab(...args) {
 }
 function button(label) {
   ab("find", "role", "button", "click", "--name", label, "--exact");
+  // The dialog leaves the page on its queued close event, after the click.
+  if (label === "Close")
+    ab("wait", "--fn", '!document.querySelector("dialog")');
 }
 async function sample(batch) {
   const input = document.querySelector("input[type=search]");

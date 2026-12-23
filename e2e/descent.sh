@@ -20,6 +20,7 @@ for tier in Auto High Eco; do
     ab select 'dialog label.flex select:not([aria-label])' "$tier"
     ab find role button click --name Pause --exact
     ab find role button click --name Close --exact
+    ab wait --fn '!document.querySelector("dialog")'
     ab wait 1250
     ab eval "$(cat e2e/descent.js)" >"$out/$tier-$i.json"
     test -z "$(ab errors)"

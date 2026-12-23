@@ -5,7 +5,7 @@ out="${1:?Supply a new capture directory}"
 mkdir "$out"
 export AGENT_BROWSER_SESSION="atlas-places-$$"
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 search(){ ab fill '[aria-label="Search Bengaluru places"]' "$1"; }
 ready(){ ab wait --fn 'document.querySelector("[data-altitude]") && !document.querySelector("[role=status]")'; }
 trap 'ab close >/dev/null' EXIT

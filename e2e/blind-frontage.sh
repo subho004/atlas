@@ -6,7 +6,7 @@ mkdir "$out"
 mkdir "$out/deck"
 export AGENT_BROWSER_SESSION="atlas-blind-$$" AGENT_BROWSER_SCREENSHOT_FORMAT=jpeg AGENT_BROWSER_SCREENSHOT_QUALITY=90
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --name "$1" --exact; }
+button(){ ab find role button click --name "$1" --exact; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 trap 'ab close >/dev/null' EXIT
 node --input-type=module > "$out/order" <<'JS'
 import { randomInt } from 'node:crypto';

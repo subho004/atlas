@@ -5,7 +5,7 @@ out=${1:?Fresh folder}
 mkdir "$out"
 export AGENT_BROWSER_SESSION=fruit-$$
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 trap 'ab close >/dev/null' EXIT
 ab open "${ATLAS_URL:-http://localhost:3130/}"
 ab set viewport 1280 800

@@ -7,7 +7,7 @@ mkdir "$out/deck"
 export AGENT_BROWSER_SESSION="atlas-walker-$$"
 export AGENT_BROWSER_SCREENSHOT_FORMAT=jpeg AGENT_BROWSER_SCREENSHOT_QUALITY=93
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 trap 'ab close >/dev/null' EXIT
 crossing(){
   button Bengaluru

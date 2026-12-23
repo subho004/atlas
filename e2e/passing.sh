@@ -6,7 +6,7 @@ out="${1:?Supply a new capture folder}"
 mkdir "$out"
 export AGENT_BROWSER_SESSION="atlas-detour-$$"
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 trap 'ab close >/dev/null' EXIT
 ab --args "--enable-precise-memory-info" open "${ATLAS_URL:-http://localhost:3130/}"
 ab set viewport 1440 864

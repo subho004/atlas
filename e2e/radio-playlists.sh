@@ -3,7 +3,7 @@
 set -eu
 export AGENT_BROWSER_SESSION="atlas-playlists-$$"
 ab(){ agent-browser "$@"; }
-btn(){ ab find role button click --exact --name "$1"; }
+btn(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 trap 'ab close >/dev/null' EXIT
 ab --args "--enable-precise-memory-info,--js-flags=--expose-gc" open "${ATLAS_URL:-http://localhost:3130/}"
 ab wait '[aria-label="Radio"]'

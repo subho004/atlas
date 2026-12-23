@@ -61,12 +61,18 @@ it("shares overlapping grass chunks, and releases them when leaving a park or as
   const primitives = new C.PrimitiveCollection();
   const scene = { primitives } as C.Scene;
   const update = meadow(C, scene, C.Matrix4.IDENTITY, grid, lawn(district));
-  const visit = (x: number, active = true, eco = true) =>
+  const frame = (x: number, active = true, eco = true) =>
     update(x, 0, active, 3, 1, [1, 1, 1], eco);
+  const visit = (x: number, active = true, eco = true) => {
+    for (let i = 0; i < 9; i++) frame(x, active, eco);
+  };
+  frame(1);
+  expect(primitives.length).toBe(1);
   visit(1);
   expect(primitives.length).toBe(9);
-  const early: C.Primitive = primitives.get(0);
-  const middle: C.Primitive = primitives.get(4);
+  // Built nearest first: the centre, then its western neighbour.
+  const early: C.Primitive = primitives.get(1);
+  const middle: C.Primitive = primitives.get(0);
   visit(9);
   expect(early.isDestroyed()).toBe(true);
   expect(primitives.contains(middle)).toBe(true);

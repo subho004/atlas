@@ -8,14 +8,22 @@ import { RideLine } from "./ride-line";
 import { missions } from "../missions/catalogue";
 import { useMissions } from "../missions/engine";
 import { useContext, useMemo, useState } from "react";
-import { useAtlas, patch } from "../store";
+import { useAtlasFields, patch } from "../store";
 
 type DistrictMapProps = {
   large?: boolean;
   onExplore?: (x: number, y: number) => void;
 };
 export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
-  const { x, y, heading, data, nav, selectedPlace, ride } = useAtlas();
+  const { x, y, heading, data, nav, selectedPlace, ride } = useAtlasFields(
+    "x",
+    "y",
+    "heading",
+    "data",
+    "nav",
+    "selectedPlace",
+    "ride",
+  );
   const choose = useContext(Destination);
   const [view, setView] = useState<"local" | "district" | "city" | "route">(
     "local",

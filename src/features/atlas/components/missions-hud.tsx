@@ -10,7 +10,7 @@ import {
   startMission,
   useMissions,
 } from "../missions/engine";
-import { patch, useAtlas } from "../store";
+import { patch, useAtlasFields, useAtlas } from "../store";
 
 export function MissionsHud() {
   const state = useMissions();
@@ -26,7 +26,18 @@ export function MissionsHud() {
     immersion,
     walk,
     switching,
-  } = useAtlas();
+  } = useAtlasFields(
+    "x",
+    "y",
+    "heading",
+    "status",
+    "panel",
+    "ride",
+    "selectedPlace",
+    "immersion",
+    "walk",
+    "switching",
+  );
   useEffect(() => {
     if (!suggestion || active) return;
     const origin = useAtlas.getState();

@@ -1,3 +1,4 @@
+import { oneSolve } from "../joints";
 import type { Matrix4, Model, Scene } from "cesium";
 import type { Library } from "../environment";
 import type { Rider } from "./routing";
@@ -82,6 +83,7 @@ export function birds(
         model.destroy();
         return;
       }
+      oneSolve(model);
       model.show = false;
       slot.model = scene.primitives.add(model);
     } catch {

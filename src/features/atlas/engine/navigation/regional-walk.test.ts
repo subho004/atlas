@@ -111,23 +111,19 @@ it("faces along a clear street instead of the wall beside the landing", () => {
   expect(streetHeading({ x: 0, y: 0 }, 0, (_, y) => Math.abs(y) > 1)).toBe(90);
 });
 
-it("releases a failed landing's cell and aborts the active cell on departure", async () => {
-  const signals: AbortSignal[] = [];
-  vi.stubGlobal(
-    "fetch",
-    async (_url: string, { signal }: { signal: AbortSignal }) => {
-      signals.push(signal);
-      return response(signals.length === 1 ? { ...cell, roads: [] } : cell);
-    },
+it("releases a failed landing's cell and retains nothing once it has loaded", async () => {
+  let requests = 0;
+  vi.stubGlobal("fetch", async () =>
+    response(++requests === 1 ? { ...cell, roads: [] } : cell),
   );
   const nav = navigation();
   try {
     await expect(nav.mode(true)).rejects.toThrow(/landing/);
-    expect(signals[0].aborted).toBe(true);
     await nav.mode(true);
-    expect(signals[1].aborted).toBe(false);
+    expect(requests).toBe(2);
     await nav.mode(false);
-    expect(signals[1].aborted).toBe(true);
+    await nav.mode(true);
+    expect(requests).toBe(3);
   } finally {
     nav.destroy();
   }

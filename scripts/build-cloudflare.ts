@@ -75,6 +75,9 @@ async function headers(config: NextConfig) {
       );
   }
   lines.push(
+    // Next names these files by content, so a new release uses new paths.
+    "/_next/static/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
     "/search-index/manifest.json",
     "  Cache-Control: no-cache",
     "/search-index/:digest/*",

@@ -16,7 +16,7 @@ import {
   Info,
   EyeOff,
 } from "lucide-react";
-import { patch, useAtlas } from "../store";
+import { patch, useAtlasFields } from "../store";
 import { CurrentLocation } from "./current-location";
 import { DistrictMap } from "./district-map";
 import { FlightControls } from "./flight-controls";
@@ -63,7 +63,20 @@ export function Instruments() {
     selection,
     preferences,
     fps,
-  } = useAtlas();
+  } = useAtlasFields(
+    "status",
+    "worksite",
+    "ride",
+    "heading",
+    "nav",
+    "walk",
+    "thirdPerson",
+    "immersion",
+    "blocked",
+    "selection",
+    "preferences",
+    "fps",
+  );
 
   return (
     <div className="pointer-events-none absolute inset-hud text-xs">

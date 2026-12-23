@@ -1,11 +1,19 @@
 import { dayType, shopsOpen } from "../engine/shop-hours";
 import { ist } from "../climate";
 import { emit } from "../missions/events";
-import { useAtlas } from "../store";
+import { useAtlas, useAtlasFields } from "../store";
 
 // Public side of the ST2 display in tileset.extras.shopLights.
 export function Pickup() {
-  const { x, y, walk, switching, ride, now, preferences } = useAtlas();
+  const { x, y, walk, switching, ride, preferences } = useAtlasFields(
+    "x",
+    "y",
+    "walk",
+    "switching",
+    "ride",
+    "preferences",
+  );
+  const now = useAtlas((s) => Math.floor(s.now / 60_000) * 60_000);
   const time = ist(now);
   const hour = Number(time.slice(11, 13)) + Number(time.slice(14, 16)) / 60;
   if (!walk || switching || ride?.riding) return <p>Approach on foot</p>;

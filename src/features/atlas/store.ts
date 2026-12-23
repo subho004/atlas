@@ -18,6 +18,8 @@ export type Conditions = {
   water: boolean;
   shadows: boolean;
   quality: "Auto" | "High" | "Eco";
+  /** Set while Auto quality is at its lowest tier. */
+  lean?: boolean;
 };
 type Atlas = Conditions & {
   activity?: import("./engine/living/types").Counts;
@@ -99,6 +101,15 @@ export const useAtlas = create<Atlas>(() => ({
   selection: "",
 }));
 export const patch = useAtlas.setState;
+/** Subscribes to the named fields only, so other scene samples are ignored. */
+export function useAtlasFields<K extends keyof Atlas>(...keys: K[]) {
+  return useAtlas(
+    useShallow(
+      (s) =>
+        Object.fromEntries(keys.map((key) => [key, s[key]])) as Pick<Atlas, K>,
+    ),
+  );
+}
 export async function switchMode(
   walk: boolean,
   target?: { x: number; y: number },

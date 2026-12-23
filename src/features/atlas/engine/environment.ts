@@ -168,7 +168,8 @@ export function environment(
       previous.shadows !== state.shadows ||
       previous.walk !== state.walk ||
       previous.wind !== state.wind ||
-      previous.quality !== state.quality;
+      previous.quality !== state.quality ||
+      previous.lean !== state.lean;
     if (ms === previousTime && sun.precise && !refresh) return;
     previousTime = ms;
     date.setTime(ms);
@@ -211,7 +212,7 @@ export function environment(
       0.00013 + cloud * 0.00062 + (state.weather === "Haze" ? 0.00046 : 0),
     );
 
-    scene.shadowMap.size = state.quality === "Eco" ? 1024 : 2048;
+    scene.shadowMap.size = state.quality === "Eco" || state.lean ? 1024 : 2048;
     water.show = state.water;
     material.uniforms.strength =
       0.09 +

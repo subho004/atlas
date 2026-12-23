@@ -1,3 +1,4 @@
+import { oneSolve } from "../joints";
 import type { Illuminate } from "./street-light";
 import type { Matrix4, Scene, Model, CustomShader } from "cesium";
 import type { Library } from "../environment";
@@ -59,6 +60,7 @@ export function people(
         body.destroy();
         return;
       }
+      oneSolve(body);
       body.show = false;
       slot.model = scene.primitives.add(body);
     } catch {

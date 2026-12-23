@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { ArrowUpFromLine, ChevronsDown, Rabbit } from "lucide-react";
-import { useAtlas } from "../store";
+import { useAtlasFields } from "../store";
 
 export function Touch() {
-  const { nav, walk, ride } = useAtlas();
+  const { nav, walk, ride } = useAtlasFields("nav", "walk", "ride");
   // Pointer capture may end after a mode switch has removed the button.
   useEffect(
     () => () => {

@@ -1,3 +1,4 @@
+import { oneSolve } from "../joints";
 import { animalLight } from "./animal-light";
 import type { Model, Scene, Matrix4 } from "cesium";
 import type { Library } from "../environment";
@@ -65,6 +66,7 @@ export function quadrupeds(
         body.destroy();
         return;
       }
+      oneSolve(body);
       body.show = false;
       slot.model = scene.primitives.add(body);
     } catch {

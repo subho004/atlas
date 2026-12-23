@@ -15,12 +15,15 @@ import { foliage } from "./foliage";
 import { climate } from "../climate";
 import { loadDistrict } from "../data";
 import { patch, useAtlas } from "../store";
+import { steady } from "../steady";
 import { environment, type Library } from "./environment";
 import { streetDetail } from "./street-detail";
 import { roofLayer } from "./roof-layer";
 import { createNavigation } from "./navigation";
 import { vehicleCamera } from "./navigation/ride";
 import { governor } from "./quality";
+import { readSignals, startingTier } from "./capability";
+import { pacer } from "./pacer";
 import { attachTerrain, ground } from "./terrain";
 
 export function start(element: HTMLElement, C: Library) {
@@ -51,7 +54,7 @@ export function start(element: HTMLElement, C: Library) {
     C.Cartesian3.fromDegrees(77.64, 12.915, 900),
   );
   const narrow = matchMedia("(max-width: 900px)");
-  const sample = governor(narrow.matches);
+  const sample = governor(narrow.matches, startingTier(readSignals(canvas)));
   let animation = 0,
     release = () => {};
   function fail() {
@@ -61,7 +64,28 @@ export function start(element: HTMLElement, C: Library) {
         status: "The 3D view stopped. Check WebGL 2 and your connection.",
       });
   }
-  let watchdog = window.setTimeout(fail, 45000);
+  // A hidden tab draws no frames, so it must not count against the startup
+  // deadline or the frame rate that steers quality.
+  let watchdog = 0,
+    deadline = 45000,
+    initialized = false,
+    resumed = false;
+  function arm(delay = deadline) {
+    deadline = delay;
+    clearTimeout(watchdog);
+    if (!document.hidden) watchdog = window.setTimeout(fail, delay);
+  }
+  arm();
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      resumed = true;
+      if (initialized) return;
+      if (document.hidden) clearTimeout(watchdog);
+      else arm();
+    },
+    { signal },
+  );
   canvas.addEventListener("webglcontextlost", fail, { signal });
   scene.renderError.addEventListener((_: unknown, error: unknown) => {
     console.error("Atlas scene rendering failed", error);
@@ -93,23 +117,23 @@ export function start(element: HTMLElement, C: Library) {
       cacheBytes: 64 * 1048576,
       maximumCacheOverflowBytes: 16 * 1048576,
     };
-    const tiles = await C.Cesium3DTileset.fromUrl(
-      "/atlas/tiles/tileset.json",
-      options,
+    // The two tilesets are independent, so request them together.
+    const loaded = await Promise.allSettled(
+      ["tiles", "regions"].map((layer) =>
+        C.Cesium3DTileset.fromUrl("/atlas/" + layer + "/tileset.json", options),
+      ),
     );
-    if (signal.aborted) {
-      tiles.destroy();
+    const [tiles, region] = loaded.flatMap((result) =>
+      result.status === "fulfilled" ? [result.value] : [],
+    );
+    const rejected = loaded.find((result) => result.status === "rejected");
+    if (signal.aborted || rejected) {
+      tiles?.destroy();
+      region?.destroy();
+      if (rejected && !signal.aborted) throw rejected.reason;
       return;
     }
     scene.primitives.add(tiles);
-    const region = await C.Cesium3DTileset.fromUrl(
-      "/atlas/regions/tileset.json",
-      options,
-    );
-    if (signal.aborted) {
-      region.destroy();
-      return;
-    }
     tiles.customShader = region.customShader = env.shader;
     const skylight = new C.Cartesian2();
     scene.primitives.add(region);
@@ -118,8 +142,7 @@ export function start(element: HTMLElement, C: Library) {
       layer.tileFailed.addEventListener(() => {
         if (!initialized && !tileError) {
           tileError = true;
-          clearTimeout(watchdog);
-          watchdog = window.setTimeout(fail, 5000);
+          arm(5000);
         }
         if (initialized)
           patch({
@@ -199,7 +222,9 @@ export function start(element: HTMLElement, C: Library) {
       count = 0,
       report = last,
       quality = sample(40, "Auto"),
-      initialized = false;
+      target = options.maximumScreenSpaceError,
+      budget = 0;
+    const ready = pacer();
     function render(timestamp: number) {
       try {
         tick(timestamp);
@@ -210,12 +235,19 @@ export function start(element: HTMLElement, C: Library) {
     }
     function tick(timestamp: number) {
       if (signal.aborted || useAtlas.getState().failed) return;
-      const elapsed = timestamp - last;
-      if (elapsed < 1000 / quality.rate - 1) {
+      if (!ready(timestamp, quality.rate)) {
         animation = requestAnimationFrame(render);
         return;
       }
+      let elapsed = timestamp - last;
       last = timestamp;
+      if (resumed) {
+        resumed = false;
+        elapsed = 1000 / quality.rate;
+        stats.report();
+        start = timestamp;
+        count = 0;
+      }
       const state = useAtlas.getState();
       const ms = clockTime(
         state.clock,
@@ -247,7 +279,7 @@ export function start(element: HTMLElement, C: Library) {
         rain: state.weather === "Rain",
         density: state.preferences.density,
         compact: narrow.matches,
-        eco: state.quality === "Eco",
+        eco: state.quality === "Eco" || !!state.lean,
         replay: state.replay,
       };
       // Resolve the car and camera against the same interpolated frame,
@@ -366,21 +398,29 @@ export function start(element: HTMLElement, C: Library) {
             : "",
         });
         initialized = true;
+        // Judge performance on finished frames only.
+        start = timestamp;
+        count = 0;
+        stats.report();
       }
       count++;
       if (timestamp - report >= 160) {
         sampleDiscovery(x, y, height, motion.transitioning, travel);
         travel = 0;
         report = timestamp;
+        const shown = useAtlas.getState();
         patch({
           x,
           y,
           worksite,
           heading: view.heading,
-          viewBounds: bounds(
-            view.x,
-            view.y,
-            view.z - ground(data.ground, view.x, view.y),
+          viewBounds: steady(
+            shown.viewBounds,
+            bounds(
+              view.x,
+              view.y,
+              view.z - ground(data.ground, view.x, view.y),
+            ),
           ),
           blocked,
           falling,
@@ -391,33 +431,52 @@ export function start(element: HTMLElement, C: Library) {
           sun,
           azimuth,
           immersion: motion.immersion,
-          activity: life.stats(),
-          ride: nav.ride.snapshot(),
+          activity: steady(shown.activity, life.stats()),
+          ride: steady(shown.ride, nav.ride.snapshot()),
           altitude: height,
         });
       }
       if (timestamp - start >= 1000) {
         const fps = Math.round((count * 1000) / (timestamp - start));
         const telemetry = stats.report();
-        quality = sample(fps, state.quality, telemetry.p95, narrow.matches);
+        // Loading stalls say nothing about how the finished scene will run.
+        // A chosen High or Eco preference still applies straight away.
+        if (initialized || state.quality !== "Auto")
+          quality = sample(fps, state.quality, telemetry.p95, narrow.matches);
         widget.resolutionScale = Math.min(
           quality.scale,
           Math.sqrt(
             3700000 / Math.max(1, canvas.clientWidth * canvas.clientHeight),
           ),
         );
-        tiles.maximumScreenSpaceError = region.maximumScreenSpaceError =
-          quality.error;
-        const share = Math.max(
-          0.15,
-          Math.min(0.85, (3000 - Math.max(Math.abs(x), Math.abs(y))) / 2000),
-        );
-        tiles.cacheBytes = Math.round(quality.bytes * share);
-        region.cacheBytes = quality.bytes - tiles.cacheBytes;
+        // Writing either setting also resets the error Cesium raised to stay
+        // within its memory limit, so only write real changes.
+        if (quality.error !== target)
+          tiles.maximumScreenSpaceError =
+            region.maximumScreenSpaceError =
+            target =
+              quality.error;
+        const share =
+          Math.round(
+            20 *
+              Math.max(
+                0.15,
+                Math.min(
+                  0.85,
+                  (3000 - Math.max(Math.abs(x), Math.abs(y))) / 2000,
+                ),
+              ),
+          ) / 20;
+        const bytes = Math.round(quality.bytes * share);
+        if (bytes + quality.bytes !== budget) {
+          budget = bytes + quality.bytes;
+          tiles.cacheBytes = bytes;
+          region.cacheBytes = quality.bytes - bytes;
+        }
         patch({
           fps,
           telemetry,
-
+          lean: quality.lean,
           scale: widget.resolutionScale,
           memory: Math.round(
             (region.totalMemoryUsageInBytes + tiles.totalMemoryUsageInBytes) /
@@ -436,8 +495,9 @@ export function start(element: HTMLElement, C: Library) {
     clearTimeout(watchdog);
     controller.abort();
     cancelAnimationFrame(animation);
-    widget.destroy();
+    // Layers remove their primitives from the scene, so release them first.
     release();
+    widget.destroy();
     useAtlas.setState(useAtlas.getInitialState(), true);
   };
 }

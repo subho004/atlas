@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { ist } from "../climate";
 import { sunVisible } from "../engine/solar";
-import { patch, useAtlas, switchMode } from "../store";
+import { patch, useAtlasFields, useAtlas, switchMode } from "../store";
 import { start } from "../engine/scene";
 import { Overview, Instruments } from "./instruments";
 import { RepositoryLink } from "./repository-link";
@@ -43,14 +43,28 @@ export function Explorer() {
     switching,
     status,
     failed,
-    now,
     clock,
-    sun,
     panel,
     nav,
     hidden,
     preferences,
-  } = useAtlas();
+  } = useAtlasFields(
+    "x",
+    "y",
+    "selectedPlace",
+    "walk",
+    "thirdPerson",
+    "switching",
+    "status",
+    "failed",
+    "clock",
+    "panel",
+    "nav",
+    "hidden",
+    "preferences",
+  );
+  const now = useAtlas((s) => Math.floor(s.now / 60_000) * 60_000);
+  const day = useAtlas((s) => sunVisible(s.sun));
   const here = usePosition(x, y);
   const mapTitle = selectedPlace?.id.startsWith("area:")
     ? selectedPlace.name
@@ -66,7 +80,7 @@ export function Explorer() {
       });
     }
   }, [ready]);
-  const DayIcon = sunVisible(sun) ? Sun : Moon;
+  const DayIcon = day ? Sun : Moon;
   return (
     <main className="group/world relative h-dvh w-full overflow-hidden">
       <Script

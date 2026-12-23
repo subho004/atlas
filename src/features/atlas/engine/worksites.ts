@@ -1,3 +1,4 @@
+import { oneSolve } from "./joints";
 import type { Matrix4, Model, Scene } from "cesium";
 import {
   delivery,
@@ -142,6 +143,7 @@ export function worksites(
         model.destroy();
         return;
       }
+      oneSolve(model);
       model.errorEvent.addEventListener(() => {
         slot.failed = true;
       });

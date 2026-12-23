@@ -1,3 +1,4 @@
+import { oneSolve } from "./joints";
 import type { Matrix4, Scene, Model } from "cesium";
 import type { Library } from "./environment";
 import type { createNavigation } from "./navigation";
@@ -68,6 +69,7 @@ export function pilot(
         suit.errorEvent.addEventListener(() => {
           failed = true;
         });
+      oneSolve(suit);
       suit.show = false;
       scene.primitives.add(suit);
       model = suit;

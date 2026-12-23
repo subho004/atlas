@@ -1,6 +1,12 @@
-export function governor(mobile: boolean) {
-  let level = 1,
-    headroom = 0;
+const settled = 5;
+
+export function governor(mobile: boolean, start = 1) {
+  let level = start,
+    headroom = 0,
+    patience = 10,
+    raised = false,
+    // A machine that starts low is lean at once. Others have to stay low.
+    low = start === 0 ? settled : 0;
   return function sample(
     fps: number,
     preference: string,
@@ -8,16 +14,26 @@ export function governor(mobile: boolean) {
     narrow = mobile,
   ) {
     if (preference === "Auto") {
-      if ((fps < 34 || p95 > 42 || (level === 2 && fps < 46)) && level > 0)
+      if ((fps < 34 || p95 > 42 || (level === 2 && fps < 46)) && level > 0) {
         level--;
+        // The last step up did not hold. Wait longer before trying again so
+        // resolution does not swing back and forth.
+        if (raised) patience = Math.min(120, patience * 3);
+        raised = false;
+      }
       headroom = fps > 52 && p95 < 29 ? headroom + 1 : 0;
-      if (headroom >= 10) {
-        level = Math.min(2, level + 1);
+      if (headroom >= patience && level < 2) {
+        level++;
         headroom = 0;
+        raised = true;
       }
     }
     const tier = preference === "Auto" ? level : preference === "High" ? 2 : 0;
+    low = preference === "Auto" && tier === 0 ? low + 1 : 0;
     return {
+      // Sustained low performance also trims distant detail and shadow texels.
+      // One hitch only lowers resolution: rebuilding detail would add another.
+      lean: low > settled,
       scale: [0.7, 1, narrow ? 1.25 : 1.3][tier],
       error: [18, 12, 8][tier],
       bytes: (narrow ? 96 : 192) * 1048576,

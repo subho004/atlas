@@ -2,10 +2,16 @@ import { useState } from "react";
 import type { Pose } from "../engine/navigation/pose";
 import { Camera, ArrowDownToLine, ChevronsUp } from "lucide-react";
 import { levels } from "../engine/navigation/lift";
-import { patch, useAtlas } from "../store";
+import { patch, useAtlasFields } from "../store";
 
 export function FlightControls() {
-  const { thirdPerson, nav, altitude, falling, switching } = useAtlas();
+  const { thirdPerson, nav, altitude, falling, switching } = useAtlasFields(
+    "thirdPerson",
+    "nav",
+    "altitude",
+    "falling",
+    "switching",
+  );
   const [frames, setFrames] = useState<Pose[]>([]);
   function select(value: string) {
     if (!nav) return;

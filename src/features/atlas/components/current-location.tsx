@@ -1,10 +1,18 @@
 import { MapPin } from "lucide-react";
 import { coordinates } from "../data";
-import { patch, useAtlas } from "../store";
+import { patch, useAtlasFields } from "../store";
 import { compass, nearbyStreet, usePosition } from "./position";
 
 export function CurrentLocation({ detailed = false }: { detailed?: boolean }) {
-  const { x, y, heading, walk, immersion, altitude, data } = useAtlas();
+  const { x, y, heading, walk, immersion, altitude, data } = useAtlasFields(
+    "x",
+    "y",
+    "heading",
+    "walk",
+    "immersion",
+    "altitude",
+    "data",
+  );
   const { marker, offset, bearing, label, distant } = usePosition(x, y);
   const street =
     walk && !immersion ? nearbyStreet(data?.roads, x, y) : undefined;

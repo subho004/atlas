@@ -6,6 +6,18 @@ import { ground } from "./terrain";
 const size = 8;
 const bladesPerClump = 66;
 const faces = [0, 1, 2, 2, 1, 3, 2, 3, 4];
+// The chunk underfoot first, then its sides, then the corners.
+const around = [
+  [0, 0],
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+  [-1, -1],
+  [-1, 1],
+  [1, -1],
+  [1, 1],
+];
 
 // One vertex attribute holds the height above the roots, the other a
 // per-blade tone. Only the tip responds fully to a travelling gust.
@@ -133,7 +145,8 @@ export function meadow(
     }),
     { uniforms },
   );
-  let last = Infinity;
+  let last = Infinity,
+    pending: (readonly [number, number])[] = [];
   function build(x: number, y: number, eco: boolean) {
     const site = plant.area(x + size / 2, y + size / 2, size / 2);
     if (site.empty) return null;
@@ -184,20 +197,22 @@ export function meadow(
         uniforms.u_tint,
       );
     }
-    if (id === last) return;
-    last = id;
-    const keep = new Set<number>();
-    if (active)
-      for (let i = a - 1; i <= a + 1; i++)
-        for (let j = b - 1; j <= b + 1; j++) {
-          const k = key(i, j);
-          if (!chunks.has(k)) chunks.set(k, build(i * size, j * size, eco));
-          keep.add(k);
+    if (id !== last) {
+      last = id;
+      pending = active ? around.map(([i, j]) => [a + i, b + j] as const) : [];
+      const keep = new Set(pending.map(([i, j]) => key(i, j)));
+      for (const [k, item] of chunks)
+        if (!keep.has(k)) {
+          if (item) scene.primitives.remove(item);
+          chunks.delete(k);
         }
-    for (const [k, item] of chunks)
-      if (!keep.has(k)) {
-        if (item) scene.primitives.remove(item);
-        chunks.delete(k);
-      }
+      pending = pending.filter(([i, j]) => !chunks.has(key(i, j)));
+    }
+    // One chunk a frame: nine at once held up a frame on entering a park.
+    const next = pending.shift();
+    if (next) {
+      const [i, j] = next;
+      chunks.set(key(i, j), build(i * size, j * size, eco));
+    }
   };
 }

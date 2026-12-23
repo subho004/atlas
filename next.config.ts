@@ -35,6 +35,11 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // A string glob: the Cloudflare export serialises this config to JSON.
+      "**/rapier3d-compat/dist/rapier.mjs": {
+        condition: "browser",
+        loaders: ["./scripts/rapier-wasm-loader.cjs"],
+      },
     },
   },
 };

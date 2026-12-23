@@ -81,21 +81,31 @@ export function locate(
   const { xy, offsets, links } = roads;
   let best = limit,
     result: Projection | undefined;
+  // The scan visits two million links, so reject far ones in the stored
+  // centimetres, before any division.
+  const px = p.x * 100,
+    py = p.y * 100,
+    reach = () => (Math.max(nearby ? 18 : 0, best) + 1.5) * 100;
+  let r = reach();
   for (let a = 0; a < offsets.length - 1; a++) {
-    const x = xy[2 * a] / 100 - p.x,
-      y = xy[2 * a + 1] / 100 - p.y;
+    const fromX = xy[2 * a] - px,
+      fromY = xy[2 * a + 1] - py;
     for (let i = offsets[a]; i < offsets[a + 1]; i++) {
       const b = links[i] & mask;
-      const u = xy[2 * b] / 100 - p.x,
-        v = xy[2 * b + 1] / 100 - p.y;
-      const r = Math.max(nearby ? 18 : 0, best) + 1.5;
+      const toX = xy[2 * b] - px,
+        toY = xy[2 * b + 1] - py;
       if (
-        (x > r && u > r) ||
-        (x < -r && u < -r) ||
-        (y > r && v > r) ||
-        (y < -r && v < -r)
+        (fromX > r && toX > r) ||
+        (fromX < -r && toX < -r) ||
+        (fromY > r && toY > r) ||
+        (fromY < -r && toY < -r)
       )
         continue;
+      // Metres as separate subtractions: ties between lanes must not move.
+      const x = xy[2 * a] / 100 - p.x,
+        y = xy[2 * a + 1] / 100 - p.y,
+        u = xy[2 * b] / 100 - p.x,
+        v = xy[2 * b + 1] / 100 - p.y;
       const dx = u - x,
         dy = v - y;
       const t = Math.max(
@@ -126,6 +136,7 @@ export function locate(
               if (nearby && gap <= 18) nearby.push(test);
               if (gap < best) {
                 best = gap;
+                r = reach();
                 result = test;
               }
             }
@@ -136,6 +147,7 @@ export function locate(
       if (nearby && score <= 18) nearby.push(q);
       if (score < best) {
         best = score;
+        r = reach();
         result = q;
       }
     }

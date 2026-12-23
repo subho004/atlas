@@ -199,7 +199,7 @@ for (const [row, kind] of fleetKinds.entries()) {
   );
 }
 assert.equal(silhouettes.size, fleetKinds.length);
-const png = execFileSync(
+const image = execFileSync(
   "ffmpeg",
   [
     "-loglevel",
@@ -214,21 +214,27 @@ const png = execFileSync(
     "pipe:0",
     "-frames:v",
     "1",
+    "-c:v",
+    "libwebp",
+    "-lossless",
+    "1",
     "-compression_level",
-    "9",
+    "6",
+    "-quality",
+    "100",
+    "-pix_fmt",
+    "bgra",
     "-f",
-    "image2pipe",
-    "-vcodec",
-    "png",
+    "webp",
     "pipe:1",
   ],
   { input: sheet, maxBuffer: sheet.length },
 );
-assert(png.length < 1024 * 1024);
-writeFileSync(new URL("fleet-views.png", root), png);
+assert(image.length < 1024 * 1024);
+writeFileSync(new URL("fleet-views.webp", root), image);
 console.log(
   fleetKinds.length * (overhead + 1),
   "vehicle views,",
-  png.length,
+  image.length,
   "bytes",
 );

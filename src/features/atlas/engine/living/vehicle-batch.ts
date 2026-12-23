@@ -102,7 +102,7 @@ export function vehicleBatch(
   const material = new C.Material({
     fabric: {
       type: "AtlasFleetViews",
-      uniforms: { fleetSheet: "/atlas/fleet-views.png" },
+      uniforms: { fleetSheet: "/atlas/fleet-views.webp" },
       source: `vec4 fleetSample(vec2 uv){
      if(fleetSheetDimensions.x<=1)discard;
      return texture(fleetSheet,uv);

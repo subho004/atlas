@@ -10,9 +10,12 @@ import {
 } from "./fleet-views";
 
 it("matches the distant atlas dimensions and maps every model to its own row", () => {
-  const image = readFileSync("public/atlas/fleet-views.png");
-  expect(image.readUInt32BE(16)).toBe(cellWidth * (overhead + 1) * 2);
-  expect(image.readUInt32BE(20)).toBe(cellHeight * fleetKinds.length);
+  const image = readFileSync("public/atlas/fleet-views.webp");
+  // Lossless WebP: a signature byte, then width - 1 and height - 1 in 14 bits.
+  expect(image.toString("ascii", 12, 16)).toBe("VP8L");
+  const size = image.readUInt32LE(21);
+  expect((size & 0x3fff) + 1).toBe(cellWidth * (overhead + 1) * 2);
+  expect(((size >>> 14) & 0x3fff) + 1).toBe(cellHeight * fleetKinds.length);
   expect(new Set(fleetKinds).size).toBe(fleetKinds.length);
 });
 it("picks the facing from the vehicle to the eye, including at the edges of a wide lens", () => {

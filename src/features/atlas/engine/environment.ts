@@ -56,7 +56,7 @@ function lake(
         seconds: 0,
         drift: 0,
         cameraLocal: new C.Cartesian3(),
-        silhouette: "/atlas/skyline.png",
+        silhouette: "/atlas/skyline.webp",
         twilight: 0,
         direct: 0,
         traceRange: 0,

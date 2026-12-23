@@ -24,7 +24,10 @@ import { vehicleCamera } from "./navigation/ride";
 import { governor } from "./quality";
 import { readSignals, startingTier } from "./capability";
 import { pacer } from "./pacer";
+import { shadowCull } from "./shadow-cull";
 import { attachTerrain, ground } from "./terrain";
+import { tuner } from "./tuning";
+import { startupWatchdog } from "./startup-watchdog";
 
 export function start(element: HTMLElement, C: Library) {
   const controller = new AbortController();
@@ -64,28 +67,14 @@ export function start(element: HTMLElement, C: Library) {
         status: "The 3D view stopped. Check WebGL 2 and your connection.",
       });
   }
-  // A hidden tab draws no frames, so it must not count against the startup
-  // deadline or the frame rate that steers quality.
-  let watchdog = 0,
-    deadline = 45000,
-    initialized = false,
+  const watchdog = startupWatchdog(fail, signal);
+  // A hidden tab draws no frames, so it must not count against the frame rate
+  // that steers quality.
+  let initialized = false,
     resumed = false;
-  function arm(delay = deadline) {
-    deadline = delay;
-    clearTimeout(watchdog);
-    if (!document.hidden) watchdog = window.setTimeout(fail, delay);
-  }
-  arm();
-  document.addEventListener(
-    "visibilitychange",
-    () => {
-      resumed = true;
-      if (initialized) return;
-      if (document.hidden) clearTimeout(watchdog);
-      else arm();
-    },
-    { signal },
-  );
+  document.addEventListener("visibilitychange", () => (resumed = true), {
+    signal,
+  });
   canvas.addEventListener("webglcontextlost", fail, { signal });
   scene.renderError.addEventListener((_: unknown, error: unknown) => {
     console.error("Atlas scene rendering failed", error);
@@ -137,12 +126,13 @@ export function start(element: HTMLElement, C: Library) {
     tiles.customShader = region.customShader = env.shader;
     const skylight = new C.Cartesian2();
     scene.primitives.add(region);
+    const cull = shadowCull(scene, [tiles, region]);
     let tileError = false;
     for (const layer of [tiles, region])
       layer.tileFailed.addEventListener(() => {
         if (!initialized && !tileError) {
           tileError = true;
-          arm(5000);
+          watchdog.arm(5000);
         }
         if (initialized)
           patch({
@@ -220,10 +210,13 @@ export function start(element: HTMLElement, C: Library) {
     let last = performance.now(),
       start = last,
       count = 0,
-      report = last,
-      quality = sample(40, "Auto"),
-      target = options.maximumScreenSpaceError,
-      budget = 0;
+      report = last;
+    const tuning = tuner(
+      sample,
+      tiles,
+      region,
+      options.maximumScreenSpaceError,
+    );
     const ready = pacer();
     function render(timestamp: number) {
       try {
@@ -235,7 +228,7 @@ export function start(element: HTMLElement, C: Library) {
     }
     function tick(timestamp: number) {
       if (signal.aborted || useAtlas.getState().failed) return;
-      if (!ready(timestamp, quality.rate)) {
+      if (!ready(timestamp, tuning.quality.rate)) {
         animation = requestAnimationFrame(render);
         return;
       }
@@ -243,7 +236,7 @@ export function start(element: HTMLElement, C: Library) {
       last = timestamp;
       if (resumed) {
         resumed = false;
-        elapsed = 1000 / quality.rate;
+        elapsed = 1000 / tuning.quality.rate;
         stats.report();
         start = timestamp;
         count = 0;
@@ -364,7 +357,8 @@ export function start(element: HTMLElement, C: Library) {
         daylight,
       );
       const compactGrass =
-        state.quality === "Auto" && (narrow.matches || quality.scale < 1);
+        state.quality === "Auto" &&
+        (narrow.matches || tuning.quality.scale < 1);
       leaves(
         x,
         y,
@@ -387,10 +381,19 @@ export function start(element: HTMLElement, C: Library) {
       );
       widget.resize();
       intelligence.update(x, y, timestamp, traffic?.actors);
+      if (camera.frustum instanceof C.PerspectiveFrustum)
+        cull(
+          // The flying character is a receiver far above the tiles.
+          state.thirdPerson && !state.walk && !motion.transitioning
+            ? -Infinity
+            : view.z,
+          view.pitch,
+          (camera.frustum.fovy ?? Math.PI) / 2,
+        );
       stats.begin(elapsed);
       widget.render();
       if (visible && !initialized) {
-        clearTimeout(watchdog);
+        watchdog.finish();
         patch({
           status: "",
           selection: tileError
@@ -439,44 +442,25 @@ export function start(element: HTMLElement, C: Library) {
       if (timestamp - start >= 1000) {
         const fps = Math.round((count * 1000) / (timestamp - start));
         const telemetry = stats.report();
-        // Loading stalls say nothing about how the finished scene will run.
-        // A chosen High or Eco preference still applies straight away.
-        if (initialized || state.quality !== "Auto")
-          quality = sample(fps, state.quality, telemetry.p95, narrow.matches);
+        tuning.update({
+          initialized,
+          preference: state.quality,
+          fps,
+          p95: telemetry.p95,
+          narrow: narrow.matches,
+          x,
+          y,
+        });
         widget.resolutionScale = Math.min(
-          quality.scale,
+          tuning.quality.scale,
           Math.sqrt(
             3700000 / Math.max(1, canvas.clientWidth * canvas.clientHeight),
           ),
         );
-        // Writing either setting also resets the error Cesium raised to stay
-        // within its memory limit, so only write real changes.
-        if (quality.error !== target)
-          tiles.maximumScreenSpaceError =
-            region.maximumScreenSpaceError =
-            target =
-              quality.error;
-        const share =
-          Math.round(
-            20 *
-              Math.max(
-                0.15,
-                Math.min(
-                  0.85,
-                  (3000 - Math.max(Math.abs(x), Math.abs(y))) / 2000,
-                ),
-              ),
-          ) / 20;
-        const bytes = Math.round(quality.bytes * share);
-        if (bytes + quality.bytes !== budget) {
-          budget = bytes + quality.bytes;
-          tiles.cacheBytes = bytes;
-          region.cacheBytes = quality.bytes - bytes;
-        }
         patch({
           fps,
           telemetry,
-          lean: quality.lean,
+          lean: tuning.quality.lean,
           scale: widget.resolutionScale,
           memory: Math.round(
             (region.totalMemoryUsageInBytes + tiles.totalMemoryUsageInBytes) /
@@ -492,7 +476,7 @@ export function start(element: HTMLElement, C: Library) {
   }
   mount().catch(fail);
   return () => {
-    clearTimeout(watchdog);
+    watchdog.stop();
     controller.abort();
     cancelAnimationFrame(animation);
     // Layers remove their primitives from the scene, so release them first.

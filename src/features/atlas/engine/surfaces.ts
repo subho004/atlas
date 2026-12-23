@@ -41,7 +41,7 @@ export function surfaces(C: Library, frame: Matrix4) {
       u_fog: { ...scalar },
       u_rain: { ...scalar },
       u_night: { ...scalar },
-      u_silhouette: texture("/atlas/skyline.png"),
+      u_silhouette: texture("/atlas/skyline.webp"),
       u_trace: { ...scalar },
       u_hour: { ...scalar },
       u_open: { ...scalar },

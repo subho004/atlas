@@ -46,4 +46,4 @@ def skyline(data, trunks, sizes, size=2048):
 if __name__=="__main__":
     data=json.loads((ROOT/'data.json').read_text())
     trees=json.loads((ROOT/'tiles/trees.json').read_text())
-    skyline(data,trees,(ROOT/'sizes.bin').read_bytes()).save(ROOT/'skyline.png',optimize=True)
+    skyline(data,trees,(ROOT/'sizes.bin').read_bytes()).save(ROOT/'skyline.webp',lossless=True,exact=True,quality=100,method=6)

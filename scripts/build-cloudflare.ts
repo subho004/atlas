@@ -32,6 +32,7 @@ async function prepare(dir: string, config: NextConfig) {
     "package.json",
     "pipeline/tree-forms.json",
     "pipeline/construction-sites.json",
+    "scripts/rapier-wasm-loader.cjs",
   ])
     await cp(file, join(dir, file));
   await writeFile(
@@ -75,6 +76,11 @@ async function headers(config: NextConfig) {
       );
   }
   lines.push(
+    // Cloudflare does not compress model/gltf-binary. This type is on its
+    // list, and the loaders read the bytes without looking at the type.
+    "/atlas/*.glb",
+    "  ! Content-Type",
+    "  Content-Type: application/x-protobuf",
     // Next names these files by content, so a new release uses new paths.
     "/_next/static/*",
     "  Cache-Control: public, max-age=31536000, immutable",

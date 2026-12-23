@@ -223,7 +223,7 @@ export function DistrictMap({ large = false, onExplore }: DistrictMapProps) {
           {regional && (
             <>
               <image
-                href="/atlas/regional-map.png"
+                href="/atlas/regional-map.webp"
                 x={west}
                 y={-north}
                 width={east - west}

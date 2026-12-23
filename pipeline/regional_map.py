@@ -31,7 +31,7 @@ def draw_map(source):
         draw(cell['green'],cell['water'],cell['roads'])
     data=json.loads((ROOT/'data.json').read_bytes())
     draw(data['parks'],data['water'],[(r['width'],r['line']) for r in data['roads']])
-    image.save(ROOT/'regional-map.png',optimize=True)
+    image.save(ROOT/'regional-map.webp',lossless=True,exact=True,quality=100,method=6)
 
 if __name__=='__main__':
     cli=argparse.ArgumentParser()

@@ -6,7 +6,7 @@ out="${1:?Supply a new destination directory}"
 suite=${2:-default}
 mkdir "$out"
 ab(){ agent-browser "$@"; }
-button(){ ab find role button click --exact --name "$1"; }
+button(){ ab find role button click --exact --name "$1"; [ "$1" != Close ] || ab wait --fn '!document.querySelector("dialog")'; }
 agent-browser --version >"$out/version.txt"
 run(){
  id="$1" place="$2" time="$3" weather="$4"
@@ -84,7 +84,7 @@ run(){
    ab screenshot "$out/$id-$tick.png"
  done
  if [ "$suite" = fleet ]; then
-   ab eval '(()=>{const files=performance.getEntriesByType("resource").map(r=>r.name.split("/").pop()).filter(name=>/^(fleet-|rickshaw)/.test(name));if(!files.includes("fleet-views.png"))throw Error("Missing fleet sheet");return [...new Set(files)].sort()})()' >"$out/$id-assets.json"
+   ab eval '(()=>{const files=performance.getEntriesByType("resource").map(r=>r.name.split("/").pop()).filter(name=>/^(fleet-|rickshaw)/.test(name));if(!files.includes("fleet-views.webp"))throw Error("Missing fleet sheet");return [...new Set(files)].sort()})()' >"$out/$id-assets.json"
  fi
  ab errors >"$out/$id-errors.txt"
  ab console >"$out/$id-console.txt"

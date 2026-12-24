@@ -150,6 +150,13 @@ Run `sh e2e/outings.sh /tmp/atlas-outings` with a fresh folder against the produ
 
 In a 30-second simulation sample at 08:35, the HSR BDA stop had up to three waiting pedestrians. MG Road had up to five near metro access and Whitefield had up to four near rail. Koramangala had up to six browsing. Cubbon Park had up to seven stretching and four photographing. No simulated transit waits appeared at the sampled Cubbon Park and Koramangala pins. These are peak counts at fixed coordinates, not real passenger estimates. Moving the player or changing the device tier can change the sample.
 
+## Weather wear and shelter
+
+- **Winter** season adds sleeves, full-length legs, a muffler and a thicker knitted top through the [wardrobe shader](../src/features/atlas/engine/living/wardrobe.ts). Courier jerseys keep their brand colours.
+- In **Rain**, about six in ten walkers raise an [umbrella](../src/features/atlas/engine/living/umbrellas.ts), in either hand. Shoppers use the left because their bag fills the right. Couriers and milk or newspaper rounds carry on working.
+- The others hurry to [cover](../src/features/atlas/engine/living/shelter.ts): the footway beside a mapped shopfront, a transit stop, or a shopping or dining block. They wait there until the rain stops. A walker on a street with none of these keeps running. They stand on the footway, not under a modelled roof, and only walkers near the view look for cover.
+- Your own [walking character](../src/features/atlas/engine/living/player-wear.ts) adds a knitted cap in Winter and holds an umbrella in Rain, except while swimming. The flying character is unchanged.
+
 ## Traffic controls and queues
 
 Use **Walk → 19th Main Road → Environment → Street life**. Replay at 08:35 on a December weekday. Watch the approaches for at least 52 seconds. The waiting count includes vehicles stationary for over half a second, excluding scheduled pickups and parked vehicles. The signal subset counts those on controlled approaches during a stop phase. These are local simulation totals, including vehicles outside the camera frame.

@@ -1,4 +1,6 @@
 import { clearOfPaint, stopRadius } from "./stop-clearance";
+import type { Shop } from "../shopfronts";
+import { caughtOut } from "./weather-wear";
 import { outing, walkTogether } from "./outings";
 import { trafficControl } from "./signals";
 import { districtFlow } from "./district-flow";
@@ -26,7 +28,12 @@ function limit(a: Rider, plan: Plan) {
       a.cruise * Math.max(a.alert ?? 0, animalPace(a.kind, a.life, a.seed))
     );
   if (a.pass) return Math.min(1.35, a.cruise);
-  if (!a.motor) return a.cruise * (a.edge.kind === 2 ? 1.12 : 1);
+  if (!a.motor) {
+    // Without an umbrella, hurry for cover.
+    if (plan.rain && caughtOut(a.seed, a.kind))
+      return Math.max(2.6, a.cruise * 1.9);
+    return a.cruise * (a.edge.kind === 2 ? 1.12 : 1);
+  }
   const road = a.edge.width;
   let target = Math.min(a.cruise, road < 5 ? 3.5 : road < 7 ? 4.9 : 8.4);
   target = Math.min(target, cornerSpeed(a, plan.rain));
@@ -35,7 +42,11 @@ function limit(a: Rider, plan: Plan) {
   return target;
 }
 
-export function simulation(graph: Network, fixtures: readonly number[][] = []) {
+export function simulation(
+  graph: Network,
+  fixtures: readonly number[][] = [],
+  shops: readonly Shop[] = [],
+) {
   const flow = districtFlow(graph);
   const { gapAtLight, maySpawn } = trafficControl(graph);
   let overview = false;
@@ -244,6 +255,7 @@ export function simulation(graph: Network, fixtures: readonly number[][] = []) {
                 d2 < 70 ** 2 &&
                   (!player || d2 > 5.5 ** 2) &&
                   (ticks + a.seed) % 10 === 0,
+                shops,
               )
             : Infinity;
         if (player && a.pause === 0 && visitSpeed !== 0)

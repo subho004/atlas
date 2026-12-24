@@ -47,7 +47,11 @@ export function cityLife(
     if (!response.ok) throw Error("Street network unavailable");
     const input: unknown = await response.json();
     if (!signal.aborted)
-      home = simulation(await prepareNetwork(input, signal), data.fixtures);
+      home = simulation(
+        await prepareNetwork(input, signal),
+        data.fixtures,
+        panels,
+      );
   }
   void init().catch((error: unknown) => {
     if (signal.aborted) return;

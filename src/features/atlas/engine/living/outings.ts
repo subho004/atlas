@@ -2,12 +2,23 @@ import { appearance } from "./people-style";
 import { isAnimal } from "./animals";
 import { destinationOn, visitingTime } from "./destinations";
 import { distance, type Edge } from "./network";
+import type { Shop } from "../shopfronts";
+import { shelterOn } from "./shelter";
+import { caughtOut } from "./weather-wear";
 import type { Rider } from "./routing";
 import { random, type Plan } from "./schedule";
 import type { Point } from "./types";
 
 export type Activity =
-  "bus" | "metro" | "rail" | "photo" | "auto" | "shop" | "stretch" | "chat";
+  | "bus"
+  | "metro"
+  | "rail"
+  | "photo"
+  | "auto"
+  | "shop"
+  | "stretch"
+  | "chat"
+  | "shelter";
 export type Visit = {
   activity: Activity;
   edge: Edge;
@@ -168,6 +179,20 @@ function planVisit(a: Rider, others: Rider[], p: Plan) {
   meeting(a, others, p, roll);
 }
 
+function takeCover(a: Rider, others: Rider[], shops: readonly Shop[]) {
+  let stop = shelterOn(a.edge, shops);
+  if (stop === undefined) return;
+  // Line up behind whoever reached this cover first.
+  for (const other of others) {
+    const ticket = other.visit;
+    if (ticket?.edge === a.edge && ticket.activity === "shelter")
+      stop = Math.min(stop, ticket.stop - 0.7);
+  }
+  if (stop <= a.s + 0.3) return;
+  intend(a, "shelter", stop, 1e6);
+  if (a.visit) a.visit.until = a.life + 60;
+}
+
 function leave(a: Rider) {
   a.visit = undefined;
   a.resume = a.life + 14 + random(a.seed + a.stops) * 24;
@@ -175,14 +200,28 @@ function leave(a: Rider) {
 
 // Use the existing steering neighbourhood. No global actor scan or
 // retained reference to another pooled rider.
-export function outing(a: Rider, others: Rider[], p: Plan, decide: boolean) {
-  if (decide && available(a)) planVisit(a, others, p);
+export function outing(
+  a: Rider,
+  others: Rider[],
+  p: Plan,
+  decide: boolean,
+  shops: readonly Shop[] = [],
+) {
+  const soaked = p.rain && caughtOut(a.seed, a.kind);
+  // Rain ends whatever a walker without an umbrella had stopped to do.
+  if (soaked && a.visit && a.visit.activity !== "shelter") a.visit = undefined;
+  if (soaked) {
+    // Couriers are excluded by caughtOut; children shelter like anyone else.
+    if (!a.visit && !a.walkMate && !a.seated && !a.exit && !a.pass)
+      takeCover(a, others, shops);
+  } else if (decide && available(a)) planVisit(a, others, p);
   const v = a.visit;
   if (!v) return Infinity;
   if (
     a.edge !== v.edge ||
     a.pass ||
     a.life >= v.until ||
+    (v.activity === "shelter" && !soaked) ||
     (v.activity === "shop" && !(a.edge.zone === 6 ? p.dining : p.shops)) ||
     (v.activity === "stretch" && (p.rain || p.hour >= 19.5 || p.hour < 5)) ||
     ((v.activity === "photo" ||
@@ -258,6 +297,7 @@ const labels: Record<Activity, string> = {
   auto: "waiting for autos",
   stretch: "stretching",
   chat: "talking",
+  shelter: "sheltering from rain",
 };
 
 export function activitySummary(actors: Rider[], view: Point) {

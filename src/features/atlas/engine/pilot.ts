@@ -5,6 +5,7 @@ import type { Library } from "./environment";
 import type { createNavigation } from "./navigation";
 import { wardrobe } from "./living/wardrobe";
 import { humanPoses } from "./living/poses";
+import { playerWear } from "./living/player-wear";
 import { walkCamera } from "./navigation/walk-camera";
 import { createFootwork } from "./navigation/footwork";
 import { patch, useAtlas } from "../store";
@@ -35,6 +36,7 @@ export function pilot(
   }
   if (trial) signal.addEventListener("abort", release, { once: true });
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wear = walking ? playerWear(C, scene, frame, signal) : undefined;
   async function load() {
     loading = true;
     try {
@@ -50,7 +52,7 @@ export function pilot(
         shader.setUniform("u_fill", 0.16);
       }
       const suit = await C.Model.fromGltfAsync({
-        customShader: shader,
+        customShader: shader ?? wear?.shader,
         url: trial
           ? asset("/atlas/people-casual.glb")
           : walking
@@ -147,10 +149,17 @@ export function pilot(
   function onFoot(body: Model, p: Motion, time: number) {
     if (!body.ready || !walkPose) return;
     const { human, action } = footwork(p, time);
+    const { weather, season } = useAtlas.getState();
+    // Both hands are busy in the water.
+    const umbrella = weather === "Rain" && !p.immersion;
+    wear?.winter(season === "Winter");
+    shader?.setUniform("u_wool", season === "Winter" ? 1 : 0);
     walkPose(body, human, time * 0.001, {
       shader,
+      umbrella: umbrella ? -1 : undefined,
       action: shader ? { ...action, articulatedShoe: true } : action,
     });
+    return umbrella ? human : undefined;
   }
   function trail(body: Model, p: Motion) {
     const heading = p.heading + p.orbit;
@@ -197,10 +206,16 @@ export function pilot(
     }
     if (active && !model && !loading) void load();
     if (model) model.show = active;
-    if (!active || !model) return p;
+    if (!active || !model) {
+      wear?.umbrella();
+      return p;
+    }
     if (walking) {
-      onFoot(model, p, time);
-      return model.ready ? trail(model, p) : p;
+      const human = onFoot(model, p, time);
+      const view = model.ready ? trail(model, p) : p;
+      // After trail(), which hides the character when the camera is too close.
+      wear?.umbrella(model, human);
+      return view;
     }
     animate(model, p, time);
     if (!model.ready) return p;

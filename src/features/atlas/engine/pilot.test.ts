@@ -39,7 +39,8 @@ it("keeps the rigid walker by default", async () => {
   await Promise.resolve();
   expect(load.mock.calls[0][0]).toMatchObject({
     url: "/atlas/walker.glb",
-    customShader: undefined,
+    // The winter cap. Not the trial rig's wardrobe.
+    customShader: expect.any(C.CustomShader),
   });
 });
 

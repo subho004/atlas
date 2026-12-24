@@ -10,6 +10,7 @@ import { armSwing } from "./biped";
 import { gait, strideReach } from "./stride";
 import type { Actor } from "./types";
 import { appearance } from "./people-style";
+import { woolColour } from "./weather-wear";
 
 // 8 cuts × 8 views × (6 gait samples + rest) = 448 possible atlas entries.
 // Stature, build and the pigments are independent per instance.
@@ -48,7 +49,8 @@ export function distantLook(a: Actor) {
     build: wear.build,
     skin: rgb(wear.skin),
     hair: rgb(wear.hair),
-    top: rgb(wear.top),
+    winter: a.winter,
+    top: rgb(a.winter && !wear.kit ? woolColour(a.seed) : wear.top),
     bottom: rgb(wear.bottom),
   };
 }
@@ -281,4 +283,14 @@ export function paintPedestrian(index: number, pixels: Uint8ClampedArray) {
     profiles[Math.floor(frame / directions)],
     index % (phases + 1),
   );
+}
+
+/** One extra atlas cell, tinted per walker through the shirt channel. */
+export function paintUmbrella(pixels: Uint8ClampedArray) {
+  const { draw } = painter(0, pixels);
+  for (let i = 0; i <= 8; i++) {
+    const z = 0.4 + i * 0.022;
+    const r = 0.052 - i * 0.005;
+    draw([-0.34 + i * 0.038, 0, z], [0.34 - i * 0.038, 0, z], r, r, 0x00ff00);
+  }
 }

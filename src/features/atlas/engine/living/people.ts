@@ -7,6 +7,8 @@ import { poses, type Motion } from "./poses";
 import { wardrobe } from "./wardrobe";
 import { appearance } from "./people-style";
 import type { Actor } from "./types";
+import { umbrellas } from "./umbrellas";
+import { umbrellaHand, woolColour } from "./weather-wear";
 
 type Look = ReturnType<typeof appearance>;
 type Slot = Motion & {
@@ -18,6 +20,7 @@ type Slot = Motion & {
   kind?: string;
   used: number;
   look: Look;
+  winter?: boolean;
 };
 
 export function people(
@@ -33,6 +36,7 @@ export function people(
   const lightColour = new V();
   const animate = poses(C, frame, floor);
   const failed = new Set<string>();
+  const shades = umbrellas(C, scene, frame, signal);
   let tick = 0;
   const displayed = new Set<number>();
   function dispose(slot: Slot) {
@@ -93,10 +97,16 @@ export function people(
       pool.push(slot);
       void load(slot);
     }
-    slot.look = look;
     slot.owner = a.id;
     slot.seed = a.seed;
     slot.kind = a.kind;
+    dress(slot, a, look);
+    return slot;
+  }
+  function dress(slot: Slot, a: Actor, look: Look) {
+    slot.look = look;
+    slot.winter = a.winter;
+    slot.shader.setUniform("u_wool", a.winter ? 1 : 0);
     const kit = look.accessories;
     slot.shader.setUniform(
       "u_kit",
@@ -105,7 +115,10 @@ export function people(
         : new C.Cartesian4(),
     );
     if (look.pack) slot.shader.setUniform("u_company", look.kit?.channel ?? 0);
-    slot.shader.setUniform("u_fabric", new V(...look.fabric));
+    const [weave, repeat, ink] = look.fabric;
+    // A knitted layer hides the print. Courier jerseys keep their colours.
+    const knit = a.winter && !look.kit;
+    slot.shader.setUniform("u_fabric", new V(weave, repeat, knit ? 0 : ink));
     const stubble = ["office", "casual", "delivery"].includes(look.profile);
     slot.shader.setUniform(
       "u_style",
@@ -126,7 +139,7 @@ export function people(
     if (kit) slot.shader.setUniform("u_cord", dye(kit.cord));
     for (const key of ["top", "skin", "bottom", "accent", "hair"] as const)
       slot.shader.setUniform("u_" + key, dye(look[key]));
-    return slot;
+    if (knit) slot.shader.setUniform("u_top", dye(woolColour(a.seed)));
   }
   const owns = (slot: Slot, a: Actor) =>
     slot.owner === a.id && slot.seed === a.seed && slot.kind === a.kind;
@@ -139,6 +152,7 @@ export function people(
     displayed.clear();
     if (signal.aborted) return displayed;
     tick++;
+    shades.begin();
     // Reserve returning actors first so a distance-sort change won't reload them.
     for (const slot of pool) {
       if (slot.model) slot.model.show = false;
@@ -155,6 +169,7 @@ export function people(
       }
       if (!slot) continue;
       slot.used = tick;
+      if (slot.winter !== a.winter) dress(slot, a, slot.look);
       const body = slot.model;
       if (!body?.ready) continue;
       const light = 0.55 + daylight * 2;
@@ -167,6 +182,13 @@ export function people(
       illuminate(a, slot.shader);
       animate(body, slot, a, seconds, rain, partner);
       body.show = true;
+      if (a.umbrella)
+        shades.show(
+          a,
+          umbrellaHand(a.seed, slot.look.profile),
+          slot.look.height / 1.755,
+          slot.look.build,
+        );
       displayed.add(a.id);
     }
     return displayed;

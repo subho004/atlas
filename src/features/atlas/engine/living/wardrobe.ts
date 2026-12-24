@@ -27,6 +27,7 @@ export function wardrobe(C: Library, pack = false) {
       u_shape: colour(),
       u_faceBasis: { type: C.UniformType.MAT3, value: new C.Matrix3() },
       u_checking: { type: C.UniformType.FLOAT, value: 0 },
+      u_wool: { type: C.UniformType.FLOAT, value: 0 },
       u_gaze: { type: C.UniformType.FLOAT, value: 0 },
       u_smile: { type: C.UniformType.FLOAT, value: 0 },
       u_blink: { type: C.UniformType.FLOAT, value: 0 },
@@ -60,6 +61,12 @@ void vertexMain(VertexInput vsInput,inout czm_modelVertexOutput vsOutput){
       vsOutput.positionMC.xy+=drop*vec2(u_swing,.24*abs(u_swing));
     }
     return;
+  }
+  if(u_wool>.5){
+    // Skin and top panels carry bind positions, so sleeves need no new mesh.
+    vec2 bind=vsInput.attributes.texCoord_1;
+    bool sleeve=abs(panel-2.)<.5 && abs(bind.x-.5)>.14 && bind.y>.453;
+    if(panel<.5||sleeve) vsOutput.positionMC+=normalize(vsInput.attributes.normalMC)*.008;
   }
   if(panel>11.5){
     vec2 crown=(vsInput.attributes.texCoord_2*65535.-32768.)/32767.;
@@ -249,12 +256,22 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
  else tint=m<2.5?u_skin:m<3.5?u_accent:m<4.5?u_hair:
    m<5.5?vec3(.044,.033,.028):m<6.5?vec3(.70,.68,.62):m<7.5?vec3(.138,.064,.034):
    m<8.5?vec3(.012,.011,.009):vec3(.022,.055,.07);
+ bool covered=false;
+ if(u_wool>.5 && abs(m-2.)<.5){
+   // UV1 is (.5+x, .5+.5z) on bare skin, in hips-space metres.
+   float side=abs(st.x-.5), z=2.*st.y-1.;
+   covered=true;
+   if(z>.455 && z<.545 && side<.09) tint=u_accent*(.8+.2*step(.5,fract(z*55.)));
+   else if(z>-.095 && z<=.455) tint=u_top*.9;
+   else if(z<-.02 && side<.17) tint=u_bottom;
+   else covered=false;
+ }
  vec3 n=normalize(material.normalEC);
  vec3 eye=normalize(fsInput.attributes.positionEC);
  vec3 up=normalize(czm_viewRotation*czm_model[2].xyz);
  float sky=clamp(.5+.5*dot(n,up),0.,1.);
  float rim=pow(max(0.,1.-abs(dot(n,eye))),3.);
- bool skin=abs(m-2.)<.5||abs(m-10.)<.5;
+ bool skin=(abs(m-2.)<.5&&!covered)||abs(m-10.)<.5;
  bool hair=m>11.5&&m<13.5;
  float fibre=m<1.5?.08:hair?.3:.04;
  material.diffuse=tint*tag.y*(1.+rim*fibre);

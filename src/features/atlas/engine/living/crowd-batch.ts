@@ -6,16 +6,20 @@ import {
   cardHeight,
   distantLook,
   paintPedestrian,
+  paintUmbrella,
   pedestrianFrames,
   pedestrianKey,
 } from "./pedestrian-sprites";
 import { width, height } from "./sprite-painter";
 import type { Actor } from "./types";
+import { canopies, canopyIndex } from "./weather-wear";
 
 const columns = 28;
-const rows = Math.ceil(pedestrianFrames / columns);
-// Maximum live demand is 152 walkers at 1.3×, including animals.
-const capacity = 200;
+// One cell past the walkers holds the umbrella.
+const rows = Math.ceil((pedestrianFrames + 1) / columns);
+// Maximum live demand is 152 walkers at 1.3×, including animals, plus their
+// umbrellas.
+const capacity = 340;
 
 function atlas() {
   const canvas = document.createElement("canvas");
@@ -24,9 +28,10 @@ function atlas() {
   const context = canvas.getContext("2d");
   if (!context) throw Error("Canvas unavailable");
   const cell = context.createImageData(width, height);
-  for (let i = 0; i < pedestrianFrames; i++) {
+  for (let i = 0; i <= pedestrianFrames; i++) {
     cell.data.fill(0);
-    paintPedestrian(i, cell.data);
+    if (i === pedestrianFrames) paintUmbrella(cell.data);
+    else paintPedestrian(i, cell.data);
     context.putImageData(
       cell,
       (i % columns) * width,
@@ -124,45 +129,70 @@ export function crowdBatch(
   );
   const looks = new WeakMap<Actor, ReturnType<typeof distantLook>>();
   const slots: Attributes[] = [];
-  const wardrobe: ReturnType<typeof distantLook>[] = [];
+  const wardrobe: object[] = [];
   const center = new Float32Array(3);
   const pose = new Float32Array(4);
   const hidden = new Float32Array(4);
   let used = 0,
     last = 0;
+  const shades = canopies.map((css) => {
+    const rgb = [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16));
+    return { top: rgb, skin: rgb, bottom: rgb, hair: rgb };
+  });
+  function place(
+    size: number[],
+    dyes: Pick<
+      ReturnType<typeof distantLook>,
+      "top" | "skin" | "bottom" | "hair"
+    >,
+  ) {
+    if (used >= capacity) return;
+    const slot = (slots[used] ??= batch.getGeometryInstanceAttributes(
+      used,
+    ) as Attributes);
+    pose.set(size);
+    slot.centerLocal = center;
+    slot.layoutPose = pose;
+    if (wardrobe[used] !== dyes) {
+      slot.skinDye = dyes.skin;
+      slot.hairDye = dyes.hair;
+      slot.shirtDye = dyes.top;
+      slot.pantsDye = dyes.bottom;
+      wardrobe[used] = dyes;
+    }
+    used++;
+  }
   function show(
     a: Actor,
     bearing: number,
     cosPitch: number,
     brightness: number,
   ) {
-    if (!batch.ready || used >= capacity) return;
-    const slot = (slots[used] ??= batch.getGeometryInstanceAttributes(
-      used,
-    ) as Attributes);
+    if (!batch.ready) return;
     let look = looks.get(a);
-    if (!look || look.seed !== a.seed || look.kind !== a.kind) {
+    if (
+      !look ||
+      look.seed !== a.seed ||
+      look.kind !== a.kind ||
+      look.winter !== a.winter
+    ) {
       look = distantLook(a);
       looks.set(a, look);
     }
     const h = look.height * cardHeight;
+    const flat = Math.max(0.35, cosPitch);
     center[0] = a.x;
     center[1] = a.y;
     center[2] = a.z + h * 0.5;
-    pose[0] = h * cardAspect * look.build;
-    pose[1] = h * Math.max(0.35, cosPitch);
-    pose[2] = pedestrianKey(a, look, bearing);
-    pose[3] = brightness;
-    slot.centerLocal = center;
-    slot.layoutPose = pose;
-    if (wardrobe[used] !== look) {
-      slot.skinDye = look.skin;
-      slot.hairDye = look.hair;
-      slot.shirtDye = look.top;
-      slot.pantsDye = look.bottom;
-      wardrobe[used] = look;
-    }
-    used++;
+    const key = pedestrianKey(a, look, bearing);
+    place([h * cardAspect * look.build, h * flat, key, brightness], look);
+    if (!a.umbrella) return;
+    // Lift the card until the baked canopy sits just above the head.
+    center[2] = a.z + h * 1.32;
+    place(
+      [h * cardAspect * 1.5, h * flat, pedestrianFrames, brightness],
+      shades[canopyIndex(a.seed)],
+    );
   }
   function end() {
     // Cesium uploads a canvas on a later update. Release the CPU pixels

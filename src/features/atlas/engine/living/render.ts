@@ -16,6 +16,7 @@ import { interpolate } from "./simulation";
 import type { Actor, Frame } from "./types";
 import type { Rider } from "./routing";
 import { steeringYaw } from "./steering";
+import { carriesUmbrella } from "./weather-wear";
 import { advanceStride, type Stride } from "./stride";
 
 type Pose = Actor & Stride & { priority: number };
@@ -155,6 +156,9 @@ export function renderer(
       p.yaw = pose.yaw;
       p.z = a.seated ? ground(grid, a.edge.line[0][0], a.edge.line[0][1]) : z;
       p.seated = a.seated;
+      p.winter = view.season === "Winter";
+      p.umbrella =
+        view.rain && !a.motor && !a.seated && carriesUmbrella(a.seed, a.kind);
       if (sample && a.id !== view.drive?.id) observe.actor(a, p);
 
       p.braking = a.braking;

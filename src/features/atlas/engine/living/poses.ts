@@ -5,6 +5,7 @@ import { rig } from "../rig";
 import { armSwing, biped, type Action, type Human } from "./biped";
 import type { appearance } from "./people-style";
 import { supports } from "./support";
+import { umbrellaHand } from "./weather-wear";
 import type { Actor } from "./types";
 
 export type Motion = {
@@ -18,6 +19,8 @@ type Options = {
   rain?: boolean;
   partner?: Actor;
   carry?: boolean;
+  /** Hand holding an umbrella: -1 left, 1 right. */
+  umbrella?: -1 | 1;
   load?: number;
   neckwear?: boolean;
   action?: Action;
@@ -171,7 +174,9 @@ export function humanPoses(C: Library, frame: Matrix4) {
       ? 0
       : Math.max(0, Math.sin(time * 0.87) * Math.sin(time * 0.43));
     const checking =
-      shader && !reduced && !options.carry ? (a.checking ?? 0) : 0;
+      shader && !reduced && !options.carry && options.umbrella !== 1
+        ? (a.checking ?? 0)
+        : 0;
     const camera = Math.min(checking, a.cameraLift ?? 0);
     const stretch = reduced ? 0 : (a.stretch ?? 0);
     const hail = reduced ? 0 : (a.hail ?? 0);
@@ -269,7 +274,7 @@ export function humanPoses(C: Library, frame: Matrix4) {
         grip.shoulder += 0.95 * camera;
         grip.elbow -= 0.71 * camera;
       }
-      if (s === (options.carry ? -1 : 1)) {
+      if (s === (options.carry || options.umbrella === 1 ? -1 : 1)) {
         grip.shoulder += 1.65 * hail;
         grip.elbow += 0.44 * hail;
       }
@@ -292,6 +297,14 @@ export function humanPoses(C: Library, frame: Matrix4) {
         grip.shoulder += (reaching ? 0.52 : -0.93) * rest;
         grip.elbow += (reaching ? -0.34 : 0.47) * rest;
         grip.curl *= reaching ? 1 - rest : 1;
+      }
+      // Hold the umbrella steady, whatever the stride does.
+      const holding = options.umbrella === s;
+      if (holding) {
+        grip.shoulder = 0.2 - lean;
+        grip.elbow = 2;
+        grip.roll = 0;
+        grip.curl = -0.9;
       }
       if (shader) {
         skeleton.rotate(body, name + "Patella", leg.knee * 0.5);
@@ -329,7 +342,7 @@ export function humanPoses(C: Library, frame: Matrix4) {
         body,
         name + "Arm",
         lean + grip.shoulder,
-        (arm.spread - s * 0.045 * load) * (1 - check),
+        holding ? 0.02 : (arm.spread - s * 0.045 * load) * (1 - check),
         -s * 0.052 * move + 0.32 * check + s * 0.38 * lap,
       );
       skeleton.rotate(body, name + "Elbow", grip.elbow);
@@ -363,6 +376,7 @@ export function poses(
         neckwear: look.accessories?.badge || look.accessories?.tie,
         load: look.load,
         carry: look.profile === "shopper",
+        umbrella: a.umbrella ? umbrellaHand(a.seed, look.profile) : undefined,
         tiedHair: look.profile === "kurta" || look.profile === "runner",
       },
     );
